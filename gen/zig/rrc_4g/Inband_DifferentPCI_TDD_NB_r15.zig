@@ -10,7 +10,7 @@ pub const Inband_DifferentPCI_TDD_NB_r15 = struct {
     pub const Eutra_NumCRS_Ports_r15Enum = enum(i64) { same = 0, four = 1, };
     pub const Sib_InbandLocation_r15Enum = enum(i64) { lower = 0, higher = 1, };
     eutra_num_crs_ports_r15: Inband_DifferentPCI_TDD_NB_r15.Eutra_NumCRS_Ports_r15Enum = .same,
-    raster_offset_r15: root.ChannelRasterOffset_NB_r13 = @as(root.ChannelRasterOffset_NB_r13, .khz_7dot5),
+    raster_offset_r15: root.ChannelRasterOffset_NB_r13 = .khz_7dot5,
     sib_inband_location_r15: Inband_DifferentPCI_TDD_NB_r15.Sib_InbandLocation_r15Enum = .lower,
     spare: runtime.BitString = .{},
 

@@ -101,9 +101,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MBSMulticastConfigurationRe
         },
         2 => {
             b.setPath("MBSMulticastConfigurationResponseInfo.choice-extension");
-            var _val: []root.MBSMulticastConfigurationResponseInfo_ExtIEs = undefined;
-            _val = try runtime.decodeList(b, root.MBSMulticastConfigurationResponseInfo_ExtIEs, 0, -1, false, internal.decode_MBSMulticastConfigurationResponseInfo_ExtIEs);
-            return .{ .choice_extension = _val };
+            return .{ .choice_extension = try runtime.decodeList(b, root.MBSMulticastConfigurationResponseInfo_ExtIEs, 0, -1, false, internal.decode_MBSMulticastConfigurationResponseInfo_ExtIEs) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

@@ -73,90 +73,86 @@ pub const DownlinkNASTransport_IEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const DownlinkNASTransport_IEsValue) runtime.Error!void {
     b.setPath("DownlinkNASTransport_IEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .amf_ue_ngap_id => 0,
-        .ran_ue_ngap_id => 1,
-        .amf_name => 2,
-        .ran_paging_priority => 3,
-        .nas_pdu => 4,
-        .mobility_restriction_list => 5,
-        .index_to_rfsp => 6,
-        .ue_aggregate_maximum_bit_rate => 7,
-        .allowed_nssai => 8,
-        .srvcc_operation_possible => 9,
-        .enhanced_coverage_restriction => 10,
-        .extended_connected_time => 11,
-        .ue_differentiation_info => 12,
-        .c_emode_brestricted => 13,
-        .ue_radio_capability => 14,
-        .ue_capability_info_request => 15,
-        .end_indication => 16,
-        .ue_radio_capability_id => 17,
-        .target_nssai_information => 18,
-        .masked_imeisv => 19,
-    };
-    try b.encodeEnumerated(idx, 20);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .amf_ue_ngap_id => |payload| {
+            try b.encodeEnumerated(0, 20);
             try internal.encode_AMF_UE_NGAP_ID(b, &payload);
         },
         .ran_ue_ngap_id => |payload| {
+            try b.encodeEnumerated(1, 20);
             try internal.encode_RAN_UE_NGAP_ID(b, &payload);
         },
         .amf_name => |payload| {
+            try b.encodeEnumerated(2, 20);
             try internal.encode_AMFName(b, payload);
         },
         .ran_paging_priority => |payload| {
+            try b.encodeEnumerated(3, 20);
             try internal.encode_RANPagingPriority(b, &payload);
         },
         .nas_pdu => |payload| {
+            try b.encodeEnumerated(4, 20);
             try internal.encode_NAS_PDU(b, &payload);
         },
         .mobility_restriction_list => |payload| {
+            try b.encodeEnumerated(5, 20);
             try internal.encode_MobilityRestrictionList(b, payload);
         },
         .index_to_rfsp => |payload| {
+            try b.encodeEnumerated(6, 20);
             try internal.encode_IndexToRFSP(b, &payload);
         },
         .ue_aggregate_maximum_bit_rate => |payload| {
+            try b.encodeEnumerated(7, 20);
             try internal.encode_UEAggregateMaximumBitRate(b, payload);
         },
         .allowed_nssai => |payload| {
+            try b.encodeEnumerated(8, 20);
             try internal.encode_AllowedNSSAI(b, &payload);
         },
         .srvcc_operation_possible => |payload| {
+            try b.encodeEnumerated(9, 20);
             try internal.encode_SRVCCOperationPossible(b, &payload);
         },
         .enhanced_coverage_restriction => |payload| {
+            try b.encodeEnumerated(10, 20);
             try internal.encode_Enhanced_CoverageRestriction(b, &payload);
         },
         .extended_connected_time => |payload| {
+            try b.encodeEnumerated(11, 20);
             try internal.encode_Extended_ConnectedTime(b, &payload);
         },
         .ue_differentiation_info => |payload| {
+            try b.encodeEnumerated(12, 20);
             try internal.encode_UE_DifferentiationInfo(b, payload);
         },
         .c_emode_brestricted => |payload| {
+            try b.encodeEnumerated(13, 20);
             try internal.encode_CEmodeBrestricted(b, &payload);
         },
         .ue_radio_capability => |payload| {
+            try b.encodeEnumerated(14, 20);
             try internal.encode_UERadioCapability(b, &payload);
         },
         .ue_capability_info_request => |payload| {
+            try b.encodeEnumerated(15, 20);
             try internal.encode_UECapabilityInfoRequest(b, &payload);
         },
         .end_indication => |payload| {
+            try b.encodeEnumerated(16, 20);
             try internal.encode_EndIndication(b, &payload);
         },
         .ue_radio_capability_id => |payload| {
+            try b.encodeEnumerated(17, 20);
             try internal.encode_UERadioCapabilityID(b, &payload);
         },
         .target_nssai_information => |payload| {
+            try b.encodeEnumerated(18, 20);
             try internal.encode_TargetNSSAIInformation(b, payload);
         },
         .masked_imeisv => |payload| {
+            try b.encodeEnumerated(19, 20);
             try internal.encode_MaskedIMEISV(b, &payload);
         },
     }

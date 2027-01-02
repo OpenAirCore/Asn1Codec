@@ -8,7 +8,7 @@ const internal = @import("_internal.zig");
 // GNB_RadioResourceStatus_ExtIEs is an IE type of CLASS XNAP_PROTOCOL_EXTENSION
 pub const GNB_RadioResourceStatus_ExtIEs = struct {
     id: root.ProtocolIE_ID = 0,
-    criticality: root.Criticality = @as(root.Criticality, .reject),
+    criticality: root.Criticality = .reject,
     extension: root.GNB_RadioResourceStatus_ExtIEsValue = .{ .none = {} },
     unknown_value: ?[]u8 = null,
 

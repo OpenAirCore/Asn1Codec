@@ -60,38 +60,34 @@ pub const FiveG_ProSeAuthorized_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const FiveG_ProSeAuthorized_ExtIEsValue) runtime.Error!void {
     b.setPath("FiveG_ProSeAuthorized_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .five_g_pro_se_layer2_multipath => 0,
-        .five_g_pro_se_layer2_u_eto_ue_relay => 1,
-        .five_g_pro_se_layer2_u_eto_ue_remote => 2,
-        .five_g_pro_se_layer3_mhu_eto_network_relay => 3,
-        .five_g_pro_se_layer2_mhu_eto_network_relay => 4,
-        .five_g_pro_se_layer2_mh_intermediate_u_eto_network_relay => 5,
-        .five_g_pro_se_layer2_mh_remote => 6,
-    };
-    try b.encodeEnumerated(idx, 7);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .five_g_pro_se_layer2_multipath => |payload| {
+            try b.encodeEnumerated(0, 7);
             try internal.encode_FiveG_ProSeLayer2Multipath(b, &payload);
         },
         .five_g_pro_se_layer2_u_eto_ue_relay => |payload| {
+            try b.encodeEnumerated(1, 7);
             try internal.encode_FiveG_ProSeLayer2UEtoUERelay(b, &payload);
         },
         .five_g_pro_se_layer2_u_eto_ue_remote => |payload| {
+            try b.encodeEnumerated(2, 7);
             try internal.encode_FiveG_ProSeLayer2UEtoUERemote(b, &payload);
         },
         .five_g_pro_se_layer3_mhu_eto_network_relay => |payload| {
+            try b.encodeEnumerated(3, 7);
             try internal.encode_FiveGProSeLayer3MHUEtoNetworkRelay(b, &payload);
         },
         .five_g_pro_se_layer2_mhu_eto_network_relay => |payload| {
+            try b.encodeEnumerated(4, 7);
             try internal.encode_FiveGProSeLayer2MHUEtoNetworkRelay(b, &payload);
         },
         .five_g_pro_se_layer2_mh_intermediate_u_eto_network_relay => |payload| {
+            try b.encodeEnumerated(5, 7);
             try internal.encode_FiveGProSeLayer2MHIntermediateUEtoNetworkRelay(b, &payload);
         },
         .five_g_pro_se_layer2_mh_remote => |payload| {
+            try b.encodeEnumerated(6, 7);
             try internal.encode_FiveGProSeLayer2MHRemote(b, &payload);
         },
     }

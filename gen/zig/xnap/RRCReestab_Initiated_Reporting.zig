@@ -101,9 +101,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RRCReestab_Initiated_Report
         },
         2 => {
             b.setPath("RRCReestab_Initiated_Reporting.choice-extension");
-            var _val: []root.RRCReestab_Initiated_Reporting_ExtIEs = undefined;
-            _val = try runtime.decodeList(b, root.RRCReestab_Initiated_Reporting_ExtIEs, 0, -1, false, internal.decode_RRCReestab_Initiated_Reporting_ExtIEs);
-            return .{ .choice_extension = _val };
+            return .{ .choice_extension = try runtime.decodeList(b, root.RRCReestab_Initiated_Reporting_ExtIEs, 0, -1, false, internal.decode_RRCReestab_Initiated_Reporting_ExtIEs) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

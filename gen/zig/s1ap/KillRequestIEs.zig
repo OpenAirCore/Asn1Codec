@@ -8,7 +8,7 @@ const internal = @import("_internal.zig");
 // KillRequestIEs is an IE type of CLASS S1AP_PROTOCOL_IES
 pub const KillRequestIEs = struct {
     id: root.ProtocolIE_ID = 0,
-    criticality: root.Criticality = @as(root.Criticality, .reject),
+    criticality: root.Criticality = .reject,
     value: root.KillRequestIEsValue = .{ .none = {} },
     unknown_value: ?[]u8 = null,
 

@@ -56,22 +56,18 @@ pub const LastVisitedEUTRANCellInformation_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const LastVisitedEUTRANCellInformation_ExtIEsValue) runtime.Error!void {
     b.setPath("LastVisitedEUTRANCellInformation_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .time_ue_stayed_in_cell_enhanced_granularity => 0,
-        .cause => 1,
-        .last_visited_ps_cell_list => 2,
-    };
-    try b.encodeEnumerated(idx, 3);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .time_ue_stayed_in_cell_enhanced_granularity => |payload| {
+            try b.encodeEnumerated(0, 3);
             try internal.encode_Time_UE_StayedInCell_EnhancedGranularity(b, &payload);
         },
         .cause => |payload| {
+            try b.encodeEnumerated(1, 3);
             try internal.encode_Cause(b, payload);
         },
         .last_visited_ps_cell_list => |payload| {
+            try b.encodeEnumerated(2, 3);
             try internal.encode_LastVisitedPSCellList(b, &payload);
         },
     }

@@ -87,21 +87,15 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!System_BearerContextSetupRe
     switch (idx) {
         0 => {
             b.setPath("System_BearerContextSetupRequest.e-UTRAN-BearerContextSetupRequest");
-            var _val: []root.EUTRAN_BearerContextSetupRequest = undefined;
-            _val = try runtime.decodeList(b, root.EUTRAN_BearerContextSetupRequest, 0, root.maxProtocolIEs, false, internal.decode_EUTRAN_BearerContextSetupRequest);
-            return .{ .e_utran_bearer_context_setup_request = _val };
+            return .{ .e_utran_bearer_context_setup_request = try runtime.decodeList(b, root.EUTRAN_BearerContextSetupRequest, 0, root.maxProtocolIEs, false, internal.decode_EUTRAN_BearerContextSetupRequest) };
         },
         1 => {
             b.setPath("System_BearerContextSetupRequest.nG-RAN-BearerContextSetupRequest");
-            var _val: []root.NG_RAN_BearerContextSetupRequest = undefined;
-            _val = try runtime.decodeList(b, root.NG_RAN_BearerContextSetupRequest, 0, root.maxProtocolIEs, false, internal.decode_NG_RAN_BearerContextSetupRequest);
-            return .{ .ng_ran_bearer_context_setup_request = _val };
+            return .{ .ng_ran_bearer_context_setup_request = try runtime.decodeList(b, root.NG_RAN_BearerContextSetupRequest, 0, root.maxProtocolIEs, false, internal.decode_NG_RAN_BearerContextSetupRequest) };
         },
         2 => {
             b.setPath("System_BearerContextSetupRequest.choice-extension");
-            var _val: []root.System_BearerContextSetupRequest_ExtIEs = undefined;
-            _val = try runtime.decodeList(b, root.System_BearerContextSetupRequest_ExtIEs, 0, -1, false, internal.decode_System_BearerContextSetupRequest_ExtIEs);
-            return .{ .choice_extension = _val };
+            return .{ .choice_extension = try runtime.decodeList(b, root.System_BearerContextSetupRequest_ExtIEs, 0, -1, false, internal.decode_System_BearerContextSetupRequest_ExtIEs) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

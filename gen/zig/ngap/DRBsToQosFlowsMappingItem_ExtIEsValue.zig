@@ -54,14 +54,10 @@ pub const DRBsToQosFlowsMappingItem_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const DRBsToQosFlowsMappingItem_ExtIEsValue) runtime.Error!void {
     b.setPath("DRBsToQosFlowsMappingItem_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .daps_request_info => 0,
-    };
-    try b.encodeEnumerated(idx, 1);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .daps_request_info => |payload| {
+            try b.encodeEnumerated(0, 1);
             try internal.encode_DAPSRequestInfo(b, payload);
         },
     }

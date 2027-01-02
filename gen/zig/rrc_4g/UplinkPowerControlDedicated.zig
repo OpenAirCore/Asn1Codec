@@ -13,7 +13,7 @@ pub const UplinkPowerControlDedicated = struct {
     accumulation_enabled: bool = false,
     p0_ue_pucch: i64 = 0,
     psrs_offset: i64 = 0,
-    filter_coefficient: root.FilterCoefficient = @as(root.FilterCoefficient, .fc4),
+    filter_coefficient: root.FilterCoefficient = .fc4,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -59,7 +59,7 @@ pub const UplinkPowerControlDedicated = struct {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const UplinkPowerControlDedicated) runtime.Error!void {
     b.setPath("UplinkPowerControlDedicated");
-    try b.encodeBoolean(v.filter_coefficient != @as(root.FilterCoefficient, .fc4));
+    try b.encodeBoolean(v.filter_coefficient != .fc4);
     b.setPath("UplinkPowerControlDedicated.p0-UE-PUSCH");
     try b.encodeConstrainedInt(v.p0_ue_pusch, -8, 7);
     b.setPath("UplinkPowerControlDedicated.deltaMCS-Enabled");
@@ -71,7 +71,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UplinkPowerControlDedicated) ru
     try b.encodeConstrainedInt(v.p0_ue_pucch, -8, 7);
     b.setPath("UplinkPowerControlDedicated.pSRS-Offset");
     try b.encodeConstrainedInt(v.psrs_offset, 0, 15);
-    if (v.filter_coefficient != @as(root.FilterCoefficient, .fc4)) {
+    if (v.filter_coefficient != .fc4) {
         b.setPath("UplinkPowerControlDedicated.filterCoefficient");
         try internal.encode_FilterCoefficient(b, &v.filter_coefficient);
     }
@@ -97,7 +97,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UplinkPowerControlDedicated
         b.setPath("UplinkPowerControlDedicated.filterCoefficient");
         v.filter_coefficient = try internal.decode_FilterCoefficient(b);
     } else {
-        v.filter_coefficient = @as(root.FilterCoefficient, .fc4);
+        v.filter_coefficient = .fc4;
     }
     return v;
 }

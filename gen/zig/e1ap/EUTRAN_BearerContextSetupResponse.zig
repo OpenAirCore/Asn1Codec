@@ -8,7 +8,7 @@ const internal = @import("_internal.zig");
 // EUTRAN_BearerContextSetupResponse is an IE type of CLASS E1AP_PROTOCOL_IES
 pub const EUTRAN_BearerContextSetupResponse = struct {
     id: root.ProtocolIE_ID = 0,
-    criticality: root.Criticality = @as(root.Criticality, .reject),
+    criticality: root.Criticality = .reject,
     value: root.EUTRAN_BearerContextSetupResponseValue = .{ .none = {} },
     unknown_value: ?[]u8 = null,
 

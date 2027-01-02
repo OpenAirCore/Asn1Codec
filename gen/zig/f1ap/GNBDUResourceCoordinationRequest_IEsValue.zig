@@ -57,26 +57,22 @@ pub const GNBDUResourceCoordinationRequest_IEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const GNBDUResourceCoordinationRequest_IEsValue) runtime.Error!void {
     b.setPath("GNBDUResourceCoordinationRequest_IEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .transaction_id => 0,
-        .request_type => 1,
-        .eutra_nr_cell_resource_coordination_req_container => 2,
-        .ignore_resource_coordination_container => 3,
-    };
-    try b.encodeEnumerated(idx, 4);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .transaction_id => |payload| {
+            try b.encodeEnumerated(0, 4);
             try internal.encode_TransactionID(b, &payload);
         },
         .request_type => |payload| {
+            try b.encodeEnumerated(1, 4);
             try internal.encode_RequestType(b, &payload);
         },
         .eutra_nr_cell_resource_coordination_req_container => |payload| {
+            try b.encodeEnumerated(2, 4);
             try internal.encode_EUTRA_NR_CellResourceCoordinationReq_Container(b, &payload);
         },
         .ignore_resource_coordination_container => |payload| {
+            try b.encodeEnumerated(3, 4);
             try internal.encode_IgnoreResourceCoordinationContainer(b, &payload);
         },
     }

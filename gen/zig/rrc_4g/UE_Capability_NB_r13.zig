@@ -9,7 +9,7 @@ const internal = @import("_internal.zig");
 pub const UE_Capability_NB_r13 = struct {
     pub const Ue_Category_NB_r13Enum = enum(i64) { nb1 = 0, };
     pub const MultipleDRB_r13Enum = enum(i64) { supported = 0, };
-    access_stratum_release_r13: root.AccessStratumRelease_NB_r13 = @as(root.AccessStratumRelease_NB_r13, .rel13),
+    access_stratum_release_r13: root.AccessStratumRelease_NB_r13 = .rel13,
     ue_category_nb_r13: ?UE_Capability_NB_r13.Ue_Category_NB_r13Enum = null,
     multiple_drb_r13: ?UE_Capability_NB_r13.MultipleDRB_r13Enum = null,
     pdcp_parameters_r13: ?root.PDCP_Parameters_NB_r13 = null,

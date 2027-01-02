@@ -11,7 +11,7 @@ pub const SSB_Configuration_r16 = struct {
     pub const Ssb_Periodicity_r16Enum = enum(i64) { ms5 = 0, ms10 = 1, ms20 = 2, ms40 = 3, ms80 = 4, ms160 = 5, spare2 = 6, spare1 = 7, };
     ssb_freq_r16: root.ARFCN_ValueNR = 0,
     half_frame_index_r16: SSB_Configuration_r16.HalfFrameIndex_r16Enum = .zero,
-    ssb_subcarrier_spacing_r16: root.SubcarrierSpacing = @as(root.SubcarrierSpacing, .k_hz15),
+    ssb_subcarrier_spacing_r16: root.SubcarrierSpacing = .k_hz15,
     ssb_periodicity_r16: ?SSB_Configuration_r16.Ssb_Periodicity_r16Enum = null,
     sfn0_offset_r16: ?root.SSB_Configuration_r16_Sfn0_Offset_r16 = null,
     sfn_ssb_offset_r16: i64 = 0,

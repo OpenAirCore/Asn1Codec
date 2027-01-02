@@ -59,34 +59,30 @@ pub const SecondaryRATDataUsageReportIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const SecondaryRATDataUsageReportIEsValue) runtime.Error!void {
     b.setPath("SecondaryRATDataUsageReportIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .mme_ue_s1_ap_id => 0,
-        .enb_ue_s1_ap_id => 1,
-        .secondary_rat_data_usage_report_list => 2,
-        .handover_flag => 3,
-        .user_location_information => 4,
-        .time_since_secondary_node_release => 5,
-    };
-    try b.encodeEnumerated(idx, 6);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .mme_ue_s1_ap_id => |payload| {
+            try b.encodeEnumerated(0, 6);
             try internal.encode_MME_UE_S1AP_ID(b, &payload);
         },
         .enb_ue_s1_ap_id => |payload| {
+            try b.encodeEnumerated(1, 6);
             try internal.encode_ENB_UE_S1AP_ID(b, &payload);
         },
         .secondary_rat_data_usage_report_list => |payload| {
+            try b.encodeEnumerated(2, 6);
             try internal.encode_SecondaryRATDataUsageReportList(b, &payload);
         },
         .handover_flag => |payload| {
+            try b.encodeEnumerated(3, 6);
             try internal.encode_HandoverFlag(b, &payload);
         },
         .user_location_information => |payload| {
+            try b.encodeEnumerated(4, 6);
             try internal.encode_UserLocationInformation(b, payload);
         },
         .time_since_secondary_node_release => |payload| {
+            try b.encodeEnumerated(5, 6);
             try internal.encode_TimeSinceSecondaryNodeRelease(b, &payload);
         },
     }

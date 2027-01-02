@@ -7,11 +7,11 @@ const internal = @import("_internal.zig");
 
 // PDCCH_CandidateReductions_r13_Setup is a SEQUENCE type
 pub const PDCCH_CandidateReductions_r13_Setup = struct {
-    pdcch_candidate_reduction_al1_r13: root.PDCCH_CandidateReductionValue_r13 = @as(root.PDCCH_CandidateReductionValue_r13, .n0),
-    pdcch_candidate_reduction_al2_r13: root.PDCCH_CandidateReductionValue_r13 = @as(root.PDCCH_CandidateReductionValue_r13, .n0),
-    pdcch_candidate_reduction_al3_r13: root.PDCCH_CandidateReductionValue_r13 = @as(root.PDCCH_CandidateReductionValue_r13, .n0),
-    pdcch_candidate_reduction_al4_r13: root.PDCCH_CandidateReductionValue_r13 = @as(root.PDCCH_CandidateReductionValue_r13, .n0),
-    pdcch_candidate_reduction_al5_r13: root.PDCCH_CandidateReductionValue_r13 = @as(root.PDCCH_CandidateReductionValue_r13, .n0),
+    pdcch_candidate_reduction_al1_r13: root.PDCCH_CandidateReductionValue_r13 = .n0,
+    pdcch_candidate_reduction_al2_r13: root.PDCCH_CandidateReductionValue_r13 = .n0,
+    pdcch_candidate_reduction_al3_r13: root.PDCCH_CandidateReductionValue_r13 = .n0,
+    pdcch_candidate_reduction_al4_r13: root.PDCCH_CandidateReductionValue_r13 = .n0,
+    pdcch_candidate_reduction_al5_r13: root.PDCCH_CandidateReductionValue_r13 = .n0,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {

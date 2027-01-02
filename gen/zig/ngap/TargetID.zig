@@ -101,9 +101,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!TargetID {
         },
         2 => {
             b.setPath("TargetID.choice-Extensions");
-            var _val: []root.TargetID_ExtIEs = undefined;
-            _val = try runtime.decodeList(b, root.TargetID_ExtIEs, 0, -1, false, internal.decode_TargetID_ExtIEs);
-            return .{ .choice_extensions = _val };
+            return .{ .choice_extensions = try runtime.decodeList(b, root.TargetID_ExtIEs, 0, -1, false, internal.decode_TargetID_ExtIEs) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

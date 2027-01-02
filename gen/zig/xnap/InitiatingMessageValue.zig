@@ -114,258 +114,253 @@ pub const InitiatingMessageValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const InitiatingMessageValue) runtime.Error!void {
     b.setPath("InitiatingMessageValue");
-    const idx: i64 = switch (v.*) {
-        .none => 0,
-        .handover_request => 0,
-        .sn_status_transfer => 1,
-        .handover_cancel => 2,
-        .retrieve_ue_context_request => 3,
-        .ran_paging => 4,
-        .xn_u_address_indication => 5,
-        .ue_context_release => 6,
-        .s_node_addition_request => 7,
-        .s_node_reconfiguration_complete => 8,
-        .s_node_modification_request => 9,
-        .s_node_modification_required => 10,
-        .s_node_release_request => 11,
-        .s_node_release_required => 12,
-        .s_node_counter_check_request => 13,
-        .s_node_change_required => 14,
-        .rrc_transfer => 15,
-        .xn_removal_request => 16,
-        .xn_setup_request => 17,
-        .ngran_node_configuration_update => 18,
-        .partial_ue_context_transfer => 19,
-        .e_utra_nr_cell_resource_coordination_request => 20,
-        .cell_activation_request => 21,
-        .reset_request => 22,
-        .error_indication => 23,
-        .notification_control_indication => 24,
-        .activity_notification => 25,
-        .private_message => 26,
-        .secondary_rat_data_usage_report => 27,
-        .deactivate_trace => 28,
-        .trace_start => 29,
-        .handover_success => 30,
-        .conditional_handover_cancel => 31,
-        .early_status_transfer => 32,
-        .failure_indication => 33,
-        .handover_report => 34,
-        .scg_failure_indication => 35,
-        .resource_status_request => 36,
-        .resource_status_update => 37,
-        .mobility_change_request => 38,
-        .access_and_mobility_indication => 39,
-        .cell_traffic_trace => 40,
-        .ran_multicast_group_paging => 41,
-        .scg_failure_information_report => 42,
-        .scg_failure_transfer => 43,
-        .f1_c_traffic_transfer => 44,
-        .iab_transport_migration_management_request => 45,
-        .iab_transport_migration_modification_request => 46,
-        .iab_resource_coordination_request => 47,
-        .retrieve_ue_context_confirm => 48,
-        .cpc_cancel => 49,
-        .rach_indication => 50,
-        .data_collection_request => 51,
-        .data_collection_update => 52,
-        .odsib1_configuration_provision_request => 53,
-        .odsib1_configuration_provision_status_update => 54,
-        .ltm_configuration_update => 55,
-        .csirs_coordination_request => 56,
-        .cell_switch_notification => 57,
-        .ta_information_transfer => 58,
-        .ltm_cancel => 59,
-        .cli_indication => 60,
-    };
-    if (v.* == .none) {
-        try b.encodeEnumerated(0, 61);
-        return;
-    }
-    try b.encodeEnumerated(idx, 61);
     switch (v.*) {
-        .none => {},
+        .none => {
+            try b.encodeEnumerated(0, 61);
+            return;
+        },
         .handover_request => |payload| {
+            try b.encodeEnumerated(0, 61);
             try internal.encode_HandoverRequest(b, payload);
         },
         .sn_status_transfer => |payload| {
+            try b.encodeEnumerated(1, 61);
             try internal.encode_SNStatusTransfer(b, payload);
         },
         .handover_cancel => |payload| {
+            try b.encodeEnumerated(2, 61);
             try internal.encode_HandoverCancel(b, payload);
         },
         .retrieve_ue_context_request => |payload| {
+            try b.encodeEnumerated(3, 61);
             try internal.encode_RetrieveUEContextRequest(b, payload);
         },
         .ran_paging => |payload| {
+            try b.encodeEnumerated(4, 61);
             try internal.encode_RANPaging(b, payload);
         },
         .xn_u_address_indication => |payload| {
+            try b.encodeEnumerated(5, 61);
             try internal.encode_XnUAddressIndication(b, payload);
         },
         .ue_context_release => |payload| {
+            try b.encodeEnumerated(6, 61);
             try internal.encode_UEContextRelease(b, payload);
         },
         .s_node_addition_request => |payload| {
+            try b.encodeEnumerated(7, 61);
             try internal.encode_SNodeAdditionRequest(b, payload);
         },
         .s_node_reconfiguration_complete => |payload| {
+            try b.encodeEnumerated(8, 61);
             try internal.encode_SNodeReconfigurationComplete(b, payload);
         },
         .s_node_modification_request => |payload| {
+            try b.encodeEnumerated(9, 61);
             try internal.encode_SNodeModificationRequest(b, payload);
         },
         .s_node_modification_required => |payload| {
+            try b.encodeEnumerated(10, 61);
             try internal.encode_SNodeModificationRequired(b, payload);
         },
         .s_node_release_request => |payload| {
+            try b.encodeEnumerated(11, 61);
             try internal.encode_SNodeReleaseRequest(b, payload);
         },
         .s_node_release_required => |payload| {
+            try b.encodeEnumerated(12, 61);
             try internal.encode_SNodeReleaseRequired(b, payload);
         },
         .s_node_counter_check_request => |payload| {
+            try b.encodeEnumerated(13, 61);
             try internal.encode_SNodeCounterCheckRequest(b, payload);
         },
         .s_node_change_required => |payload| {
+            try b.encodeEnumerated(14, 61);
             try internal.encode_SNodeChangeRequired(b, payload);
         },
         .rrc_transfer => |payload| {
+            try b.encodeEnumerated(15, 61);
             try internal.encode_RRCTransfer(b, payload);
         },
         .xn_removal_request => |payload| {
+            try b.encodeEnumerated(16, 61);
             try internal.encode_XnRemovalRequest(b, payload);
         },
         .xn_setup_request => |payload| {
+            try b.encodeEnumerated(17, 61);
             try internal.encode_XnSetupRequest(b, payload);
         },
         .ngran_node_configuration_update => |payload| {
+            try b.encodeEnumerated(18, 61);
             try internal.encode_NGRANNodeConfigurationUpdate(b, payload);
         },
         .partial_ue_context_transfer => |payload| {
+            try b.encodeEnumerated(19, 61);
             try internal.encode_PartialUEContextTransfer(b, payload);
         },
         .e_utra_nr_cell_resource_coordination_request => |payload| {
+            try b.encodeEnumerated(20, 61);
             try internal.encode_E_UTRA_NR_CellResourceCoordinationRequest(b, payload);
         },
         .cell_activation_request => |payload| {
+            try b.encodeEnumerated(21, 61);
             try internal.encode_CellActivationRequest(b, payload);
         },
         .reset_request => |payload| {
+            try b.encodeEnumerated(22, 61);
             try internal.encode_ResetRequest(b, payload);
         },
         .error_indication => |payload| {
+            try b.encodeEnumerated(23, 61);
             try internal.encode_ErrorIndication(b, payload);
         },
         .notification_control_indication => |payload| {
+            try b.encodeEnumerated(24, 61);
             try internal.encode_NotificationControlIndication(b, payload);
         },
         .activity_notification => |payload| {
+            try b.encodeEnumerated(25, 61);
             try internal.encode_ActivityNotification(b, payload);
         },
         .private_message => |payload| {
+            try b.encodeEnumerated(26, 61);
             try internal.encode_PrivateMessage(b, payload);
         },
         .secondary_rat_data_usage_report => |payload| {
+            try b.encodeEnumerated(27, 61);
             try internal.encode_SecondaryRATDataUsageReport(b, payload);
         },
         .deactivate_trace => |payload| {
+            try b.encodeEnumerated(28, 61);
             try internal.encode_DeactivateTrace(b, payload);
         },
         .trace_start => |payload| {
+            try b.encodeEnumerated(29, 61);
             try internal.encode_TraceStart(b, payload);
         },
         .handover_success => |payload| {
+            try b.encodeEnumerated(30, 61);
             try internal.encode_HandoverSuccess(b, payload);
         },
         .conditional_handover_cancel => |payload| {
+            try b.encodeEnumerated(31, 61);
             try internal.encode_ConditionalHandoverCancel(b, payload);
         },
         .early_status_transfer => |payload| {
+            try b.encodeEnumerated(32, 61);
             try internal.encode_EarlyStatusTransfer(b, payload);
         },
         .failure_indication => |payload| {
+            try b.encodeEnumerated(33, 61);
             try internal.encode_FailureIndication(b, payload);
         },
         .handover_report => |payload| {
+            try b.encodeEnumerated(34, 61);
             try internal.encode_HandoverReport(b, payload);
         },
         .scg_failure_indication => |payload| {
+            try b.encodeEnumerated(35, 61);
             try internal.encode_SCGFailureIndication(b, payload);
         },
         .resource_status_request => |payload| {
+            try b.encodeEnumerated(36, 61);
             try internal.encode_ResourceStatusRequest(b, payload);
         },
         .resource_status_update => |payload| {
+            try b.encodeEnumerated(37, 61);
             try internal.encode_ResourceStatusUpdate(b, payload);
         },
         .mobility_change_request => |payload| {
+            try b.encodeEnumerated(38, 61);
             try internal.encode_MobilityChangeRequest(b, payload);
         },
         .access_and_mobility_indication => |payload| {
+            try b.encodeEnumerated(39, 61);
             try internal.encode_AccessAndMobilityIndication(b, payload);
         },
         .cell_traffic_trace => |payload| {
+            try b.encodeEnumerated(40, 61);
             try internal.encode_CellTrafficTrace(b, payload);
         },
         .ran_multicast_group_paging => |payload| {
+            try b.encodeEnumerated(41, 61);
             try internal.encode_RANMulticastGroupPaging(b, payload);
         },
         .scg_failure_information_report => |payload| {
+            try b.encodeEnumerated(42, 61);
             try internal.encode_ScgFailureInformationReport(b, payload);
         },
         .scg_failure_transfer => |payload| {
+            try b.encodeEnumerated(43, 61);
             try internal.encode_ScgFailureTransfer(b, payload);
         },
         .f1_c_traffic_transfer => |payload| {
+            try b.encodeEnumerated(44, 61);
             try internal.encode_F1CTrafficTransfer(b, payload);
         },
         .iab_transport_migration_management_request => |payload| {
+            try b.encodeEnumerated(45, 61);
             try internal.encode_IABTransportMigrationManagementRequest(b, payload);
         },
         .iab_transport_migration_modification_request => |payload| {
+            try b.encodeEnumerated(46, 61);
             try internal.encode_IABTransportMigrationModificationRequest(b, payload);
         },
         .iab_resource_coordination_request => |payload| {
+            try b.encodeEnumerated(47, 61);
             try internal.encode_IABResourceCoordinationRequest(b, payload);
         },
         .retrieve_ue_context_confirm => |payload| {
+            try b.encodeEnumerated(48, 61);
             try internal.encode_RetrieveUEContextConfirm(b, payload);
         },
         .cpc_cancel => |payload| {
+            try b.encodeEnumerated(49, 61);
             try internal.encode_CPCCancel(b, payload);
         },
         .rach_indication => |payload| {
+            try b.encodeEnumerated(50, 61);
             try internal.encode_RachIndication(b, payload);
         },
         .data_collection_request => |payload| {
+            try b.encodeEnumerated(51, 61);
             try internal.encode_DataCollectionRequest(b, payload);
         },
         .data_collection_update => |payload| {
+            try b.encodeEnumerated(52, 61);
             try internal.encode_DataCollectionUpdate(b, payload);
         },
         .odsib1_configuration_provision_request => |payload| {
+            try b.encodeEnumerated(53, 61);
             try internal.encode_ODSIB1ConfigurationProvisionRequest(b, payload);
         },
         .odsib1_configuration_provision_status_update => |payload| {
+            try b.encodeEnumerated(54, 61);
             try internal.encode_ODSIB1ConfigurationProvisionStatusUpdate(b, payload);
         },
         .ltm_configuration_update => |payload| {
+            try b.encodeEnumerated(55, 61);
             try internal.encode_LTMConfigurationUpdate(b, payload);
         },
         .csirs_coordination_request => |payload| {
+            try b.encodeEnumerated(56, 61);
             try internal.encode_CSIRSCoordinationRequest(b, payload);
         },
         .cell_switch_notification => |payload| {
+            try b.encodeEnumerated(57, 61);
             try internal.encode_CellSwitchNotification(b, payload);
         },
         .ta_information_transfer => |payload| {
+            try b.encodeEnumerated(58, 61);
             try internal.encode_TAInformationTransfer(b, payload);
         },
         .ltm_cancel => |payload| {
+            try b.encodeEnumerated(59, 61);
             try internal.encode_LTMCancel(b, payload);
         },
         .cli_indication => |payload| {
+            try b.encodeEnumerated(60, 61);
             try internal.encode_CLI_Indication(b, payload);
         },
     }

@@ -61,42 +61,38 @@ pub const BAPMappingConfiguration_IEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const BAPMappingConfiguration_IEsValue) runtime.Error!void {
     b.setPath("BAPMappingConfiguration_IEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .transaction_id => 0,
-        .bh_routing_information_added_list => 1,
-        .bh_routing_information_removed_list => 2,
-        .traffic_mapping_info => 3,
-        .buffer_size_thresh => 4,
-        .bap_header_rewriting_added_list => 5,
-        .re_routing_enable_indicator => 6,
-        .bap_header_rewriting_removed_list => 7,
-    };
-    try b.encodeEnumerated(idx, 8);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .transaction_id => |payload| {
+            try b.encodeEnumerated(0, 8);
             try internal.encode_TransactionID(b, &payload);
         },
         .bh_routing_information_added_list => |payload| {
+            try b.encodeEnumerated(1, 8);
             try internal.encode_BH_Routing_Information_Added_List(b, &payload);
         },
         .bh_routing_information_removed_list => |payload| {
+            try b.encodeEnumerated(2, 8);
             try internal.encode_BH_Routing_Information_Removed_List(b, &payload);
         },
         .traffic_mapping_info => |payload| {
+            try b.encodeEnumerated(3, 8);
             try internal.encode_TrafficMappingInfo(b, payload);
         },
         .buffer_size_thresh => |payload| {
+            try b.encodeEnumerated(4, 8);
             try internal.encode_BufferSizeThresh(b, &payload);
         },
         .bap_header_rewriting_added_list => |payload| {
+            try b.encodeEnumerated(5, 8);
             try internal.encode_BAP_Header_Rewriting_Added_List(b, &payload);
         },
         .re_routing_enable_indicator => |payload| {
+            try b.encodeEnumerated(6, 8);
             try internal.encode_Re_routingEnableIndicator(b, &payload);
         },
         .bap_header_rewriting_removed_list => |payload| {
+            try b.encodeEnumerated(7, 8);
             try internal.encode_BAP_Header_Rewriting_Removed_List(b, &payload);
         },
     }

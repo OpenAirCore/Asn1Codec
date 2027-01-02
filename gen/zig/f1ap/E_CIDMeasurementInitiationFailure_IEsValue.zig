@@ -59,34 +59,30 @@ pub const E_CIDMeasurementInitiationFailure_IEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const E_CIDMeasurementInitiationFailure_IEsValue) runtime.Error!void {
     b.setPath("E_CIDMeasurementInitiationFailure_IEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .gnb_cu_ue_f1_ap_id => 0,
-        .gnb_du_ue_f1_ap_id => 1,
-        .lmf_ue_measurement_id => 2,
-        .ran_ue_measurement_id => 3,
-        .cause => 4,
-        .criticality_diagnostics => 5,
-    };
-    try b.encodeEnumerated(idx, 6);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .gnb_cu_ue_f1_ap_id => |payload| {
+            try b.encodeEnumerated(0, 6);
             try internal.encode_GNB_CU_UE_F1AP_ID(b, &payload);
         },
         .gnb_du_ue_f1_ap_id => |payload| {
+            try b.encodeEnumerated(1, 6);
             try internal.encode_GNB_DU_UE_F1AP_ID(b, &payload);
         },
         .lmf_ue_measurement_id => |payload| {
+            try b.encodeEnumerated(2, 6);
             try internal.encode_LMF_UE_MeasurementID(b, &payload);
         },
         .ran_ue_measurement_id => |payload| {
+            try b.encodeEnumerated(3, 6);
             try internal.encode_RAN_UE_MeasurementID(b, &payload);
         },
         .cause => |payload| {
+            try b.encodeEnumerated(4, 6);
             try internal.encode_Cause(b, payload);
         },
         .criticality_diagnostics => |payload| {
+            try b.encodeEnumerated(5, 6);
             try internal.encode_CriticalityDiagnostics(b, payload);
         },
     }

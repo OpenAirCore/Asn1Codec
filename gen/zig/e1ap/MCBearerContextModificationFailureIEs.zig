@@ -8,7 +8,7 @@ const internal = @import("_internal.zig");
 // MCBearerContextModificationFailureIEs is an IE type of CLASS E1AP_PROTOCOL_IES
 pub const MCBearerContextModificationFailureIEs = struct {
     id: root.ProtocolIE_ID = 0,
-    criticality: root.Criticality = @as(root.Criticality, .reject),
+    criticality: root.Criticality = .reject,
     value: root.MCBearerContextModificationFailureIEsValue = .{ .none = {} },
     unknown_value: ?[]u8 = null,
 

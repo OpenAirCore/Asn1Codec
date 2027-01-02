@@ -60,38 +60,34 @@ pub const PDUSessionResourceSetupInfo_SNterminated_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PDUSessionResourceSetupInfo_SNterminated_ExtIEsValue) runtime.Error!void {
     b.setPath("PDUSessionResourceSetupInfo_SNterminated_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .security_result => 0,
-        .pdu_session_common_network_instance => 1,
-        .default_drb_allowed => 2,
-        .split_session_indicator => 3,
-        .non_gbr_resources_offered => 4,
-        .up_transport_layer_information => 5,
-        .redundant_pdu_session_information => 6,
-    };
-    try b.encodeEnumerated(idx, 7);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .security_result => |payload| {
+            try b.encodeEnumerated(0, 7);
             try internal.encode_SecurityResult(b, payload);
         },
         .pdu_session_common_network_instance => |payload| {
+            try b.encodeEnumerated(1, 7);
             try internal.encode_PDUSessionCommonNetworkInstance(b, &payload);
         },
         .default_drb_allowed => |payload| {
+            try b.encodeEnumerated(2, 7);
             try internal.encode_DefaultDRB_Allowed(b, &payload);
         },
         .split_session_indicator => |payload| {
+            try b.encodeEnumerated(3, 7);
             try internal.encode_SplitSessionIndicator(b, &payload);
         },
         .non_gbr_resources_offered => |payload| {
+            try b.encodeEnumerated(4, 7);
             try internal.encode_NonGBRResources_Offered(b, &payload);
         },
         .up_transport_layer_information => |payload| {
+            try b.encodeEnumerated(5, 7);
             try internal.encode_UPTransportLayerInformation(b, payload);
         },
         .redundant_pdu_session_information => |payload| {
+            try b.encodeEnumerated(6, 7);
             try internal.encode_RedundantPDUSessionInformation(b, payload);
         },
     }

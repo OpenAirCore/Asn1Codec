@@ -58,30 +58,26 @@ pub const UEContextModificationFailureIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const UEContextModificationFailureIEsValue) runtime.Error!void {
     b.setPath("UEContextModificationFailureIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .gnb_cu_ue_f1_ap_id => 0,
-        .gnb_du_ue_f1_ap_id => 1,
-        .cause => 2,
-        .criticality_diagnostics => 3,
-        .nrcgi => 4,
-    };
-    try b.encodeEnumerated(idx, 5);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .gnb_cu_ue_f1_ap_id => |payload| {
+            try b.encodeEnumerated(0, 5);
             try internal.encode_GNB_CU_UE_F1AP_ID(b, &payload);
         },
         .gnb_du_ue_f1_ap_id => |payload| {
+            try b.encodeEnumerated(1, 5);
             try internal.encode_GNB_DU_UE_F1AP_ID(b, &payload);
         },
         .cause => |payload| {
+            try b.encodeEnumerated(2, 5);
             try internal.encode_Cause(b, payload);
         },
         .criticality_diagnostics => |payload| {
+            try b.encodeEnumerated(3, 5);
             try internal.encode_CriticalityDiagnostics(b, payload);
         },
         .nrcgi => |payload| {
+            try b.encodeEnumerated(4, 5);
             try internal.encode_NRCGI(b, payload);
         },
     }

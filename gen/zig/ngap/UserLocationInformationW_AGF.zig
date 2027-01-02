@@ -98,9 +98,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UserLocationInformationW_AG
         },
         2 => {
             b.setPath("UserLocationInformationW_AGF.choice-Extensions");
-            var _val: []root.UserLocationInformationW_AGF_ExtIEs = undefined;
-            _val = try runtime.decodeList(b, root.UserLocationInformationW_AGF_ExtIEs, 0, -1, false, internal.decode_UserLocationInformationW_AGF_ExtIEs);
-            return .{ .choice_extensions = _val };
+            return .{ .choice_extensions = try runtime.decodeList(b, root.UserLocationInformationW_AGF_ExtIEs, 0, -1, false, internal.decode_UserLocationInformationW_AGF_ExtIEs) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

@@ -54,14 +54,10 @@ pub const MBSF1UInformationAtDU_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const MBSF1UInformationAtDU_ExtIEsValue) runtime.Error!void {
     b.setPath("MBSF1UInformationAtDU_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .f1_u_tunnel_not_established => 0,
-    };
-    try b.encodeEnumerated(idx, 1);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .f1_u_tunnel_not_established => |payload| {
+            try b.encodeEnumerated(0, 1);
             try internal.encode_F1UTunnelNotEstablished(b, &payload);
         },
     }

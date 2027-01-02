@@ -58,30 +58,26 @@ pub const UEContextModificationResponseIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const UEContextModificationResponseIEsValue) runtime.Error!void {
     b.setPath("UEContextModificationResponseIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .amf_ue_ngap_id => 0,
-        .ran_ue_ngap_id => 1,
-        .rrc_state => 2,
-        .user_location_information => 3,
-        .criticality_diagnostics => 4,
-    };
-    try b.encodeEnumerated(idx, 5);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .amf_ue_ngap_id => |payload| {
+            try b.encodeEnumerated(0, 5);
             try internal.encode_AMF_UE_NGAP_ID(b, &payload);
         },
         .ran_ue_ngap_id => |payload| {
+            try b.encodeEnumerated(1, 5);
             try internal.encode_RAN_UE_NGAP_ID(b, &payload);
         },
         .rrc_state => |payload| {
+            try b.encodeEnumerated(2, 5);
             try internal.encode_RRCState(b, &payload);
         },
         .user_location_information => |payload| {
+            try b.encodeEnumerated(3, 5);
             try internal.encode_UserLocationInformation(b, payload);
         },
         .criticality_diagnostics => |payload| {
+            try b.encodeEnumerated(4, 5);
             try internal.encode_CriticalityDiagnostics(b, payload);
         },
     }

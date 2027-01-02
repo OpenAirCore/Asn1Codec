@@ -67,66 +67,62 @@ pub const NGRANNodeConfigurationUpdate_IEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const NGRANNodeConfigurationUpdate_IEsValue) runtime.Error!void {
     b.setPath("NGRANNodeConfigurationUpdate_IEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .tai_support_list => 0,
-        .configuration_update_initiating_node_choice => 1,
-        .tnla_to_add_list => 2,
-        .tnla_to_remove_list => 3,
-        .tnla_to_update_list => 4,
-        .global_ng_ran_node_id => 5,
-        .amf_region_information => 6,
-        .interface_instance_indication => 7,
-        .tnl_configuration_info => 8,
-        .coverage_modification_list => 9,
-        .local_ng_ran_node_identifier => 10,
-        .neighbour_ng_ran_node_list => 11,
-        .wab_mt_id => 12,
-        .future_coverage_modification_list => 13,
-    };
-    try b.encodeEnumerated(idx, 14);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .tai_support_list => |payload| {
+            try b.encodeEnumerated(0, 14);
             try internal.encode_TAISupport_List(b, &payload);
         },
         .configuration_update_initiating_node_choice => |payload| {
+            try b.encodeEnumerated(1, 14);
             try internal.encode_ConfigurationUpdateInitiatingNodeChoice(b, payload);
         },
         .tnla_to_add_list => |payload| {
+            try b.encodeEnumerated(2, 14);
             try internal.encode_TNLA_To_Add_List(b, &payload);
         },
         .tnla_to_remove_list => |payload| {
+            try b.encodeEnumerated(3, 14);
             try internal.encode_TNLA_To_Remove_List(b, &payload);
         },
         .tnla_to_update_list => |payload| {
+            try b.encodeEnumerated(4, 14);
             try internal.encode_TNLA_To_Update_List(b, &payload);
         },
         .global_ng_ran_node_id => |payload| {
+            try b.encodeEnumerated(5, 14);
             try internal.encode_GlobalNG_RANNode_ID(b, payload);
         },
         .amf_region_information => |payload| {
+            try b.encodeEnumerated(6, 14);
             try internal.encode_AMF_Region_Information(b, &payload);
         },
         .interface_instance_indication => |payload| {
+            try b.encodeEnumerated(7, 14);
             try internal.encode_InterfaceInstanceIndication(b, &payload);
         },
         .tnl_configuration_info => |payload| {
+            try b.encodeEnumerated(8, 14);
             try internal.encode_TNLConfigurationInfo(b, payload);
         },
         .coverage_modification_list => |payload| {
+            try b.encodeEnumerated(9, 14);
             try internal.encode_Coverage_Modification_List(b, &payload);
         },
         .local_ng_ran_node_identifier => |payload| {
+            try b.encodeEnumerated(10, 14);
             try internal.encode_Local_NG_RAN_Node_Identifier(b, payload);
         },
         .neighbour_ng_ran_node_list => |payload| {
+            try b.encodeEnumerated(11, 14);
             try internal.encode_Neighbour_NG_RAN_Node_List(b, &payload);
         },
         .wab_mt_id => |payload| {
+            try b.encodeEnumerated(12, 14);
             try internal.encode_WAB_MT_ID(b, payload);
         },
         .future_coverage_modification_list => |payload| {
+            try b.encodeEnumerated(13, 14);
             try internal.encode_Future_Coverage_Modification_List(b, &payload);
         },
     }

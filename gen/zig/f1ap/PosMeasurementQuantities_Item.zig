@@ -7,7 +7,7 @@ const internal = @import("_internal.zig");
 
 // PosMeasurementQuantities_Item is a SEQUENCE type
 pub const PosMeasurementQuantities_Item = struct {
-    pos_measurement_type: root.PosMeasurementType = @as(root.PosMeasurementType, .gnb_rx_tx),
+    pos_measurement_type: root.PosMeasurementType = .gnb_rx_tx,
     timing_reporting_granularity_factor: ?i64 = null,
     ie_extensions: ?[]root.PosMeasurementQuantities_ItemExtIEs = null,
 

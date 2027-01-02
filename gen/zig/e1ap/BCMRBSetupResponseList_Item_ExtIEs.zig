@@ -8,7 +8,7 @@ const internal = @import("_internal.zig");
 // BCMRBSetupResponseList_Item_ExtIEs is an IE type of CLASS E1AP_PROTOCOL_EXTENSION
 pub const BCMRBSetupResponseList_Item_ExtIEs = struct {
     id: root.ProtocolIE_ID = 0,
-    criticality: root.Criticality = @as(root.Criticality, .reject),
+    criticality: root.Criticality = .reject,
     extension: root.BCMRBSetupResponseList_Item_ExtIEsValue = .{ .none = {} },
     unknown_value: ?[]u8 = null,
 

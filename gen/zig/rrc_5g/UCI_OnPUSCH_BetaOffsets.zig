@@ -80,9 +80,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UCI_OnPUSCH_BetaOffsets {
     switch (idx) {
         0 => {
             b.setPath("UCI_OnPUSCH_BetaOffsets.dynamic");
-            var _val: []root.BetaOffsets = undefined;
-            _val = try runtime.decodeList(b, root.BetaOffsets, 4, 4, false, internal.decode_BetaOffsets);
-            return .{ .dynamic = _val };
+            return .{ .dynamic = try runtime.decodeList(b, root.BetaOffsets, 4, 4, false, internal.decode_BetaOffsets) };
         },
         1 => {
             b.setPath("UCI_OnPUSCH_BetaOffsets.semiStatic");

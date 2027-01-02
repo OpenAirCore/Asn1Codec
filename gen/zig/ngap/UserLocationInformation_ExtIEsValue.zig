@@ -56,22 +56,18 @@ pub const UserLocationInformation_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const UserLocationInformation_ExtIEsValue) runtime.Error!void {
     b.setPath("UserLocationInformation_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .user_location_information_tngf => 0,
-        .user_location_information_twif => 1,
-        .user_location_information_w_agf => 2,
-    };
-    try b.encodeEnumerated(idx, 3);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .user_location_information_tngf => |payload| {
+            try b.encodeEnumerated(0, 3);
             try internal.encode_UserLocationInformationTNGF(b, payload);
         },
         .user_location_information_twif => |payload| {
+            try b.encodeEnumerated(1, 3);
             try internal.encode_UserLocationInformationTWIF(b, payload);
         },
         .user_location_information_w_agf => |payload| {
+            try b.encodeEnumerated(2, 3);
             try internal.encode_UserLocationInformationW_AGF(b, payload);
         },
     }

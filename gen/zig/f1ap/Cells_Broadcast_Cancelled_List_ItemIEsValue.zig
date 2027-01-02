@@ -54,14 +54,10 @@ pub const Cells_Broadcast_Cancelled_List_ItemIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const Cells_Broadcast_Cancelled_List_ItemIEsValue) runtime.Error!void {
     b.setPath("Cells_Broadcast_Cancelled_List_ItemIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .cells_broadcast_cancelled_item => 0,
-    };
-    try b.encodeEnumerated(idx, 1);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .cells_broadcast_cancelled_item => |payload| {
+            try b.encodeEnumerated(0, 1);
             try internal.encode_Cells_Broadcast_Cancelled_Item(b, payload);
         },
     }

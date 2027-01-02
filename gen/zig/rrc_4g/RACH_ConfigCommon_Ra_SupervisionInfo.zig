@@ -9,7 +9,7 @@ const internal = @import("_internal.zig");
 pub const RACH_ConfigCommon_Ra_SupervisionInfo = struct {
     pub const Ra_ResponseWindowSizeEnum = enum(i64) { sf2 = 0, sf3 = 1, sf4 = 2, sf5 = 3, sf6 = 4, sf7 = 5, sf8 = 6, sf10 = 7, };
     pub const Mac_ContentionResolutionTimerEnum = enum(i64) { sf8 = 0, sf16 = 1, sf24 = 2, sf32 = 3, sf40 = 4, sf48 = 5, sf56 = 6, sf64 = 7, };
-    preamble_trans_max: root.PreambleTransMax = @as(root.PreambleTransMax, .n3),
+    preamble_trans_max: root.PreambleTransMax = .n3,
     ra_response_window_size: RACH_ConfigCommon_Ra_SupervisionInfo.Ra_ResponseWindowSizeEnum = .sf2,
     mac_contention_resolution_timer: RACH_ConfigCommon_Ra_SupervisionInfo.Mac_ContentionResolutionTimerEnum = .sf8,
 

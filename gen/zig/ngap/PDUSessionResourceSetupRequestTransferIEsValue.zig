@@ -65,58 +65,54 @@ pub const PDUSessionResourceSetupRequestTransferIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PDUSessionResourceSetupRequestTransferIEsValue) runtime.Error!void {
     b.setPath("PDUSessionResourceSetupRequestTransferIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .pdu_session_aggregate_maximum_bit_rate => 0,
-        .up_transport_layer_information => 1,
-        .up_transport_layer_information_list => 2,
-        .data_forwarding_not_possible => 3,
-        .pdu_session_type => 4,
-        .security_indication => 5,
-        .network_instance => 6,
-        .qos_flow_setup_request_list => 7,
-        .common_network_instance => 8,
-        .direct_forwarding_path_availability => 9,
-        .redundant_pdu_session_information => 10,
-        .mbs_session_setup_request_list => 11,
-    };
-    try b.encodeEnumerated(idx, 12);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .pdu_session_aggregate_maximum_bit_rate => |payload| {
+            try b.encodeEnumerated(0, 12);
             try internal.encode_PDUSessionAggregateMaximumBitRate(b, payload);
         },
         .up_transport_layer_information => |payload| {
+            try b.encodeEnumerated(1, 12);
             try internal.encode_UPTransportLayerInformation(b, payload);
         },
         .up_transport_layer_information_list => |payload| {
+            try b.encodeEnumerated(2, 12);
             try internal.encode_UPTransportLayerInformationList(b, &payload);
         },
         .data_forwarding_not_possible => |payload| {
+            try b.encodeEnumerated(3, 12);
             try internal.encode_DataForwardingNotPossible(b, &payload);
         },
         .pdu_session_type => |payload| {
+            try b.encodeEnumerated(4, 12);
             try internal.encode_PDUSessionType(b, &payload);
         },
         .security_indication => |payload| {
+            try b.encodeEnumerated(5, 12);
             try internal.encode_SecurityIndication(b, payload);
         },
         .network_instance => |payload| {
+            try b.encodeEnumerated(6, 12);
             try internal.encode_NetworkInstance(b, &payload);
         },
         .qos_flow_setup_request_list => |payload| {
+            try b.encodeEnumerated(7, 12);
             try internal.encode_QosFlowSetupRequestList(b, &payload);
         },
         .common_network_instance => |payload| {
+            try b.encodeEnumerated(8, 12);
             try internal.encode_CommonNetworkInstance(b, &payload);
         },
         .direct_forwarding_path_availability => |payload| {
+            try b.encodeEnumerated(9, 12);
             try internal.encode_DirectForwardingPathAvailability(b, &payload);
         },
         .redundant_pdu_session_information => |payload| {
+            try b.encodeEnumerated(10, 12);
             try internal.encode_RedundantPDUSessionInformation(b, payload);
         },
         .mbs_session_setup_request_list => |payload| {
+            try b.encodeEnumerated(11, 12);
             try internal.encode_MBSSessionSetupRequestList(b, &payload);
         },
     }

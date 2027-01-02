@@ -284,7 +284,7 @@ func (z *zigGen) build() {
 	}
 	for name, content := range z.files {
 		switch name {
-		case "root.zig", "_internal.zig", "codec.zig", "zzz_constants.zig":
+		case "root.zig", "_internal.zig", "codec.zig", "simple_codec.zig", "zzz_constants.zig":
 			continue
 		}
 		z.files[name] = stripUnusedHeaderImports(content)
@@ -301,6 +301,7 @@ func (z *zigGen) assignFileNames() {
 		strings.ToLower("zzz_constants"): true,
 		strings.ToLower("_internal"):     true,
 		strings.ToLower("codec"):         true,
+		strings.ToLower("simple_codec"):  true,
 	}
 	for _, name := range z.order {
 		base := semantic.SanitizeGoIdent(name)
@@ -600,11 +601,12 @@ func (z *zigGen) emitInlineEnumDecls(b *zbuf, ownerName, indent string) {
 }
 
 func (z *zigGen) zigEnumDefaultExpr(typeExpr string, t *ast.Type) string {
+	_ = typeExpr
 	variants := z.enumVariantNames(t)
 	if len(variants) > 0 {
-		return fmt.Sprintf("@as(%s, .%s)", typeExpr, variants[0])
+		return fmt.Sprintf(".%s", variants[0])
 	}
-	return fmt.Sprintf("@as(%s, @enumFromInt(0))", typeExpr)
+	return "@enumFromInt(0)"
 }
 
 func stripUnusedHeaderImports(content string) string {
@@ -1048,7 +1050,7 @@ func (z *zigGen) zigDefaultValueExpr(f ast.Field, ownerName string, zi zigFieldI
 		variants := z.enumVariantNames(&f.Type)
 		for i, name := range f.Type.EnumValues {
 			if name == val && i < len(variants) {
-				return fmt.Sprintf("@as(%s, .%s)", fieldType, variants[i]), true
+				return fmt.Sprintf(".%s", variants[i]), true
 			}
 		}
 	case ast.KindBitString:
@@ -1074,7 +1076,7 @@ func (z *zigGen) zigDefaultValueExpr(f ast.Field, ownerName string, zi zigFieldI
 			variants := z.enumVariantNames(ref.Type)
 			for i, name := range ref.Type.EnumValues {
 				if name == val && i < len(variants) {
-					return fmt.Sprintf("@as(%s, .%s)", fieldType, variants[i]), true
+					return fmt.Sprintf(".%s", variants[i]), true
 				}
 			}
 		case ast.KindInteger:

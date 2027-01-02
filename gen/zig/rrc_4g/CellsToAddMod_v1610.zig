@@ -7,7 +7,7 @@ const internal = @import("_internal.zig");
 
 // CellsToAddMod_v1610 is a SEQUENCE type
 pub const CellsToAddMod_v1610 = struct {
-    rss_meas_power_bias_r16: root.RSS_MeasPowerBias_r16 = @as(root.RSS_MeasPowerBias_r16, .db_6),
+    rss_meas_power_bias_r16: root.RSS_MeasPowerBias_r16 = .db_6,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {

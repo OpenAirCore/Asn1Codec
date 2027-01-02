@@ -59,34 +59,30 @@ pub const PagingCell_ItemExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PagingCell_ItemExtIEsValue) runtime.Error!void {
     b.setPath("PagingCell_ItemExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .last_used_cell_indication => 0,
-        .pei_subgrouping_support_indication => 1,
-        .recommended_ss_bs_list => 2,
-        .lpwus_subgrouping_support_indication => 3,
-        .pei_subgrouping_support_indication_paging_adaptation => 4,
-        .lpwus_supported_band_info => 5,
-    };
-    try b.encodeEnumerated(idx, 6);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .last_used_cell_indication => |payload| {
+            try b.encodeEnumerated(0, 6);
             try internal.encode_LastUsedCellIndication(b, &payload);
         },
         .pei_subgrouping_support_indication => |payload| {
+            try b.encodeEnumerated(1, 6);
             try internal.encode_PEISubgroupingSupportIndication(b, &payload);
         },
         .recommended_ss_bs_list => |payload| {
+            try b.encodeEnumerated(2, 6);
             try internal.encode_Recommended_SSBs_List(b, &payload);
         },
         .lpwus_subgrouping_support_indication => |payload| {
+            try b.encodeEnumerated(3, 6);
             try internal.encode_LPWUSSubgroupingSupportIndication(b, &payload);
         },
         .pei_subgrouping_support_indication_paging_adaptation => |payload| {
+            try b.encodeEnumerated(4, 6);
             try internal.encode_PEISubgroupingSupportIndication_PagingAdaptation(b, &payload);
         },
         .lpwus_supported_band_info => |payload| {
+            try b.encodeEnumerated(5, 6);
             try internal.encode_LPWUSSupportedBandInfo(b, payload);
         },
     }

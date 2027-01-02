@@ -9,7 +9,7 @@ const internal = @import("_internal.zig");
 pub const WLANMeasurementConfiguration = struct {
     pub const Wlan_rssiEnum = enum(i64) { true = 0, _, };
     pub const Wlan_rttEnum = enum(i64) { true = 0, _, };
-    wlan_meas_config: root.WLANMeasConfig = @as(root.WLANMeasConfig, .setup),
+    wlan_meas_config: root.WLANMeasConfig = .setup,
     wlan_meas_config_name_list: ?root.WLANMeasConfigNameList = null,
     wlan_rssi: ?WLANMeasurementConfiguration.Wlan_rssiEnum = null,
     wlan_rtt: ?WLANMeasurementConfiguration.Wlan_rttEnum = null,
@@ -191,15 +191,12 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!WLANMeasurementConfiguratio
         v.unknown_extension_payloads = alloc_count;
         @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
-        var _i: usize = 0;
-        while (_i < ext_count) : (_i += 1) {
-            ext_present[_i] = try b.decodeBoolean();
-        }
-        _i = 0;
-        while (_i < ext_count) : (_i += 1) {
-            if (!ext_present[_i]) continue;
+        defer b.allocator.free(ext_present);
+        for (ext_present) |*present| { present.* = try b.decodeBoolean(); }
+        for (ext_present, 0..) |present, ext_i| {
+            if (!present) continue;
             const data = try b.decodeOctetString(0, -1);
-            v.unknown_extension_payloads[_i] = data;
+            v.unknown_extension_payloads[ext_i] = data;
         }
         const ext_end = b.bitLen();
         v.unknown_extension_raw = try b.bitStringFromRange(ext_start, ext_end);

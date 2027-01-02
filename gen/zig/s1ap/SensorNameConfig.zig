@@ -101,9 +101,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SensorNameConfig {
         },
         1 => {
             b.setPath("SensorNameConfig.choice-Extensions");
-            var _val: []root.SensorNameConfig_ExtIEs = undefined;
-            _val = try runtime.decodeList(b, root.SensorNameConfig_ExtIEs, 0, -1, false, internal.decode_SensorNameConfig_ExtIEs);
-            return .{ .choice_extensions = _val };
+            return .{ .choice_extensions = try runtime.decodeList(b, root.SensorNameConfig_ExtIEs, 0, -1, false, internal.decode_SensorNameConfig_ExtIEs) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

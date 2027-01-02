@@ -139,9 +139,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DL_PRSMutingPattern {
         },
         6 => {
             b.setPath("DL_PRSMutingPattern.choice-extension");
-            var _val: []root.DL_PRSMutingPattern_ExtIEs = undefined;
-            _val = try runtime.decodeList(b, root.DL_PRSMutingPattern_ExtIEs, 0, -1, false, internal.decode_DL_PRSMutingPattern_ExtIEs);
-            return .{ .choice_extension = _val };
+            return .{ .choice_extension = try runtime.decodeList(b, root.DL_PRSMutingPattern_ExtIEs, 0, -1, false, internal.decode_DL_PRSMutingPattern_ExtIEs) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

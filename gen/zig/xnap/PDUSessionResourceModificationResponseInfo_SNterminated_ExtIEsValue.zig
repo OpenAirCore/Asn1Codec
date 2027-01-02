@@ -57,26 +57,22 @@ pub const PDUSessionResourceModificationResponseInfo_SNterminated_ExtIEsValue = 
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PDUSessionResourceModificationResponseInfo_SNterminated_ExtIEsValue) runtime.Error!void {
     b.setPath("PDUSessionResourceModificationResponseInfo_SNterminated_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .drb_list => 0,
-        .up_transport_layer_information => 1,
-        .security_result => 2,
-        .additional_drb_setup_info_list => 3,
-    };
-    try b.encodeEnumerated(idx, 4);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .drb_list => |payload| {
+            try b.encodeEnumerated(0, 4);
             try internal.encode_DRB_List(b, &payload);
         },
         .up_transport_layer_information => |payload| {
+            try b.encodeEnumerated(1, 4);
             try internal.encode_UPTransportLayerInformation(b, payload);
         },
         .security_result => |payload| {
+            try b.encodeEnumerated(2, 4);
             try internal.encode_SecurityResult(b, payload);
         },
         .additional_drb_setup_info_list => |payload| {
+            try b.encodeEnumerated(3, 4);
             try internal.encode_AdditionalDRBSetupInfoList(b, &payload);
         },
     }

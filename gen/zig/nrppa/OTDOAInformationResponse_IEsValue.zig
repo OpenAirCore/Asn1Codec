@@ -55,18 +55,14 @@ pub const OTDOAInformationResponse_IEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const OTDOAInformationResponse_IEsValue) runtime.Error!void {
     b.setPath("OTDOAInformationResponse_IEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .otdoa_cells => 0,
-        .criticality_diagnostics => 1,
-    };
-    try b.encodeEnumerated(idx, 2);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .otdoa_cells => |payload| {
+            try b.encodeEnumerated(0, 2);
             try internal.encode_OTDOACells(b, &payload);
         },
         .criticality_diagnostics => |payload| {
+            try b.encodeEnumerated(1, 2);
             try internal.encode_CriticalityDiagnostics(b, payload);
         },
     }

@@ -72,86 +72,82 @@ pub const PagingIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PagingIEsValue) runtime.Error!void {
     b.setPath("PagingIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .ue_identity_index_value => 0,
-        .ue_paging_id => 1,
-        .paging_drx => 2,
-        .cn_domain => 3,
-        .tai_list => 4,
-        .csg_id_list => 5,
-        .paging_priority => 6,
-        .ue_radio_capability_for_paging => 7,
-        .assistance_data_for_paging => 8,
-        .paging_e_drx_information => 9,
-        .extended_ue_identity_index_value => 10,
-        .nb_io_t_paging_e_drx_information => 11,
-        .nb_io_t_ue_identity_index_value => 12,
-        .enhanced_coverage_restricted => 13,
-        .ce_mode_b_restricted => 14,
-        .data_size => 15,
-        .wus_assistance_information => 16,
-        .nb_io_t_paging_drx => 17,
-        .paging_cause => 18,
-    };
-    try b.encodeEnumerated(idx, 19);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .ue_identity_index_value => |payload| {
+            try b.encodeEnumerated(0, 19);
             try internal.encode_UEIdentityIndexValue(b, &payload);
         },
         .ue_paging_id => |payload| {
+            try b.encodeEnumerated(1, 19);
             try internal.encode_UEPagingID(b, payload);
         },
         .paging_drx => |payload| {
+            try b.encodeEnumerated(2, 19);
             try internal.encode_PagingDRX(b, &payload);
         },
         .cn_domain => |payload| {
+            try b.encodeEnumerated(3, 19);
             try internal.encode_CNDomain(b, &payload);
         },
         .tai_list => |payload| {
+            try b.encodeEnumerated(4, 19);
             try internal.encode_TAIList(b, &payload);
         },
         .csg_id_list => |payload| {
+            try b.encodeEnumerated(5, 19);
             try internal.encode_CSG_IdList(b, &payload);
         },
         .paging_priority => |payload| {
+            try b.encodeEnumerated(6, 19);
             try internal.encode_PagingPriority(b, &payload);
         },
         .ue_radio_capability_for_paging => |payload| {
+            try b.encodeEnumerated(7, 19);
             try internal.encode_UERadioCapabilityForPaging(b, &payload);
         },
         .assistance_data_for_paging => |payload| {
+            try b.encodeEnumerated(8, 19);
             try internal.encode_AssistanceDataForPaging(b, payload);
         },
         .paging_e_drx_information => |payload| {
+            try b.encodeEnumerated(9, 19);
             try internal.encode_Paging_eDRXInformation(b, payload);
         },
         .extended_ue_identity_index_value => |payload| {
+            try b.encodeEnumerated(10, 19);
             try internal.encode_Extended_UEIdentityIndexValue(b, &payload);
         },
         .nb_io_t_paging_e_drx_information => |payload| {
+            try b.encodeEnumerated(11, 19);
             try internal.encode_NB_IoT_Paging_eDRXInformation(b, payload);
         },
         .nb_io_t_ue_identity_index_value => |payload| {
+            try b.encodeEnumerated(12, 19);
             try internal.encode_NB_IoT_UEIdentityIndexValue(b, &payload);
         },
         .enhanced_coverage_restricted => |payload| {
+            try b.encodeEnumerated(13, 19);
             try internal.encode_EnhancedCoverageRestricted(b, &payload);
         },
         .ce_mode_b_restricted => |payload| {
+            try b.encodeEnumerated(14, 19);
             try internal.encode_CE_ModeBRestricted(b, &payload);
         },
         .data_size => |payload| {
+            try b.encodeEnumerated(15, 19);
             try internal.encode_DataSize(b, &payload);
         },
         .wus_assistance_information => |payload| {
+            try b.encodeEnumerated(16, 19);
             try internal.encode_WUS_Assistance_Information(b, payload);
         },
         .nb_io_t_paging_drx => |payload| {
+            try b.encodeEnumerated(17, 19);
             try internal.encode_NB_IoT_PagingDRX(b, &payload);
         },
         .paging_cause => |payload| {
+            try b.encodeEnumerated(18, 19);
             try internal.encode_PagingCause(b, &payload);
         },
     }

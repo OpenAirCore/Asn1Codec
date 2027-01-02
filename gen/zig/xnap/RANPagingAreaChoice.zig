@@ -95,9 +95,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RANPagingAreaChoice {
         },
         2 => {
             b.setPath("RANPagingAreaChoice.choice-extension");
-            var _val: []root.RANPagingAreaChoice_ExtIEs = undefined;
-            _val = try runtime.decodeList(b, root.RANPagingAreaChoice_ExtIEs, 0, -1, false, internal.decode_RANPagingAreaChoice_ExtIEs);
-            return .{ .choice_extension = _val };
+            return .{ .choice_extension = try runtime.decodeList(b, root.RANPagingAreaChoice_ExtIEs, 0, -1, false, internal.decode_RANPagingAreaChoice_ExtIEs) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

@@ -8,7 +8,7 @@ const internal = @import("_internal.zig");
 // RespondingNodeTypeConfigUpdateAck_ng_eNB_ExtIEs is an IE type of CLASS XNAP_PROTOCOL_EXTENSION
 pub const RespondingNodeTypeConfigUpdateAck_ng_eNB_ExtIEs = struct {
     id: root.ProtocolIE_ID = 0,
-    criticality: root.Criticality = @as(root.Criticality, .reject),
+    criticality: root.Criticality = .reject,
     extension: root.RespondingNodeTypeConfigUpdateAck_ng_eNB_ExtIEsValue = .{ .none = {} },
     unknown_value: ?[]u8 = null,
 

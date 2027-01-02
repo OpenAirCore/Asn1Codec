@@ -7,7 +7,7 @@ const internal = @import("_internal.zig");
 
 // UECapabilityInformationSidelink_r16_IEs is a SEQUENCE type
 pub const UECapabilityInformationSidelink_r16_IEs = struct {
-    access_stratum_release_sidelink_r16: root.AccessStratumReleaseSidelink_r16 = @as(root.AccessStratumReleaseSidelink_r16, .rel16),
+    access_stratum_release_sidelink_r16: root.AccessStratumReleaseSidelink_r16 = .rel16,
     pdcp_parameters_sidelink_r16: ?root.PDCP_ParametersSidelink_r16 = null,
     rlc_parameters_sidelink_r16: ?root.RLC_ParametersSidelink_r16 = null,
     supported_band_combination_list_sidelink_nr_r16: ?root.BandCombinationListSidelinkNR_r16 = null,

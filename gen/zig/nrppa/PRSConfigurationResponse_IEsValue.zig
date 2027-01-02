@@ -55,18 +55,14 @@ pub const PRSConfigurationResponse_IEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PRSConfigurationResponse_IEsValue) runtime.Error!void {
     b.setPath("PRSConfigurationResponse_IEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .prs_transmission_trp_list => 0,
-        .criticality_diagnostics => 1,
-    };
-    try b.encodeEnumerated(idx, 2);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .prs_transmission_trp_list => |payload| {
+            try b.encodeEnumerated(0, 2);
             try internal.encode_PRSTransmissionTRPList(b, &payload);
         },
         .criticality_diagnostics => |payload| {
+            try b.encodeEnumerated(1, 2);
             try internal.encode_CriticalityDiagnostics(b, payload);
         },
     }

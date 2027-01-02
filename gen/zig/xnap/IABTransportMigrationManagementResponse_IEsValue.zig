@@ -60,38 +60,34 @@ pub const IABTransportMigrationManagementResponse_IEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const IABTransportMigrationManagementResponse_IEsValue) runtime.Error!void {
     b.setPath("IABTransportMigrationManagementResponse_IEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .ng_ra_nnode_ue_xn_apid => 0,
-        .traffic_added_list => 1,
-        .traffic_modified_list => 2,
-        .traffic_not_added_list => 3,
-        .traffic_not_modified_list => 4,
-        .iab_tnl_address_response => 5,
-        .traffic_released_list => 6,
-    };
-    try b.encodeEnumerated(idx, 7);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .ng_ra_nnode_ue_xn_apid => |payload| {
+            try b.encodeEnumerated(0, 7);
             try internal.encode_NG_RANnodeUEXnAPID(b, &payload);
         },
         .traffic_added_list => |payload| {
+            try b.encodeEnumerated(1, 7);
             try internal.encode_TrafficAddedList(b, &payload);
         },
         .traffic_modified_list => |payload| {
+            try b.encodeEnumerated(2, 7);
             try internal.encode_TrafficModifiedList(b, &payload);
         },
         .traffic_not_added_list => |payload| {
+            try b.encodeEnumerated(3, 7);
             try internal.encode_TrafficNotAddedList(b, &payload);
         },
         .traffic_not_modified_list => |payload| {
+            try b.encodeEnumerated(4, 7);
             try internal.encode_TrafficNotModifiedList(b, &payload);
         },
         .iab_tnl_address_response => |payload| {
+            try b.encodeEnumerated(5, 7);
             try internal.encode_IAB_TNL_Address_Response(b, payload);
         },
         .traffic_released_list => |payload| {
+            try b.encodeEnumerated(6, 7);
             try internal.encode_TrafficReleasedList(b, &payload);
         },
     }

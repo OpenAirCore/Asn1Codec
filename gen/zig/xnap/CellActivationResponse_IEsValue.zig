@@ -57,26 +57,22 @@ pub const CellActivationResponse_IEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const CellActivationResponse_IEsValue) runtime.Error!void {
     b.setPath("CellActivationResponse_IEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .activated_served_cells => 0,
-        .activation_i_dfor_cell_activation => 1,
-        .criticality_diagnostics => 2,
-        .interface_instance_indication => 3,
-    };
-    try b.encodeEnumerated(idx, 4);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .activated_served_cells => |payload| {
+            try b.encodeEnumerated(0, 4);
             try internal.encode_ActivatedServedCells(b, payload);
         },
         .activation_i_dfor_cell_activation => |payload| {
+            try b.encodeEnumerated(1, 4);
             try internal.encode_ActivationIDforCellActivation(b, &payload);
         },
         .criticality_diagnostics => |payload| {
+            try b.encodeEnumerated(2, 4);
             try internal.encode_CriticalityDiagnostics(b, payload);
         },
         .interface_instance_indication => |payload| {
+            try b.encodeEnumerated(3, 4);
             try internal.encode_InterfaceInstanceIndication(b, &payload);
         },
     }

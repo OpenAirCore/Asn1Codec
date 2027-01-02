@@ -101,9 +101,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MobilityInitiation {
         },
         2 => {
             b.setPath("MobilityInitiation.choice-extension");
-            var _val: []root.MobilityInitiation_ExtIEs = undefined;
-            _val = try runtime.decodeList(b, root.MobilityInitiation_ExtIEs, 0, -1, false, internal.decode_MobilityInitiation_ExtIEs);
-            return .{ .choice_extension = _val };
+            return .{ .choice_extension = try runtime.decodeList(b, root.MobilityInitiation_ExtIEs, 0, -1, false, internal.decode_MobilityInitiation_ExtIEs) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

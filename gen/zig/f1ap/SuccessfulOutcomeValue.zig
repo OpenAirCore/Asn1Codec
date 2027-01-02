@@ -91,166 +91,161 @@ pub const SuccessfulOutcomeValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const SuccessfulOutcomeValue) runtime.Error!void {
     b.setPath("SuccessfulOutcomeValue");
-    const idx: i64 = switch (v.*) {
-        .none => 0,
-        .reset_acknowledge => 0,
-        .f1_setup_response => 1,
-        .gnbdu_configuration_update_acknowledge => 2,
-        .gnbcu_configuration_update_acknowledge => 3,
-        .ue_context_setup_response => 4,
-        .ue_context_release_complete => 5,
-        .ue_context_modification_response => 6,
-        .ue_context_modification_confirm => 7,
-        .write_replace_warning_response => 8,
-        .pws_cancel_response => 9,
-        .gnbdu_resource_coordination_response => 10,
-        .f1_removal_response => 11,
-        .bap_mapping_configuration_acknowledge => 12,
-        .gnbdu_resource_configuration_acknowledge => 13,
-        .iabtnl_address_response => 14,
-        .iabup_configuration_update_response => 15,
-        .resource_status_response => 16,
-        .positioning_measurement_response => 17,
-        .trp_information_response => 18,
-        .positioning_information_response => 19,
-        .positioning_activation_response => 20,
-        .e_cid_measurement_initiation_response => 21,
-        .broadcast_context_setup_response => 22,
-        .broadcast_context_release_complete => 23,
-        .broadcast_context_modification_response => 24,
-        .multicast_context_setup_response => 25,
-        .multicast_context_release_complete => 26,
-        .multicast_context_modification_response => 27,
-        .multicast_distribution_setup_response => 28,
-        .multicast_distribution_release_complete => 29,
-        .pdc_measurement_initiation_response => 30,
-        .prs_configuration_response => 31,
-        .measurement_preconfiguration_confirm => 32,
-        .timing_synchronisation_status_response => 33,
-        .multicast_context_notification_confirm => 34,
-        .multicast_common_configuration_response => 35,
-        .ducucsirs_coordination_response => 36,
-        .cuducsirs_coordination_response => 37,
-    };
-    if (v.* == .none) {
-        try b.encodeEnumerated(0, 38);
-        return;
-    }
-    try b.encodeEnumerated(idx, 38);
     switch (v.*) {
-        .none => {},
+        .none => {
+            try b.encodeEnumerated(0, 38);
+            return;
+        },
         .reset_acknowledge => |payload| {
+            try b.encodeEnumerated(0, 38);
             try internal.encode_ResetAcknowledge(b, payload);
         },
         .f1_setup_response => |payload| {
+            try b.encodeEnumerated(1, 38);
             try internal.encode_F1SetupResponse(b, payload);
         },
         .gnbdu_configuration_update_acknowledge => |payload| {
+            try b.encodeEnumerated(2, 38);
             try internal.encode_GNBDUConfigurationUpdateAcknowledge(b, payload);
         },
         .gnbcu_configuration_update_acknowledge => |payload| {
+            try b.encodeEnumerated(3, 38);
             try internal.encode_GNBCUConfigurationUpdateAcknowledge(b, payload);
         },
         .ue_context_setup_response => |payload| {
+            try b.encodeEnumerated(4, 38);
             try internal.encode_UEContextSetupResponse(b, payload);
         },
         .ue_context_release_complete => |payload| {
+            try b.encodeEnumerated(5, 38);
             try internal.encode_UEContextReleaseComplete(b, payload);
         },
         .ue_context_modification_response => |payload| {
+            try b.encodeEnumerated(6, 38);
             try internal.encode_UEContextModificationResponse(b, payload);
         },
         .ue_context_modification_confirm => |payload| {
+            try b.encodeEnumerated(7, 38);
             try internal.encode_UEContextModificationConfirm(b, payload);
         },
         .write_replace_warning_response => |payload| {
+            try b.encodeEnumerated(8, 38);
             try internal.encode_WriteReplaceWarningResponse(b, payload);
         },
         .pws_cancel_response => |payload| {
+            try b.encodeEnumerated(9, 38);
             try internal.encode_PWSCancelResponse(b, payload);
         },
         .gnbdu_resource_coordination_response => |payload| {
+            try b.encodeEnumerated(10, 38);
             try internal.encode_GNBDUResourceCoordinationResponse(b, payload);
         },
         .f1_removal_response => |payload| {
+            try b.encodeEnumerated(11, 38);
             try internal.encode_F1RemovalResponse(b, payload);
         },
         .bap_mapping_configuration_acknowledge => |payload| {
+            try b.encodeEnumerated(12, 38);
             try internal.encode_BAPMappingConfigurationAcknowledge(b, payload);
         },
         .gnbdu_resource_configuration_acknowledge => |payload| {
+            try b.encodeEnumerated(13, 38);
             try internal.encode_GNBDUResourceConfigurationAcknowledge(b, payload);
         },
         .iabtnl_address_response => |payload| {
+            try b.encodeEnumerated(14, 38);
             try internal.encode_IABTNLAddressResponse(b, payload);
         },
         .iabup_configuration_update_response => |payload| {
+            try b.encodeEnumerated(15, 38);
             try internal.encode_IABUPConfigurationUpdateResponse(b, payload);
         },
         .resource_status_response => |payload| {
+            try b.encodeEnumerated(16, 38);
             try internal.encode_ResourceStatusResponse(b, payload);
         },
         .positioning_measurement_response => |payload| {
+            try b.encodeEnumerated(17, 38);
             try internal.encode_PositioningMeasurementResponse(b, payload);
         },
         .trp_information_response => |payload| {
+            try b.encodeEnumerated(18, 38);
             try internal.encode_TRPInformationResponse(b, payload);
         },
         .positioning_information_response => |payload| {
+            try b.encodeEnumerated(19, 38);
             try internal.encode_PositioningInformationResponse(b, payload);
         },
         .positioning_activation_response => |payload| {
+            try b.encodeEnumerated(20, 38);
             try internal.encode_PositioningActivationResponse(b, payload);
         },
         .e_cid_measurement_initiation_response => |payload| {
+            try b.encodeEnumerated(21, 38);
             try internal.encode_E_CIDMeasurementInitiationResponse(b, payload);
         },
         .broadcast_context_setup_response => |payload| {
+            try b.encodeEnumerated(22, 38);
             try internal.encode_BroadcastContextSetupResponse(b, payload);
         },
         .broadcast_context_release_complete => |payload| {
+            try b.encodeEnumerated(23, 38);
             try internal.encode_BroadcastContextReleaseComplete(b, payload);
         },
         .broadcast_context_modification_response => |payload| {
+            try b.encodeEnumerated(24, 38);
             try internal.encode_BroadcastContextModificationResponse(b, payload);
         },
         .multicast_context_setup_response => |payload| {
+            try b.encodeEnumerated(25, 38);
             try internal.encode_MulticastContextSetupResponse(b, payload);
         },
         .multicast_context_release_complete => |payload| {
+            try b.encodeEnumerated(26, 38);
             try internal.encode_MulticastContextReleaseComplete(b, payload);
         },
         .multicast_context_modification_response => |payload| {
+            try b.encodeEnumerated(27, 38);
             try internal.encode_MulticastContextModificationResponse(b, payload);
         },
         .multicast_distribution_setup_response => |payload| {
+            try b.encodeEnumerated(28, 38);
             try internal.encode_MulticastDistributionSetupResponse(b, payload);
         },
         .multicast_distribution_release_complete => |payload| {
+            try b.encodeEnumerated(29, 38);
             try internal.encode_MulticastDistributionReleaseComplete(b, payload);
         },
         .pdc_measurement_initiation_response => |payload| {
+            try b.encodeEnumerated(30, 38);
             try internal.encode_PDCMeasurementInitiationResponse(b, payload);
         },
         .prs_configuration_response => |payload| {
+            try b.encodeEnumerated(31, 38);
             try internal.encode_PRSConfigurationResponse(b, payload);
         },
         .measurement_preconfiguration_confirm => |payload| {
+            try b.encodeEnumerated(32, 38);
             try internal.encode_MeasurementPreconfigurationConfirm(b, payload);
         },
         .timing_synchronisation_status_response => |payload| {
+            try b.encodeEnumerated(33, 38);
             try internal.encode_TimingSynchronisationStatusResponse(b, payload);
         },
         .multicast_context_notification_confirm => |payload| {
+            try b.encodeEnumerated(34, 38);
             try internal.encode_MulticastContextNotificationConfirm(b, payload);
         },
         .multicast_common_configuration_response => |payload| {
+            try b.encodeEnumerated(35, 38);
             try internal.encode_MulticastCommonConfigurationResponse(b, payload);
         },
         .ducucsirs_coordination_response => |payload| {
+            try b.encodeEnumerated(36, 38);
             try internal.encode_DUCUCSIRSCoordinationResponse(b, payload);
         },
         .cuducsirs_coordination_response => |payload| {
+            try b.encodeEnumerated(37, 38);
             try internal.encode_CUDUCSIRSCoordinationResponse(b, payload);
         },
     }

@@ -101,9 +101,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!FreqDomainLength {
         },
         2 => {
             b.setPath("FreqDomainLength.choice-extension");
-            var _val: []root.FreqDomainLength_ExtIEs = undefined;
-            _val = try runtime.decodeList(b, root.FreqDomainLength_ExtIEs, 0, -1, false, internal.decode_FreqDomainLength_ExtIEs);
-            return .{ .choice_extension = _val };
+            return .{ .choice_extension = try runtime.decodeList(b, root.FreqDomainLength_ExtIEs, 0, -1, false, internal.decode_FreqDomainLength_ExtIEs) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

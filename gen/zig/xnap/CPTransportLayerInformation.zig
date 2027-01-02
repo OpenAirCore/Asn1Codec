@@ -84,9 +84,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CPTransportLayerInformation
         },
         1 => {
             b.setPath("CPTransportLayerInformation.choice-extension");
-            var _val: []root.CPTransportLayerInformation_ExtIEs = undefined;
-            _val = try runtime.decodeList(b, root.CPTransportLayerInformation_ExtIEs, 0, -1, false, internal.decode_CPTransportLayerInformation_ExtIEs);
-            return .{ .choice_extension = _val };
+            return .{ .choice_extension = try runtime.decodeList(b, root.CPTransportLayerInformation_ExtIEs, 0, -1, false, internal.decode_CPTransportLayerInformation_ExtIEs) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

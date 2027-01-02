@@ -54,14 +54,10 @@ pub const BroadcastMRBs_ToBeModified_ItemIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const BroadcastMRBs_ToBeModified_ItemIEsValue) runtime.Error!void {
     b.setPath("BroadcastMRBs_ToBeModified_ItemIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .broadcast_mr_bs_to_be_modified_item => 0,
-    };
-    try b.encodeEnumerated(idx, 1);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .broadcast_mr_bs_to_be_modified_item => |payload| {
+            try b.encodeEnumerated(0, 1);
             try internal.encode_BroadcastMRBs_ToBeModified_Item(b, payload);
         },
     }

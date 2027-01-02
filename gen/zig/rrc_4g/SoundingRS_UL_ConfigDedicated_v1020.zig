@@ -7,7 +7,7 @@ const internal = @import("_internal.zig");
 
 // SoundingRS_UL_ConfigDedicated_v1020 is a SEQUENCE type
 pub const SoundingRS_UL_ConfigDedicated_v1020 = struct {
-    srs_antenna_port_r10: root.SRS_AntennaPort = @as(root.SRS_AntennaPort, .an1),
+    srs_antenna_port_r10: root.SRS_AntennaPort = .an1,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {

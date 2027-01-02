@@ -8,7 +8,7 @@ const internal = @import("_internal.zig");
 // RBsetConfiguration is a SEQUENCE type
 pub const RBsetConfiguration = struct {
     pub const RBsetSizeEnum = enum(i64) { rb2 = 0, rb4 = 1, rb8 = 2, rb16 = 3, rb32 = 4, rb64 = 5, };
-    subcarrier_spacing: root.SubcarrierSpacing = @as(root.SubcarrierSpacing, .k_hz15),
+    subcarrier_spacing: root.SubcarrierSpacing = .k_hz15,
     r_bset_size: RBsetConfiguration.RBsetSizeEnum = .rb2,
     numberof_rb_sets: i64 = 0,
     ie_extensions: ?[]root.RBsetConfiguration_ExtIEs = null,
@@ -128,15 +128,12 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RBsetConfiguration {
         v.unknown_extension_payloads = alloc_count;
         @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
-        var _i: usize = 0;
-        while (_i < ext_count) : (_i += 1) {
-            ext_present[_i] = try b.decodeBoolean();
-        }
-        _i = 0;
-        while (_i < ext_count) : (_i += 1) {
-            if (!ext_present[_i]) continue;
+        defer b.allocator.free(ext_present);
+        for (ext_present) |*present| { present.* = try b.decodeBoolean(); }
+        for (ext_present, 0..) |present, ext_i| {
+            if (!present) continue;
             const data = try b.decodeOctetString(0, -1);
-            v.unknown_extension_payloads[_i] = data;
+            v.unknown_extension_payloads[ext_i] = data;
         }
         const ext_end = b.bitLen();
         v.unknown_extension_raw = try b.bitStringFromRange(ext_start, ext_end);

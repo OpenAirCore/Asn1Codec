@@ -190,27 +190,27 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CSI_ReportConfig) runtime.Error
     if (has_extensions) {
         var ext_count: usize = 4;
         if (v.unknown_extension_payloads.len > ext_count) ext_count = v.unknown_extension_payloads.len;
-        const ext_payloads = b.allocator.alloc(?[]u8, ext_count) catch return b.fail(error.OutOfMemory);
+        const ext_payloads = b.allocator.alloc(?[]const u8, ext_count) catch return b.fail(error.OutOfMemory);
         defer b.allocator.free(ext_payloads);
         const ext_owned = b.allocator.alloc(bool, ext_count) catch return b.fail(error.OutOfMemory);
         defer b.allocator.free(ext_owned);
         @memset(ext_payloads, null);
         @memset(ext_owned, false);
         defer {
-            var _k: usize = 0;
-            while (_k < ext_count) : (_k += 1) {
-                if (ext_owned[_k]) { if (ext_payloads[_k]) |data| b.allocator.free(data); }
+            for (0..ext_count) |k| {
+                if (ext_owned[k]) { if (ext_payloads[k]) |data| b.allocator.free(data); }
             }
         }
-        var _u: usize = 0; while (_u < @min(v.unknown_extension_payloads.len, ext_count)) : (_u += 1) {
-            if (v.unknown_extension_payloads[_u]) |data| ext_payloads[_u] = data;
+        for (0..@min(v.unknown_extension_payloads.len, ext_count)) |u| {
+            if (v.unknown_extension_payloads[u]) |data| ext_payloads[u] = data;
         }
         if (v.semi_persistent_on_pusch_v1530 != null) {
             var group_payload_0_storage = b.newChild();
             defer group_payload_0_storage.deinit();
             const group_payload_0 = &group_payload_0_storage;
-            try group_payload_0.encodeBoolean(v.semi_persistent_on_pusch_v1530 != null);
-            if (v.semi_persistent_on_pusch_v1530 != null) {
+            const p_0 = v.semi_persistent_on_pusch_v1530 != null;
+            try group_payload_0.encodeBoolean(p_0);
+            if (p_0) {
                 group_payload_0.setPath("CSI_ReportConfig.semiPersistentOnPUSCH-v1530");
                 if (v.semi_persistent_on_pusch_v1530) |*val| {
                     try internal.encode_CSI_ReportConfig_SemiPersistentOnPUSCH_v1530(group_payload_0, &val.*);
@@ -219,39 +219,43 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CSI_ReportConfig) runtime.Error
             const _group_bytes = group_payload_0.bytes();
             if (ext_owned[0]) { if (ext_payloads[0]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[0] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[0] = &.{0};
             } else {
-                ext_payloads[0] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[0] = group_payload_0.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[0] = true;
             }
-            ext_owned[0] = true;
         }
         if (v.semi_persistent_on_pusch_v1610 != null or v.aperiodic_v1610 != null or v.report_quantity_r16 != null or v.codebook_config_r16 != null) {
             var group_payload_1_storage = b.newChild();
             defer group_payload_1_storage.deinit();
             const group_payload_1 = &group_payload_1_storage;
-            try group_payload_1.encodeBoolean(v.semi_persistent_on_pusch_v1610 != null);
-            try group_payload_1.encodeBoolean(v.aperiodic_v1610 != null);
-            try group_payload_1.encodeBoolean(v.report_quantity_r16 != null);
-            try group_payload_1.encodeBoolean(v.codebook_config_r16 != null);
-            if (v.semi_persistent_on_pusch_v1610 != null) {
+            const p_0 = v.semi_persistent_on_pusch_v1610 != null;
+            try group_payload_1.encodeBoolean(p_0);
+            const p_1 = v.aperiodic_v1610 != null;
+            try group_payload_1.encodeBoolean(p_1);
+            const p_2 = v.report_quantity_r16 != null;
+            try group_payload_1.encodeBoolean(p_2);
+            const p_3 = v.codebook_config_r16 != null;
+            try group_payload_1.encodeBoolean(p_3);
+            if (p_0) {
                 group_payload_1.setPath("CSI_ReportConfig.semiPersistentOnPUSCH-v1610");
                 if (v.semi_persistent_on_pusch_v1610) |*val| {
                     try internal.encode_CSI_ReportConfig_SemiPersistentOnPUSCH_v1610(group_payload_1, &val.*);
                 }
             }
-            if (v.aperiodic_v1610 != null) {
+            if (p_1) {
                 group_payload_1.setPath("CSI_ReportConfig.aperiodic-v1610");
                 if (v.aperiodic_v1610) |*val| {
                     try internal.encode_CSI_ReportConfig_Aperiodic_v1610(group_payload_1, &val.*);
                 }
             }
-            if (v.report_quantity_r16 != null) {
+            if (p_2) {
                 group_payload_1.setPath("CSI_ReportConfig.reportQuantity-r16");
                 if (v.report_quantity_r16) |*val| {
                     try internal.encode_CSI_ReportConfig_ReportQuantity_r16(group_payload_1, &val.*);
                 }
             }
-            if (v.codebook_config_r16 != null) {
+            if (p_3) {
                 group_payload_1.setPath("CSI_ReportConfig.codebookConfig-r16");
                 if (v.codebook_config_r16) |*val| {
                     try internal.encode_CodebookConfig_r16(group_payload_1, &val.*);
@@ -260,64 +264,71 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CSI_ReportConfig) runtime.Error
             const _group_bytes = group_payload_1.bytes();
             if (ext_owned[1]) { if (ext_payloads[1]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[1] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[1] = &.{0};
             } else {
-                ext_payloads[1] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[1] = group_payload_1.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[1] = true;
             }
-            ext_owned[1] = true;
         }
         if (v.cqi_bits_per_subband_r17 != null or v.group_based_beam_reporting_v1710 != null or v.codebook_config_r17 != null or v.shared_cmr_r17 != null or v.csi_report_mode_r17 != null or v.number_of_single_trp_csi_mode1_r17 != null or v.report_quantity_r17 != null) {
             var group_payload_2_storage = b.newChild();
             defer group_payload_2_storage.deinit();
             const group_payload_2 = &group_payload_2_storage;
-            try group_payload_2.encodeBoolean(v.cqi_bits_per_subband_r17 != null);
-            try group_payload_2.encodeBoolean(v.group_based_beam_reporting_v1710 != null);
-            try group_payload_2.encodeBoolean(v.codebook_config_r17 != null);
-            try group_payload_2.encodeBoolean(v.shared_cmr_r17 != null);
-            try group_payload_2.encodeBoolean(v.csi_report_mode_r17 != null);
-            try group_payload_2.encodeBoolean(v.number_of_single_trp_csi_mode1_r17 != null);
-            try group_payload_2.encodeBoolean(v.report_quantity_r17 != null);
-            if (v.cqi_bits_per_subband_r17 != null) {
+            const p_0 = v.cqi_bits_per_subband_r17 != null;
+            try group_payload_2.encodeBoolean(p_0);
+            const p_1 = v.group_based_beam_reporting_v1710 != null;
+            try group_payload_2.encodeBoolean(p_1);
+            const p_2 = v.codebook_config_r17 != null;
+            try group_payload_2.encodeBoolean(p_2);
+            const p_3 = v.shared_cmr_r17 != null;
+            try group_payload_2.encodeBoolean(p_3);
+            const p_4 = v.csi_report_mode_r17 != null;
+            try group_payload_2.encodeBoolean(p_4);
+            const p_5 = v.number_of_single_trp_csi_mode1_r17 != null;
+            try group_payload_2.encodeBoolean(p_5);
+            const p_6 = v.report_quantity_r17 != null;
+            try group_payload_2.encodeBoolean(p_6);
+            if (p_0) {
                 group_payload_2.setPath("CSI_ReportConfig.cqi-BitsPerSubband-r17");
                 if (v.cqi_bits_per_subband_r17) |*val| {
                     const _enum_int_238: i64 = @intFromEnum(val.*);
                     try group_payload_2.encodeEnumerated(_enum_int_238, 1);
                 }
             }
-            if (v.group_based_beam_reporting_v1710 != null) {
+            if (p_1) {
                 group_payload_2.setPath("CSI_ReportConfig.groupBasedBeamReporting-v1710");
                 if (v.group_based_beam_reporting_v1710) |*val| {
                     try internal.encode_CSI_ReportConfig_GroupBasedBeamReporting_v1710(group_payload_2, &val.*);
                 }
             }
-            if (v.codebook_config_r17 != null) {
+            if (p_2) {
                 group_payload_2.setPath("CSI_ReportConfig.codebookConfig-r17");
                 if (v.codebook_config_r17) |*val| {
                     try internal.encode_CodebookConfig_r17(group_payload_2, &val.*);
                 }
             }
-            if (v.shared_cmr_r17 != null) {
+            if (p_3) {
                 group_payload_2.setPath("CSI_ReportConfig.sharedCMR-r17");
                 if (v.shared_cmr_r17) |*val| {
                     const _enum_int_239: i64 = @intFromEnum(val.*);
                     try group_payload_2.encodeEnumerated(_enum_int_239, 1);
                 }
             }
-            if (v.csi_report_mode_r17 != null) {
+            if (p_4) {
                 group_payload_2.setPath("CSI_ReportConfig.csi-ReportMode-r17");
                 if (v.csi_report_mode_r17) |*val| {
                     const _enum_int_240: i64 = @intFromEnum(val.*);
                     try group_payload_2.encodeEnumerated(_enum_int_240, 2);
                 }
             }
-            if (v.number_of_single_trp_csi_mode1_r17 != null) {
+            if (p_5) {
                 group_payload_2.setPath("CSI_ReportConfig.numberOfSingleTRP-CSI-Mode1-r17");
                 if (v.number_of_single_trp_csi_mode1_r17) |*val| {
                     const _enum_int_241: i64 = @intFromEnum(val.*);
                     try group_payload_2.encodeEnumerated(_enum_int_241, 3);
                 }
             }
-            if (v.report_quantity_r17 != null) {
+            if (p_6) {
                 group_payload_2.setPath("CSI_ReportConfig.reportQuantity-r17");
                 if (v.report_quantity_r17) |*val| {
                     try internal.encode_CSI_ReportConfig_ReportQuantity_r17(group_payload_2, &val.*);
@@ -326,25 +337,27 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CSI_ReportConfig) runtime.Error
             const _group_bytes = group_payload_2.bytes();
             if (ext_owned[2]) { if (ext_payloads[2]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[2] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[2] = &.{0};
             } else {
-                ext_payloads[2] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[2] = group_payload_2.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[2] = true;
             }
-            ext_owned[2] = true;
         }
         if (v.semi_persistent_on_pusch_v1720 != null or v.aperiodic_v1720 != null) {
             var group_payload_3_storage = b.newChild();
             defer group_payload_3_storage.deinit();
             const group_payload_3 = &group_payload_3_storage;
-            try group_payload_3.encodeBoolean(v.semi_persistent_on_pusch_v1720 != null);
-            try group_payload_3.encodeBoolean(v.aperiodic_v1720 != null);
-            if (v.semi_persistent_on_pusch_v1720 != null) {
+            const p_0 = v.semi_persistent_on_pusch_v1720 != null;
+            try group_payload_3.encodeBoolean(p_0);
+            const p_1 = v.aperiodic_v1720 != null;
+            try group_payload_3.encodeBoolean(p_1);
+            if (p_0) {
                 group_payload_3.setPath("CSI_ReportConfig.semiPersistentOnPUSCH-v1720");
                 if (v.semi_persistent_on_pusch_v1720) |*val| {
                     try internal.encode_CSI_ReportConfig_SemiPersistentOnPUSCH_v1720(group_payload_3, &val.*);
                 }
             }
-            if (v.aperiodic_v1720 != null) {
+            if (p_1) {
                 group_payload_3.setPath("CSI_ReportConfig.aperiodic-v1720");
                 if (v.aperiodic_v1720) |*val| {
                     try internal.encode_CSI_ReportConfig_Aperiodic_v1720(group_payload_3, &val.*);
@@ -353,18 +366,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CSI_ReportConfig) runtime.Error
             const _group_bytes = group_payload_3.bytes();
             if (ext_owned[3]) { if (ext_payloads[3]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[3] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[3] = &.{0};
             } else {
-                ext_payloads[3] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[3] = group_payload_3.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[3] = true;
             }
-            ext_owned[3] = true;
         }
         try b.encodeExtensionBitmapLength(@intCast(ext_count));
-        var _p: usize = 0; while (_p < ext_count) : (_p += 1) {
-            try b.encodeBoolean(ext_payloads[_p] != null);
+        for (ext_payloads) |payload| {
+            try b.encodeBoolean(payload != null);
         }
-        _p = 0; while (_p < ext_count) : (_p += 1) {
-            if (ext_payloads[_p]) |data| { try b.encodeOctetString(data, 0, -1); }
+        for (ext_payloads) |payload| {
+            if (payload) |data| { try b.encodeOctetString(data, 0, -1); }
         }
     }
 }
@@ -472,17 +485,14 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CSI_ReportConfig {
         v.unknown_extension_payloads = alloc_count;
         @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
-        var _i: usize = 0;
-        while (_i < ext_count) : (_i += 1) {
-            ext_present[_i] = try b.decodeBoolean();
-        }
-        _i = 0;
-        while (_i < ext_count) : (_i += 1) {
-            if (!ext_present[_i]) continue;
+        defer b.allocator.free(ext_present);
+        for (ext_present) |*present| { present.* = try b.decodeBoolean(); }
+        for (ext_present, 0..) |present, ext_i| {
+            if (!present) continue;
             const data = try b.decodeOctetString(0, -1);
             var payload_storage = b.child(data);
             const payload = &payload_storage;
-            switch (_i) {
+            switch (ext_i) {
                 0 => {
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
@@ -589,7 +599,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CSI_ReportConfig {
                         v.aperiodic_v1720 = null;
                     }
                 },
-                else => { v.unknown_extension_payloads[_i] = data; },
+                else => { v.unknown_extension_payloads[ext_i] = data; },
             }
         }
     }

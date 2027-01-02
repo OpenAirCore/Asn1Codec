@@ -101,9 +101,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MBSSessionResourceNotificat
         },
         2 => {
             b.setPath("MBSSessionResourceNotification.choice-extension");
-            var _val: []root.MBSSessionResourceNotification_ExtIEs = undefined;
-            _val = try runtime.decodeList(b, root.MBSSessionResourceNotification_ExtIEs, 0, -1, false, internal.decode_MBSSessionResourceNotification_ExtIEs);
-            return .{ .choice_extension = _val };
+            return .{ .choice_extension = try runtime.decodeList(b, root.MBSSessionResourceNotification_ExtIEs, 0, -1, false, internal.decode_MBSSessionResourceNotification_ExtIEs) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

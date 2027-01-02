@@ -65,58 +65,54 @@ pub const SourceeNB_ToTargeteNB_TransparentContainer_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const SourceeNB_ToTargeteNB_TransparentContainer_ExtIEsValue) runtime.Error!void {
     b.setPath("SourceeNB_ToTargeteNB_TransparentContainer_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .mobility_information => 0,
-        .ue_history_information_from_the_ue => 1,
-        .im_svoice_ep_sfallbackfrom5_g => 2,
-        .additional_rrm_priority_index => 3,
-        .contextat_source => 4,
-        .intersystem_measurement_configuration => 5,
-        .source_node_id => 6,
-        .emergency_indicator => 7,
-        .enb_ue_s1_ap_id => 8,
-        .global_ran_node_id => 9,
-        .direct_forwarding_path_availability => 10,
-        .time_based_handover_information => 11,
-    };
-    try b.encodeEnumerated(idx, 12);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .mobility_information => |payload| {
+            try b.encodeEnumerated(0, 12);
             try internal.encode_MobilityInformation(b, &payload);
         },
         .ue_history_information_from_the_ue => |payload| {
+            try b.encodeEnumerated(1, 12);
             try internal.encode_UE_HistoryInformationFromTheUE(b, &payload);
         },
         .im_svoice_ep_sfallbackfrom5_g => |payload| {
+            try b.encodeEnumerated(2, 12);
             try internal.encode_IMSvoiceEPSfallbackfrom5G(b, &payload);
         },
         .additional_rrm_priority_index => |payload| {
+            try b.encodeEnumerated(3, 12);
             try internal.encode_AdditionalRRMPriorityIndex(b, &payload);
         },
         .contextat_source => |payload| {
+            try b.encodeEnumerated(4, 12);
             try internal.encode_ContextatSource(b, payload);
         },
         .intersystem_measurement_configuration => |payload| {
+            try b.encodeEnumerated(5, 12);
             try internal.encode_IntersystemMeasurementConfiguration(b, payload);
         },
         .source_node_id => |payload| {
+            try b.encodeEnumerated(6, 12);
             try internal.encode_SourceNodeID(b, payload);
         },
         .emergency_indicator => |payload| {
+            try b.encodeEnumerated(7, 12);
             try internal.encode_EmergencyIndicator(b, &payload);
         },
         .enb_ue_s1_ap_id => |payload| {
+            try b.encodeEnumerated(8, 12);
             try internal.encode_ENB_UE_S1AP_ID(b, &payload);
         },
         .global_ran_node_id => |payload| {
+            try b.encodeEnumerated(9, 12);
             try internal.encode_Global_RAN_NODE_ID(b, payload);
         },
         .direct_forwarding_path_availability => |payload| {
+            try b.encodeEnumerated(10, 12);
             try internal.encode_Direct_Forwarding_Path_Availability(b, &payload);
         },
         .time_based_handover_information => |payload| {
+            try b.encodeEnumerated(11, 12);
             try internal.encode_TimeBasedHandoverInformation(b, payload);
         },
     }

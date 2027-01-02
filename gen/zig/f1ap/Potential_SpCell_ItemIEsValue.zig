@@ -54,14 +54,10 @@ pub const Potential_SpCell_ItemIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const Potential_SpCell_ItemIEsValue) runtime.Error!void {
     b.setPath("Potential_SpCell_ItemIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .potential_sp_cell_item => 0,
-    };
-    try b.encodeEnumerated(idx, 1);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .potential_sp_cell_item => |payload| {
+            try b.encodeEnumerated(0, 1);
             try internal.encode_Potential_SpCell_Item(b, payload);
         },
     }

@@ -8,7 +8,7 @@ const internal = @import("_internal.zig");
 // SSB_PositionQCL_CellsToAddMod_r16 is a SEQUENCE type
 pub const SSB_PositionQCL_CellsToAddMod_r16 = struct {
     phys_cell_id_r16: root.PhysCellId = 0,
-    ssb_position_qcl_r16: root.SSB_PositionQCL_Relation_r16 = @as(root.SSB_PositionQCL_Relation_r16, .n1),
+    ssb_position_qcl_r16: root.SSB_PositionQCL_Relation_r16 = .n1,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {

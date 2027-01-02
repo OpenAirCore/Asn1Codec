@@ -110,9 +110,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Choice_TRP_Beam_Antenna_Inf
         },
         3 => {
             b.setPath("Choice_TRP_Beam_Antenna_Info_Item.choice-extension");
-            var _val: []root.Choice_TRP_Beam_Info_Item_ExtIEs = undefined;
-            _val = try runtime.decodeList(b, root.Choice_TRP_Beam_Info_Item_ExtIEs, 0, -1, false, internal.decode_Choice_TRP_Beam_Info_Item_ExtIEs);
-            return .{ .choice_extension = _val };
+            return .{ .choice_extension = try runtime.decodeList(b, root.Choice_TRP_Beam_Info_Item_ExtIEs, 0, -1, false, internal.decode_Choice_TRP_Beam_Info_Item_ExtIEs) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

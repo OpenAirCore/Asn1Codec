@@ -54,14 +54,10 @@ pub const UERadioCapabilityForPaging_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const UERadioCapabilityForPaging_ExtIEsValue) runtime.Error!void {
     b.setPath("UERadioCapabilityForPaging_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .ue_radio_capability_for_paging_of_nb_io_t => 0,
-    };
-    try b.encodeEnumerated(idx, 1);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .ue_radio_capability_for_paging_of_nb_io_t => |payload| {
+            try b.encodeEnumerated(0, 1);
             try internal.encode_UERadioCapabilityForPagingOfNB_IoT(b, &payload);
         },
     }

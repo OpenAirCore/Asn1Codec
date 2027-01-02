@@ -56,22 +56,18 @@ pub const NG_RAN_BearerContextModificationRequestValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const NG_RAN_BearerContextModificationRequestValue) runtime.Error!void {
     b.setPath("NG_RAN_BearerContextModificationRequestValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .pdu_session_resource_to_setup_mod_list => 0,
-        .pdu_session_resource_to_modify_list => 1,
-        .pdu_session_resource_to_remove_list => 2,
-    };
-    try b.encodeEnumerated(idx, 3);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .pdu_session_resource_to_setup_mod_list => |payload| {
+            try b.encodeEnumerated(0, 3);
             try internal.encode_PDU_Session_Resource_To_Setup_Mod_List(b, &payload);
         },
         .pdu_session_resource_to_modify_list => |payload| {
+            try b.encodeEnumerated(1, 3);
             try internal.encode_PDU_Session_Resource_To_Modify_List(b, &payload);
         },
         .pdu_session_resource_to_remove_list => |payload| {
+            try b.encodeEnumerated(2, 3);
             try internal.encode_PDU_Session_Resource_To_Remove_List(b, &payload);
         },
     }

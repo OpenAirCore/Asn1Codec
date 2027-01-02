@@ -12,8 +12,8 @@ pub const LoggedMeasurementConfiguration_r10_IEs = struct {
     tce_id_r10: []u8 = &.{},
     absolute_time_info_r10: root.AbsoluteTimeInfo_r10 = .{},
     area_configuration_r10: ?root.AreaConfiguration_r10 = null,
-    logging_duration_r10: root.LoggingDuration_r10 = @as(root.LoggingDuration_r10, .min10),
-    logging_interval_r10: root.LoggingInterval_r10 = @as(root.LoggingInterval_r10, .ms1280),
+    logging_duration_r10: root.LoggingDuration_r10 = .min10,
+    logging_interval_r10: root.LoggingInterval_r10 = .ms1280,
     non_critical_extension: ?root.LoggedMeasurementConfiguration_v1080_IEs = null,
     non_critical_extension_trailing_raw: ?runtime.BitString = null,
 

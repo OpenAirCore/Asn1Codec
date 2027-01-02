@@ -55,18 +55,14 @@ pub const F1RemovalResponseIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const F1RemovalResponseIEsValue) runtime.Error!void {
     b.setPath("F1RemovalResponseIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .transaction_id => 0,
-        .criticality_diagnostics => 1,
-    };
-    try b.encodeEnumerated(idx, 2);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .transaction_id => |payload| {
+            try b.encodeEnumerated(0, 2);
             try internal.encode_TransactionID(b, &payload);
         },
         .criticality_diagnostics => |payload| {
+            try b.encodeEnumerated(1, 2);
             try internal.encode_CriticalityDiagnostics(b, payload);
         },
     }

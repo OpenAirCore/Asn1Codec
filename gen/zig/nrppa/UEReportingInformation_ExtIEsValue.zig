@@ -54,14 +54,10 @@ pub const UEReportingInformation_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const UEReportingInformation_ExtIEsValue) runtime.Error!void {
     b.setPath("UEReportingInformation_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .ue_reporting_interval_milliseconds => 0,
-    };
-    try b.encodeEnumerated(idx, 1);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .ue_reporting_interval_milliseconds => |payload| {
+            try b.encodeEnumerated(0, 1);
             try internal.encode_UEReportingInterval_milliseconds(b, &payload);
         },
     }

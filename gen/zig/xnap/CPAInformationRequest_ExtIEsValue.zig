@@ -55,18 +55,14 @@ pub const CPAInformationRequest_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const CPAInformationRequest_ExtIEsValue) runtime.Error!void {
     b.setPath("CPAInformationRequest_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .s_cpac_request_info => 0,
-        .s_cpac_reference_config_request => 1,
-    };
-    try b.encodeEnumerated(idx, 2);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .s_cpac_request_info => |payload| {
+            try b.encodeEnumerated(0, 2);
             try internal.encode_S_CPAC_Request_Info(b, payload);
         },
         .s_cpac_reference_config_request => |payload| {
+            try b.encodeEnumerated(1, 2);
             try internal.encode_S_CPAC_ReferenceConfig_Request(b, &payload);
         },
     }

@@ -101,9 +101,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ResetResponseTypeInfo {
         },
         2 => {
             b.setPath("ResetResponseTypeInfo.choice-extension");
-            var _val: []root.ResetResponseTypeInfo_ExtIEs = undefined;
-            _val = try runtime.decodeList(b, root.ResetResponseTypeInfo_ExtIEs, 0, -1, false, internal.decode_ResetResponseTypeInfo_ExtIEs);
-            return .{ .choice_extension = _val };
+            return .{ .choice_extension = try runtime.decodeList(b, root.ResetResponseTypeInfo_ExtIEs, 0, -1, false, internal.decode_ResetResponseTypeInfo_ExtIEs) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

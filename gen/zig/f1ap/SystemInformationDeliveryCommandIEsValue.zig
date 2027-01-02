@@ -57,26 +57,22 @@ pub const SystemInformationDeliveryCommandIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformationDeliveryCommandIEsValue) runtime.Error!void {
     b.setPath("SystemInformationDeliveryCommandIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .transaction_id => 0,
-        .nrcgi => 1,
-        .s_itype_list => 2,
-        .gnb_du_ue_f1_ap_id => 3,
-    };
-    try b.encodeEnumerated(idx, 4);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .transaction_id => |payload| {
+            try b.encodeEnumerated(0, 4);
             try internal.encode_TransactionID(b, &payload);
         },
         .nrcgi => |payload| {
+            try b.encodeEnumerated(1, 4);
             try internal.encode_NRCGI(b, payload);
         },
         .s_itype_list => |payload| {
+            try b.encodeEnumerated(2, 4);
             try internal.encode_SItype_List(b, &payload);
         },
         .gnb_du_ue_f1_ap_id => |payload| {
+            try b.encodeEnumerated(3, 4);
             try internal.encode_GNB_DU_UE_F1AP_ID(b, &payload);
         },
     }

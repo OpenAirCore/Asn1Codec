@@ -55,18 +55,14 @@ pub const PDU_Session_Resource_To_Remove_Item_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PDU_Session_Resource_To_Remove_Item_ExtIEsValue) runtime.Error!void {
     b.setPath("PDU_Session_Resource_To_Remove_Item_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .cause => 0,
-        .user_plane_error_indicator => 1,
-    };
-    try b.encodeEnumerated(idx, 2);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .cause => |payload| {
+            try b.encodeEnumerated(0, 2);
             try internal.encode_Cause(b, payload);
         },
         .user_plane_error_indicator => |payload| {
+            try b.encodeEnumerated(1, 2);
             try internal.encode_UserPlaneErrorIndicator(b, &payload);
         },
     }

@@ -8,7 +8,7 @@ const internal = @import("_internal.zig");
 // RetrieveUEInformationIEs is an IE type of CLASS NGAP_PROTOCOL_IES
 pub const RetrieveUEInformationIEs = struct {
     id: root.ProtocolIE_ID = 0,
-    criticality: root.Criticality = @as(root.Criticality, .reject),
+    criticality: root.Criticality = .reject,
     value: root.RetrieveUEInformationIEsValue = .{ .none = {} },
     unknown_value: ?[]u8 = null,
 

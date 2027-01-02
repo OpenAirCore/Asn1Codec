@@ -328,11 +328,47 @@ func (z *zigGen) emitChoiceDecode(b *zbuf, a *ast.Assignment, tname string, info
 			return
 		}
 		// Value storage.
-		if zi.tableIESet == "" && !zi.isSeqOf {
-			if expr, ok := z.decodeValueExpr(zi.f.Type, a.Name, "", decoderVar); ok {
-				b.add("%sreturn .{ .%s = %s };", indent, variant, expr)
+		if zi.tableIESet != "" {
+			c := z.sem.ResolveContainerConstraints(zi.f.Type)
+			minS, maxS, minRef, maxRef := z.sem.SizeRange(c)
+			minA := z.zigIntBound(minS, minRef)
+			maxA := z.zigIntBound(maxS, maxRef)
+			ext := c != nil && c.SizeExtensible
+			elemZig := zigTypeRefQ(zi.tableIESet)
+			b.add("%sreturn .{ .%s = try runtime.decodeList(%s, %s, %s, %s, %t, internal.decode_%s) };", indent, variant, decoderVar, elemZig, minA, maxA, ext, zi.tableIESet)
+			return
+		}
+		if zi.isSeqOf && zi.elemType != nil {
+			c := z.sem.ResolveContainerConstraints(zi.f.Type)
+			minS, maxS, minRef, maxRef := z.sem.SizeRange(c)
+			minA := z.zigIntBound(minS, minRef)
+			maxA := z.zigIntBound(maxS, maxRef)
+			ext := c != nil && c.SizeExtensible
+			directName := ""
+			if zi.elemSynth != "" {
+				directName = zi.elemSynth
+			} else if strings.HasPrefix(zi.elemZigType, "root.") {
+				elemName := strings.TrimPrefix(zi.elemZigType, "root.")
+				if z.namedValidateExists(elemName) {
+					directName = elemName
+				}
+			}
+			if directName != "" {
+				b.add("%sreturn .{ .%s = try runtime.decodeList(%s, %s, %s, %s, %t, internal.decode_%s) };", indent, variant, decoderVar, zi.elemZigType, minA, maxA, ext, directName)
 				return
 			}
+			if zi.elemType.Kind == ast.KindEnumerated {
+				b.add("%sreturn .{ .%s = try runtime.decodeList(%s, %s, %s, %s, %t, struct {", indent, variant, decoderVar, zi.elemZigType, minA, maxA, ext)
+				b.add("%s    fn item(dec: *runtime.Decoder) runtime.Error!%s {", indent, zi.elemZigType)
+				z.emitDecodeValueTo(b, *zi.elemType, "", true, indent+"        ", a.Name, "", "dec")
+				b.add("%s    }", indent)
+				b.add("%s}.item) };", indent)
+				return
+			}
+		}
+		if expr, ok := z.decodeValueExpr(zi.f.Type, a.Name, "", decoderVar); ok {
+			b.add("%sreturn .{ .%s = %s };", indent, variant, expr)
+			return
 		}
 		b.add("%svar _val: %s = undefined;", indent, cb.storage)
 		z.emitFieldValueDecodeAssign(b, a.Name, zi, "_val", indent, decoderVar)

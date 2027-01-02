@@ -120,41 +120,43 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ConnEstFailReport_r11) runtime.
     if (has_extensions) {
         var ext_count: usize = 5;
         if (v.unknown_extension_payloads.len > ext_count) ext_count = v.unknown_extension_payloads.len;
-        const ext_payloads = b.allocator.alloc(?[]u8, ext_count) catch return b.fail(error.OutOfMemory);
+        const ext_payloads = b.allocator.alloc(?[]const u8, ext_count) catch return b.fail(error.OutOfMemory);
         defer b.allocator.free(ext_payloads);
         const ext_owned = b.allocator.alloc(bool, ext_count) catch return b.fail(error.OutOfMemory);
         defer b.allocator.free(ext_owned);
         @memset(ext_payloads, null);
         @memset(ext_owned, false);
         defer {
-            var _k: usize = 0;
-            while (_k < ext_count) : (_k += 1) {
-                if (ext_owned[_k]) { if (ext_payloads[_k]) |data| b.allocator.free(data); }
+            for (0..ext_count) |k| {
+                if (ext_owned[k]) { if (ext_payloads[k]) |data| b.allocator.free(data); }
             }
         }
-        var _u: usize = 0; while (_u < @min(v.unknown_extension_payloads.len, ext_count)) : (_u += 1) {
-            if (v.unknown_extension_payloads[_u]) |data| ext_payloads[_u] = data;
+        for (0..@min(v.unknown_extension_payloads.len, ext_count)) |u| {
+            if (v.unknown_extension_payloads[u]) |data| ext_payloads[u] = data;
         }
         if (v.meas_result_failed_cell_v1250 != null or v.failed_cell_rsrq_type_r12 != null or v.meas_result_list_eutra_v1250 != null) {
             var group_payload_0_storage = b.newChild();
             defer group_payload_0_storage.deinit();
             const group_payload_0 = &group_payload_0_storage;
-            try group_payload_0.encodeBoolean(v.meas_result_failed_cell_v1250 != null);
-            try group_payload_0.encodeBoolean(v.failed_cell_rsrq_type_r12 != null);
-            try group_payload_0.encodeBoolean(v.meas_result_list_eutra_v1250 != null);
-            if (v.meas_result_failed_cell_v1250 != null) {
+            const p_0 = v.meas_result_failed_cell_v1250 != null;
+            try group_payload_0.encodeBoolean(p_0);
+            const p_1 = v.failed_cell_rsrq_type_r12 != null;
+            try group_payload_0.encodeBoolean(p_1);
+            const p_2 = v.meas_result_list_eutra_v1250 != null;
+            try group_payload_0.encodeBoolean(p_2);
+            if (p_0) {
                 group_payload_0.setPath("ConnEstFailReport_r11.measResultFailedCell-v1250");
                 if (v.meas_result_failed_cell_v1250) |*val| {
                     try internal.encode_RSRQ_Range_v1250(group_payload_0, &val.*);
                 }
             }
-            if (v.failed_cell_rsrq_type_r12 != null) {
+            if (p_1) {
                 group_payload_0.setPath("ConnEstFailReport_r11.failedCellRSRQ-Type-r12");
                 if (v.failed_cell_rsrq_type_r12) |*val| {
                     try internal.encode_RSRQ_Type_r12(group_payload_0, &val.*);
                 }
             }
-            if (v.meas_result_list_eutra_v1250 != null) {
+            if (p_2) {
                 group_payload_0.setPath("ConnEstFailReport_r11.measResultListEUTRA-v1250");
                 if (v.meas_result_list_eutra_v1250) |*val| {
                     try internal.encode_MeasResultList2EUTRA_v1250(group_payload_0, &val.*);
@@ -163,18 +165,19 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ConnEstFailReport_r11) runtime.
             const _group_bytes = group_payload_0.bytes();
             if (ext_owned[0]) { if (ext_payloads[0]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[0] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[0] = &.{0};
             } else {
-                ext_payloads[0] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[0] = group_payload_0.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[0] = true;
             }
-            ext_owned[0] = true;
         }
         if (v.meas_result_failed_cell_v1360 != null) {
             var group_payload_1_storage = b.newChild();
             defer group_payload_1_storage.deinit();
             const group_payload_1 = &group_payload_1_storage;
-            try group_payload_1.encodeBoolean(v.meas_result_failed_cell_v1360 != null);
-            if (v.meas_result_failed_cell_v1360 != null) {
+            const p_0 = v.meas_result_failed_cell_v1360 != null;
+            try group_payload_1.encodeBoolean(p_0);
+            if (p_0) {
                 group_payload_1.setPath("ConnEstFailReport_r11.measResultFailedCell-v1360");
                 if (v.meas_result_failed_cell_v1360) |*val| {
                     try internal.encode_RSRP_Range_v1360(group_payload_1, &val.*);
@@ -183,25 +186,27 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ConnEstFailReport_r11) runtime.
             const _group_bytes = group_payload_1.bytes();
             if (ext_owned[1]) { if (ext_payloads[1]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[1] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[1] = &.{0};
             } else {
-                ext_payloads[1] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[1] = group_payload_1.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[1] = true;
             }
-            ext_owned[1] = true;
         }
         if (v.log_meas_result_list_bt_r15 != null or v.log_meas_result_list_wlan_r15 != null) {
             var group_payload_2_storage = b.newChild();
             defer group_payload_2_storage.deinit();
             const group_payload_2 = &group_payload_2_storage;
-            try group_payload_2.encodeBoolean(v.log_meas_result_list_bt_r15 != null);
-            try group_payload_2.encodeBoolean(v.log_meas_result_list_wlan_r15 != null);
-            if (v.log_meas_result_list_bt_r15 != null) {
+            const p_0 = v.log_meas_result_list_bt_r15 != null;
+            try group_payload_2.encodeBoolean(p_0);
+            const p_1 = v.log_meas_result_list_wlan_r15 != null;
+            try group_payload_2.encodeBoolean(p_1);
+            if (p_0) {
                 group_payload_2.setPath("ConnEstFailReport_r11.logMeasResultListBT-r15");
                 if (v.log_meas_result_list_bt_r15) |*val| {
                     try internal.encode_LogMeasResultListBT_r15(group_payload_2, &val.*);
                 }
             }
-            if (v.log_meas_result_list_wlan_r15 != null) {
+            if (p_1) {
                 group_payload_2.setPath("ConnEstFailReport_r11.logMeasResultListWLAN-r15");
                 if (v.log_meas_result_list_wlan_r15) |*val| {
                     try internal.encode_LogMeasResultListWLAN_r15(group_payload_2, &val.*);
@@ -210,18 +215,19 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ConnEstFailReport_r11) runtime.
             const _group_bytes = group_payload_2.bytes();
             if (ext_owned[2]) { if (ext_payloads[2]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[2] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[2] = &.{0};
             } else {
-                ext_payloads[2] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[2] = group_payload_2.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[2] = true;
             }
-            ext_owned[2] = true;
         }
         if (v.meas_result_list_nr_r16 != null) {
             var group_payload_3_storage = b.newChild();
             defer group_payload_3_storage.deinit();
             const group_payload_3 = &group_payload_3_storage;
-            try group_payload_3.encodeBoolean(v.meas_result_list_nr_r16 != null);
-            if (v.meas_result_list_nr_r16 != null) {
+            const p_0 = v.meas_result_list_nr_r16 != null;
+            try group_payload_3.encodeBoolean(p_0);
+            if (p_0) {
                 group_payload_3.setPath("ConnEstFailReport_r11.measResultListNR-r16");
                 if (v.meas_result_list_nr_r16) |*val| {
                     try internal.encode_MeasResultCellListNR_r15(group_payload_3, &val.*);
@@ -230,25 +236,27 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ConnEstFailReport_r11) runtime.
             const _group_bytes = group_payload_3.bytes();
             if (ext_owned[3]) { if (ext_payloads[3]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[3] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[3] = &.{0};
             } else {
-                ext_payloads[3] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[3] = group_payload_3.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[3] = true;
             }
-            ext_owned[3] = true;
         }
         if (v.meas_result_list_nr_v1640 != null or v.meas_result_list_ext_nr_r16 != null) {
             var group_payload_4_storage = b.newChild();
             defer group_payload_4_storage.deinit();
             const group_payload_4 = &group_payload_4_storage;
-            try group_payload_4.encodeBoolean(v.meas_result_list_nr_v1640 != null);
-            try group_payload_4.encodeBoolean(v.meas_result_list_ext_nr_r16 != null);
-            if (v.meas_result_list_nr_v1640 != null) {
+            const p_0 = v.meas_result_list_nr_v1640 != null;
+            try group_payload_4.encodeBoolean(p_0);
+            const p_1 = v.meas_result_list_ext_nr_r16 != null;
+            try group_payload_4.encodeBoolean(p_1);
+            if (p_0) {
                 group_payload_4.setPath("ConnEstFailReport_r11.measResultListNR-v1640");
                 if (v.meas_result_list_nr_v1640) |*val| {
                     try internal.encode_ConnEstFailReport_r11_MeasResultListNR_v1640(group_payload_4, &val.*);
                 }
             }
-            if (v.meas_result_list_ext_nr_r16 != null) {
+            if (p_1) {
                 group_payload_4.setPath("ConnEstFailReport_r11.measResultListExtNR-r16");
                 if (v.meas_result_list_ext_nr_r16) |*val| {
                     try internal.encode_MeasResultFreqListNR_r16(group_payload_4, &val.*);
@@ -257,18 +265,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ConnEstFailReport_r11) runtime.
             const _group_bytes = group_payload_4.bytes();
             if (ext_owned[4]) { if (ext_payloads[4]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[4] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[4] = &.{0};
             } else {
-                ext_payloads[4] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[4] = group_payload_4.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[4] = true;
             }
-            ext_owned[4] = true;
         }
         try b.encodeExtensionBitmapLength(@intCast(ext_count));
-        var _p: usize = 0; while (_p < ext_count) : (_p += 1) {
-            try b.encodeBoolean(ext_payloads[_p] != null);
+        for (ext_payloads) |payload| {
+            try b.encodeBoolean(payload != null);
         }
-        _p = 0; while (_p < ext_count) : (_p += 1) {
-            if (ext_payloads[_p]) |data| { try b.encodeOctetString(data, 0, -1); }
+        for (ext_payloads) |payload| {
+            if (payload) |data| { try b.encodeOctetString(data, 0, -1); }
         }
     }
 }
@@ -332,17 +340,14 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ConnEstFailReport_r11 {
         v.unknown_extension_payloads = alloc_count;
         @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
-        var _i: usize = 0;
-        while (_i < ext_count) : (_i += 1) {
-            ext_present[_i] = try b.decodeBoolean();
-        }
-        _i = 0;
-        while (_i < ext_count) : (_i += 1) {
-            if (!ext_present[_i]) continue;
+        defer b.allocator.free(ext_present);
+        for (ext_present) |*present| { present.* = try b.decodeBoolean(); }
+        for (ext_present, 0..) |present, ext_i| {
+            if (!present) continue;
             const data = try b.decodeOctetString(0, -1);
             var payload_storage = b.child(data);
             const payload = &payload_storage;
-            switch (_i) {
+            switch (ext_i) {
                 0 => {
                     const p_0 = try payload.decodeBoolean();
                     const p_1 = try payload.decodeBoolean();
@@ -416,7 +421,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ConnEstFailReport_r11 {
                         v.meas_result_list_ext_nr_r16 = null;
                     }
                 },
-                else => { v.unknown_extension_payloads[_i] = data; },
+                else => { v.unknown_extension_payloads[ext_i] = data; },
             }
         }
     }

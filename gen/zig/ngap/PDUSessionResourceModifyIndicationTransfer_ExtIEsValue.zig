@@ -58,30 +58,26 @@ pub const PDUSessionResourceModifyIndicationTransfer_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PDUSessionResourceModifyIndicationTransfer_ExtIEsValue) runtime.Error!void {
     b.setPath("PDUSessionResourceModifyIndicationTransfer_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .secondary_rat_usage_information => 0,
-        .security_result => 1,
-        .qos_flow_per_tnl_information => 2,
-        .qos_flow_per_tnl_information_list => 3,
-        .global_ran_node_id => 4,
-    };
-    try b.encodeEnumerated(idx, 5);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .secondary_rat_usage_information => |payload| {
+            try b.encodeEnumerated(0, 5);
             try internal.encode_SecondaryRATUsageInformation(b, payload);
         },
         .security_result => |payload| {
+            try b.encodeEnumerated(1, 5);
             try internal.encode_SecurityResult(b, payload);
         },
         .qos_flow_per_tnl_information => |payload| {
+            try b.encodeEnumerated(2, 5);
             try internal.encode_QosFlowPerTNLInformation(b, payload);
         },
         .qos_flow_per_tnl_information_list => |payload| {
+            try b.encodeEnumerated(3, 5);
             try internal.encode_QosFlowPerTNLInformationList(b, &payload);
         },
         .global_ran_node_id => |payload| {
+            try b.encodeEnumerated(4, 5);
             try internal.encode_GlobalRANNodeID(b, payload);
         },
     }

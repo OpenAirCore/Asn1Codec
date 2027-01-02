@@ -8,7 +8,7 @@ const internal = @import("_internal.zig");
 // DRB_Activity_Item is a SEQUENCE type
 pub const DRB_Activity_Item = struct {
     drb_id: root.DRB_ID = 0,
-    drb_activity: root.DRB_Activity = @as(root.DRB_Activity, .active),
+    drb_activity: root.DRB_Activity = .active,
     ie_extensions: ?[]root.DRB_Activity_ItemExtIEs = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
@@ -121,15 +121,12 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DRB_Activity_Item {
         v.unknown_extension_payloads = alloc_count;
         @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
-        var _i: usize = 0;
-        while (_i < ext_count) : (_i += 1) {
-            ext_present[_i] = try b.decodeBoolean();
-        }
-        _i = 0;
-        while (_i < ext_count) : (_i += 1) {
-            if (!ext_present[_i]) continue;
+        defer b.allocator.free(ext_present);
+        for (ext_present) |*present| { present.* = try b.decodeBoolean(); }
+        for (ext_present, 0..) |present, ext_i| {
+            if (!present) continue;
             const data = try b.decodeOctetString(0, -1);
-            v.unknown_extension_payloads[_i] = data;
+            v.unknown_extension_payloads[ext_i] = data;
         }
         const ext_end = b.bitLen();
         v.unknown_extension_raw = try b.bitStringFromRange(ext_start, ext_end);

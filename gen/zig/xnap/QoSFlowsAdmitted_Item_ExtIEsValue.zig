@@ -54,14 +54,10 @@ pub const QoSFlowsAdmitted_Item_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const QoSFlowsAdmitted_Item_ExtIEsValue) runtime.Error!void {
     b.setPath("QoSFlowsAdmitted_Item_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .qo_s_para_set_index => 0,
-    };
-    try b.encodeEnumerated(idx, 1);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .qo_s_para_set_index => |payload| {
+            try b.encodeEnumerated(0, 1);
             try internal.encode_QoSParaSetIndex(b, &payload);
         },
     }

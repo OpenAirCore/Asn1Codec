@@ -55,18 +55,14 @@ pub const IntersystemSONInformationReport_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const IntersystemSONInformationReport_ExtIEsValue) runtime.Error!void {
     b.setPath("IntersystemSONInformationReport_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .intersystem_cell_state_indication => 0,
-        .intersystem_resource_status_report => 1,
-    };
-    try b.encodeEnumerated(idx, 2);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .intersystem_cell_state_indication => |payload| {
+            try b.encodeEnumerated(0, 2);
             try internal.encode_IntersystemCellStateIndication(b, payload);
         },
         .intersystem_resource_status_report => |payload| {
+            try b.encodeEnumerated(1, 2);
             try internal.encode_IntersystemResourceStatusReport(b, payload);
         },
     }

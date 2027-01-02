@@ -8,7 +8,7 @@ const internal = @import("_internal.zig");
 // HandoverPreparationFailure_IEs is an IE type of CLASS XNAP_PROTOCOL_IES
 pub const HandoverPreparationFailure_IEs = struct {
     id: root.ProtocolIE_ID = 0,
-    criticality: root.Criticality = @as(root.Criticality, .reject),
+    criticality: root.Criticality = .reject,
     value: root.HandoverPreparationFailure_IEsValue = .{ .none = {} },
     unknown_value: ?[]u8 = null,
 

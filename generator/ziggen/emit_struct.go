@@ -125,6 +125,7 @@ func (z *zigGen) emitSequenceEncode(b *zbuf, a *ast.Assignment, tname string, in
 	useExtGroups := len(a.Type.ExtensionGroups) > 0
 	b.add("pub fn encodeImpl(b: *runtime.Encoder, v: *const %s) runtime.Error!void {", tname)
 	b.add("    b.setPath(\"%s\");", a.Name)
+	alwaysExt := false
 	if a.Type.Extensible {
 		var extConds []string
 		if useExtGroups {
@@ -141,7 +142,6 @@ func (z *zigGen) emitSequenceEncode(b *zbuf, a *ast.Assignment, tname string, in
 				extConds = append(extConds, z.zigPresenceCond(zi, "v"))
 			}
 		}
-		alwaysExt := false
 		for _, cond := range extConds {
 			if cond == "true" {
 				alwaysExt = true
@@ -149,16 +149,17 @@ func (z *zigGen) emitSequenceEncode(b *zbuf, a *ast.Assignment, tname string, in
 			}
 		}
 		if alwaysExt {
-			b.add("    const has_extensions: bool = true;")
+			b.add("    try b.encodeBoolean(true);")
 		} else if len(extConds) > 0 {
 			b.add("    var has_extensions: bool = v.unknown_extension_payloads.len > 0 or v.unknown_extension_raw.bit_len > 0;")
 			for _, cond := range extConds {
 				b.add("    if (!has_extensions) has_extensions = %s;", cond)
 			}
+			b.add("    try b.encodeBoolean(has_extensions);")
 		} else {
 			b.add("    const has_extensions: bool = v.unknown_extension_payloads.len > 0 or v.unknown_extension_raw.bit_len > 0;")
+			b.add("    try b.encodeBoolean(has_extensions);")
 		}
-		b.add("    try b.encodeBoolean(has_extensions);")
 	}
 	// Root presence bitmap.
 	for _, zi := range rootInfos {
@@ -182,7 +183,11 @@ func (z *zigGen) emitSequenceEncode(b *zbuf, a *ast.Assignment, tname string, in
 	}
 	// Extensions.
 	if a.Type.Extensible {
-		b.add("    if (has_extensions) {")
+		if alwaysExt {
+			b.add("    {")
+		} else {
+			b.add("    if (has_extensions) {")
+		}
 		if useExtGroups {
 			z.emitExtGroupsEncode(b, a, infos, "        ")
 		} else {
@@ -433,22 +438,19 @@ func (z *zigGen) emitFlatExtDecode(b *zbuf, a *ast.Assignment, extInfos []zigFie
 	b.add("%sv.unknown_extension_payloads = alloc_count;", in2)
 	b.add("%s@memset(alloc_count, null);", in2)
 	b.add("%sconst ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);", in2)
-	b.add("%svar _i: usize = 0;", in2)
-	b.add("%swhile (_i < ext_count) : (_i += 1) {", in2)
-	b.add("%s    ext_present[_i] = try b.decodeBoolean();", in2)
-	b.add("%s}", in2)
-	b.add("%s_i = 0;", in2)
-	b.add("%swhile (_i < ext_count) : (_i += 1) {", in2)
-	b.add("%s    if (!ext_present[_i]) continue;", in2)
+	b.add("%sdefer b.allocator.free(ext_present);", in2)
+	b.add("%sfor (ext_present) |*present| { present.* = try b.decodeBoolean(); }", in2)
+	b.add("%sfor (ext_present, 0..) |present, ext_i| {", in2)
+	b.add("%s    if (!present) continue;", in2)
 	b.add("%s    const data = try b.decodeOctetString(0, -1);", in2)
 	if len(extInfos) == 0 {
-		b.add("%s    v.unknown_extension_payloads[_i] = data;", in2)
+		b.add("%s    v.unknown_extension_payloads[ext_i] = data;", in2)
 	} else {
-		b.add("%s    if (data.len == 0) { v.unknown_extension_payloads[_i] = data; continue; }", in2)
-		b.add("%s    if (_i >= %d) { v.unknown_extension_payloads[_i] = data; continue; }", in2, len(extInfos))
+		b.add("%s    if (data.len == 0) { v.unknown_extension_payloads[ext_i] = data; continue; }", in2)
+		b.add("%s    if (ext_i >= %d) { v.unknown_extension_payloads[ext_i] = data; continue; }", in2, len(extInfos))
 		b.add("%s    var payload_storage = b.child(data);", in2)
 		b.add("%s    const payload = &payload_storage;", in2)
-		b.add("%s    switch (_i) {", in2)
+		b.add("%s    switch (ext_i) {", in2)
 		for i, zi := range extInfos {
 			b.add("%s        %d => {", in2, i)
 			if !zi.optional && !zi.hasDefault {
@@ -494,20 +496,19 @@ func (z *zigGen) emitExtGroupsEncode(b *zbuf, a *ast.Assignment, infos []zigFiel
 	groups := a.Type.ExtensionGroups
 	b.add("%svar ext_count: usize = %d;", indent, len(groups))
 	b.add("%sif (v.unknown_extension_payloads.len > ext_count) ext_count = v.unknown_extension_payloads.len;", indent)
-	b.add("%sconst ext_payloads = b.allocator.alloc(?[]u8, ext_count) catch return b.fail(error.OutOfMemory);", indent)
+	b.add("%sconst ext_payloads = b.allocator.alloc(?[]const u8, ext_count) catch return b.fail(error.OutOfMemory);", indent)
 	b.add("%sdefer b.allocator.free(ext_payloads);", indent)
 	b.add("%sconst ext_owned = b.allocator.alloc(bool, ext_count) catch return b.fail(error.OutOfMemory);", indent)
 	b.add("%sdefer b.allocator.free(ext_owned);", indent)
 	b.add("%s@memset(ext_payloads, null);", indent)
 	b.add("%s@memset(ext_owned, false);", indent)
 	b.add("%sdefer {", indent)
-	b.add("%s    var _k: usize = 0;", indent)
-	b.add("%s    while (_k < ext_count) : (_k += 1) {", indent)
-	b.add("%s        if (ext_owned[_k]) { if (ext_payloads[_k]) |data| b.allocator.free(data); }", indent)
+	b.add("%s    for (0..ext_count) |k| {", indent)
+	b.add("%s        if (ext_owned[k]) { if (ext_payloads[k]) |data| b.allocator.free(data); }", indent)
 	b.add("%s    }", indent)
 	b.add("%s}", indent)
-	b.add("%svar _u: usize = 0; while (_u < @min(v.unknown_extension_payloads.len, ext_count)) : (_u += 1) {", indent)
-	b.add("%s    if (v.unknown_extension_payloads[_u]) |data| ext_payloads[_u] = data;", indent)
+	b.add("%sfor (0..@min(v.unknown_extension_payloads.len, ext_count)) |u| {", indent)
+	b.add("%s    if (v.unknown_extension_payloads[u]) |data| ext_payloads[u] = data;", indent)
 	b.add("%s}", indent)
 	for gi, group := range groups {
 		var conds []string
@@ -539,24 +540,26 @@ func (z *zigGen) emitExtGroupsEncode(b *zbuf, a *ast.Assignment, infos []zigFiel
 		b.add("%sconst %s = &%s_storage;", bodyIndent, payloadVar, payloadVar)
 		explicit := semantic.GroupExplicit(a.Type.ExtensionGroupExplicit, gi)
 		if explicit {
-			for _, idx := range group {
+			for j, idx := range group {
 				if idx < 0 || idx >= len(infos) {
 					continue
 				}
 				zi := infos[idx]
 				if zi.presenceBit {
-					b.add("%stry %s.encodeBoolean(%s);", bodyIndent, payloadVar, z.zigPresenceCond(zi, "v"))
+					cond := z.zigPresenceCond(zi, "v")
+					b.add("%sconst p_%d = %s;", bodyIndent, j, cond)
+					b.add("%stry %s.encodeBoolean(p_%d);", bodyIndent, payloadVar, j)
 				}
 			}
 		}
-		for _, idx := range group {
+		for j, idx := range group {
 			if idx < 0 || idx >= len(infos) {
 				continue
 			}
 			zi := infos[idx]
 			in3 := bodyIndent
 			if explicit && zi.presenceBit {
-				b.add("%sif (%s) {", in3, z.zigPresenceCond(zi, "v"))
+				b.add("%sif (p_%d) {", in3, j)
 				in3 += "    "
 			}
 			z.emitGroupFieldEncode(b, a.Name, zi, in3, payloadVar)
@@ -567,19 +570,19 @@ func (z *zigGen) emitExtGroupsEncode(b *zbuf, a *ast.Assignment, infos []zigFiel
 		b.add("%sconst _group_bytes = %s.bytes();", bodyIndent, payloadVar)
 		b.add("%sif (ext_owned[%d]) { if (ext_payloads[%d]) |old| b.allocator.free(old); }", bodyIndent, gi, gi)
 		b.add("%sif (_group_bytes.len == 0) {", bodyIndent)
-		b.add("%s    ext_payloads[%d] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);", bodyIndent, gi)
+		b.add("%s    ext_payloads[%d] = &.{0};", bodyIndent, gi)
 		b.add("%s} else {", bodyIndent)
-		b.add("%s    ext_payloads[%d] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);", bodyIndent, gi)
+		b.add("%s    ext_payloads[%d] = %s.toOwnedSlice() catch return b.fail(error.OutOfMemory);", bodyIndent, gi, payloadVar)
+		b.add("%s    ext_owned[%d] = true;", bodyIndent, gi)
 		b.add("%s}", bodyIndent)
-		b.add("%sext_owned[%d] = true;", bodyIndent, gi)
 		b.add("%s}", indent)
 	}
 	b.add("%stry b.encodeExtensionBitmapLength(@intCast(ext_count));", indent)
-	b.add("%svar _p: usize = 0; while (_p < ext_count) : (_p += 1) {", indent)
-	b.add("%s    try b.encodeBoolean(ext_payloads[_p] != null);", indent)
+	b.add("%sfor (ext_payloads) |payload| {", indent)
+	b.add("%s    try b.encodeBoolean(payload != null);", indent)
 	b.add("%s}", indent)
-	b.add("%s_p = 0; while (_p < ext_count) : (_p += 1) {", indent)
-	b.add("%s    if (ext_payloads[_p]) |data| { try b.encodeOctetString(data, 0, -1); }", indent)
+	b.add("%sfor (ext_payloads) |payload| {", indent)
+	b.add("%s    if (payload) |data| { try b.encodeOctetString(data, 0, -1); }", indent)
 	b.add("%s}", indent)
 }
 
@@ -636,17 +639,14 @@ func (z *zigGen) emitExtGroupsDecode(b *zbuf, a *ast.Assignment, infos []zigFiel
 	b.add("%sv.unknown_extension_payloads = alloc_count;", in2)
 	b.add("%s@memset(alloc_count, null);", in2)
 	b.add("%sconst ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);", in2)
-	b.add("%svar _i: usize = 0;", in2)
-	b.add("%swhile (_i < ext_count) : (_i += 1) {", in2)
-	b.add("%s    ext_present[_i] = try b.decodeBoolean();", in2)
-	b.add("%s}", in2)
-	b.add("%s_i = 0;", in2)
-	b.add("%swhile (_i < ext_count) : (_i += 1) {", in2)
-	b.add("%s    if (!ext_present[_i]) continue;", in2)
+	b.add("%sdefer b.allocator.free(ext_present);", in2)
+	b.add("%sfor (ext_present) |*present| { present.* = try b.decodeBoolean(); }", in2)
+	b.add("%sfor (ext_present, 0..) |present, ext_i| {", in2)
+	b.add("%s    if (!present) continue;", in2)
 	b.add("%s    const data = try b.decodeOctetString(0, -1);", in2)
 	b.add("%s    var payload_storage = b.child(data);", in2)
 	b.add("%s    const payload = &payload_storage;", in2)
-	b.add("%s    switch (_i) {", in2)
+	b.add("%s    switch (ext_i) {", in2)
 	for gi, group := range groups {
 		b.add("%s        %d => {", in2, gi)
 		in3 := in2 + "            "
@@ -683,7 +683,7 @@ func (z *zigGen) emitExtGroupsDecode(b *zbuf, a *ast.Assignment, infos []zigFiel
 		}
 		b.add("%s        },", in2)
 	}
-	b.add("%s        else => { v.unknown_extension_payloads[_i] = data; },", in2)
+	b.add("%s        else => { v.unknown_extension_payloads[ext_i] = data; },", in2)
 	b.add("%s    }", in2)
 	b.add("%s}", in2)
 	b.add("%s}", indent)

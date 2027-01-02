@@ -9,7 +9,7 @@ const internal = @import("_internal.zig");
 pub const SLDRBs_ToBeSetup_Item = struct {
     sldrbid: root.SLDRBID = 0,
     sldrb_information: root.SLDRBInformation = .{},
-    rlc_mode: root.RLCMode = @as(root.RLCMode, .rlc_am),
+    rlc_mode: root.RLCMode = .rlc_am,
     ie_extensions: ?[]root.SLDRBs_ToBeSetup_ItemExtIEs = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.

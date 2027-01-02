@@ -59,34 +59,30 @@ pub const HandoverRestrictionList_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const HandoverRestrictionList_ExtIEsValue) runtime.Error!void {
     b.setPath("HandoverRestrictionList_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .n_rrestrictionin_ep_sas_secondary_rat => 0,
-        .unlicensed_spectrum_restriction => 1,
-        .cn_type_restrictions => 2,
-        .n_rrestrictionin5_gs => 3,
-        .plm_nidentity => 4,
-        .rat_restrictions => 5,
-    };
-    try b.encodeEnumerated(idx, 6);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .n_rrestrictionin_ep_sas_secondary_rat => |payload| {
+            try b.encodeEnumerated(0, 6);
             try internal.encode_NRrestrictioninEPSasSecondaryRAT(b, &payload);
         },
         .unlicensed_spectrum_restriction => |payload| {
+            try b.encodeEnumerated(1, 6);
             try internal.encode_UnlicensedSpectrumRestriction(b, &payload);
         },
         .cn_type_restrictions => |payload| {
+            try b.encodeEnumerated(2, 6);
             try internal.encode_CNTypeRestrictions(b, &payload);
         },
         .n_rrestrictionin5_gs => |payload| {
+            try b.encodeEnumerated(3, 6);
             try internal.encode_NRrestrictionin5GS(b, &payload);
         },
         .plm_nidentity => |payload| {
+            try b.encodeEnumerated(4, 6);
             try internal.encode_PLMNidentity(b, &payload);
         },
         .rat_restrictions => |payload| {
+            try b.encodeEnumerated(5, 6);
             try internal.encode_RAT_Restrictions(b, &payload);
         },
     }

@@ -57,26 +57,22 @@ pub const TDD_Info_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const TDD_Info_ExtIEsValue) runtime.Error!void {
     b.setPath("TDD_Info_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .intended_tdd_dl_ul_config => 0,
-        .tdd_ul_dl_config_common_nr => 1,
-        .nr_carrier_list => 2,
-        .transmission_bandwidth_asymmetric => 3,
-    };
-    try b.encodeEnumerated(idx, 4);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .intended_tdd_dl_ul_config => |payload| {
+            try b.encodeEnumerated(0, 4);
             try internal.encode_IntendedTDD_DL_ULConfig(b, payload);
         },
         .tdd_ul_dl_config_common_nr => |payload| {
+            try b.encodeEnumerated(1, 4);
             try internal.encode_TDD_UL_DLConfigCommonNR(b, &payload);
         },
         .nr_carrier_list => |payload| {
+            try b.encodeEnumerated(2, 4);
             try internal.encode_NRCarrierList(b, &payload);
         },
         .transmission_bandwidth_asymmetric => |payload| {
+            try b.encodeEnumerated(3, 4);
             try internal.encode_Transmission_Bandwidth_asymmetric(b, payload);
         },
     }

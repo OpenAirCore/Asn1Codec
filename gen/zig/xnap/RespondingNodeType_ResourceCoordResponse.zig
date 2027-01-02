@@ -101,9 +101,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RespondingNodeType_Resource
         },
         2 => {
             b.setPath("RespondingNodeType_ResourceCoordResponse.choice-extension");
-            var _val: []root.RespondingNodeType_ResourceCoordResponse_ExtIEs = undefined;
-            _val = try runtime.decodeList(b, root.RespondingNodeType_ResourceCoordResponse_ExtIEs, 0, -1, false, internal.decode_RespondingNodeType_ResourceCoordResponse_ExtIEs);
-            return .{ .choice_extension = _val };
+            return .{ .choice_extension = try runtime.decodeList(b, root.RespondingNodeType_ResourceCoordResponse_ExtIEs, 0, -1, false, internal.decode_RespondingNodeType_ResourceCoordResponse_ExtIEs) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

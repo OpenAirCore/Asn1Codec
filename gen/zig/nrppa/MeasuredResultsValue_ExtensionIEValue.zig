@@ -61,42 +61,38 @@ pub const MeasuredResultsValue_ExtensionIEValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasuredResultsValue_ExtensionIEValue) runtime.Error!void {
     b.setPath("MeasuredResultsValue_ExtensionIEValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .result_ss_rsrp => 0,
-        .result_ss_rsrq => 1,
-        .result_csi_rsrp => 2,
-        .result_csi_rsrq => 3,
-        .ul_ao_a => 4,
-        .nr_tadv => 5,
-        .ue_rx_tx_time_diff => 6,
-        .e_cid_ao_a_nr_per_trp => 7,
-    };
-    try b.encodeEnumerated(idx, 8);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .result_ss_rsrp => |payload| {
+            try b.encodeEnumerated(0, 8);
             try internal.encode_ResultSS_RSRP(b, &payload);
         },
         .result_ss_rsrq => |payload| {
+            try b.encodeEnumerated(1, 8);
             try internal.encode_ResultSS_RSRQ(b, &payload);
         },
         .result_csi_rsrp => |payload| {
+            try b.encodeEnumerated(2, 8);
             try internal.encode_ResultCSI_RSRP(b, &payload);
         },
         .result_csi_rsrq => |payload| {
+            try b.encodeEnumerated(3, 8);
             try internal.encode_ResultCSI_RSRQ(b, &payload);
         },
         .ul_ao_a => |payload| {
+            try b.encodeEnumerated(4, 8);
             try internal.encode_UL_AoA(b, payload);
         },
         .nr_tadv => |payload| {
+            try b.encodeEnumerated(5, 8);
             try internal.encode_NR_TADV(b, &payload);
         },
         .ue_rx_tx_time_diff => |payload| {
+            try b.encodeEnumerated(6, 8);
             try internal.encode_UE_Rx_Tx_Time_Diff(b, &payload);
         },
         .e_cid_ao_a_nr_per_trp => |payload| {
+            try b.encodeEnumerated(7, 8);
             try internal.encode_E_CID_AoA_NR_per_TRP(b, &payload);
         },
     }

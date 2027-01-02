@@ -73,90 +73,86 @@ pub const SNodeAdditionRequestAcknowledge_IEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const SNodeAdditionRequestAcknowledge_IEsValue) runtime.Error!void {
     b.setPath("SNodeAdditionRequestAcknowledge_IEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .ng_ra_nnode_ue_xn_apid => 0,
-        .pdu_session_admitted_added_add_req_ack => 1,
-        .pdu_session_not_admitted_add_req_ack => 2,
-        .octet_string => 3,
-        .split_sr_bs_types => 4,
-        .rrc_config_indication => 5,
-        .criticality_diagnostics => 6,
-        .target_cgi => 7,
-        .mr_dc_resource_coordination_info => 8,
-        .available_fast_mcg_recovery_via_srb3 => 9,
-        .direct_forwarding_path_availability => 10,
-        .scg_activation_status => 11,
-        .cpa_information_ack => 12,
-        .sn_mobility_information => 13,
-        .qmc_coordination_response => 14,
-        .ch_oinformation_add_req_ack => 15,
-        .direct_forwarding_path_availability_with_source_mn => 16,
-        .pdu_setbased_handling_indicator => 17,
-        .ltmps_cell_information_add_req_ack => 18,
-        .ltm_information_scg_add_req_ack => 19,
-    };
-    try b.encodeEnumerated(idx, 20);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .ng_ra_nnode_ue_xn_apid => |payload| {
+            try b.encodeEnumerated(0, 20);
             try internal.encode_NG_RANnodeUEXnAPID(b, &payload);
         },
         .pdu_session_admitted_added_add_req_ack => |payload| {
+            try b.encodeEnumerated(1, 20);
             try internal.encode_PDUSessionAdmittedAddedAddReqAck(b, &payload);
         },
         .pdu_session_not_admitted_add_req_ack => |payload| {
+            try b.encodeEnumerated(2, 20);
             try internal.encode_PDUSessionNotAdmittedAddReqAck(b, payload);
         },
         .octet_string => |payload| {
+            try b.encodeEnumerated(3, 20);
             try b.encodeOctetString(payload, 0, -1);
         },
         .split_sr_bs_types => |payload| {
+            try b.encodeEnumerated(4, 20);
             try internal.encode_SplitSRBsTypes(b, &payload);
         },
         .rrc_config_indication => |payload| {
+            try b.encodeEnumerated(5, 20);
             try internal.encode_RRCConfigIndication(b, &payload);
         },
         .criticality_diagnostics => |payload| {
+            try b.encodeEnumerated(6, 20);
             try internal.encode_CriticalityDiagnostics(b, payload);
         },
         .target_cgi => |payload| {
+            try b.encodeEnumerated(7, 20);
             try internal.encode_Target_CGI(b, payload);
         },
         .mr_dc_resource_coordination_info => |payload| {
+            try b.encodeEnumerated(8, 20);
             try internal.encode_MR_DC_ResourceCoordinationInfo(b, payload);
         },
         .available_fast_mcg_recovery_via_srb3 => |payload| {
+            try b.encodeEnumerated(9, 20);
             try internal.encode_AvailableFastMCGRecoveryViaSRB3(b, &payload);
         },
         .direct_forwarding_path_availability => |payload| {
+            try b.encodeEnumerated(10, 20);
             try internal.encode_DirectForwardingPathAvailability(b, &payload);
         },
         .scg_activation_status => |payload| {
+            try b.encodeEnumerated(11, 20);
             try internal.encode_SCGActivationStatus(b, &payload);
         },
         .cpa_information_ack => |payload| {
+            try b.encodeEnumerated(12, 20);
             try internal.encode_CPAInformationAck(b, payload);
         },
         .sn_mobility_information => |payload| {
+            try b.encodeEnumerated(13, 20);
             try internal.encode_SNMobilityInformation(b, &payload);
         },
         .qmc_coordination_response => |payload| {
+            try b.encodeEnumerated(14, 20);
             try internal.encode_QMCCoordinationResponse(b, payload);
         },
         .ch_oinformation_add_req_ack => |payload| {
+            try b.encodeEnumerated(15, 20);
             try internal.encode_CHOinformation_AddReqAck(b, payload);
         },
         .direct_forwarding_path_availability_with_source_mn => |payload| {
+            try b.encodeEnumerated(16, 20);
             try internal.encode_DirectForwardingPathAvailabilityWithSourceMN(b, &payload);
         },
         .pdu_setbased_handling_indicator => |payload| {
+            try b.encodeEnumerated(17, 20);
             try internal.encode_PDUSetbasedHandlingIndicator(b, &payload);
         },
         .ltmps_cell_information_add_req_ack => |payload| {
+            try b.encodeEnumerated(18, 20);
             try internal.encode_LTMPSCellInformation_AddReqAck(b, payload);
         },
         .ltm_information_scg_add_req_ack => |payload| {
+            try b.encodeEnumerated(19, 20);
             try internal.encode_LTMInformationSCG_AddReqAck(b, payload);
         },
     }

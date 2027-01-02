@@ -73,90 +73,86 @@ pub const UEContextModificationRequiredIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const UEContextModificationRequiredIEsValue) runtime.Error!void {
     b.setPath("UEContextModificationRequiredIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .gnb_cu_ue_f1_ap_id => 0,
-        .gnb_du_ue_f1_ap_id => 1,
-        .resource_coordination_transfer_container => 2,
-        .d_uto_currc_information => 3,
-        .dr_bs_required_to_be_modified_list => 4,
-        .sr_bs_required_to_be_released_list => 5,
-        .dr_bs_required_to_be_released_list => 6,
-        .cause => 7,
-        .bh_channels_required_to_be_released_list => 8,
-        .sldr_bs_required_to_be_modified_list => 9,
-        .sldr_bs_required_to_be_released_list => 10,
-        .target_cell_list => 11,
-        .uu_rlc_channel_required_to_be_modified_list => 12,
-        .uu_rlc_channel_required_to_be_released_list => 13,
-        .pc5_rlc_channel_required_to_be_modified_list => 14,
-        .pc5_rlc_channel_required_to_be_released_list => 15,
-        .ue_multicast_mr_bs_required_to_be_modified_list => 16,
-        .ue_multicast_mr_bs_required_to_be_released_list => 17,
-        .ltm_cells_to_be_released_list => 18,
-        .ltm_config_to_modify_list => 19,
-    };
-    try b.encodeEnumerated(idx, 20);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .gnb_cu_ue_f1_ap_id => |payload| {
+            try b.encodeEnumerated(0, 20);
             try internal.encode_GNB_CU_UE_F1AP_ID(b, &payload);
         },
         .gnb_du_ue_f1_ap_id => |payload| {
+            try b.encodeEnumerated(1, 20);
             try internal.encode_GNB_DU_UE_F1AP_ID(b, &payload);
         },
         .resource_coordination_transfer_container => |payload| {
+            try b.encodeEnumerated(2, 20);
             try internal.encode_ResourceCoordinationTransferContainer(b, &payload);
         },
         .d_uto_currc_information => |payload| {
+            try b.encodeEnumerated(3, 20);
             try internal.encode_DUtoCURRCInformation(b, payload);
         },
         .dr_bs_required_to_be_modified_list => |payload| {
+            try b.encodeEnumerated(4, 20);
             try internal.encode_DRBs_Required_ToBeModified_List(b, &payload);
         },
         .sr_bs_required_to_be_released_list => |payload| {
+            try b.encodeEnumerated(5, 20);
             try internal.encode_SRBs_Required_ToBeReleased_List(b, &payload);
         },
         .dr_bs_required_to_be_released_list => |payload| {
+            try b.encodeEnumerated(6, 20);
             try internal.encode_DRBs_Required_ToBeReleased_List(b, &payload);
         },
         .cause => |payload| {
+            try b.encodeEnumerated(7, 20);
             try internal.encode_Cause(b, payload);
         },
         .bh_channels_required_to_be_released_list => |payload| {
+            try b.encodeEnumerated(8, 20);
             try internal.encode_BHChannels_Required_ToBeReleased_List(b, &payload);
         },
         .sldr_bs_required_to_be_modified_list => |payload| {
+            try b.encodeEnumerated(9, 20);
             try internal.encode_SLDRBs_Required_ToBeModified_List(b, &payload);
         },
         .sldr_bs_required_to_be_released_list => |payload| {
+            try b.encodeEnumerated(10, 20);
             try internal.encode_SLDRBs_Required_ToBeReleased_List(b, &payload);
         },
         .target_cell_list => |payload| {
+            try b.encodeEnumerated(11, 20);
             try internal.encode_TargetCellList(b, &payload);
         },
         .uu_rlc_channel_required_to_be_modified_list => |payload| {
+            try b.encodeEnumerated(12, 20);
             try internal.encode_UuRLCChannelRequiredToBeModifiedList(b, &payload);
         },
         .uu_rlc_channel_required_to_be_released_list => |payload| {
+            try b.encodeEnumerated(13, 20);
             try internal.encode_UuRLCChannelRequiredToBeReleasedList(b, &payload);
         },
         .pc5_rlc_channel_required_to_be_modified_list => |payload| {
+            try b.encodeEnumerated(14, 20);
             try internal.encode_PC5RLCChannelRequiredToBeModifiedList(b, &payload);
         },
         .pc5_rlc_channel_required_to_be_released_list => |payload| {
+            try b.encodeEnumerated(15, 20);
             try internal.encode_PC5RLCChannelRequiredToBeReleasedList(b, &payload);
         },
         .ue_multicast_mr_bs_required_to_be_modified_list => |payload| {
+            try b.encodeEnumerated(16, 20);
             try internal.encode_UE_MulticastMRBs_RequiredToBeModified_List(b, &payload);
         },
         .ue_multicast_mr_bs_required_to_be_released_list => |payload| {
+            try b.encodeEnumerated(17, 20);
             try internal.encode_UE_MulticastMRBs_RequiredToBeReleased_List(b, &payload);
         },
         .ltm_cells_to_be_released_list => |payload| {
+            try b.encodeEnumerated(18, 20);
             try internal.encode_LTMCells_ToBeReleased_List(b, &payload);
         },
         .ltm_config_to_modify_list => |payload| {
+            try b.encodeEnumerated(19, 20);
             try internal.encode_LTMConfig_to_Modify_List(b, &payload);
         },
     }

@@ -54,14 +54,10 @@ pub const SRSConfiguration_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const SRSConfiguration_ExtIEsValue) runtime.Error!void {
     b.setPath("SRSConfiguration_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .aggregated_pos_srs_resource_set_list => 0,
-    };
-    try b.encodeEnumerated(idx, 1);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .aggregated_pos_srs_resource_set_list => |payload| {
+            try b.encodeEnumerated(0, 1);
             try internal.encode_AggregatedPosSRSResourceSetList(b, &payload);
         },
     }

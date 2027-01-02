@@ -8,7 +8,7 @@ const internal = @import("_internal.zig");
 // TNLA_To_Add_Item is a SEQUENCE type
 pub const TNLA_To_Add_Item = struct {
     tnl_association_transport_layer_address: root.CPTransportLayerInformation = .{ .none = {} },
-    tnl_association_usage: root.TNLAssociationUsage = @as(root.TNLAssociationUsage, .ue),
+    tnl_association_usage: root.TNLAssociationUsage = .ue,
     ie_extensions: ?[]root.TNLA_To_Add_Item_ExtIEs = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.

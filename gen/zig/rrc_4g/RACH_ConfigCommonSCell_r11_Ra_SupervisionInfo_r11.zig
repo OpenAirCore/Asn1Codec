@@ -7,7 +7,7 @@ const internal = @import("_internal.zig");
 
 // RACH_ConfigCommonSCell_r11_Ra_SupervisionInfo_r11 is a SEQUENCE type
 pub const RACH_ConfigCommonSCell_r11_Ra_SupervisionInfo_r11 = struct {
-    preamble_trans_max_r11: root.PreambleTransMax = @as(root.PreambleTransMax, .n3),
+    preamble_trans_max_r11: root.PreambleTransMax = .n3,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {

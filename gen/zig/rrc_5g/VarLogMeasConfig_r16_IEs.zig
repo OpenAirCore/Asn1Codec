@@ -12,7 +12,7 @@ pub const VarLogMeasConfig_r16_IEs = struct {
     bt_name_list_r16: ?root.BT_NameList_r16 = null,
     wlan_name_list_r16: ?root.WLAN_NameList_r16 = null,
     sensor_name_list_r16: ?root.Sensor_NameList_r16 = null,
-    logging_duration_r16: root.LoggingDuration_r16 = @as(root.LoggingDuration_r16, .min10),
+    logging_duration_r16: root.LoggingDuration_r16 = .min10,
     report_type: root.VarLogMeasConfig_r16_IEs_ReportType = .{ .none = {} },
     early_meas_indication_r17: ?VarLogMeasConfig_r16_IEs.EarlyMeasIndication_r17Enum = null,
     area_configuration_v1700: ?root.AreaConfiguration_v1700 = null,

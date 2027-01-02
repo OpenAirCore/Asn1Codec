@@ -56,22 +56,18 @@ pub const DistributionReleaseResponseIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const DistributionReleaseResponseIEsValue) runtime.Error!void {
     b.setPath("DistributionReleaseResponseIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .mbs_session_id => 0,
-        .mbs_area_session_id => 1,
-        .criticality_diagnostics => 2,
-    };
-    try b.encodeEnumerated(idx, 3);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .mbs_session_id => |payload| {
+            try b.encodeEnumerated(0, 3);
             try internal.encode_MBS_SessionID(b, payload);
         },
         .mbs_area_session_id => |payload| {
+            try b.encodeEnumerated(1, 3);
             try internal.encode_MBS_AreaSessionID(b, &payload);
         },
         .criticality_diagnostics => |payload| {
+            try b.encodeEnumerated(2, 3);
             try internal.encode_CriticalityDiagnostics(b, payload);
         },
     }

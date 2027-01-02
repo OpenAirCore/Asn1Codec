@@ -58,30 +58,26 @@ pub const AreaScopeOfMDT_NR_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const AreaScopeOfMDT_NR_ExtIEsValue) runtime.Error!void {
     b.setPath("AreaScopeOfMDT_NR_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .pni_npn_based_mdt => 0,
-        .snpn_cell_based_mdt => 1,
-        .snpn_tai_based_mdt => 2,
-        .snpn_based_mdt => 3,
-        .geography_based_mdt => 4,
-    };
-    try b.encodeEnumerated(idx, 5);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .pni_npn_based_mdt => |payload| {
+            try b.encodeEnumerated(0, 5);
             try internal.encode_PNI_NPNBasedMDT(b, payload);
         },
         .snpn_cell_based_mdt => |payload| {
+            try b.encodeEnumerated(1, 5);
             try internal.encode_SNPN_CellBasedMDT(b, payload);
         },
         .snpn_tai_based_mdt => |payload| {
+            try b.encodeEnumerated(2, 5);
             try internal.encode_SNPN_TAIBasedMDT(b, payload);
         },
         .snpn_based_mdt => |payload| {
+            try b.encodeEnumerated(3, 5);
             try internal.encode_SNPN_BasedMDT(b, payload);
         },
         .geography_based_mdt => |payload| {
+            try b.encodeEnumerated(4, 5);
             try internal.encode_GeographyBasedMDT(b, payload);
         },
     }

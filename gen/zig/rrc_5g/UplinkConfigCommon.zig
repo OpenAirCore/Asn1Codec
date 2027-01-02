@@ -9,7 +9,7 @@ const internal = @import("_internal.zig");
 pub const UplinkConfigCommon = struct {
     frequency_info_ul: ?root.FrequencyInfoUL = null,
     initial_uplink_bwp: ?root.BWP_UplinkCommon = null,
-    dummy: root.TimeAlignmentTimer = @as(root.TimeAlignmentTimer, .ms500),
+    dummy: root.TimeAlignmentTimer = .ms500,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {

@@ -8,7 +8,7 @@ const internal = @import("_internal.zig");
 // SRBs_Modified_ItemIEs is an IE type of CLASS F1AP_PROTOCOL_IES
 pub const SRBs_Modified_ItemIEs = struct {
     id: root.ProtocolIE_ID = 0,
-    criticality: root.Criticality = @as(root.Criticality, .reject),
+    criticality: root.Criticality = .reject,
     value: root.SRBs_Modified_ItemIEsValue = .{ .none = {} },
     unknown_value: ?[]u8 = null,
 

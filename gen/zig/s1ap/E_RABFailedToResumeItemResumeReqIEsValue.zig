@@ -54,14 +54,10 @@ pub const E_RABFailedToResumeItemResumeReqIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const E_RABFailedToResumeItemResumeReqIEsValue) runtime.Error!void {
     b.setPath("E_RABFailedToResumeItemResumeReqIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .e_rab_failed_to_resume_item_resume_req => 0,
-    };
-    try b.encodeEnumerated(idx, 1);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .e_rab_failed_to_resume_item_resume_req => |payload| {
+            try b.encodeEnumerated(0, 1);
             try internal.encode_E_RABFailedToResumeItemResumeReq(b, payload);
         },
     }

@@ -68,70 +68,66 @@ pub const GNBDUConfigurationUpdateIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const GNBDUConfigurationUpdateIEsValue) runtime.Error!void {
     b.setPath("GNBDUConfigurationUpdateIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .transaction_id => 0,
-        .served_cells_to_add_list => 1,
-        .served_cells_to_modify_list => 2,
-        .served_cells_to_delete_list => 3,
-        .cells_status_list => 4,
-        .dedicated_si_delivery_needed_ue_list => 5,
-        .gnb_du_id => 6,
-        .gnb_du_tnl_association_to_remove_list => 7,
-        .transport_layer_address_info => 8,
-        .coverage_modification_notification => 9,
-        .gnb_du_name => 10,
-        .extended_gnb_du_name => 11,
-        .rrc_terminating_iab_donor_related_info => 12,
-        .mobile_iab_mt_user_location_information => 13,
-        .future_coverage_modification_notification => 14,
-    };
-    try b.encodeEnumerated(idx, 15);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .transaction_id => |payload| {
+            try b.encodeEnumerated(0, 15);
             try internal.encode_TransactionID(b, &payload);
         },
         .served_cells_to_add_list => |payload| {
+            try b.encodeEnumerated(1, 15);
             try internal.encode_Served_Cells_To_Add_List(b, &payload);
         },
         .served_cells_to_modify_list => |payload| {
+            try b.encodeEnumerated(2, 15);
             try internal.encode_Served_Cells_To_Modify_List(b, &payload);
         },
         .served_cells_to_delete_list => |payload| {
+            try b.encodeEnumerated(3, 15);
             try internal.encode_Served_Cells_To_Delete_List(b, &payload);
         },
         .cells_status_list => |payload| {
+            try b.encodeEnumerated(4, 15);
             try internal.encode_Cells_Status_List(b, &payload);
         },
         .dedicated_si_delivery_needed_ue_list => |payload| {
+            try b.encodeEnumerated(5, 15);
             try internal.encode_Dedicated_SIDelivery_NeededUE_List(b, &payload);
         },
         .gnb_du_id => |payload| {
+            try b.encodeEnumerated(6, 15);
             try internal.encode_GNB_DU_ID(b, &payload);
         },
         .gnb_du_tnl_association_to_remove_list => |payload| {
+            try b.encodeEnumerated(7, 15);
             try internal.encode_GNB_DU_TNL_Association_To_Remove_List(b, &payload);
         },
         .transport_layer_address_info => |payload| {
+            try b.encodeEnumerated(8, 15);
             try internal.encode_Transport_Layer_Address_Info(b, payload);
         },
         .coverage_modification_notification => |payload| {
+            try b.encodeEnumerated(9, 15);
             try internal.encode_Coverage_Modification_Notification(b, payload);
         },
         .gnb_du_name => |payload| {
+            try b.encodeEnumerated(10, 15);
             try internal.encode_GNB_DU_Name(b, payload);
         },
         .extended_gnb_du_name => |payload| {
+            try b.encodeEnumerated(11, 15);
             try internal.encode_Extended_GNB_DU_Name(b, payload);
         },
         .rrc_terminating_iab_donor_related_info => |payload| {
+            try b.encodeEnumerated(12, 15);
             try internal.encode_RRC_Terminating_IAB_Donor_Related_Info(b, payload);
         },
         .mobile_iab_mt_user_location_information => |payload| {
+            try b.encodeEnumerated(13, 15);
             try internal.encode_Mobile_IAB_MTUserLocationInformation(b, payload);
         },
         .future_coverage_modification_notification => |payload| {
+            try b.encodeEnumerated(14, 15);
             try internal.encode_Future_Coverage_Modification_Notification(b, payload);
         },
     }

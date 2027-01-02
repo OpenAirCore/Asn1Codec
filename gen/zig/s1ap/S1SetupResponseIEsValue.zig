@@ -61,42 +61,38 @@ pub const S1SetupResponseIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const S1SetupResponseIEsValue) runtime.Error!void {
     b.setPath("S1SetupResponseIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .mm_ename => 0,
-        .served_gumme_is => 1,
-        .relative_mme_capacity => 2,
-        .mme_relay_support_indicator => 3,
-        .criticality_diagnostics => 4,
-        .ue_retention_information => 5,
-        .served_dc_ns => 6,
-        .iab_supported => 7,
-    };
-    try b.encodeEnumerated(idx, 8);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .mm_ename => |payload| {
+            try b.encodeEnumerated(0, 8);
             try internal.encode_MMEname(b, payload);
         },
         .served_gumme_is => |payload| {
+            try b.encodeEnumerated(1, 8);
             try internal.encode_ServedGUMMEIs(b, &payload);
         },
         .relative_mme_capacity => |payload| {
+            try b.encodeEnumerated(2, 8);
             try internal.encode_RelativeMMECapacity(b, &payload);
         },
         .mme_relay_support_indicator => |payload| {
+            try b.encodeEnumerated(3, 8);
             try internal.encode_MMERelaySupportIndicator(b, &payload);
         },
         .criticality_diagnostics => |payload| {
+            try b.encodeEnumerated(4, 8);
             try internal.encode_CriticalityDiagnostics(b, payload);
         },
         .ue_retention_information => |payload| {
+            try b.encodeEnumerated(5, 8);
             try internal.encode_UE_RetentionInformation(b, &payload);
         },
         .served_dc_ns => |payload| {
+            try b.encodeEnumerated(6, 8);
             try internal.encode_ServedDCNs(b, &payload);
         },
         .iab_supported => |payload| {
+            try b.encodeEnumerated(7, 8);
             try internal.encode_IAB_Supported(b, &payload);
         },
     }

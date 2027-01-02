@@ -62,46 +62,42 @@ pub const NGRANNodeConfigurationUpdateAcknowledge_IEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const NGRANNodeConfigurationUpdateAcknowledge_IEsValue) runtime.Error!void {
     b.setPath("NGRANNodeConfigurationUpdateAcknowledge_IEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .responding_node_type_config_update_ack => 0,
-        .tnla_setup_list => 1,
-        .tnla_failed_to_setup_list => 2,
-        .criticality_diagnostics => 3,
-        .interface_instance_indication => 4,
-        .tnl_configuration_info => 5,
-        .local_ng_ran_node_identifier => 6,
-        .neighbour_ng_ran_node_list => 7,
-        .wab_mt_id => 8,
-    };
-    try b.encodeEnumerated(idx, 9);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .responding_node_type_config_update_ack => |payload| {
+            try b.encodeEnumerated(0, 9);
             try internal.encode_RespondingNodeTypeConfigUpdateAck(b, payload);
         },
         .tnla_setup_list => |payload| {
+            try b.encodeEnumerated(1, 9);
             try internal.encode_TNLA_Setup_List(b, &payload);
         },
         .tnla_failed_to_setup_list => |payload| {
+            try b.encodeEnumerated(2, 9);
             try internal.encode_TNLA_Failed_To_Setup_List(b, &payload);
         },
         .criticality_diagnostics => |payload| {
+            try b.encodeEnumerated(3, 9);
             try internal.encode_CriticalityDiagnostics(b, payload);
         },
         .interface_instance_indication => |payload| {
+            try b.encodeEnumerated(4, 9);
             try internal.encode_InterfaceInstanceIndication(b, &payload);
         },
         .tnl_configuration_info => |payload| {
+            try b.encodeEnumerated(5, 9);
             try internal.encode_TNLConfigurationInfo(b, payload);
         },
         .local_ng_ran_node_identifier => |payload| {
+            try b.encodeEnumerated(6, 9);
             try internal.encode_Local_NG_RAN_Node_Identifier(b, payload);
         },
         .neighbour_ng_ran_node_list => |payload| {
+            try b.encodeEnumerated(7, 9);
             try internal.encode_Neighbour_NG_RAN_Node_List(b, &payload);
         },
         .wab_mt_id => |payload| {
+            try b.encodeEnumerated(8, 9);
             try internal.encode_WAB_MT_ID(b, payload);
         },
     }

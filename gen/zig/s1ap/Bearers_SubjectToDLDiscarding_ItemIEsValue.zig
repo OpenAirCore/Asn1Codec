@@ -54,14 +54,10 @@ pub const Bearers_SubjectToDLDiscarding_ItemIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const Bearers_SubjectToDLDiscarding_ItemIEsValue) runtime.Error!void {
     b.setPath("Bearers_SubjectToDLDiscarding_ItemIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .bearers_subject_to_dl_discarding_item => 0,
-    };
-    try b.encodeEnumerated(idx, 1);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .bearers_subject_to_dl_discarding_item => |payload| {
+            try b.encodeEnumerated(0, 1);
             try internal.encode_Bearers_SubjectToDLDiscarding_Item(b, payload);
         },
     }

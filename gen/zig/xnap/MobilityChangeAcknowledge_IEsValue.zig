@@ -55,18 +55,14 @@ pub const MobilityChangeAcknowledge_IEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const MobilityChangeAcknowledge_IEsValue) runtime.Error!void {
     b.setPath("MobilityChangeAcknowledge_IEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .global_ng_ran_cell_id => 0,
-        .criticality_diagnostics => 1,
-    };
-    try b.encodeEnumerated(idx, 2);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .global_ng_ran_cell_id => |payload| {
+            try b.encodeEnumerated(0, 2);
             try internal.encode_GlobalNG_RANCell_ID(b, payload);
         },
         .criticality_diagnostics => |payload| {
+            try b.encodeEnumerated(1, 2);
             try internal.encode_CriticalityDiagnostics(b, payload);
         },
     }

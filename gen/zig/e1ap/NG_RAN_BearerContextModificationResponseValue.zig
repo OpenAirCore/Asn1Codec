@@ -58,30 +58,26 @@ pub const NG_RAN_BearerContextModificationResponseValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const NG_RAN_BearerContextModificationResponseValue) runtime.Error!void {
     b.setPath("NG_RAN_BearerContextModificationResponseValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .pdu_session_resource_setup_mod_list => 0,
-        .pdu_session_resource_failed_mod_list => 1,
-        .pdu_session_resource_modified_list => 2,
-        .pdu_session_resource_failed_to_modify_list => 3,
-        .retainability_measurements_info => 4,
-    };
-    try b.encodeEnumerated(idx, 5);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .pdu_session_resource_setup_mod_list => |payload| {
+            try b.encodeEnumerated(0, 5);
             try internal.encode_PDU_Session_Resource_Setup_Mod_List(b, &payload);
         },
         .pdu_session_resource_failed_mod_list => |payload| {
+            try b.encodeEnumerated(1, 5);
             try internal.encode_PDU_Session_Resource_Failed_Mod_List(b, &payload);
         },
         .pdu_session_resource_modified_list => |payload| {
+            try b.encodeEnumerated(2, 5);
             try internal.encode_PDU_Session_Resource_Modified_List(b, &payload);
         },
         .pdu_session_resource_failed_to_modify_list => |payload| {
+            try b.encodeEnumerated(3, 5);
             try internal.encode_PDU_Session_Resource_Failed_To_Modify_List(b, &payload);
         },
         .retainability_measurements_info => |payload| {
+            try b.encodeEnumerated(4, 5);
             try internal.encode_RetainabilityMeasurementsInfo(b, &payload);
         },
     }

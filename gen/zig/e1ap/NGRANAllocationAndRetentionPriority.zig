@@ -8,8 +8,8 @@ const internal = @import("_internal.zig");
 // NGRANAllocationAndRetentionPriority is a SEQUENCE type
 pub const NGRANAllocationAndRetentionPriority = struct {
     priority_level: root.PriorityLevel = 0,
-    pre_emption_capability: root.Pre_emptionCapability = @as(root.Pre_emptionCapability, .shall_not_trigger_pre_emption),
-    pre_emption_vulnerability: root.Pre_emptionVulnerability = @as(root.Pre_emptionVulnerability, .not_pre_emptable),
+    pre_emption_capability: root.Pre_emptionCapability = .shall_not_trigger_pre_emption,
+    pre_emption_vulnerability: root.Pre_emptionVulnerability = .not_pre_emptable,
     ie_extensions: ?[]root.NGRANAllocationAndRetentionPriority_ExtIEs = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.

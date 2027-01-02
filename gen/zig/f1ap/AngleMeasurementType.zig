@@ -101,9 +101,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AngleMeasurementType {
         },
         2 => {
             b.setPath("AngleMeasurementType.choice-extension");
-            var _val: []root.AngleMeasurementType_ExtIEs = undefined;
-            _val = try runtime.decodeList(b, root.AngleMeasurementType_ExtIEs, 0, -1, false, internal.decode_AngleMeasurementType_ExtIEs);
-            return .{ .choice_extension = _val };
+            return .{ .choice_extension = try runtime.decodeList(b, root.AngleMeasurementType_ExtIEs, 0, -1, false, internal.decode_AngleMeasurementType_ExtIEs) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

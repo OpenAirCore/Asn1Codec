@@ -54,14 +54,10 @@ pub const DownlinkRIMInformationTransferIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const DownlinkRIMInformationTransferIEsValue) runtime.Error!void {
     b.setPath("DownlinkRIMInformationTransferIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .rim_information_transfer => 0,
-    };
-    try b.encodeEnumerated(idx, 1);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .rim_information_transfer => |payload| {
+            try b.encodeEnumerated(0, 1);
             try internal.encode_RIMInformationTransfer(b, payload);
         },
     }

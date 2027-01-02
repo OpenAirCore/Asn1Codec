@@ -54,14 +54,10 @@ pub const E_CIDMeasurementTerminationCommand_IEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const E_CIDMeasurementTerminationCommand_IEsValue) runtime.Error!void {
     b.setPath("E_CIDMeasurementTerminationCommand_IEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .ue_measurement_id => 0,
-    };
-    try b.encodeEnumerated(idx, 1);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .ue_measurement_id => |payload| {
+            try b.encodeEnumerated(0, 1);
             try internal.encode_UE_Measurement_ID(b, &payload);
         },
     }

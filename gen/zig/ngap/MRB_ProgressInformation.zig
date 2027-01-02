@@ -95,9 +95,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MRB_ProgressInformation {
         },
         2 => {
             b.setPath("MRB_ProgressInformation.choice-Extensions");
-            var _val: []root.MRB_ProgressInformation_ExtIEs = undefined;
-            _val = try runtime.decodeList(b, root.MRB_ProgressInformation_ExtIEs, 0, -1, false, internal.decode_MRB_ProgressInformation_ExtIEs);
-            return .{ .choice_extensions = _val };
+            return .{ .choice_extensions = try runtime.decodeList(b, root.MRB_ProgressInformation_ExtIEs, 0, -1, false, internal.decode_MRB_ProgressInformation_ExtIEs) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

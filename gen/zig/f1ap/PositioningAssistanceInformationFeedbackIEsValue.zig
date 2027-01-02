@@ -58,30 +58,26 @@ pub const PositioningAssistanceInformationFeedbackIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PositioningAssistanceInformationFeedbackIEsValue) runtime.Error!void {
     b.setPath("PositioningAssistanceInformationFeedbackIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .transaction_id => 0,
-        .pos_assistance_information_failure_list => 1,
-        .positioning_broadcast_cells => 2,
-        .routing_id => 3,
-        .criticality_diagnostics => 4,
-    };
-    try b.encodeEnumerated(idx, 5);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .transaction_id => |payload| {
+            try b.encodeEnumerated(0, 5);
             try internal.encode_TransactionID(b, &payload);
         },
         .pos_assistance_information_failure_list => |payload| {
+            try b.encodeEnumerated(1, 5);
             try internal.encode_PosAssistanceInformationFailureList(b, &payload);
         },
         .positioning_broadcast_cells => |payload| {
+            try b.encodeEnumerated(2, 5);
             try internal.encode_PositioningBroadcastCells(b, &payload);
         },
         .routing_id => |payload| {
+            try b.encodeEnumerated(3, 5);
             try internal.encode_RoutingID(b, &payload);
         },
         .criticality_diagnostics => |payload| {
+            try b.encodeEnumerated(4, 5);
             try internal.encode_CriticalityDiagnostics(b, payload);
         },
     }

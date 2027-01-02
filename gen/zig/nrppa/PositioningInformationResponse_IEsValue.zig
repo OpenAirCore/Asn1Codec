@@ -61,42 +61,38 @@ pub const PositioningInformationResponse_IEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PositioningInformationResponse_IEsValue) runtime.Error!void {
     b.setPath("PositioningInformationResponse_IEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .srs_configuration => 0,
-        .relative_time1900 => 1,
-        .criticality_diagnostics => 2,
-        .ue_tx_teg_association_list => 3,
-        .cgi_nr => 4,
-        .pos_validity_area_cell_list => 5,
-        .srs_preconfiguration_list => 6,
-        .remote_ue_indication => 7,
-    };
-    try b.encodeEnumerated(idx, 8);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .srs_configuration => |payload| {
+            try b.encodeEnumerated(0, 8);
             try internal.encode_SRSConfiguration(b, payload);
         },
         .relative_time1900 => |payload| {
+            try b.encodeEnumerated(1, 8);
             try internal.encode_RelativeTime1900(b, &payload);
         },
         .criticality_diagnostics => |payload| {
+            try b.encodeEnumerated(2, 8);
             try internal.encode_CriticalityDiagnostics(b, payload);
         },
         .ue_tx_teg_association_list => |payload| {
+            try b.encodeEnumerated(3, 8);
             try internal.encode_UETxTEGAssociationList(b, &payload);
         },
         .cgi_nr => |payload| {
+            try b.encodeEnumerated(4, 8);
             try internal.encode_CGI_NR(b, payload);
         },
         .pos_validity_area_cell_list => |payload| {
+            try b.encodeEnumerated(5, 8);
             try internal.encode_PosValidityAreaCellList(b, &payload);
         },
         .srs_preconfiguration_list => |payload| {
+            try b.encodeEnumerated(6, 8);
             try internal.encode_SRSPreconfiguration_List(b, &payload);
         },
         .remote_ue_indication => |payload| {
+            try b.encodeEnumerated(7, 8);
             try internal.encode_Remote_UE_Indication(b, &payload);
         },
     }

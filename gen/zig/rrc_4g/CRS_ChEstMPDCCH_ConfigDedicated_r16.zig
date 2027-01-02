@@ -9,7 +9,7 @@ pub const CRS_ChEstMPDCCH_ConfigDedicated_r16 = struct {
     pub const PowerRatio_r16Enum = enum(i64) { db_4dot77 = 0, db_3 = 1, db_1dot77 = 2, db0 = 3, db1 = 4, db2 = 5, db3 = 6, db4dot77 = 7, };
     pub const LocalizedMappingType_r16Enum = enum(i64) { predefined = 0, csi_based = 1, reciprocity_based = 2, };
     power_ratio_r16: ?CRS_ChEstMPDCCH_ConfigDedicated_r16.PowerRatio_r16Enum = null,
-    localized_mapping_type_r16: CRS_ChEstMPDCCH_ConfigDedicated_r16.LocalizedMappingType_r16Enum = @as(CRS_ChEstMPDCCH_ConfigDedicated_r16.LocalizedMappingType_r16Enum, .predefined),
+    localized_mapping_type_r16: CRS_ChEstMPDCCH_ConfigDedicated_r16.LocalizedMappingType_r16Enum = .predefined,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -56,7 +56,7 @@ pub const CRS_ChEstMPDCCH_ConfigDedicated_r16 = struct {
 pub fn encodeImpl(b: *runtime.Encoder, v: *const CRS_ChEstMPDCCH_ConfigDedicated_r16) runtime.Error!void {
     b.setPath("CRS_ChEstMPDCCH_ConfigDedicated_r16");
     try b.encodeBoolean(v.power_ratio_r16 != null);
-    try b.encodeBoolean(v.localized_mapping_type_r16 != @as(CRS_ChEstMPDCCH_ConfigDedicated_r16.LocalizedMappingType_r16Enum, .predefined));
+    try b.encodeBoolean(v.localized_mapping_type_r16 != .predefined);
     if (v.power_ratio_r16 != null) {
         b.setPath("CRS_ChEstMPDCCH_ConfigDedicated_r16.powerRatio-r16");
         if (v.power_ratio_r16) |*val| {
@@ -64,7 +64,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CRS_ChEstMPDCCH_ConfigDedicated
             try b.encodeEnumerated(_enum_int_316, 8);
         }
     }
-    if (v.localized_mapping_type_r16 != @as(CRS_ChEstMPDCCH_ConfigDedicated_r16.LocalizedMappingType_r16Enum, .predefined)) {
+    if (v.localized_mapping_type_r16 != .predefined) {
         b.setPath("CRS_ChEstMPDCCH_ConfigDedicated_r16.localizedMappingType-r16");
         const _enum_int_317: i64 = @intFromEnum(v.localized_mapping_type_r16);
         try b.encodeEnumerated(_enum_int_317, 3);
@@ -88,7 +88,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CRS_ChEstMPDCCH_ConfigDedic
         b.setPath("CRS_ChEstMPDCCH_ConfigDedicated_r16.localizedMappingType-r16");
         v.localized_mapping_type_r16 = @enumFromInt(try b.decodeEnumerated(3));
     } else {
-        v.localized_mapping_type_r16 = @as(CRS_ChEstMPDCCH_ConfigDedicated_r16.LocalizedMappingType_r16Enum, .predefined);
+        v.localized_mapping_type_r16 = .predefined;
     }
     return v;
 }

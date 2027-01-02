@@ -60,38 +60,34 @@ pub const PDUSessionResourceSetupResponseTransfer_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PDUSessionResourceSetupResponseTransfer_ExtIEsValue) runtime.Error!void {
     b.setPath("PDUSessionResourceSetupResponseTransfer_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .qos_flow_per_tnl_information => 0,
-        .qos_flow_per_tnl_information_list => 1,
-        .redundant_pdu_session_information => 2,
-        .global_ran_node_id => 3,
-        .mbs_support_indicator => 4,
-        .mbs_session_setup_response_list => 5,
-        .mbs_session_failedto_setup_list => 6,
-    };
-    try b.encodeEnumerated(idx, 7);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .qos_flow_per_tnl_information => |payload| {
+            try b.encodeEnumerated(0, 7);
             try internal.encode_QosFlowPerTNLInformation(b, payload);
         },
         .qos_flow_per_tnl_information_list => |payload| {
+            try b.encodeEnumerated(1, 7);
             try internal.encode_QosFlowPerTNLInformationList(b, &payload);
         },
         .redundant_pdu_session_information => |payload| {
+            try b.encodeEnumerated(2, 7);
             try internal.encode_RedundantPDUSessionInformation(b, payload);
         },
         .global_ran_node_id => |payload| {
+            try b.encodeEnumerated(3, 7);
             try internal.encode_GlobalRANNodeID(b, payload);
         },
         .mbs_support_indicator => |payload| {
+            try b.encodeEnumerated(4, 7);
             try internal.encode_MBS_SupportIndicator(b, &payload);
         },
         .mbs_session_setup_response_list => |payload| {
+            try b.encodeEnumerated(5, 7);
             try internal.encode_MBSSessionSetupResponseList(b, &payload);
         },
         .mbs_session_failedto_setup_list => |payload| {
+            try b.encodeEnumerated(6, 7);
             try internal.encode_MBSSessionFailedtoSetupList(b, &payload);
         },
     }

@@ -56,22 +56,18 @@ pub const PathSwitchRequestAcknowledgeTransfer_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PathSwitchRequestAcknowledgeTransfer_ExtIEsValue) runtime.Error!void {
     b.setPath("PathSwitchRequestAcknowledgeTransfer_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .up_transport_layer_information_pair_list => 0,
-        .up_transport_layer_information => 1,
-        .qos_flow_parameters_list => 2,
-    };
-    try b.encodeEnumerated(idx, 3);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .up_transport_layer_information_pair_list => |payload| {
+            try b.encodeEnumerated(0, 3);
             try internal.encode_UPTransportLayerInformationPairList(b, &payload);
         },
         .up_transport_layer_information => |payload| {
+            try b.encodeEnumerated(1, 3);
             try internal.encode_UPTransportLayerInformation(b, payload);
         },
         .qos_flow_parameters_list => |payload| {
+            try b.encodeEnumerated(2, 3);
             try internal.encode_QosFlowParametersList(b, &payload);
         },
     }

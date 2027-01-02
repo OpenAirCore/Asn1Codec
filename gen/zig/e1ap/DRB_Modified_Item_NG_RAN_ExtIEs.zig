@@ -8,7 +8,7 @@ const internal = @import("_internal.zig");
 // DRB_Modified_Item_NG_RAN_ExtIEs is an IE type of CLASS E1AP_PROTOCOL_EXTENSION
 pub const DRB_Modified_Item_NG_RAN_ExtIEs = struct {
     id: root.ProtocolIE_ID = 0,
-    criticality: root.Criticality = @as(root.Criticality, .reject),
+    criticality: root.Criticality = .reject,
     extension: root.DRB_Modified_Item_NG_RAN_ExtIEsValue = .{ .none = {} },
     unknown_value: ?[]u8 = null,
 

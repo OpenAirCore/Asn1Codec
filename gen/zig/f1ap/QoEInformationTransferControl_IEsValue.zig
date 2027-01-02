@@ -55,18 +55,14 @@ pub const QoEInformationTransferControl_IEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const QoEInformationTransferControl_IEsValue) runtime.Error!void {
     b.setPath("QoEInformationTransferControl_IEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .transaction_id => 0,
-        .deactivation_indication => 1,
-    };
-    try b.encodeEnumerated(idx, 2);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .transaction_id => |payload| {
+            try b.encodeEnumerated(0, 2);
             try internal.encode_TransactionID(b, &payload);
         },
         .deactivation_indication => |payload| {
+            try b.encodeEnumerated(1, 2);
             try internal.encode_DeactivationIndication(b, payload);
         },
     }

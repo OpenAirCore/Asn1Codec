@@ -7,7 +7,7 @@ const internal = @import("_internal.zig");
 
 // PUR_Config_NB_r16_Pur_PhysicalConfig_v1650 is a SEQUENCE type
 pub const PUR_Config_NB_r16_Pur_PhysicalConfig_v1650 = struct {
-    ack_nack_num_repetitions_r16: root.ACK_NACK_NumRepetitions_NB_r13 = @as(root.ACK_NACK_NumRepetitions_NB_r13, .r1),
+    ack_nack_num_repetitions_r16: root.ACK_NACK_NumRepetitions_NB_r13 = .r1,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {

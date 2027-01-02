@@ -80,9 +80,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_SDAP_Config_r16_Sl_Mappe
     switch (idx) {
         0 => {
             b.setPath("SL_SDAP_Config_r16_Sl_MappedQoS_Flows_r16.sl-MappedQoS-FlowsList-r16");
-            var _val: []root.SL_QoS_Profile_r16 = undefined;
-            _val = try runtime.decodeList(b, root.SL_QoS_Profile_r16, 1, 2048, false, internal.decode_SL_QoS_Profile_r16);
-            return .{ .sl_mapped_qo_s_flows_list_r16 = _val };
+            return .{ .sl_mapped_qo_s_flows_list_r16 = try runtime.decodeList(b, root.SL_QoS_Profile_r16, 1, 2048, false, internal.decode_SL_QoS_Profile_r16) };
         },
         1 => {
             b.setPath("SL_SDAP_Config_r16_Sl_MappedQoS_Flows_r16.sl-MappedQoS-FlowsListDedicated-r16");

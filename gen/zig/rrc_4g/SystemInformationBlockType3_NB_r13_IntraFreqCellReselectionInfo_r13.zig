@@ -11,7 +11,7 @@ pub const SystemInformationBlockType3_NB_r13_IntraFreqCellReselectionInfo_r13 = 
     q_qual_min_r13: ?root.Q_QualMin_r9 = null,
     p_max_r13: ?root.P_Max = null,
     s_intra_search_p_r13: root.ReselectionThreshold = 0,
-    t_reselection_r13: root.T_Reselection_NB_r13 = @as(root.T_Reselection_NB_r13, .s0),
+    t_reselection_r13: root.T_Reselection_NB_r13 = .s0,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {

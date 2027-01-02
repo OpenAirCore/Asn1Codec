@@ -61,42 +61,38 @@ pub const QoSFlowLevelQoSParameters_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const QoSFlowLevelQoSParameters_ExtIEsValue) runtime.Error!void {
     b.setPath("QoSFlowLevelQoSParameters_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .qos_monitoring_request => 0,
-        .gbr_qo_s_flow_information => 1,
-        .qos_monitoring_reporting_frequency => 2,
-        .qos_monitoring_disabled => 3,
-        .transport_layer_address => 4,
-        .pdu_set_qo_s_parameters => 5,
-        .mmsid => 6,
-        .dl_pdu_set_info_marking_support_ind => 7,
-    };
-    try b.encodeEnumerated(idx, 8);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .qos_monitoring_request => |payload| {
+            try b.encodeEnumerated(0, 8);
             try internal.encode_QosMonitoringRequest(b, &payload);
         },
         .gbr_qo_s_flow_information => |payload| {
+            try b.encodeEnumerated(1, 8);
             try internal.encode_GBR_QoSFlowInformation(b, payload);
         },
         .qos_monitoring_reporting_frequency => |payload| {
+            try b.encodeEnumerated(2, 8);
             try internal.encode_QosMonitoringReportingFrequency(b, &payload);
         },
         .qos_monitoring_disabled => |payload| {
+            try b.encodeEnumerated(3, 8);
             try internal.encode_QosMonitoringDisabled(b, &payload);
         },
         .transport_layer_address => |payload| {
+            try b.encodeEnumerated(4, 8);
             try internal.encode_TransportLayerAddress(b, &payload);
         },
         .pdu_set_qo_s_parameters => |payload| {
+            try b.encodeEnumerated(5, 8);
             try internal.encode_PDUSetQoSParameters(b, payload);
         },
         .mmsid => |payload| {
+            try b.encodeEnumerated(6, 8);
             try internal.encode_MMSID(b, &payload);
         },
         .dl_pdu_set_info_marking_support_ind => |payload| {
+            try b.encodeEnumerated(7, 8);
             try internal.encode_DL_PDU_Set_Info_Marking_Support_Ind(b, &payload);
         },
     }

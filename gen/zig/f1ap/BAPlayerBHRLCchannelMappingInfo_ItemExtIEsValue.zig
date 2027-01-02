@@ -55,18 +55,14 @@ pub const BAPlayerBHRLCchannelMappingInfo_ItemExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const BAPlayerBHRLCchannelMappingInfo_ItemExtIEsValue) runtime.Error!void {
     b.setPath("BAPlayerBHRLCchannelMappingInfo_ItemExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .ingress_non_f1terminating_topology_indicator => 0,
-        .egress_non_f1terminating_topology_indicator => 1,
-    };
-    try b.encodeEnumerated(idx, 2);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .ingress_non_f1terminating_topology_indicator => |payload| {
+            try b.encodeEnumerated(0, 2);
             try internal.encode_IngressNonF1terminatingTopologyIndicator(b, &payload);
         },
         .egress_non_f1terminating_topology_indicator => |payload| {
+            try b.encodeEnumerated(1, 2);
             try internal.encode_EgressNonF1terminatingTopologyIndicator(b, &payload);
         },
     }

@@ -77,110 +77,105 @@ pub const SuccessfulOutcomeValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const SuccessfulOutcomeValue) runtime.Error!void {
     b.setPath("SuccessfulOutcomeValue");
-    const idx: i64 = switch (v.*) {
-        .none => 0,
-        .handover_request_acknowledge => 0,
-        .retrieve_ue_context_response => 1,
-        .s_node_addition_request_acknowledge => 2,
-        .s_node_modification_request_acknowledge => 3,
-        .s_node_modification_confirm => 4,
-        .s_node_release_request_acknowledge => 5,
-        .s_node_release_confirm => 6,
-        .s_node_change_confirm => 7,
-        .xn_removal_response => 8,
-        .xn_setup_response => 9,
-        .ngran_node_configuration_update_acknowledge => 10,
-        .partial_ue_context_transfer_acknowledge => 11,
-        .e_utra_nr_cell_resource_coordination_response => 12,
-        .cell_activation_response => 13,
-        .reset_response => 14,
-        .resource_status_response => 15,
-        .mobility_change_acknowledge => 16,
-        .iab_transport_migration_management_response => 17,
-        .iab_transport_migration_modification_response => 18,
-        .iab_resource_coordination_response => 19,
-        .data_collection_response => 20,
-        .odsib1_configuration_provision_response => 21,
-        .ltm_configuration_update_acknowledge => 22,
-        .csirs_coordination_response => 23,
-    };
-    if (v.* == .none) {
-        try b.encodeEnumerated(0, 24);
-        return;
-    }
-    try b.encodeEnumerated(idx, 24);
     switch (v.*) {
-        .none => {},
+        .none => {
+            try b.encodeEnumerated(0, 24);
+            return;
+        },
         .handover_request_acknowledge => |payload| {
+            try b.encodeEnumerated(0, 24);
             try internal.encode_HandoverRequestAcknowledge(b, payload);
         },
         .retrieve_ue_context_response => |payload| {
+            try b.encodeEnumerated(1, 24);
             try internal.encode_RetrieveUEContextResponse(b, payload);
         },
         .s_node_addition_request_acknowledge => |payload| {
+            try b.encodeEnumerated(2, 24);
             try internal.encode_SNodeAdditionRequestAcknowledge(b, payload);
         },
         .s_node_modification_request_acknowledge => |payload| {
+            try b.encodeEnumerated(3, 24);
             try internal.encode_SNodeModificationRequestAcknowledge(b, payload);
         },
         .s_node_modification_confirm => |payload| {
+            try b.encodeEnumerated(4, 24);
             try internal.encode_SNodeModificationConfirm(b, payload);
         },
         .s_node_release_request_acknowledge => |payload| {
+            try b.encodeEnumerated(5, 24);
             try internal.encode_SNodeReleaseRequestAcknowledge(b, payload);
         },
         .s_node_release_confirm => |payload| {
+            try b.encodeEnumerated(6, 24);
             try internal.encode_SNodeReleaseConfirm(b, payload);
         },
         .s_node_change_confirm => |payload| {
+            try b.encodeEnumerated(7, 24);
             try internal.encode_SNodeChangeConfirm(b, payload);
         },
         .xn_removal_response => |payload| {
+            try b.encodeEnumerated(8, 24);
             try internal.encode_XnRemovalResponse(b, payload);
         },
         .xn_setup_response => |payload| {
+            try b.encodeEnumerated(9, 24);
             try internal.encode_XnSetupResponse(b, payload);
         },
         .ngran_node_configuration_update_acknowledge => |payload| {
+            try b.encodeEnumerated(10, 24);
             try internal.encode_NGRANNodeConfigurationUpdateAcknowledge(b, payload);
         },
         .partial_ue_context_transfer_acknowledge => |payload| {
+            try b.encodeEnumerated(11, 24);
             try internal.encode_PartialUEContextTransferAcknowledge(b, payload);
         },
         .e_utra_nr_cell_resource_coordination_response => |payload| {
+            try b.encodeEnumerated(12, 24);
             try internal.encode_E_UTRA_NR_CellResourceCoordinationResponse(b, payload);
         },
         .cell_activation_response => |payload| {
+            try b.encodeEnumerated(13, 24);
             try internal.encode_CellActivationResponse(b, payload);
         },
         .reset_response => |payload| {
+            try b.encodeEnumerated(14, 24);
             try internal.encode_ResetResponse(b, payload);
         },
         .resource_status_response => |payload| {
+            try b.encodeEnumerated(15, 24);
             try internal.encode_ResourceStatusResponse(b, payload);
         },
         .mobility_change_acknowledge => |payload| {
+            try b.encodeEnumerated(16, 24);
             try internal.encode_MobilityChangeAcknowledge(b, payload);
         },
         .iab_transport_migration_management_response => |payload| {
+            try b.encodeEnumerated(17, 24);
             try internal.encode_IABTransportMigrationManagementResponse(b, payload);
         },
         .iab_transport_migration_modification_response => |payload| {
+            try b.encodeEnumerated(18, 24);
             try internal.encode_IABTransportMigrationModificationResponse(b, payload);
         },
         .iab_resource_coordination_response => |payload| {
+            try b.encodeEnumerated(19, 24);
             try internal.encode_IABResourceCoordinationResponse(b, payload);
         },
         .data_collection_response => |payload| {
+            try b.encodeEnumerated(20, 24);
             try internal.encode_DataCollectionResponse(b, payload);
         },
         .odsib1_configuration_provision_response => |payload| {
+            try b.encodeEnumerated(21, 24);
             try internal.encode_ODSIB1ConfigurationProvisionResponse(b, payload);
         },
         .ltm_configuration_update_acknowledge => |payload| {
+            try b.encodeEnumerated(22, 24);
             try internal.encode_LTMConfigurationUpdateAcknowledge(b, payload);
         },
         .csirs_coordination_response => |payload| {
+            try b.encodeEnumerated(23, 24);
             try internal.encode_CSIRSCoordinationResponse(b, payload);
         },
     }

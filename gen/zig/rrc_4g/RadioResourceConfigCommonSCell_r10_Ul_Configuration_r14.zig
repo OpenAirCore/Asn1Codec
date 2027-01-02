@@ -10,7 +10,7 @@ pub const RadioResourceConfigCommonSCell_r10_Ul_Configuration_r14 = struct {
     ul_freq_info_r14: root.RadioResourceConfigCommonSCell_r10_Ul_Configuration_r14_Ul_FreqInfo_r14 = .{},
     p_max_r14: ?root.P_Max = null,
     sounding_rs_ul_config_common_r14: root.SoundingRS_UL_ConfigCommon = .{ .none = {} },
-    ul_cyclic_prefix_length_r14: root.UL_CyclicPrefixLength = @as(root.UL_CyclicPrefixLength, .len1),
+    ul_cyclic_prefix_length_r14: root.UL_CyclicPrefixLength = .len1,
     prach_config_s_cell_r14: ?root.PRACH_ConfigSCell_r10 = null,
     uplink_power_control_common_pusch_less_cell_v1430: ?root.UplinkPowerControlCommonPUSCH_LessCell_v1430 = null,
 

@@ -7,7 +7,7 @@ const internal = @import("_internal.zig");
 
 // UE_NR_Capability is a SEQUENCE type
 pub const UE_NR_Capability = struct {
-    access_stratum_release: root.AccessStratumRelease = @as(root.AccessStratumRelease, .rel15),
+    access_stratum_release: root.AccessStratumRelease = .rel15,
     pdcp_parameters: root.PDCP_Parameters = .{},
     rlc_parameters: ?root.RLC_Parameters = null,
     mac_parameters: ?root.MAC_Parameters = null,

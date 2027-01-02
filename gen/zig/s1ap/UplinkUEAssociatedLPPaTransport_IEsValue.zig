@@ -57,26 +57,22 @@ pub const UplinkUEAssociatedLPPaTransport_IEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const UplinkUEAssociatedLPPaTransport_IEsValue) runtime.Error!void {
     b.setPath("UplinkUEAssociatedLPPaTransport_IEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .mme_ue_s1_ap_id => 0,
-        .enb_ue_s1_ap_id => 1,
-        .routing_id => 2,
-        .lp_pa_pdu => 3,
-    };
-    try b.encodeEnumerated(idx, 4);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .mme_ue_s1_ap_id => |payload| {
+            try b.encodeEnumerated(0, 4);
             try internal.encode_MME_UE_S1AP_ID(b, &payload);
         },
         .enb_ue_s1_ap_id => |payload| {
+            try b.encodeEnumerated(1, 4);
             try internal.encode_ENB_UE_S1AP_ID(b, &payload);
         },
         .routing_id => |payload| {
+            try b.encodeEnumerated(2, 4);
             try internal.encode_Routing_ID(b, &payload);
         },
         .lp_pa_pdu => |payload| {
+            try b.encodeEnumerated(3, 4);
             try internal.encode_LPPa_PDU(b, &payload);
         },
     }

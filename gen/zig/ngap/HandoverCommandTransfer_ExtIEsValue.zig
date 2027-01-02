@@ -58,30 +58,26 @@ pub const HandoverCommandTransfer_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const HandoverCommandTransfer_ExtIEsValue) runtime.Error!void {
     b.setPath("HandoverCommandTransfer_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .qos_flow_per_tnl_information_list => 0,
-        .up_transport_layer_information => 1,
-        .up_transport_layer_information_list => 2,
-        .data_forwarding_response_erab_list => 3,
-        .qos_flow_list_with_cause => 4,
-    };
-    try b.encodeEnumerated(idx, 5);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .qos_flow_per_tnl_information_list => |payload| {
+            try b.encodeEnumerated(0, 5);
             try internal.encode_QosFlowPerTNLInformationList(b, &payload);
         },
         .up_transport_layer_information => |payload| {
+            try b.encodeEnumerated(1, 5);
             try internal.encode_UPTransportLayerInformation(b, payload);
         },
         .up_transport_layer_information_list => |payload| {
+            try b.encodeEnumerated(2, 5);
             try internal.encode_UPTransportLayerInformationList(b, &payload);
         },
         .data_forwarding_response_erab_list => |payload| {
+            try b.encodeEnumerated(3, 5);
             try internal.encode_DataForwardingResponseERABList(b, &payload);
         },
         .qos_flow_list_with_cause => |payload| {
+            try b.encodeEnumerated(4, 5);
             try internal.encode_QosFlowListWithCause(b, &payload);
         },
     }

@@ -54,14 +54,10 @@ pub const ENBDirectInformationTransferIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const ENBDirectInformationTransferIEsValue) runtime.Error!void {
     b.setPath("ENBDirectInformationTransferIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .inter_system_information_transfer_type => 0,
-    };
-    try b.encodeEnumerated(idx, 1);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .inter_system_information_transfer_type => |payload| {
+            try b.encodeEnumerated(0, 1);
             try internal.encode_Inter_SystemInformationTransferType(b, payload);
         },
     }

@@ -8,7 +8,7 @@ const internal = @import("_internal.zig");
 // ConfigurationUpdate_ng_eNB is an IE type of CLASS XNAP_PROTOCOL_IES
 pub const ConfigurationUpdate_ng_eNB = struct {
     id: root.ProtocolIE_ID = 0,
-    criticality: root.Criticality = @as(root.Criticality, .reject),
+    criticality: root.Criticality = .reject,
     value: root.ConfigurationUpdate_ng_eNBValue = .{ .none = {} },
     unknown_value: ?[]u8 = null,
 

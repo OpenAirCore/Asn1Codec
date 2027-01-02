@@ -55,18 +55,14 @@ pub const Flows_Mapped_To_DRB_ItemExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const Flows_Mapped_To_DRB_ItemExtIEsValue) runtime.Error!void {
     b.setPath("Flows_Mapped_To_DRB_ItemExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .qo_s_flow_mapping_indication => 0,
-        .tsc_traffic_characteristics => 1,
-    };
-    try b.encodeEnumerated(idx, 2);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .qo_s_flow_mapping_indication => |payload| {
+            try b.encodeEnumerated(0, 2);
             try internal.encode_QoSFlowMappingIndication(b, &payload);
         },
         .tsc_traffic_characteristics => |payload| {
+            try b.encodeEnumerated(1, 2);
             try internal.encode_TSCTrafficCharacteristics(b, payload);
         },
     }

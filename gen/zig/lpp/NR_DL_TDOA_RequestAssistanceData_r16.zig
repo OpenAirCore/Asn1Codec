@@ -85,49 +85,52 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_DL_TDOA_RequestAssistanceDat
     if (has_extensions) {
         var ext_count: usize = 2;
         if (v.unknown_extension_payloads.len > ext_count) ext_count = v.unknown_extension_payloads.len;
-        const ext_payloads = b.allocator.alloc(?[]u8, ext_count) catch return b.fail(error.OutOfMemory);
+        const ext_payloads = b.allocator.alloc(?[]const u8, ext_count) catch return b.fail(error.OutOfMemory);
         defer b.allocator.free(ext_payloads);
         const ext_owned = b.allocator.alloc(bool, ext_count) catch return b.fail(error.OutOfMemory);
         defer b.allocator.free(ext_owned);
         @memset(ext_payloads, null);
         @memset(ext_owned, false);
         defer {
-            var _k: usize = 0;
-            while (_k < ext_count) : (_k += 1) {
-                if (ext_owned[_k]) { if (ext_payloads[_k]) |data| b.allocator.free(data); }
+            for (0..ext_count) |k| {
+                if (ext_owned[k]) { if (ext_payloads[k]) |data| b.allocator.free(data); }
             }
         }
-        var _u: usize = 0; while (_u < @min(v.unknown_extension_payloads.len, ext_count)) : (_u += 1) {
-            if (v.unknown_extension_payloads[_u]) |data| ext_payloads[_u] = data;
+        for (0..@min(v.unknown_extension_payloads.len, ext_count)) |u| {
+            if (v.unknown_extension_payloads[u]) |data| ext_payloads[u] = data;
         }
         if (v.nr_pos_calc_assistance_request_r17 != null or v.nr_on_demand_dl_prs_request_r17 != null or v.nr_dl_prs_expected_ao_d_or_ao_a_request_r17 != null or v.pre_configured_assistance_data_request_r17 != null) {
             var group_payload_0_storage = b.newChild();
             defer group_payload_0_storage.deinit();
             const group_payload_0 = &group_payload_0_storage;
-            try group_payload_0.encodeBoolean(v.nr_pos_calc_assistance_request_r17 != null);
-            try group_payload_0.encodeBoolean(v.nr_on_demand_dl_prs_request_r17 != null);
-            try group_payload_0.encodeBoolean(v.nr_dl_prs_expected_ao_d_or_ao_a_request_r17 != null);
-            try group_payload_0.encodeBoolean(v.pre_configured_assistance_data_request_r17 != null);
-            if (v.nr_pos_calc_assistance_request_r17 != null) {
+            const p_0 = v.nr_pos_calc_assistance_request_r17 != null;
+            try group_payload_0.encodeBoolean(p_0);
+            const p_1 = v.nr_on_demand_dl_prs_request_r17 != null;
+            try group_payload_0.encodeBoolean(p_1);
+            const p_2 = v.nr_dl_prs_expected_ao_d_or_ao_a_request_r17 != null;
+            try group_payload_0.encodeBoolean(p_2);
+            const p_3 = v.pre_configured_assistance_data_request_r17 != null;
+            try group_payload_0.encodeBoolean(p_3);
+            if (p_0) {
                 group_payload_0.setPath("NR_DL_TDOA_RequestAssistanceData_r16.nr-PosCalcAssistanceRequest-r17");
                 if (v.nr_pos_calc_assistance_request_r17) |*val| {
                     try group_payload_0.encodeBitString((val.*).data, @intCast((val.*).bit_len), 1, 8);
                 }
             }
-            if (v.nr_on_demand_dl_prs_request_r17 != null) {
+            if (p_1) {
                 group_payload_0.setPath("NR_DL_TDOA_RequestAssistanceData_r16.nr-on-demand-DL-PRS-Request-r17");
                 if (v.nr_on_demand_dl_prs_request_r17) |*val| {
                     try internal.encode_NR_On_Demand_DL_PRS_Request_r17(group_payload_0, &val.*);
                 }
             }
-            if (v.nr_dl_prs_expected_ao_d_or_ao_a_request_r17 != null) {
+            if (p_2) {
                 group_payload_0.setPath("NR_DL_TDOA_RequestAssistanceData_r16.nr-DL-PRS-ExpectedAoD-or-AoA-Request-r17");
                 if (v.nr_dl_prs_expected_ao_d_or_ao_a_request_r17) |*val| {
                     const _enum_int_584: i64 = @intFromEnum(val.*);
                     try group_payload_0.encodeEnumerated(_enum_int_584, 2);
                 }
             }
-            if (v.pre_configured_assistance_data_request_r17 != null) {
+            if (p_3) {
                 group_payload_0.setPath("NR_DL_TDOA_RequestAssistanceData_r16.pre-configured-AssistanceDataRequest-r17");
                 if (v.pre_configured_assistance_data_request_r17) |*val| {
                     const _enum_int_585: i64 = @intFromEnum(val.*);
@@ -137,25 +140,27 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_DL_TDOA_RequestAssistanceDat
             const _group_bytes = group_payload_0.bytes();
             if (ext_owned[0]) { if (ext_payloads[0]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[0] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[0] = &.{0};
             } else {
-                ext_payloads[0] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[0] = group_payload_0.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[0] = true;
             }
-            ext_owned[0] = true;
         }
         if (v.nr_periodic_assist_data_req_r18 != null or v.nr_integrity_assistance_request_r18 != null) {
             var group_payload_1_storage = b.newChild();
             defer group_payload_1_storage.deinit();
             const group_payload_1 = &group_payload_1_storage;
-            try group_payload_1.encodeBoolean(v.nr_periodic_assist_data_req_r18 != null);
-            try group_payload_1.encodeBoolean(v.nr_integrity_assistance_request_r18 != null);
-            if (v.nr_periodic_assist_data_req_r18 != null) {
+            const p_0 = v.nr_periodic_assist_data_req_r18 != null;
+            try group_payload_1.encodeBoolean(p_0);
+            const p_1 = v.nr_integrity_assistance_request_r18 != null;
+            try group_payload_1.encodeBoolean(p_1);
+            if (p_0) {
                 group_payload_1.setPath("NR_DL_TDOA_RequestAssistanceData_r16.nr-PeriodicAssistDataReq-r18");
                 if (v.nr_periodic_assist_data_req_r18) |*val| {
                     try internal.encode_NR_PeriodicAssistDataReq_r18(group_payload_1, &val.*);
                 }
             }
-            if (v.nr_integrity_assistance_request_r18 != null) {
+            if (p_1) {
                 group_payload_1.setPath("NR_DL_TDOA_RequestAssistanceData_r16.nr-IntegrityAssistanceRequest-r18");
                 if (v.nr_integrity_assistance_request_r18) |*val| {
                     try group_payload_1.encodeBitString((val.*).data, @intCast((val.*).bit_len), 1, 8);
@@ -164,18 +169,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_DL_TDOA_RequestAssistanceDat
             const _group_bytes = group_payload_1.bytes();
             if (ext_owned[1]) { if (ext_payloads[1]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[1] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[1] = &.{0};
             } else {
-                ext_payloads[1] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[1] = group_payload_1.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[1] = true;
             }
-            ext_owned[1] = true;
         }
         try b.encodeExtensionBitmapLength(@intCast(ext_count));
-        var _p: usize = 0; while (_p < ext_count) : (_p += 1) {
-            try b.encodeBoolean(ext_payloads[_p] != null);
+        for (ext_payloads) |payload| {
+            try b.encodeBoolean(payload != null);
         }
-        _p = 0; while (_p < ext_count) : (_p += 1) {
-            if (ext_payloads[_p]) |data| { try b.encodeOctetString(data, 0, -1); }
+        for (ext_payloads) |payload| {
+            if (payload) |data| { try b.encodeOctetString(data, 0, -1); }
         }
     }
 }
@@ -212,17 +217,14 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NR_DL_TDOA_RequestAssistanc
         v.unknown_extension_payloads = alloc_count;
         @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
-        var _i: usize = 0;
-        while (_i < ext_count) : (_i += 1) {
-            ext_present[_i] = try b.decodeBoolean();
-        }
-        _i = 0;
-        while (_i < ext_count) : (_i += 1) {
-            if (!ext_present[_i]) continue;
+        defer b.allocator.free(ext_present);
+        for (ext_present) |*present| { present.* = try b.decodeBoolean(); }
+        for (ext_present, 0..) |present, ext_i| {
+            if (!present) continue;
             const data = try b.decodeOctetString(0, -1);
             var payload_storage = b.child(data);
             const payload = &payload_storage;
-            switch (_i) {
+            switch (ext_i) {
                 0 => {
                     const p_0 = try payload.decodeBoolean();
                     const p_1 = try payload.decodeBoolean();
@@ -269,7 +271,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NR_DL_TDOA_RequestAssistanc
                         v.nr_integrity_assistance_request_r18 = null;
                     }
                 },
-                else => { v.unknown_extension_payloads[_i] = data; },
+                else => { v.unknown_extension_payloads[ext_i] = data; },
             }
         }
     }

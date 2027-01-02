@@ -8,7 +8,7 @@ const internal = @import("_internal.zig");
 // OTDOA_Information_Type_ItemIEs is an IE type of CLASS NRPPA_PROTOCOL_IES
 pub const OTDOA_Information_Type_ItemIEs = struct {
     id: root.ProtocolIE_ID = 0,
-    criticality: root.Criticality = @as(root.Criticality, .reject),
+    criticality: root.Criticality = .reject,
     value: root.OTDOA_Information_Type_ItemIEsValue = .{ .none = {} },
     unknown_value: ?[]u8 = null,
 

@@ -127,9 +127,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AreaScopeOfMDT_EUTRA {
         },
         4 => {
             b.setPath("AreaScopeOfMDT_EUTRA.choice-Extensions");
-            var _val: []root.AreaScopeOfMDT_EUTRA_ExtIEs = undefined;
-            _val = try runtime.decodeList(b, root.AreaScopeOfMDT_EUTRA_ExtIEs, 0, -1, false, internal.decode_AreaScopeOfMDT_EUTRA_ExtIEs);
-            return .{ .choice_extensions = _val };
+            return .{ .choice_extensions = try runtime.decodeList(b, root.AreaScopeOfMDT_EUTRA_ExtIEs, 0, -1, false, internal.decode_AreaScopeOfMDT_EUTRA_ExtIEs) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

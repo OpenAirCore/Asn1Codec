@@ -54,14 +54,10 @@ pub const GNB_DU_TNL_Association_To_Remove_ItemIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const GNB_DU_TNL_Association_To_Remove_ItemIEsValue) runtime.Error!void {
     b.setPath("GNB_DU_TNL_Association_To_Remove_ItemIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .gnb_du_tnl_association_to_remove_item => 0,
-    };
-    try b.encodeEnumerated(idx, 1);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .gnb_du_tnl_association_to_remove_item => |payload| {
+            try b.encodeEnumerated(0, 1);
             try internal.encode_GNB_DU_TNL_Association_To_Remove_Item(b, payload);
         },
     }

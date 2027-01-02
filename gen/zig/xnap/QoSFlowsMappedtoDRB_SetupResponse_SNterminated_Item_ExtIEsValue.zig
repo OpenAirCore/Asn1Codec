@@ -55,18 +55,14 @@ pub const QoSFlowsMappedtoDRB_SetupResponse_SNterminated_Item_ExtIEsValue = unio
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const QoSFlowsMappedtoDRB_SetupResponse_SNterminated_Item_ExtIEsValue) runtime.Error!void {
     b.setPath("QoSFlowsMappedtoDRB_SetupResponse_SNterminated_Item_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .qo_s_para_set_index => 0,
-        .transport_layer_address => 1,
-    };
-    try b.encodeEnumerated(idx, 2);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .qo_s_para_set_index => |payload| {
+            try b.encodeEnumerated(0, 2);
             try internal.encode_QoSParaSetIndex(b, &payload);
         },
         .transport_layer_address => |payload| {
+            try b.encodeEnumerated(1, 2);
             try internal.encode_TransportLayerAddress(b, &payload);
         },
     }

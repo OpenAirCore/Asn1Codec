@@ -55,18 +55,14 @@ pub const EUTRAN_BearerContextSetupResponseValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const EUTRAN_BearerContextSetupResponseValue) runtime.Error!void {
     b.setPath("EUTRAN_BearerContextSetupResponseValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .drb_setup_list_eutran => 0,
-        .drb_failed_list_eutran => 1,
-    };
-    try b.encodeEnumerated(idx, 2);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .drb_setup_list_eutran => |payload| {
+            try b.encodeEnumerated(0, 2);
             try internal.encode_DRB_Setup_List_EUTRAN(b, &payload);
         },
         .drb_failed_list_eutran => |payload| {
+            try b.encodeEnumerated(1, 2);
             try internal.encode_DRB_Failed_List_EUTRAN(b, &payload);
         },
     }

@@ -101,9 +101,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DL_PRSResourceARPLocation {
         },
         2 => {
             b.setPath("DL_PRSResourceARPLocation.choice-Extension");
-            var _val: []root.DL_PRSResourceARPLocation_ExtIEs = undefined;
-            _val = try runtime.decodeList(b, root.DL_PRSResourceARPLocation_ExtIEs, 0, -1, false, internal.decode_DL_PRSResourceARPLocation_ExtIEs);
-            return .{ .choice_extension = _val };
+            return .{ .choice_extension = try runtime.decodeList(b, root.DL_PRSResourceARPLocation_ExtIEs, 0, -1, false, internal.decode_DL_PRSResourceARPLocation_ExtIEs) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

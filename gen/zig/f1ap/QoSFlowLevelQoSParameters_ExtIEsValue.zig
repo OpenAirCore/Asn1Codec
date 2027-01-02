@@ -61,42 +61,38 @@ pub const QoSFlowLevelQoSParameters_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const QoSFlowLevelQoSParameters_ExtIEsValue) runtime.Error!void {
     b.setPath("QoSFlowLevelQoSParameters_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .pdu_session_id => 0,
-        .bit_rate => 1,
-        .qos_monitoring_request => 2,
-        .transport_layer_address => 3,
-        .pdu_set_qo_s_parameters => 4,
-        .mmsid => 5,
-        .indication_of_bitrate_adaptation => 6,
-        .dlpdu_set_information_marking_support_indication => 7,
-    };
-    try b.encodeEnumerated(idx, 8);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .pdu_session_id => |payload| {
+            try b.encodeEnumerated(0, 8);
             try internal.encode_PDUSessionID(b, &payload);
         },
         .bit_rate => |payload| {
+            try b.encodeEnumerated(1, 8);
             try internal.encode_BitRate(b, &payload);
         },
         .qos_monitoring_request => |payload| {
+            try b.encodeEnumerated(2, 8);
             try internal.encode_QosMonitoringRequest(b, &payload);
         },
         .transport_layer_address => |payload| {
+            try b.encodeEnumerated(3, 8);
             try internal.encode_TransportLayerAddress(b, &payload);
         },
         .pdu_set_qo_s_parameters => |payload| {
+            try b.encodeEnumerated(4, 8);
             try internal.encode_PDUSetQoSParameters(b, payload);
         },
         .mmsid => |payload| {
+            try b.encodeEnumerated(5, 8);
             try internal.encode_MMSID(b, &payload);
         },
         .indication_of_bitrate_adaptation => |payload| {
+            try b.encodeEnumerated(6, 8);
             try internal.encode_Indication_of_Bitrate_Adaptation(b, &payload);
         },
         .dlpdu_set_information_marking_support_indication => |payload| {
+            try b.encodeEnumerated(7, 8);
             try internal.encode_DLPDUSetInformationMarkingSupportIndication(b, &payload);
         },
     }

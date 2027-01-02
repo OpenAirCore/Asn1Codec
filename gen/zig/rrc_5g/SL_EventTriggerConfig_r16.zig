@@ -9,10 +9,10 @@ const internal = @import("_internal.zig");
 pub const SL_EventTriggerConfig_r16 = struct {
     pub const Sl_ReportAmount_r16Enum = enum(i64) { r1 = 0, r2 = 1, r4 = 2, r8 = 3, r16 = 4, r32 = 5, r64 = 6, infinity = 7, };
     sl_event_id_r16: root.SL_EventTriggerConfig_r16_Sl_EventId_r16 = .{ .none = {} },
-    sl_report_interval_r16: root.ReportInterval = @as(root.ReportInterval, .ms120),
+    sl_report_interval_r16: root.ReportInterval = .ms120,
     sl_report_amount_r16: SL_EventTriggerConfig_r16.Sl_ReportAmount_r16Enum = .r1,
     sl_report_quantity_r16: root.SL_MeasReportQuantity_r16 = .{ .none = {} },
-    sl_rs_type_r16: root.SL_RS_Type_r16 = @as(root.SL_RS_Type_r16, .dmrs),
+    sl_rs_type_r16: root.SL_RS_Type_r16 = .dmrs,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
@@ -123,15 +123,12 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_EventTriggerConfig_r16 {
         v.unknown_extension_payloads = alloc_count;
         @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
-        var _i: usize = 0;
-        while (_i < ext_count) : (_i += 1) {
-            ext_present[_i] = try b.decodeBoolean();
-        }
-        _i = 0;
-        while (_i < ext_count) : (_i += 1) {
-            if (!ext_present[_i]) continue;
+        defer b.allocator.free(ext_present);
+        for (ext_present) |*present| { present.* = try b.decodeBoolean(); }
+        for (ext_present, 0..) |present, ext_i| {
+            if (!present) continue;
             const data = try b.decodeOctetString(0, -1);
-            v.unknown_extension_payloads[_i] = data;
+            v.unknown_extension_payloads[ext_i] = data;
         }
         const ext_end = b.bitLen();
         v.unknown_extension_raw = try b.bitStringFromRange(ext_start, ext_end);

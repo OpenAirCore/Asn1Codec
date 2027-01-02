@@ -58,24 +58,18 @@ pub const DistributionSetupFailureIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const DistributionSetupFailureIEsValue) runtime.Error!void {
     b.setPath("DistributionSetupFailureIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .mbs_session_id => 0,
-        .mbs_area_session_id => 1,
-        .mbs_distribution_setup_unsuccessful_transfer => 2,
-        .cause => 3,
-        .criticality_diagnostics => 4,
-    };
-    try b.encodeEnumerated(idx, 5);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .mbs_session_id => |payload| {
+            try b.encodeEnumerated(0, 5);
             try internal.encode_MBS_SessionID(b, payload);
         },
         .mbs_area_session_id => |payload| {
+            try b.encodeEnumerated(1, 5);
             try internal.encode_MBS_AreaSessionID(b, &payload);
         },
         .mbs_distribution_setup_unsuccessful_transfer => |payload| {
+            try b.encodeEnumerated(2, 5);
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
@@ -83,9 +77,11 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DistributionSetupFailureIEsValu
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
         .cause => |payload| {
+            try b.encodeEnumerated(3, 5);
             try internal.encode_Cause(b, payload);
         },
         .criticality_diagnostics => |payload| {
+            try b.encodeEnumerated(4, 5);
             try internal.encode_CriticalityDiagnostics(b, payload);
         },
     }

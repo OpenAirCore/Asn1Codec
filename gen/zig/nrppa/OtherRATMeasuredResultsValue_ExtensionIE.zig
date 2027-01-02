@@ -8,7 +8,7 @@ const internal = @import("_internal.zig");
 // OtherRATMeasuredResultsValue_ExtensionIE is an IE type of CLASS NRPPA_PROTOCOL_IES
 pub const OtherRATMeasuredResultsValue_ExtensionIE = struct {
     id: root.ProtocolIE_ID = 0,
-    criticality: root.Criticality = @as(root.Criticality, .reject),
+    criticality: root.Criticality = .reject,
     value: root.OtherRATMeasuredResultsValue_ExtensionIEValue = .{ .none = {} },
     unknown_value: ?[]u8 = null,
 

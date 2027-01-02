@@ -7,7 +7,7 @@ const internal = @import("_internal.zig");
 
 // SchedulingInfo is a SEQUENCE type
 pub const SchedulingInfo = struct {
-    si_periodicity: root.SI_Periodicity_r12 = @as(root.SI_Periodicity_r12, .rf8),
+    si_periodicity: root.SI_Periodicity_r12 = .rf8,
     sib_mapping_info: root.SIB_MappingInfo = &.{},
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.

@@ -62,46 +62,42 @@ pub const GNB_CU_UP_E1SetupRequestIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const GNB_CU_UP_E1SetupRequestIEsValue) runtime.Error!void {
     b.setPath("GNB_CU_UP_E1SetupRequestIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .transaction_id => 0,
-        .gnb_cu_up_id => 1,
-        .gnb_cu_up_name => 2,
-        .cn_support => 3,
-        .supported_plm_ns_list => 4,
-        .gnb_cu_up_capacity => 5,
-        .transport_layer_address_info => 6,
-        .extended_gnb_cu_up_name => 7,
-        .gnb_cu_up_mbs_support_info => 8,
-    };
-    try b.encodeEnumerated(idx, 9);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .transaction_id => |payload| {
+            try b.encodeEnumerated(0, 9);
             try internal.encode_TransactionID(b, &payload);
         },
         .gnb_cu_up_id => |payload| {
+            try b.encodeEnumerated(1, 9);
             try internal.encode_GNB_CU_UP_ID(b, &payload);
         },
         .gnb_cu_up_name => |payload| {
+            try b.encodeEnumerated(2, 9);
             try internal.encode_GNB_CU_UP_Name(b, payload);
         },
         .cn_support => |payload| {
+            try b.encodeEnumerated(3, 9);
             try internal.encode_CNSupport(b, &payload);
         },
         .supported_plm_ns_list => |payload| {
+            try b.encodeEnumerated(4, 9);
             try internal.encode_SupportedPLMNs_List(b, &payload);
         },
         .gnb_cu_up_capacity => |payload| {
+            try b.encodeEnumerated(5, 9);
             try internal.encode_GNB_CU_UP_Capacity(b, &payload);
         },
         .transport_layer_address_info => |payload| {
+            try b.encodeEnumerated(6, 9);
             try internal.encode_Transport_Layer_Address_Info(b, payload);
         },
         .extended_gnb_cu_up_name => |payload| {
+            try b.encodeEnumerated(7, 9);
             try internal.encode_Extended_GNB_CU_UP_Name(b, payload);
         },
         .gnb_cu_up_mbs_support_info => |payload| {
+            try b.encodeEnumerated(8, 9);
             try internal.encode_GNB_CU_UP_MBS_Support_Info(b, payload);
         },
     }

@@ -8,7 +8,7 @@ const internal = @import("_internal.zig");
 // PDCP_Configuration_ExtIEs is an IE type of CLASS E1AP_PROTOCOL_EXTENSION
 pub const PDCP_Configuration_ExtIEs = struct {
     id: root.ProtocolIE_ID = 0,
-    criticality: root.Criticality = @as(root.Criticality, .reject),
+    criticality: root.Criticality = .reject,
     extension: root.PDCP_Configuration_ExtIEsValue = .{ .none = {} },
     unknown_value: ?[]u8 = null,
 

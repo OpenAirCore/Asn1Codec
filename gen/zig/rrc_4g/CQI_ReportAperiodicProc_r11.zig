@@ -7,7 +7,7 @@ const internal = @import("_internal.zig");
 
 // CQI_ReportAperiodicProc_r11 is a SEQUENCE type
 pub const CQI_ReportAperiodicProc_r11 = struct {
-    cqi_report_mode_aperiodic_r11: root.CQI_ReportModeAperiodic = @as(root.CQI_ReportModeAperiodic, .rm12),
+    cqi_report_mode_aperiodic_r11: root.CQI_ReportModeAperiodic = .rm12,
     trigger01_r11: bool = false,
     trigger10_r11: bool = false,
     trigger11_r11: bool = false,

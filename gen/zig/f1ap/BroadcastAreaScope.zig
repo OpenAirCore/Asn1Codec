@@ -99,9 +99,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BroadcastAreaScope {
         },
         2 => {
             b.setPath("BroadcastAreaScope.choice-extension");
-            var _val: []root.BroadcastAreaScope_ExtIEs = undefined;
-            _val = try runtime.decodeList(b, root.BroadcastAreaScope_ExtIEs, 0, -1, false, internal.decode_BroadcastAreaScope_ExtIEs);
-            return .{ .choice_extension = _val };
+            return .{ .choice_extension = try runtime.decodeList(b, root.BroadcastAreaScope_ExtIEs, 0, -1, false, internal.decode_BroadcastAreaScope_ExtIEs) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

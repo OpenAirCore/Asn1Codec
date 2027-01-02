@@ -55,18 +55,14 @@ pub const M1Configuration_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const M1Configuration_ExtIEsValue) runtime.Error!void {
     b.setPath("M1Configuration_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .beam_measurement_indication_m1 => 0,
-        .beam_measurements_report_configuration => 1,
-    };
-    try b.encodeEnumerated(idx, 2);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .beam_measurement_indication_m1 => |payload| {
+            try b.encodeEnumerated(0, 2);
             try internal.encode_BeamMeasurementIndicationM1(b, &payload);
         },
         .beam_measurements_report_configuration => |payload| {
+            try b.encodeEnumerated(1, 2);
             try internal.encode_BeamMeasurementsReportConfiguration(b, payload);
         },
     }

@@ -7,7 +7,7 @@ const internal = @import("_internal.zig");
 
 // QuantityConfigEUTRA_v1310 is a SEQUENCE type
 pub const QuantityConfigEUTRA_v1310 = struct {
-    filter_coefficient_rs_sinr_r13: root.FilterCoefficient = @as(root.FilterCoefficient, .fc4),
+    filter_coefficient_rs_sinr_r13: root.FilterCoefficient = .fc4,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -53,8 +53,8 @@ pub const QuantityConfigEUTRA_v1310 = struct {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const QuantityConfigEUTRA_v1310) runtime.Error!void {
     b.setPath("QuantityConfigEUTRA_v1310");
-    try b.encodeBoolean(v.filter_coefficient_rs_sinr_r13 != @as(root.FilterCoefficient, .fc4));
-    if (v.filter_coefficient_rs_sinr_r13 != @as(root.FilterCoefficient, .fc4)) {
+    try b.encodeBoolean(v.filter_coefficient_rs_sinr_r13 != .fc4);
+    if (v.filter_coefficient_rs_sinr_r13 != .fc4) {
         b.setPath("QuantityConfigEUTRA_v1310.filterCoefficientRS-SINR-r13");
         try internal.encode_FilterCoefficient(b, &v.filter_coefficient_rs_sinr_r13);
     }
@@ -70,7 +70,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!QuantityConfigEUTRA_v1310 {
         b.setPath("QuantityConfigEUTRA_v1310.filterCoefficientRS-SINR-r13");
         v.filter_coefficient_rs_sinr_r13 = try internal.decode_FilterCoefficient(b);
     } else {
-        v.filter_coefficient_rs_sinr_r13 = @as(root.FilterCoefficient, .fc4);
+        v.filter_coefficient_rs_sinr_r13 = .fc4;
     }
     return v;
 }

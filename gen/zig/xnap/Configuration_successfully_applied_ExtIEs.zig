@@ -8,7 +8,7 @@ const internal = @import("_internal.zig");
 // Configuration_successfully_applied_ExtIEs is an IE type of CLASS XNAP_PROTOCOL_EXTENSION
 pub const Configuration_successfully_applied_ExtIEs = struct {
     id: root.ProtocolIE_ID = 0,
-    criticality: root.Criticality = @as(root.Criticality, .reject),
+    criticality: root.Criticality = .reject,
     extension: root.Configuration_successfully_applied_ExtIEsValue = .{ .none = {} },
     unknown_value: ?[]u8 = null,
 

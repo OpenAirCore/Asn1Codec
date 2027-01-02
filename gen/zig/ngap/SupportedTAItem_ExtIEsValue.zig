@@ -55,18 +55,14 @@ pub const SupportedTAItem_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const SupportedTAItem_ExtIEsValue) runtime.Error!void {
     b.setPath("SupportedTAItem_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .configured_tac_indication => 0,
-        .rat_information => 1,
-    };
-    try b.encodeEnumerated(idx, 2);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .configured_tac_indication => |payload| {
+            try b.encodeEnumerated(0, 2);
             try internal.encode_ConfiguredTACIndication(b, &payload);
         },
         .rat_information => |payload| {
+            try b.encodeEnumerated(1, 2);
             try internal.encode_RAT_Information(b, &payload);
         },
     }

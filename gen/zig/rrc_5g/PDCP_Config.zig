@@ -104,27 +104,27 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDCP_Config) runtime.Error!void
     if (has_extensions) {
         var ext_count: usize = 3;
         if (v.unknown_extension_payloads.len > ext_count) ext_count = v.unknown_extension_payloads.len;
-        const ext_payloads = b.allocator.alloc(?[]u8, ext_count) catch return b.fail(error.OutOfMemory);
+        const ext_payloads = b.allocator.alloc(?[]const u8, ext_count) catch return b.fail(error.OutOfMemory);
         defer b.allocator.free(ext_payloads);
         const ext_owned = b.allocator.alloc(bool, ext_count) catch return b.fail(error.OutOfMemory);
         defer b.allocator.free(ext_owned);
         @memset(ext_payloads, null);
         @memset(ext_owned, false);
         defer {
-            var _k: usize = 0;
-            while (_k < ext_count) : (_k += 1) {
-                if (ext_owned[_k]) { if (ext_payloads[_k]) |data| b.allocator.free(data); }
+            for (0..ext_count) |k| {
+                if (ext_owned[k]) { if (ext_payloads[k]) |data| b.allocator.free(data); }
             }
         }
-        var _u: usize = 0; while (_u < @min(v.unknown_extension_payloads.len, ext_count)) : (_u += 1) {
-            if (v.unknown_extension_payloads[_u]) |data| ext_payloads[_u] = data;
+        for (0..@min(v.unknown_extension_payloads.len, ext_count)) |u| {
+            if (v.unknown_extension_payloads[u]) |data| ext_payloads[u] = data;
         }
         if (v.ciphering_disabled != null) {
             var group_payload_0_storage = b.newChild();
             defer group_payload_0_storage.deinit();
             const group_payload_0 = &group_payload_0_storage;
-            try group_payload_0.encodeBoolean(v.ciphering_disabled != null);
-            if (v.ciphering_disabled != null) {
+            const p_0 = v.ciphering_disabled != null;
+            try group_payload_0.encodeBoolean(p_0);
+            if (p_0) {
                 group_payload_0.setPath("PDCP_Config.cipheringDisabled");
                 if (v.ciphering_disabled) |*val| {
                     const _enum_int_377: i64 = @intFromEnum(val.*);
@@ -134,32 +134,35 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDCP_Config) runtime.Error!void
             const _group_bytes = group_payload_0.bytes();
             if (ext_owned[0]) { if (ext_payloads[0]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[0] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[0] = &.{0};
             } else {
-                ext_payloads[0] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[0] = group_payload_0.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[0] = true;
             }
-            ext_owned[0] = true;
         }
         if (v.discard_timer_ext_r16 != null or v.more_than_two_rlc_drb_r16 != null or v.ethernet_header_compression_r16 != null) {
             var group_payload_1_storage = b.newChild();
             defer group_payload_1_storage.deinit();
             const group_payload_1 = &group_payload_1_storage;
-            try group_payload_1.encodeBoolean(v.discard_timer_ext_r16 != null);
-            try group_payload_1.encodeBoolean(v.more_than_two_rlc_drb_r16 != null);
-            try group_payload_1.encodeBoolean(v.ethernet_header_compression_r16 != null);
-            if (v.discard_timer_ext_r16 != null) {
+            const p_0 = v.discard_timer_ext_r16 != null;
+            try group_payload_1.encodeBoolean(p_0);
+            const p_1 = v.more_than_two_rlc_drb_r16 != null;
+            try group_payload_1.encodeBoolean(p_1);
+            const p_2 = v.ethernet_header_compression_r16 != null;
+            try group_payload_1.encodeBoolean(p_2);
+            if (p_0) {
                 group_payload_1.setPath("PDCP_Config.discardTimerExt-r16");
                 if (v.discard_timer_ext_r16) |*val| {
                     try internal.encode_SetupRelease(group_payload_1, &val.*);
                 }
             }
-            if (v.more_than_two_rlc_drb_r16 != null) {
+            if (p_1) {
                 group_payload_1.setPath("PDCP_Config.moreThanTwoRLC-DRB-r16");
                 if (v.more_than_two_rlc_drb_r16) |*val| {
                     try internal.encode_PDCP_Config_MoreThanTwoRLC_DRB_r16(group_payload_1, &val.*);
                 }
             }
-            if (v.ethernet_header_compression_r16 != null) {
+            if (p_2) {
                 group_payload_1.setPath("PDCP_Config.ethernetHeaderCompression-r16");
                 if (v.ethernet_header_compression_r16) |*val| {
                     try internal.encode_SetupRelease(group_payload_1, &val.*);
@@ -168,40 +171,44 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDCP_Config) runtime.Error!void
             const _group_bytes = group_payload_1.bytes();
             if (ext_owned[1]) { if (ext_payloads[1]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[1] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[1] = &.{0};
             } else {
-                ext_payloads[1] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[1] = group_payload_1.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[1] = true;
             }
-            ext_owned[1] = true;
         }
         if (v.survival_time_state_support_r17 != null or v.uplink_data_compression_r17 != null or v.discard_timer_ext2_r17 != null or v.initial_rx_deliv_r17 != null) {
             var group_payload_2_storage = b.newChild();
             defer group_payload_2_storage.deinit();
             const group_payload_2 = &group_payload_2_storage;
-            try group_payload_2.encodeBoolean(v.survival_time_state_support_r17 != null);
-            try group_payload_2.encodeBoolean(v.uplink_data_compression_r17 != null);
-            try group_payload_2.encodeBoolean(v.discard_timer_ext2_r17 != null);
-            try group_payload_2.encodeBoolean(v.initial_rx_deliv_r17 != null);
-            if (v.survival_time_state_support_r17 != null) {
+            const p_0 = v.survival_time_state_support_r17 != null;
+            try group_payload_2.encodeBoolean(p_0);
+            const p_1 = v.uplink_data_compression_r17 != null;
+            try group_payload_2.encodeBoolean(p_1);
+            const p_2 = v.discard_timer_ext2_r17 != null;
+            try group_payload_2.encodeBoolean(p_2);
+            const p_3 = v.initial_rx_deliv_r17 != null;
+            try group_payload_2.encodeBoolean(p_3);
+            if (p_0) {
                 group_payload_2.setPath("PDCP_Config.survivalTimeStateSupport-r17");
                 if (v.survival_time_state_support_r17) |*val| {
                     const _enum_int_378: i64 = @intFromEnum(val.*);
                     try group_payload_2.encodeEnumerated(_enum_int_378, 1);
                 }
             }
-            if (v.uplink_data_compression_r17 != null) {
+            if (p_1) {
                 group_payload_2.setPath("PDCP_Config.uplinkDataCompression-r17");
                 if (v.uplink_data_compression_r17) |*val| {
                     try internal.encode_SetupRelease(group_payload_2, &val.*);
                 }
             }
-            if (v.discard_timer_ext2_r17 != null) {
+            if (p_2) {
                 group_payload_2.setPath("PDCP_Config.discardTimerExt2-r17");
                 if (v.discard_timer_ext2_r17) |*val| {
                     try internal.encode_SetupRelease(group_payload_2, &val.*);
                 }
             }
-            if (v.initial_rx_deliv_r17 != null) {
+            if (p_3) {
                 group_payload_2.setPath("PDCP_Config.initialRX-DELIV-r17");
                 if (v.initial_rx_deliv_r17) |*val| {
                     try group_payload_2.encodeBitString((val.*).data, 32, 32, 32);
@@ -210,18 +217,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDCP_Config) runtime.Error!void
             const _group_bytes = group_payload_2.bytes();
             if (ext_owned[2]) { if (ext_payloads[2]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[2] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[2] = &.{0};
             } else {
-                ext_payloads[2] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[2] = group_payload_2.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[2] = true;
             }
-            ext_owned[2] = true;
         }
         try b.encodeExtensionBitmapLength(@intCast(ext_count));
-        var _p: usize = 0; while (_p < ext_count) : (_p += 1) {
-            try b.encodeBoolean(ext_payloads[_p] != null);
+        for (ext_payloads) |payload| {
+            try b.encodeBoolean(payload != null);
         }
-        _p = 0; while (_p < ext_count) : (_p += 1) {
-            if (ext_payloads[_p]) |data| { try b.encodeOctetString(data, 0, -1); }
+        for (ext_payloads) |payload| {
+            if (payload) |data| { try b.encodeOctetString(data, 0, -1); }
         }
     }
 }
@@ -272,17 +279,14 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDCP_Config {
         v.unknown_extension_payloads = alloc_count;
         @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
-        var _i: usize = 0;
-        while (_i < ext_count) : (_i += 1) {
-            ext_present[_i] = try b.decodeBoolean();
-        }
-        _i = 0;
-        while (_i < ext_count) : (_i += 1) {
-            if (!ext_present[_i]) continue;
+        defer b.allocator.free(ext_present);
+        for (ext_present) |*present| { present.* = try b.decodeBoolean(); }
+        for (ext_present, 0..) |present, ext_i| {
+            if (!present) continue;
             const data = try b.decodeOctetString(0, -1);
             var payload_storage = b.child(data);
             const payload = &payload_storage;
-            switch (_i) {
+            switch (ext_i) {
                 0 => {
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
@@ -345,7 +349,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDCP_Config {
                         v.initial_rx_deliv_r17 = null;
                     }
                 },
-                else => { v.unknown_extension_payloads[_i] = data; },
+                else => { v.unknown_extension_payloads[ext_i] = data; },
             }
         }
     }

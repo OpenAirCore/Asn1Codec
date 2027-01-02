@@ -65,58 +65,54 @@ pub const WriteReplaceWarningRequestIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const WriteReplaceWarningRequestIEsValue) runtime.Error!void {
     b.setPath("WriteReplaceWarningRequestIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .message_identifier => 0,
-        .serial_number => 1,
-        .warning_area_list => 2,
-        .repetition_period => 3,
-        .extended_repetition_period => 4,
-        .numberof_broadcast_request => 5,
-        .warning_type => 6,
-        .warning_security_info => 7,
-        .data_coding_scheme => 8,
-        .warning_message_contents => 9,
-        .concurrent_warning_message_indicator => 10,
-        .warning_area_coordinates => 11,
-    };
-    try b.encodeEnumerated(idx, 12);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .message_identifier => |payload| {
+            try b.encodeEnumerated(0, 12);
             try internal.encode_MessageIdentifier(b, &payload);
         },
         .serial_number => |payload| {
+            try b.encodeEnumerated(1, 12);
             try internal.encode_SerialNumber(b, &payload);
         },
         .warning_area_list => |payload| {
+            try b.encodeEnumerated(2, 12);
             try internal.encode_WarningAreaList(b, payload);
         },
         .repetition_period => |payload| {
+            try b.encodeEnumerated(3, 12);
             try internal.encode_RepetitionPeriod(b, &payload);
         },
         .extended_repetition_period => |payload| {
+            try b.encodeEnumerated(4, 12);
             try internal.encode_ExtendedRepetitionPeriod(b, &payload);
         },
         .numberof_broadcast_request => |payload| {
+            try b.encodeEnumerated(5, 12);
             try internal.encode_NumberofBroadcastRequest(b, &payload);
         },
         .warning_type => |payload| {
+            try b.encodeEnumerated(6, 12);
             try internal.encode_WarningType(b, &payload);
         },
         .warning_security_info => |payload| {
+            try b.encodeEnumerated(7, 12);
             try internal.encode_WarningSecurityInfo(b, &payload);
         },
         .data_coding_scheme => |payload| {
+            try b.encodeEnumerated(8, 12);
             try internal.encode_DataCodingScheme(b, &payload);
         },
         .warning_message_contents => |payload| {
+            try b.encodeEnumerated(9, 12);
             try internal.encode_WarningMessageContents(b, &payload);
         },
         .concurrent_warning_message_indicator => |payload| {
+            try b.encodeEnumerated(10, 12);
             try internal.encode_ConcurrentWarningMessageIndicator(b, &payload);
         },
         .warning_area_coordinates => |payload| {
+            try b.encodeEnumerated(11, 12);
             try internal.encode_WarningAreaCoordinates(b, &payload);
         },
     }

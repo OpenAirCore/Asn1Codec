@@ -54,14 +54,10 @@ pub const EHC_Downlink_Parameters_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const EHC_Downlink_Parameters_ExtIEsValue) runtime.Error!void {
     b.setPath("EHC_Downlink_Parameters_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .max_cidehcdl => 0,
-    };
-    try b.encodeEnumerated(idx, 1);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .max_cidehcdl => |payload| {
+            try b.encodeEnumerated(0, 1);
             try internal.encode_MaxCIDEHCDL(b, &payload);
         },
     }

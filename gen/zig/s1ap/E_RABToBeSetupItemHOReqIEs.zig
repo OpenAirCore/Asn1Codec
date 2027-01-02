@@ -8,7 +8,7 @@ const internal = @import("_internal.zig");
 // E_RABToBeSetupItemHOReqIEs is an IE type of CLASS S1AP_PROTOCOL_IES
 pub const E_RABToBeSetupItemHOReqIEs = struct {
     id: root.ProtocolIE_ID = 0,
-    criticality: root.Criticality = @as(root.Criticality, .reject),
+    criticality: root.Criticality = .reject,
     value: root.E_RABToBeSetupItemHOReqIEsValue = .{ .none = {} },
     unknown_value: ?[]u8 = null,
 

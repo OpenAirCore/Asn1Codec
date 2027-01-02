@@ -54,14 +54,10 @@ pub const ENBConfigurationUpdateAcknowledgeIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const ENBConfigurationUpdateAcknowledgeIEsValue) runtime.Error!void {
     b.setPath("ENBConfigurationUpdateAcknowledgeIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .criticality_diagnostics => 0,
-    };
-    try b.encodeEnumerated(idx, 1);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .criticality_diagnostics => |payload| {
+            try b.encodeEnumerated(0, 1);
             try internal.encode_CriticalityDiagnostics(b, payload);
         },
     }

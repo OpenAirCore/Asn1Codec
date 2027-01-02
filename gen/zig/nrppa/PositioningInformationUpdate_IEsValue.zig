@@ -59,34 +59,30 @@ pub const PositioningInformationUpdate_IEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PositioningInformationUpdate_IEsValue) runtime.Error!void {
     b.setPath("PositioningInformationUpdate_IEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .srs_configuration => 0,
-        .relative_time1900 => 1,
-        .ue_tx_teg_association_list => 2,
-        .srs_transmission_status => 3,
-        .cgi_nr => 4,
-        .remote_ue_status => 5,
-    };
-    try b.encodeEnumerated(idx, 6);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .srs_configuration => |payload| {
+            try b.encodeEnumerated(0, 6);
             try internal.encode_SRSConfiguration(b, payload);
         },
         .relative_time1900 => |payload| {
+            try b.encodeEnumerated(1, 6);
             try internal.encode_RelativeTime1900(b, &payload);
         },
         .ue_tx_teg_association_list => |payload| {
+            try b.encodeEnumerated(2, 6);
             try internal.encode_UETxTEGAssociationList(b, &payload);
         },
         .srs_transmission_status => |payload| {
+            try b.encodeEnumerated(3, 6);
             try internal.encode_SRSTransmissionStatus(b, &payload);
         },
         .cgi_nr => |payload| {
+            try b.encodeEnumerated(4, 6);
             try internal.encode_CGI_NR(b, payload);
         },
         .remote_ue_status => |payload| {
+            try b.encodeEnumerated(5, 6);
             try internal.encode_Remote_UE_Status(b, &payload);
         },
     }

@@ -71,82 +71,78 @@ pub const CUtoDURRCInformation_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const CUtoDURRCInformation_ExtIEsValue) runtime.Error!void {
     b.setPath("CUtoDURRCInformation_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .handover_preparation_information => 0,
-        .cell_group_config => 1,
-        .measurement_timing_configuration => 2,
-        .ue_assistance_information => 3,
-        .cg_config => 4,
-        .ue_assistance_information_eutra => 5,
-        .location_measurement_information => 6,
-        .musim_gap_config => 7,
-        .sdt_mac_phy_cg_config => 8,
-        .mbs_interest_indication => 9,
-        .need_for_gaps_info_nr => 10,
-        .need_for_gap_ncsg_info_nr => 11,
-        .need_for_gap_ncsg_info_eutra => 12,
-        .config_restrict_info_daps => 13,
-        .preconfigured_measurement_gap_request => 14,
-        .need_for_interruption_info_nr => 15,
-        .musim_capability_restriction_indication => 16,
-        .musim_candidate_band_list => 17,
-    };
-    try b.encodeEnumerated(idx, 18);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .handover_preparation_information => |payload| {
+            try b.encodeEnumerated(0, 18);
             try internal.encode_HandoverPreparationInformation(b, &payload);
         },
         .cell_group_config => |payload| {
+            try b.encodeEnumerated(1, 18);
             try internal.encode_CellGroupConfig(b, &payload);
         },
         .measurement_timing_configuration => |payload| {
+            try b.encodeEnumerated(2, 18);
             try internal.encode_MeasurementTimingConfiguration(b, &payload);
         },
         .ue_assistance_information => |payload| {
+            try b.encodeEnumerated(3, 18);
             try internal.encode_UEAssistanceInformation(b, &payload);
         },
         .cg_config => |payload| {
+            try b.encodeEnumerated(4, 18);
             try internal.encode_CG_Config(b, &payload);
         },
         .ue_assistance_information_eutra => |payload| {
+            try b.encodeEnumerated(5, 18);
             try internal.encode_UEAssistanceInformationEUTRA(b, &payload);
         },
         .location_measurement_information => |payload| {
+            try b.encodeEnumerated(6, 18);
             try internal.encode_LocationMeasurementInformation(b, &payload);
         },
         .musim_gap_config => |payload| {
+            try b.encodeEnumerated(7, 18);
             try internal.encode_MUSIM_GapConfig(b, &payload);
         },
         .sdt_mac_phy_cg_config => |payload| {
+            try b.encodeEnumerated(8, 18);
             try internal.encode_SDT_MAC_PHY_CG_Config(b, &payload);
         },
         .mbs_interest_indication => |payload| {
+            try b.encodeEnumerated(9, 18);
             try internal.encode_MBSInterestIndication(b, &payload);
         },
         .need_for_gaps_info_nr => |payload| {
+            try b.encodeEnumerated(10, 18);
             try internal.encode_NeedForGapsInfoNR(b, &payload);
         },
         .need_for_gap_ncsg_info_nr => |payload| {
+            try b.encodeEnumerated(11, 18);
             try internal.encode_NeedForGapNCSGInfoNR(b, &payload);
         },
         .need_for_gap_ncsg_info_eutra => |payload| {
+            try b.encodeEnumerated(12, 18);
             try internal.encode_NeedForGapNCSGInfoEUTRA(b, &payload);
         },
         .config_restrict_info_daps => |payload| {
+            try b.encodeEnumerated(13, 18);
             try internal.encode_ConfigRestrictInfoDAPS(b, &payload);
         },
         .preconfigured_measurement_gap_request => |payload| {
+            try b.encodeEnumerated(14, 18);
             try internal.encode_Preconfigured_measurement_GAP_Request(b, &payload);
         },
         .need_for_interruption_info_nr => |payload| {
+            try b.encodeEnumerated(15, 18);
             try internal.encode_NeedForInterruptionInfoNR(b, &payload);
         },
         .musim_capability_restriction_indication => |payload| {
+            try b.encodeEnumerated(16, 18);
             try internal.encode_MusimCapabilityRestrictionIndication(b, &payload);
         },
         .musim_candidate_band_list => |payload| {
+            try b.encodeEnumerated(17, 18);
             try internal.encode_MusimCandidateBandList(b, &payload);
         },
     }

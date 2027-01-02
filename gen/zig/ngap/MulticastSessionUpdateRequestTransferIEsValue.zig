@@ -58,30 +58,26 @@ pub const MulticastSessionUpdateRequestTransferIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const MulticastSessionUpdateRequestTransferIEsValue) runtime.Error!void {
     b.setPath("MulticastSessionUpdateRequestTransferIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .mbs_session_id => 0,
-        .mbs_service_area => 1,
-        .mbs_qo_s_flows_to_be_setup_list => 2,
-        .qos_flow_list_with_cause => 3,
-        .mbs_session_tnl_info5_gc => 4,
-    };
-    try b.encodeEnumerated(idx, 5);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .mbs_session_id => |payload| {
+            try b.encodeEnumerated(0, 5);
             try internal.encode_MBS_SessionID(b, payload);
         },
         .mbs_service_area => |payload| {
+            try b.encodeEnumerated(1, 5);
             try internal.encode_MBS_ServiceArea(b, payload);
         },
         .mbs_qo_s_flows_to_be_setup_list => |payload| {
+            try b.encodeEnumerated(2, 5);
             try internal.encode_MBS_QoSFlowsToBeSetupList(b, &payload);
         },
         .qos_flow_list_with_cause => |payload| {
+            try b.encodeEnumerated(3, 5);
             try internal.encode_QosFlowListWithCause(b, &payload);
         },
         .mbs_session_tnl_info5_gc => |payload| {
+            try b.encodeEnumerated(4, 5);
             try internal.encode_MBS_SessionTNLInfo5GC(b, payload);
         },
     }

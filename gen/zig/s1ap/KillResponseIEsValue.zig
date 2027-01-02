@@ -57,26 +57,22 @@ pub const KillResponseIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const KillResponseIEsValue) runtime.Error!void {
     b.setPath("KillResponseIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .message_identifier => 0,
-        .serial_number => 1,
-        .broadcast_cancelled_area_list => 2,
-        .criticality_diagnostics => 3,
-    };
-    try b.encodeEnumerated(idx, 4);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .message_identifier => |payload| {
+            try b.encodeEnumerated(0, 4);
             try internal.encode_MessageIdentifier(b, &payload);
         },
         .serial_number => |payload| {
+            try b.encodeEnumerated(1, 4);
             try internal.encode_SerialNumber(b, &payload);
         },
         .broadcast_cancelled_area_list => |payload| {
+            try b.encodeEnumerated(2, 4);
             try internal.encode_BroadcastCancelledAreaList(b, payload);
         },
         .criticality_diagnostics => |payload| {
+            try b.encodeEnumerated(3, 4);
             try internal.encode_CriticalityDiagnostics(b, payload);
         },
     }

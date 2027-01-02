@@ -60,38 +60,34 @@ pub const SNodeReleaseRequest_IEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const SNodeReleaseRequest_IEsValue) runtime.Error!void {
     b.setPath("SNodeReleaseRequest_IEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .ng_ra_nnode_ue_xn_apid => 0,
-        .cause => 1,
-        .pdu_session_list_with_cause => 2,
-        .ue_context_kept_indicator => 3,
-        .octet_string => 4,
-        .drb_list => 5,
-        .scgue_history_information => 6,
-    };
-    try b.encodeEnumerated(idx, 7);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .ng_ra_nnode_ue_xn_apid => |payload| {
+            try b.encodeEnumerated(0, 7);
             try internal.encode_NG_RANnodeUEXnAPID(b, &payload);
         },
         .cause => |payload| {
+            try b.encodeEnumerated(1, 7);
             try internal.encode_Cause(b, payload);
         },
         .pdu_session_list_with_cause => |payload| {
+            try b.encodeEnumerated(2, 7);
             try internal.encode_PDUSession_List_withCause(b, &payload);
         },
         .ue_context_kept_indicator => |payload| {
+            try b.encodeEnumerated(3, 7);
             try internal.encode_UEContextKeptIndicator(b, &payload);
         },
         .octet_string => |payload| {
+            try b.encodeEnumerated(4, 7);
             try b.encodeOctetString(payload, 0, -1);
         },
         .drb_list => |payload| {
+            try b.encodeEnumerated(5, 7);
             try internal.encode_DRB_List(b, &payload);
         },
         .scgue_history_information => |payload| {
+            try b.encodeEnumerated(6, 7);
             try internal.encode_SCGUEHistoryInformation(b, payload);
         },
     }

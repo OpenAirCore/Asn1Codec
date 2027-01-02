@@ -57,26 +57,22 @@ pub const MIABF1SetupOutcomeNotificationIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const MIABF1SetupOutcomeNotificationIEsValue) runtime.Error!void {
     b.setPath("MIABF1SetupOutcomeNotificationIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .transaction_id => 0,
-        .f1_setup_outcome => 1,
-        .activated_cells_mapping_list => 2,
-        .global_gnb_id => 3,
-    };
-    try b.encodeEnumerated(idx, 4);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .transaction_id => |payload| {
+            try b.encodeEnumerated(0, 4);
             try internal.encode_TransactionID(b, &payload);
         },
         .f1_setup_outcome => |payload| {
+            try b.encodeEnumerated(1, 4);
             try internal.encode_F1SetupOutcome(b, &payload);
         },
         .activated_cells_mapping_list => |payload| {
+            try b.encodeEnumerated(2, 4);
             try internal.encode_Activated_Cells_Mapping_List(b, &payload);
         },
         .global_gnb_id => |payload| {
+            try b.encodeEnumerated(3, 4);
             try internal.encode_GlobalGNB_ID(b, payload);
         },
     }

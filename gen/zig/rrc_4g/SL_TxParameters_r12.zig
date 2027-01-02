@@ -7,7 +7,7 @@ const internal = @import("_internal.zig");
 
 // SL_TxParameters_r12 is a SEQUENCE type
 pub const SL_TxParameters_r12 = struct {
-    alpha_r12: root.Alpha_r12 = @as(root.Alpha_r12, .al0),
+    alpha_r12: root.Alpha_r12 = .al0,
     p0_r12: root.P0_SL_r12 = 0,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.

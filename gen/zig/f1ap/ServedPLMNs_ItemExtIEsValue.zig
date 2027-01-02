@@ -57,26 +57,22 @@ pub const ServedPLMNs_ItemExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const ServedPLMNs_ItemExtIEsValue) runtime.Error!void {
     b.setPath("ServedPLMNs_ItemExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .slice_support_list => 0,
-        .npn_support_info => 1,
-        .extended_slice_support_list => 2,
-        .nsag_support_list => 3,
-    };
-    try b.encodeEnumerated(idx, 4);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .slice_support_list => |payload| {
+            try b.encodeEnumerated(0, 4);
             try internal.encode_SliceSupportList(b, &payload);
         },
         .npn_support_info => |payload| {
+            try b.encodeEnumerated(1, 4);
             try internal.encode_NPNSupportInfo(b, payload);
         },
         .extended_slice_support_list => |payload| {
+            try b.encodeEnumerated(2, 4);
             try internal.encode_ExtendedSliceSupportList(b, &payload);
         },
         .nsag_support_list => |payload| {
+            try b.encodeEnumerated(3, 4);
             try internal.encode_NSAGSupportList(b, &payload);
         },
     }

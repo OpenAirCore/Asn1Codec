@@ -55,18 +55,14 @@ pub const OtherRATMeasuredResultsValue_ExtensionIEValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const OtherRATMeasuredResultsValue_ExtensionIEValue) runtime.Error!void {
     b.setPath("OtherRATMeasuredResultsValue_ExtensionIEValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .result_nr => 0,
-        .result_eutra => 1,
-    };
-    try b.encodeEnumerated(idx, 2);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .result_nr => |payload| {
+            try b.encodeEnumerated(0, 2);
             try internal.encode_ResultNR(b, &payload);
         },
         .result_eutra => |payload| {
+            try b.encodeEnumerated(1, 2);
             try internal.encode_ResultEUTRA(b, &payload);
         },
     }

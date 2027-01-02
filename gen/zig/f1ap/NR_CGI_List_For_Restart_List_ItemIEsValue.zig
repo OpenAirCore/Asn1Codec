@@ -54,14 +54,10 @@ pub const NR_CGI_List_For_Restart_List_ItemIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_CGI_List_For_Restart_List_ItemIEsValue) runtime.Error!void {
     b.setPath("NR_CGI_List_For_Restart_List_ItemIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .nr_cgi_list_for_restart_item => 0,
-    };
-    try b.encodeEnumerated(idx, 1);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .nr_cgi_list_for_restart_item => |payload| {
+            try b.encodeEnumerated(0, 1);
             try internal.encode_NR_CGI_List_For_Restart_Item(b, payload);
         },
     }

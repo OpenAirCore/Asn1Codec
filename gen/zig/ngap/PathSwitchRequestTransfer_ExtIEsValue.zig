@@ -59,34 +59,30 @@ pub const PathSwitchRequestTransfer_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PathSwitchRequestTransfer_ExtIEsValue) runtime.Error!void {
     b.setPath("PathSwitchRequestTransfer_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .qos_flow_per_tnl_information_list => 0,
-        .up_transport_layer_information => 1,
-        .dl_ngu_tnl_information_reused => 2,
-        .redundant_pdu_session_information => 3,
-        .global_ran_node_id => 4,
-        .mbs_support_indicator => 5,
-    };
-    try b.encodeEnumerated(idx, 6);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .qos_flow_per_tnl_information_list => |payload| {
+            try b.encodeEnumerated(0, 6);
             try internal.encode_QosFlowPerTNLInformationList(b, &payload);
         },
         .up_transport_layer_information => |payload| {
+            try b.encodeEnumerated(1, 6);
             try internal.encode_UPTransportLayerInformation(b, payload);
         },
         .dl_ngu_tnl_information_reused => |payload| {
+            try b.encodeEnumerated(2, 6);
             try internal.encode_DL_NGU_TNLInformationReused(b, &payload);
         },
         .redundant_pdu_session_information => |payload| {
+            try b.encodeEnumerated(3, 6);
             try internal.encode_RedundantPDUSessionInformation(b, payload);
         },
         .global_ran_node_id => |payload| {
+            try b.encodeEnumerated(4, 6);
             try internal.encode_GlobalRANNodeID(b, payload);
         },
         .mbs_support_indicator => |payload| {
+            try b.encodeEnumerated(5, 6);
             try internal.encode_MBS_SupportIndicator(b, &payload);
         },
     }

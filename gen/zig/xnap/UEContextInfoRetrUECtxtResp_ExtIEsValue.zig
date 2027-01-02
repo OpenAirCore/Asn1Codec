@@ -63,50 +63,46 @@ pub const UEContextInfoRetrUECtxtResp_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const UEContextInfoRetrUECtxtResp_ExtIEsValue) runtime.Error!void {
     b.setPath("UEContextInfoRetrUECtxtResp_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .five_gc_mobility_restriction_list_container => 0,
-        .nrue_sidelink_aggregate_maximum_bit_rate => 1,
-        .lteue_sidelink_aggregate_maximum_bit_rate => 2,
-        .ue_radio_capability_id => 3,
-        .mbs_session_information_list => 4,
-        .no_pdu_session_indication => 5,
-        .ue_slice_maximum_bit_rate_list => 6,
-        .positioning_information => 7,
-        .nrp_pa_positioning_information => 8,
-        .semipersistent_positioning_information => 9,
-    };
-    try b.encodeEnumerated(idx, 10);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .five_gc_mobility_restriction_list_container => |payload| {
+            try b.encodeEnumerated(0, 10);
             try internal.encode_FiveGCMobilityRestrictionListContainer(b, &payload);
         },
         .nrue_sidelink_aggregate_maximum_bit_rate => |payload| {
+            try b.encodeEnumerated(1, 10);
             try internal.encode_NRUESidelinkAggregateMaximumBitRate(b, payload);
         },
         .lteue_sidelink_aggregate_maximum_bit_rate => |payload| {
+            try b.encodeEnumerated(2, 10);
             try internal.encode_LTEUESidelinkAggregateMaximumBitRate(b, payload);
         },
         .ue_radio_capability_id => |payload| {
+            try b.encodeEnumerated(3, 10);
             try internal.encode_UERadioCapabilityID(b, &payload);
         },
         .mbs_session_information_list => |payload| {
+            try b.encodeEnumerated(4, 10);
             try internal.encode_MBS_SessionInformation_List(b, &payload);
         },
         .no_pdu_session_indication => |payload| {
+            try b.encodeEnumerated(5, 10);
             try internal.encode_NoPDUSessionIndication(b, &payload);
         },
         .ue_slice_maximum_bit_rate_list => |payload| {
+            try b.encodeEnumerated(6, 10);
             try internal.encode_UESliceMaximumBitRateList(b, &payload);
         },
         .positioning_information => |payload| {
+            try b.encodeEnumerated(7, 10);
             try internal.encode_PositioningInformation(b, payload);
         },
         .nrp_pa_positioning_information => |payload| {
+            try b.encodeEnumerated(8, 10);
             try internal.encode_NRPPaPositioningInformation(b, payload);
         },
         .semipersistent_positioning_information => |payload| {
+            try b.encodeEnumerated(9, 10);
             try internal.encode_SemipersistentPositioningInformation(b, payload);
         },
     }

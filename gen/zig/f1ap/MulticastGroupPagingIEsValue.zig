@@ -57,26 +57,22 @@ pub const MulticastGroupPagingIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const MulticastGroupPagingIEsValue) runtime.Error!void {
     b.setPath("MulticastGroupPagingIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .mbs_session_id => 0,
-        .ue_identity_list_for_paging_list => 1,
-        .mc_paging_cell_list => 2,
-        .indication_mc_inactive_reception => 3,
-    };
-    try b.encodeEnumerated(idx, 4);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .mbs_session_id => |payload| {
+            try b.encodeEnumerated(0, 4);
             try internal.encode_MBS_Session_ID(b, payload);
         },
         .ue_identity_list_for_paging_list => |payload| {
+            try b.encodeEnumerated(1, 4);
             try internal.encode_UEIdentity_List_For_Paging_List(b, &payload);
         },
         .mc_paging_cell_list => |payload| {
+            try b.encodeEnumerated(2, 4);
             try internal.encode_MC_PagingCell_list(b, &payload);
         },
         .indication_mc_inactive_reception => |payload| {
+            try b.encodeEnumerated(3, 4);
             try internal.encode_IndicationMCInactiveReception(b, &payload);
         },
     }

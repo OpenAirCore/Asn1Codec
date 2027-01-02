@@ -8,7 +8,7 @@ const internal = @import("_internal.zig");
 // MeasTiming_FrequencyAndTiming is a SEQUENCE type
 pub const MeasTiming_FrequencyAndTiming = struct {
     carrier_freq: root.ARFCN_ValueNR = 0,
-    ssb_subcarrier_spacing: root.SubcarrierSpacing = @as(root.SubcarrierSpacing, .k_hz15),
+    ssb_subcarrier_spacing: root.SubcarrierSpacing = .k_hz15,
     ssb_measurement_timing_configuration: root.SSB_MTC = .{},
     ss_rssi_measurement: ?root.SS_RSSI_Measurement = null,
 

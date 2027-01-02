@@ -58,30 +58,26 @@ pub const GNBDUResourceConfigurationIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const GNBDUResourceConfigurationIEsValue) runtime.Error!void {
     b.setPath("GNBDUResourceConfigurationIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .transaction_id => 0,
-        .activated_cells_to_be_updated_list => 1,
-        .child_nodes_list => 2,
-        .neighbour_node_cells_list => 3,
-        .serving_cells_list => 4,
-    };
-    try b.encodeEnumerated(idx, 5);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .transaction_id => |payload| {
+            try b.encodeEnumerated(0, 5);
             try internal.encode_TransactionID(b, &payload);
         },
         .activated_cells_to_be_updated_list => |payload| {
+            try b.encodeEnumerated(1, 5);
             try internal.encode_Activated_Cells_to_be_Updated_List(b, &payload);
         },
         .child_nodes_list => |payload| {
+            try b.encodeEnumerated(2, 5);
             try internal.encode_Child_Nodes_List(b, &payload);
         },
         .neighbour_node_cells_list => |payload| {
+            try b.encodeEnumerated(3, 5);
             try internal.encode_Neighbour_Node_Cells_List(b, &payload);
         },
         .serving_cells_list => |payload| {
+            try b.encodeEnumerated(4, 5);
             try internal.encode_Serving_Cells_List(b, &payload);
         },
     }

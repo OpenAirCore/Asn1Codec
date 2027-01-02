@@ -71,86 +71,81 @@ pub const UnsuccessfulOutcomeValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const UnsuccessfulOutcomeValue) runtime.Error!void {
     b.setPath("UnsuccessfulOutcomeValue");
-    const idx: i64 = switch (v.*) {
-        .none => 0,
-        .handover_preparation_failure => 0,
-        .retrieve_ue_context_failure => 1,
-        .s_node_addition_request_reject => 2,
-        .s_node_modification_request_reject => 3,
-        .s_node_modification_refuse => 4,
-        .s_node_release_reject => 5,
-        .s_node_change_refuse => 6,
-        .xn_removal_failure => 7,
-        .xn_setup_failure => 8,
-        .ngran_node_configuration_update_failure => 9,
-        .partial_ue_context_transfer_failure => 10,
-        .cell_activation_failure => 11,
-        .resource_status_failure => 12,
-        .mobility_change_failure => 13,
-        .iab_transport_migration_management_reject => 14,
-        .data_collection_failure => 15,
-        .odsib1_configuration_provision_failure => 16,
-        .ltm_configuration_update_failure => 17,
-    };
-    if (v.* == .none) {
-        try b.encodeEnumerated(0, 18);
-        return;
-    }
-    try b.encodeEnumerated(idx, 18);
     switch (v.*) {
-        .none => {},
+        .none => {
+            try b.encodeEnumerated(0, 18);
+            return;
+        },
         .handover_preparation_failure => |payload| {
+            try b.encodeEnumerated(0, 18);
             try internal.encode_HandoverPreparationFailure(b, payload);
         },
         .retrieve_ue_context_failure => |payload| {
+            try b.encodeEnumerated(1, 18);
             try internal.encode_RetrieveUEContextFailure(b, payload);
         },
         .s_node_addition_request_reject => |payload| {
+            try b.encodeEnumerated(2, 18);
             try internal.encode_SNodeAdditionRequestReject(b, payload);
         },
         .s_node_modification_request_reject => |payload| {
+            try b.encodeEnumerated(3, 18);
             try internal.encode_SNodeModificationRequestReject(b, payload);
         },
         .s_node_modification_refuse => |payload| {
+            try b.encodeEnumerated(4, 18);
             try internal.encode_SNodeModificationRefuse(b, payload);
         },
         .s_node_release_reject => |payload| {
+            try b.encodeEnumerated(5, 18);
             try internal.encode_SNodeReleaseReject(b, payload);
         },
         .s_node_change_refuse => |payload| {
+            try b.encodeEnumerated(6, 18);
             try internal.encode_SNodeChangeRefuse(b, payload);
         },
         .xn_removal_failure => |payload| {
+            try b.encodeEnumerated(7, 18);
             try internal.encode_XnRemovalFailure(b, payload);
         },
         .xn_setup_failure => |payload| {
+            try b.encodeEnumerated(8, 18);
             try internal.encode_XnSetupFailure(b, payload);
         },
         .ngran_node_configuration_update_failure => |payload| {
+            try b.encodeEnumerated(9, 18);
             try internal.encode_NGRANNodeConfigurationUpdateFailure(b, payload);
         },
         .partial_ue_context_transfer_failure => |payload| {
+            try b.encodeEnumerated(10, 18);
             try internal.encode_PartialUEContextTransferFailure(b, payload);
         },
         .cell_activation_failure => |payload| {
+            try b.encodeEnumerated(11, 18);
             try internal.encode_CellActivationFailure(b, payload);
         },
         .resource_status_failure => |payload| {
+            try b.encodeEnumerated(12, 18);
             try internal.encode_ResourceStatusFailure(b, payload);
         },
         .mobility_change_failure => |payload| {
+            try b.encodeEnumerated(13, 18);
             try internal.encode_MobilityChangeFailure(b, payload);
         },
         .iab_transport_migration_management_reject => |payload| {
+            try b.encodeEnumerated(14, 18);
             try internal.encode_IABTransportMigrationManagementReject(b, payload);
         },
         .data_collection_failure => |payload| {
+            try b.encodeEnumerated(15, 18);
             try internal.encode_DataCollectionFailure(b, payload);
         },
         .odsib1_configuration_provision_failure => |payload| {
+            try b.encodeEnumerated(16, 18);
             try internal.encode_ODSIB1ConfigurationProvisionFailure(b, payload);
         },
         .ltm_configuration_update_failure => |payload| {
+            try b.encodeEnumerated(17, 18);
             try internal.encode_LTMConfigurationUpdateFailure(b, payload);
         },
     }

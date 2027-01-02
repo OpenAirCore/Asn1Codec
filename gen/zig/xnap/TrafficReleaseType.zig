@@ -95,9 +95,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!TrafficReleaseType {
         },
         2 => {
             b.setPath("TrafficReleaseType.choice-extension");
-            var _val: []root.TrafficReleaseType_ExtIEs = undefined;
-            _val = try runtime.decodeList(b, root.TrafficReleaseType_ExtIEs, 0, -1, false, internal.decode_TrafficReleaseType_ExtIEs);
-            return .{ .choice_extension = _val };
+            return .{ .choice_extension = try runtime.decodeList(b, root.TrafficReleaseType_ExtIEs, 0, -1, false, internal.decode_TrafficReleaseType_ExtIEs) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

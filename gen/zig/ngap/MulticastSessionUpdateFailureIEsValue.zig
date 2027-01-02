@@ -57,26 +57,22 @@ pub const MulticastSessionUpdateFailureIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const MulticastSessionUpdateFailureIEsValue) runtime.Error!void {
     b.setPath("MulticastSessionUpdateFailureIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .mbs_session_id => 0,
-        .mbs_area_session_id => 1,
-        .cause => 2,
-        .criticality_diagnostics => 3,
-    };
-    try b.encodeEnumerated(idx, 4);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .mbs_session_id => |payload| {
+            try b.encodeEnumerated(0, 4);
             try internal.encode_MBS_SessionID(b, payload);
         },
         .mbs_area_session_id => |payload| {
+            try b.encodeEnumerated(1, 4);
             try internal.encode_MBS_AreaSessionID(b, &payload);
         },
         .cause => |payload| {
+            try b.encodeEnumerated(2, 4);
             try internal.encode_Cause(b, payload);
         },
         .criticality_diagnostics => |payload| {
+            try b.encodeEnumerated(3, 4);
             try internal.encode_CriticalityDiagnostics(b, payload);
         },
     }

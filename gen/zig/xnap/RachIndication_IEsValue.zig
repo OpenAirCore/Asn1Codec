@@ -54,14 +54,10 @@ pub const RachIndication_IEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const RachIndication_IEsValue) runtime.Error!void {
     b.setPath("RachIndication_IEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .ra_report_indication_list => 0,
-    };
-    try b.encodeEnumerated(idx, 1);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .ra_report_indication_list => |payload| {
+            try b.encodeEnumerated(0, 1);
             try internal.encode_RaReportIndicationList(b, &payload);
         },
     }

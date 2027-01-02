@@ -8,7 +8,7 @@ const internal = @import("_internal.zig");
 // ENBCPRelocationIndicationIEs is an IE type of CLASS S1AP_PROTOCOL_IES
 pub const ENBCPRelocationIndicationIEs = struct {
     id: root.ProtocolIE_ID = 0,
-    criticality: root.Criticality = @as(root.Criticality, .reject),
+    criticality: root.Criticality = .reject,
     value: root.ENBCPRelocationIndicationIEsValue = .{ .none = {} },
     unknown_value: ?[]u8 = null,
 

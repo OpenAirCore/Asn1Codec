@@ -9,8 +9,8 @@ const internal = @import("_internal.zig");
 pub const VarLogMeasConfig_r11 = struct {
     area_configuration_r10: ?root.AreaConfiguration_r10 = null,
     area_configuration_v1130: ?root.AreaConfiguration_v1130 = null,
-    logging_duration_r10: root.LoggingDuration_r10 = @as(root.LoggingDuration_r10, .min10),
-    logging_interval_r10: root.LoggingInterval_r10 = @as(root.LoggingInterval_r10, .ms1280),
+    logging_duration_r10: root.LoggingDuration_r10 = .min10,
+    logging_interval_r10: root.LoggingInterval_r10 = .ms1280,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {

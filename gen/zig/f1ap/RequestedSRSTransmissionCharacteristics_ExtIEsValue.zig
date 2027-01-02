@@ -58,30 +58,26 @@ pub const RequestedSRSTransmissionCharacteristics_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const RequestedSRSTransmissionCharacteristics_ExtIEsValue) runtime.Error!void {
     b.setPath("RequestedSRSTransmissionCharacteristics_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .srs_frequency => 0,
-        .bw_aggregation_request_indication => 1,
-        .pos_validity_area_cell_list => 2,
-        .validity_area_specific_srs_information => 3,
-        .validity_area_specific_srs_information_extended => 4,
-    };
-    try b.encodeEnumerated(idx, 5);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .srs_frequency => |payload| {
+            try b.encodeEnumerated(0, 5);
             try internal.encode_SrsFrequency(b, &payload);
         },
         .bw_aggregation_request_indication => |payload| {
+            try b.encodeEnumerated(1, 5);
             try internal.encode_BW_Aggregation_Request_Indication(b, &payload);
         },
         .pos_validity_area_cell_list => |payload| {
+            try b.encodeEnumerated(2, 5);
             try internal.encode_PosValidityAreaCellList(b, &payload);
         },
         .validity_area_specific_srs_information => |payload| {
+            try b.encodeEnumerated(3, 5);
             try internal.encode_ValidityAreaSpecificSRSInformation(b, payload);
         },
         .validity_area_specific_srs_information_extended => |payload| {
+            try b.encodeEnumerated(4, 5);
             try internal.encode_ValidityAreaSpecificSRSInformationExtended(b, payload);
         },
     }

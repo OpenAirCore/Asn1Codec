@@ -55,18 +55,14 @@ pub const F1CTrafficTransfer_IEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const F1CTrafficTransfer_IEsValue) runtime.Error!void {
     b.setPath("F1CTrafficTransfer_IEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .ng_ra_nnode_ue_xn_apid => 0,
-        .f1_c_traffic_container => 1,
-    };
-    try b.encodeEnumerated(idx, 2);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .ng_ra_nnode_ue_xn_apid => |payload| {
+            try b.encodeEnumerated(0, 2);
             try internal.encode_NG_RANnodeUEXnAPID(b, &payload);
         },
         .f1_c_traffic_container => |payload| {
+            try b.encodeEnumerated(1, 2);
             try internal.encode_F1CTrafficContainer(b, &payload);
         },
     }

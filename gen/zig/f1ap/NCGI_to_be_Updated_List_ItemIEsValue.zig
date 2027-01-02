@@ -54,14 +54,10 @@ pub const NCGI_to_be_Updated_List_ItemIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const NCGI_to_be_Updated_List_ItemIEsValue) runtime.Error!void {
     b.setPath("NCGI_to_be_Updated_List_ItemIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .ncgi_to_be_updated_list_item => 0,
-    };
-    try b.encodeEnumerated(idx, 1);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .ncgi_to_be_updated_list_item => |payload| {
+            try b.encodeEnumerated(0, 1);
             try internal.encode_NCGI_to_be_Updated_List_Item(b, payload);
         },
     }

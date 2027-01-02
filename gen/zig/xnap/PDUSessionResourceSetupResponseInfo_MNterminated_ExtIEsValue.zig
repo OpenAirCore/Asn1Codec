@@ -54,14 +54,10 @@ pub const PDUSessionResourceSetupResponseInfo_MNterminated_ExtIEsValue = union(e
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PDUSessionResourceSetupResponseInfo_MNterminated_ExtIEsValue) runtime.Error!void {
     b.setPath("PDUSessionResourceSetupResponseInfo_MNterminated_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .drb_list_with_cause => 0,
-    };
-    try b.encodeEnumerated(idx, 1);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .drb_list_with_cause => |payload| {
+            try b.encodeEnumerated(0, 1);
             try internal.encode_DRB_List_withCause(b, &payload);
         },
     }

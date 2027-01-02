@@ -58,30 +58,26 @@ pub const MobilityChangeFailure_IEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const MobilityChangeFailure_IEsValue) runtime.Error!void {
     b.setPath("MobilityChangeFailure_IEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .global_ng_ran_cell_id => 0,
-        .cause => 1,
-        .mobility_parameters_modification_range => 2,
-        .criticality_diagnostics => 3,
-        .ng_ra_nnode2_ssb_offsets_modification_range => 4,
-    };
-    try b.encodeEnumerated(idx, 5);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .global_ng_ran_cell_id => |payload| {
+            try b.encodeEnumerated(0, 5);
             try internal.encode_GlobalNG_RANCell_ID(b, payload);
         },
         .cause => |payload| {
+            try b.encodeEnumerated(1, 5);
             try internal.encode_Cause(b, payload);
         },
         .mobility_parameters_modification_range => |payload| {
+            try b.encodeEnumerated(2, 5);
             try internal.encode_MobilityParametersModificationRange(b, payload);
         },
         .criticality_diagnostics => |payload| {
+            try b.encodeEnumerated(3, 5);
             try internal.encode_CriticalityDiagnostics(b, payload);
         },
         .ng_ra_nnode2_ssb_offsets_modification_range => |payload| {
+            try b.encodeEnumerated(4, 5);
             try internal.encode_NG_RANnode2SSBOffsetsModificationRange(b, &payload);
         },
     }

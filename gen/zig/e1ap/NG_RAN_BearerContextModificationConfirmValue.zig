@@ -54,14 +54,10 @@ pub const NG_RAN_BearerContextModificationConfirmValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const NG_RAN_BearerContextModificationConfirmValue) runtime.Error!void {
     b.setPath("NG_RAN_BearerContextModificationConfirmValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .pdu_session_resource_confirm_modified_list => 0,
-    };
-    try b.encodeEnumerated(idx, 1);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .pdu_session_resource_confirm_modified_list => |payload| {
+            try b.encodeEnumerated(0, 1);
             try internal.encode_PDU_Session_Resource_Confirm_Modified_List(b, &payload);
         },
     }

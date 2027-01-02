@@ -55,18 +55,14 @@ pub const M6Configuration_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const M6Configuration_ExtIEsValue) runtime.Error!void {
     b.setPath("M6Configuration_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .m6_report_amount_mdt => 0,
-        .excess_packet_delay_threshold_configuration => 1,
-    };
-    try b.encodeEnumerated(idx, 2);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .m6_report_amount_mdt => |payload| {
+            try b.encodeEnumerated(0, 2);
             try internal.encode_M6ReportAmountMDT(b, &payload);
         },
         .excess_packet_delay_threshold_configuration => |payload| {
+            try b.encodeEnumerated(1, 2);
             try internal.encode_ExcessPacketDelayThresholdConfiguration(b, &payload);
         },
     }

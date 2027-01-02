@@ -10,7 +10,7 @@ pub const FrequencyConfig_NR_r16 = struct {
     freq_band_indicator_nr_r16: root.FreqBandIndicatorNR = 0,
     carrier_center_freq_nr_r16: root.ARFCN_ValueNR = 0,
     carrier_bandwidth_nr_r16: i64 = 0,
-    subcarrier_spacing_nr_r16: root.SubcarrierSpacing = @as(root.SubcarrierSpacing, .k_hz15),
+    subcarrier_spacing_nr_r16: root.SubcarrierSpacing = .k_hz15,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {

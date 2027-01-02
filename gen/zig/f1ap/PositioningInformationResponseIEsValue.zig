@@ -61,42 +61,38 @@ pub const PositioningInformationResponseIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PositioningInformationResponseIEsValue) runtime.Error!void {
     b.setPath("PositioningInformationResponseIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .gnb_cu_ue_f1_ap_id => 0,
-        .gnb_du_ue_f1_ap_id => 1,
-        .srs_configuration => 2,
-        .relative_time1900 => 3,
-        .criticality_diagnostics => 4,
-        .srs_pos_rrc_inactive_config => 5,
-        .srs_pos_rrc_inactive_validity_area_config => 6,
-        .srs_preconfiguration_list => 7,
-    };
-    try b.encodeEnumerated(idx, 8);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .gnb_cu_ue_f1_ap_id => |payload| {
+            try b.encodeEnumerated(0, 8);
             try internal.encode_GNB_CU_UE_F1AP_ID(b, &payload);
         },
         .gnb_du_ue_f1_ap_id => |payload| {
+            try b.encodeEnumerated(1, 8);
             try internal.encode_GNB_DU_UE_F1AP_ID(b, &payload);
         },
         .srs_configuration => |payload| {
+            try b.encodeEnumerated(2, 8);
             try internal.encode_SRSConfiguration(b, payload);
         },
         .relative_time1900 => |payload| {
+            try b.encodeEnumerated(3, 8);
             try internal.encode_RelativeTime1900(b, &payload);
         },
         .criticality_diagnostics => |payload| {
+            try b.encodeEnumerated(4, 8);
             try internal.encode_CriticalityDiagnostics(b, payload);
         },
         .srs_pos_rrc_inactive_config => |payload| {
+            try b.encodeEnumerated(5, 8);
             try internal.encode_SRSPosRRCInactiveConfig(b, &payload);
         },
         .srs_pos_rrc_inactive_validity_area_config => |payload| {
+            try b.encodeEnumerated(6, 8);
             try internal.encode_SRSPosRRCInactiveValidityAreaConfig(b, &payload);
         },
         .srs_preconfiguration_list => |payload| {
+            try b.encodeEnumerated(7, 8);
             try internal.encode_SRSPreconfiguration_List(b, &payload);
         },
     }

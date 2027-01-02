@@ -56,22 +56,18 @@ pub const E_RABInformationListItem_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const E_RABInformationListItem_ExtIEsValue) runtime.Error!void {
     b.setPath("E_RABInformationListItem_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .daps_request_info => 0,
-        .transport_layer_address => 1,
-        .security_indication => 2,
-    };
-    try b.encodeEnumerated(idx, 3);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .daps_request_info => |payload| {
+            try b.encodeEnumerated(0, 3);
             try internal.encode_DAPSRequestInfo(b, payload);
         },
         .transport_layer_address => |payload| {
+            try b.encodeEnumerated(1, 3);
             try internal.encode_TransportLayerAddress(b, &payload);
         },
         .security_indication => |payload| {
+            try b.encodeEnumerated(2, 3);
             try internal.encode_SecurityIndication(b, payload);
         },
     }

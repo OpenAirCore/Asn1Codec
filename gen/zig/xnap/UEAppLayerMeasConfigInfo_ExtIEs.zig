@@ -8,7 +8,7 @@ const internal = @import("_internal.zig");
 // UEAppLayerMeasConfigInfo_ExtIEs is an IE type of CLASS XNAP_PROTOCOL_EXTENSION
 pub const UEAppLayerMeasConfigInfo_ExtIEs = struct {
     id: root.ProtocolIE_ID = 0,
-    criticality: root.Criticality = @as(root.Criticality, .reject),
+    criticality: root.Criticality = .reject,
     extension: root.UEAppLayerMeasConfigInfo_ExtIEsValue = .{ .none = {} },
     unknown_value: ?[]u8 = null,
 

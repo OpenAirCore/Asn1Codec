@@ -8,7 +8,7 @@ const internal = @import("_internal.zig");
 // QosFlowAddOrModifyRequestItem_ExtIEs is an IE type of CLASS NGAP_PROTOCOL_EXTENSION
 pub const QosFlowAddOrModifyRequestItem_ExtIEs = struct {
     id: root.ProtocolExtensionID = 0,
-    criticality: root.Criticality = @as(root.Criticality, .reject),
+    criticality: root.Criticality = .reject,
     extension: root.QosFlowAddOrModifyRequestItem_ExtIEsValue = .{ .none = {} },
     unknown_value: ?[]u8 = null,
 

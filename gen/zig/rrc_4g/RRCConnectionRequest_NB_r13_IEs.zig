@@ -10,11 +10,11 @@ pub const RRCConnectionRequest_NB_r13_IEs = struct {
     pub const MultiToneSupport_r13Enum = enum(i64) { true = 0, };
     pub const MultiCarrierSupport_r13Enum = enum(i64) { true = 0, };
     ue_identity_r13: root.InitialUE_Identity = .{ .none = {} },
-    establishment_cause_r13: root.EstablishmentCause_NB_r13 = @as(root.EstablishmentCause_NB_r13, .mt_access),
+    establishment_cause_r13: root.EstablishmentCause_NB_r13 = .mt_access,
     multi_tone_support_r13: ?RRCConnectionRequest_NB_r13_IEs.MultiToneSupport_r13Enum = null,
     multi_carrier_support_r13: ?RRCConnectionRequest_NB_r13_IEs.MultiCarrierSupport_r13Enum = null,
     early_contention_resolution_r14: bool = false,
-    cqi_npdcch_r14: root.CQI_NPDCCH_NB_r14 = @as(root.CQI_NPDCCH_NB_r14, .no_measurements),
+    cqi_npdcch_r14: root.CQI_NPDCCH_NB_r14 = .no_measurements,
     spare: runtime.BitString = .{},
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.

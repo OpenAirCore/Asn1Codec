@@ -95,9 +95,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ResetType {
         },
         2 => {
             b.setPath("ResetType.choice-extension");
-            var _val: []root.ResetType_ExtIEs = undefined;
-            _val = try runtime.decodeList(b, root.ResetType_ExtIEs, 0, -1, false, internal.decode_ResetType_ExtIEs);
-            return .{ .choice_extension = _val };
+            return .{ .choice_extension = try runtime.decodeList(b, root.ResetType_ExtIEs, 0, -1, false, internal.decode_ResetType_ExtIEs) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

@@ -56,22 +56,18 @@ pub const GNB_CU_CPMeasurementResultsInformationIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const GNB_CU_CPMeasurementResultsInformationIEsValue) runtime.Error!void {
     b.setPath("GNB_CU_CPMeasurementResultsInformationIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .gnb_cu_cp_ue_e1_ap_id => 0,
-        .gnb_cu_up_ue_e1_ap_id => 1,
-        .drb_measurement_results_information_list => 2,
-    };
-    try b.encodeEnumerated(idx, 3);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .gnb_cu_cp_ue_e1_ap_id => |payload| {
+            try b.encodeEnumerated(0, 3);
             try internal.encode_GNB_CU_CP_UE_E1AP_ID(b, &payload);
         },
         .gnb_cu_up_ue_e1_ap_id => |payload| {
+            try b.encodeEnumerated(1, 3);
             try internal.encode_GNB_CU_UP_UE_E1AP_ID(b, &payload);
         },
         .drb_measurement_results_information_list => |payload| {
+            try b.encodeEnumerated(2, 3);
             try internal.encode_DRB_Measurement_Results_Information_List(b, &payload);
         },
     }

@@ -70,78 +70,74 @@ pub const PagingIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PagingIEsValue) runtime.Error!void {
     b.setPath("PagingIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .ue_identity_index_value => 0,
-        .paging_identity => 1,
-        .paging_drx => 2,
-        .paging_priority => 3,
-        .paging_cell_list => 4,
-        .paging_origin => 5,
-        .nr_paginge_drx_information => 6,
-        .nr_paginge_drx_informationfor_rrcinactive => 7,
-        .paging_cause => 8,
-        .peips_assistance_info => 9,
-        .ue_paging_capability => 10,
-        .extended_ue_identity_index_value => 11,
-        .hashed_ue_identity_index_value => 12,
-        .mt_sdt_information => 13,
-        .nr_paginglonge_drx_informationfor_rrcinactive => 14,
-        .lpwusps_assistance_info => 15,
-        .further_extended_ue_identity_index_value => 16,
-    };
-    try b.encodeEnumerated(idx, 17);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .ue_identity_index_value => |payload| {
+            try b.encodeEnumerated(0, 17);
             try internal.encode_UEIdentityIndexValue(b, payload);
         },
         .paging_identity => |payload| {
+            try b.encodeEnumerated(1, 17);
             try internal.encode_PagingIdentity(b, payload);
         },
         .paging_drx => |payload| {
+            try b.encodeEnumerated(2, 17);
             try internal.encode_PagingDRX(b, &payload);
         },
         .paging_priority => |payload| {
+            try b.encodeEnumerated(3, 17);
             try internal.encode_PagingPriority(b, &payload);
         },
         .paging_cell_list => |payload| {
+            try b.encodeEnumerated(4, 17);
             try internal.encode_PagingCell_list(b, &payload);
         },
         .paging_origin => |payload| {
+            try b.encodeEnumerated(5, 17);
             try internal.encode_PagingOrigin(b, &payload);
         },
         .nr_paginge_drx_information => |payload| {
+            try b.encodeEnumerated(6, 17);
             try internal.encode_NRPagingeDRXInformation(b, payload);
         },
         .nr_paginge_drx_informationfor_rrcinactive => |payload| {
+            try b.encodeEnumerated(7, 17);
             try internal.encode_NRPagingeDRXInformationforRRCINACTIVE(b, payload);
         },
         .paging_cause => |payload| {
+            try b.encodeEnumerated(8, 17);
             try internal.encode_PagingCause(b, &payload);
         },
         .peips_assistance_info => |payload| {
+            try b.encodeEnumerated(9, 17);
             try internal.encode_PEIPSAssistanceInfo(b, payload);
         },
         .ue_paging_capability => |payload| {
+            try b.encodeEnumerated(10, 17);
             try internal.encode_UEPagingCapability(b, payload);
         },
         .extended_ue_identity_index_value => |payload| {
+            try b.encodeEnumerated(11, 17);
             try internal.encode_ExtendedUEIdentityIndexValue(b, &payload);
         },
         .hashed_ue_identity_index_value => |payload| {
+            try b.encodeEnumerated(12, 17);
             try internal.encode_HashedUEIdentityIndexValue(b, &payload);
         },
         .mt_sdt_information => |payload| {
+            try b.encodeEnumerated(13, 17);
             try internal.encode_MT_SDT_Information(b, payload);
         },
         .nr_paginglonge_drx_informationfor_rrcinactive => |payload| {
+            try b.encodeEnumerated(14, 17);
             try internal.encode_NRPaginglongeDRXInformationforRRCINACTIVE(b, payload);
         },
         .lpwusps_assistance_info => |payload| {
+            try b.encodeEnumerated(15, 17);
             try internal.encode_LPWUSPSAssistanceInfo(b, payload);
         },
         .further_extended_ue_identity_index_value => |payload| {
+            try b.encodeEnumerated(16, 17);
             try internal.encode_FurtherExtendedUEIdentityIndexValue(b, &payload);
         },
     }

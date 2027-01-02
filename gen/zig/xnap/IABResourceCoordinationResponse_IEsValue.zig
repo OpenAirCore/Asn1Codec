@@ -56,22 +56,18 @@ pub const IABResourceCoordinationResponse_IEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const IABResourceCoordinationResponse_IEsValue) runtime.Error!void {
     b.setPath("IABResourceCoordinationResponse_IEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .ng_ra_nnode_ue_xn_apid => 0,
-        .boundary_node_cells_list => 1,
-        .parent_node_cells_list => 2,
-    };
-    try b.encodeEnumerated(idx, 3);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .ng_ra_nnode_ue_xn_apid => |payload| {
+            try b.encodeEnumerated(0, 3);
             try internal.encode_NG_RANnodeUEXnAPID(b, &payload);
         },
         .boundary_node_cells_list => |payload| {
+            try b.encodeEnumerated(1, 3);
             try internal.encode_BoundaryNodeCellsList(b, &payload);
         },
         .parent_node_cells_list => |payload| {
+            try b.encodeEnumerated(2, 3);
             try internal.encode_ParentNodeCellsList(b, &payload);
         },
     }

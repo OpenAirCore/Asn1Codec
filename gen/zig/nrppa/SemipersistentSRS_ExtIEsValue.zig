@@ -56,22 +56,18 @@ pub const SemipersistentSRS_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const SemipersistentSRS_ExtIEsValue) runtime.Error!void {
     b.setPath("SemipersistentSRS_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .spatial_relation_info => 0,
-        .spatial_relation_per_srs_resource => 1,
-        .pos_srs_resource_set_aggregation_list => 2,
-    };
-    try b.encodeEnumerated(idx, 3);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .spatial_relation_info => |payload| {
+            try b.encodeEnumerated(0, 3);
             try internal.encode_SpatialRelationInfo(b, payload);
         },
         .spatial_relation_per_srs_resource => |payload| {
+            try b.encodeEnumerated(1, 3);
             try internal.encode_SpatialRelationPerSRSResource(b, payload);
         },
         .pos_srs_resource_set_aggregation_list => |payload| {
+            try b.encodeEnumerated(2, 3);
             try internal.encode_PosSRSResourceSet_Aggregation_List(b, &payload);
         },
     }

@@ -107,9 +107,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PRSTransmissionOffIndicatio
         },
         3 => {
             b.setPath("PRSTransmissionOffIndication.choice-Extension");
-            var _val: []root.PRSTransmissionOffIndication_ExtIEs = undefined;
-            _val = try runtime.decodeList(b, root.PRSTransmissionOffIndication_ExtIEs, 0, -1, false, internal.decode_PRSTransmissionOffIndication_ExtIEs);
-            return .{ .choice_extension = _val };
+            return .{ .choice_extension = try runtime.decodeList(b, root.PRSTransmissionOffIndication_ExtIEs, 0, -1, false, internal.decode_PRSTransmissionOffIndication_ExtIEs) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

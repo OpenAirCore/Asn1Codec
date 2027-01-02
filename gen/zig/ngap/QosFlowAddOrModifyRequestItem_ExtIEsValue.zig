@@ -55,18 +55,14 @@ pub const QosFlowAddOrModifyRequestItem_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const QosFlowAddOrModifyRequestItem_ExtIEsValue) runtime.Error!void {
     b.setPath("QosFlowAddOrModifyRequestItem_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .tsc_traffic_characteristics => 0,
-        .redundant_qos_flow_indicator => 1,
-    };
-    try b.encodeEnumerated(idx, 2);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .tsc_traffic_characteristics => |payload| {
+            try b.encodeEnumerated(0, 2);
             try internal.encode_TSCTrafficCharacteristics(b, payload);
         },
         .redundant_qos_flow_indicator => |payload| {
+            try b.encodeEnumerated(1, 2);
             try internal.encode_RedundantQosFlowIndicator(b, &payload);
         },
     }

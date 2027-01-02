@@ -8,7 +8,7 @@ const internal = @import("_internal.zig");
 // BandIndication_r14 is a SEQUENCE type
 pub const BandIndication_r14 = struct {
     band_eutra_r14: root.FreqBandIndicator_r11 = 0,
-    ca_bandwidth_class_dl_r14: root.CA_BandwidthClass_r10 = @as(root.CA_BandwidthClass_r10, .a),
+    ca_bandwidth_class_dl_r14: root.CA_BandwidthClass_r10 = .a,
     ca_bandwidth_class_ul_r14: ?root.CA_BandwidthClass_r10 = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.

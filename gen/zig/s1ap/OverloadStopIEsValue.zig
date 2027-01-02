@@ -54,14 +54,10 @@ pub const OverloadStopIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const OverloadStopIEsValue) runtime.Error!void {
     b.setPath("OverloadStopIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .gummei_list => 0,
-    };
-    try b.encodeEnumerated(idx, 1);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .gummei_list => |payload| {
+            try b.encodeEnumerated(0, 1);
             try internal.encode_GUMMEIList(b, &payload);
         },
     }

@@ -139,9 +139,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UL_SRS_TDCT_Information {
         },
         6 => {
             b.setPath("UL_SRS_TDCT_Information.choice-Extension");
-            var _val: []root.UL_SRS_TDCT_Information_ExtIEs = undefined;
-            _val = try runtime.decodeList(b, root.UL_SRS_TDCT_Information_ExtIEs, 0, -1, false, internal.decode_UL_SRS_TDCT_Information_ExtIEs);
-            return .{ .choice_extension = _val };
+            return .{ .choice_extension = try runtime.decodeList(b, root.UL_SRS_TDCT_Information_ExtIEs, 0, -1, false, internal.decode_UL_SRS_TDCT_Information_ExtIEs) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

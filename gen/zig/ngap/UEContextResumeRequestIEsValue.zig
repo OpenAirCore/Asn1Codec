@@ -61,42 +61,38 @@ pub const UEContextResumeRequestIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const UEContextResumeRequestIEsValue) runtime.Error!void {
     b.setPath("UEContextResumeRequestIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .amf_ue_ngap_id => 0,
-        .ran_ue_ngap_id => 1,
-        .rrc_establishment_cause => 2,
-        .pdu_session_resource_resume_list_res_req => 3,
-        .pdu_session_resource_failed_to_resume_list_res_req => 4,
-        .suspend_request_indication => 5,
-        .info_on_recommended_cells_and_ran_nodes_for_paging => 6,
-        .paging_assis_datafor_c_ecapab_ue => 7,
-    };
-    try b.encodeEnumerated(idx, 8);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .amf_ue_ngap_id => |payload| {
+            try b.encodeEnumerated(0, 8);
             try internal.encode_AMF_UE_NGAP_ID(b, &payload);
         },
         .ran_ue_ngap_id => |payload| {
+            try b.encodeEnumerated(1, 8);
             try internal.encode_RAN_UE_NGAP_ID(b, &payload);
         },
         .rrc_establishment_cause => |payload| {
+            try b.encodeEnumerated(2, 8);
             try internal.encode_RRCEstablishmentCause(b, &payload);
         },
         .pdu_session_resource_resume_list_res_req => |payload| {
+            try b.encodeEnumerated(3, 8);
             try internal.encode_PDUSessionResourceResumeListRESReq(b, &payload);
         },
         .pdu_session_resource_failed_to_resume_list_res_req => |payload| {
+            try b.encodeEnumerated(4, 8);
             try internal.encode_PDUSessionResourceFailedToResumeListRESReq(b, &payload);
         },
         .suspend_request_indication => |payload| {
+            try b.encodeEnumerated(5, 8);
             try internal.encode_Suspend_Request_Indication(b, &payload);
         },
         .info_on_recommended_cells_and_ran_nodes_for_paging => |payload| {
+            try b.encodeEnumerated(6, 8);
             try internal.encode_InfoOnRecommendedCellsAndRANNodesForPaging(b, payload);
         },
         .paging_assis_datafor_c_ecapab_ue => |payload| {
+            try b.encodeEnumerated(7, 8);
             try internal.encode_PagingAssisDataforCEcapabUE(b, payload);
         },
     }

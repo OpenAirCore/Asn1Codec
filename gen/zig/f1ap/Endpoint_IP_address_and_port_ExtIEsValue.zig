@@ -54,14 +54,10 @@ pub const Endpoint_IP_address_and_port_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const Endpoint_IP_address_and_port_ExtIEsValue) runtime.Error!void {
     b.setPath("Endpoint_IP_address_and_port_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .port_number => 0,
-    };
-    try b.encodeEnumerated(idx, 1);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .port_number => |payload| {
+            try b.encodeEnumerated(0, 1);
             try internal.encode_PortNumber(b, &payload);
         },
     }

@@ -80,9 +80,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UAC_BarringPerPLMN_r15_Uac_
     switch (idx) {
         0 => {
             b.setPath("UAC_BarringPerPLMN_r15_Uac_AC_BarringListType_r15.uac-ImplicitAC-BarringList-r15");
-            var _val: []root.UAC_BarringInfoSetIndex_r15 = undefined;
-            _val = try runtime.decodeList(b, root.UAC_BarringInfoSetIndex_r15, 63, 63, false, internal.decode_UAC_BarringInfoSetIndex_r15);
-            return .{ .uac_implicit_ac_barring_list_r15 = _val };
+            return .{ .uac_implicit_ac_barring_list_r15 = try runtime.decodeList(b, root.UAC_BarringInfoSetIndex_r15, 63, 63, false, internal.decode_UAC_BarringInfoSetIndex_r15) };
         },
         1 => {
             b.setPath("UAC_BarringPerPLMN_r15_Uac_AC_BarringListType_r15.uac-ExplicitAC-BarringList-r15");

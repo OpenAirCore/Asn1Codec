@@ -55,18 +55,14 @@ pub const BroadcastSessionReleaseRequiredIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const BroadcastSessionReleaseRequiredIEsValue) runtime.Error!void {
     b.setPath("BroadcastSessionReleaseRequiredIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .mbs_session_id => 0,
-        .cause => 1,
-    };
-    try b.encodeEnumerated(idx, 2);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .mbs_session_id => |payload| {
+            try b.encodeEnumerated(0, 2);
             try internal.encode_MBS_SessionID(b, payload);
         },
         .cause => |payload| {
+            try b.encodeEnumerated(1, 2);
             try internal.encode_Cause(b, payload);
         },
     }

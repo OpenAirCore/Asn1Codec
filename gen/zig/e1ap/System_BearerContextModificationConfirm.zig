@@ -87,21 +87,15 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!System_BearerContextModific
     switch (idx) {
         0 => {
             b.setPath("System_BearerContextModificationConfirm.e-UTRAN-BearerContextModificationConfirm");
-            var _val: []root.EUTRAN_BearerContextModificationConfirm = undefined;
-            _val = try runtime.decodeList(b, root.EUTRAN_BearerContextModificationConfirm, 0, root.maxProtocolIEs, false, internal.decode_EUTRAN_BearerContextModificationConfirm);
-            return .{ .e_utran_bearer_context_modification_confirm = _val };
+            return .{ .e_utran_bearer_context_modification_confirm = try runtime.decodeList(b, root.EUTRAN_BearerContextModificationConfirm, 0, root.maxProtocolIEs, false, internal.decode_EUTRAN_BearerContextModificationConfirm) };
         },
         1 => {
             b.setPath("System_BearerContextModificationConfirm.nG-RAN-BearerContextModificationConfirm");
-            var _val: []root.NG_RAN_BearerContextModificationConfirm = undefined;
-            _val = try runtime.decodeList(b, root.NG_RAN_BearerContextModificationConfirm, 0, root.maxProtocolIEs, false, internal.decode_NG_RAN_BearerContextModificationConfirm);
-            return .{ .ng_ran_bearer_context_modification_confirm = _val };
+            return .{ .ng_ran_bearer_context_modification_confirm = try runtime.decodeList(b, root.NG_RAN_BearerContextModificationConfirm, 0, root.maxProtocolIEs, false, internal.decode_NG_RAN_BearerContextModificationConfirm) };
         },
         2 => {
             b.setPath("System_BearerContextModificationConfirm.choice-extension");
-            var _val: []root.System_BearerContextModificationConfirm_ExtIEs = undefined;
-            _val = try runtime.decodeList(b, root.System_BearerContextModificationConfirm_ExtIEs, 0, -1, false, internal.decode_System_BearerContextModificationConfirm_ExtIEs);
-            return .{ .choice_extension = _val };
+            return .{ .choice_extension = try runtime.decodeList(b, root.System_BearerContextModificationConfirm_ExtIEs, 0, -1, false, internal.decode_System_BearerContextModificationConfirm_ExtIEs) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

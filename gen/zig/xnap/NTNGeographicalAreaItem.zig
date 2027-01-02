@@ -98,9 +98,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NTNGeographicalAreaItem {
         },
         2 => {
             b.setPath("NTNGeographicalAreaItem.cHOICE-Extensions");
-            var _val: []root.NTNGeographicalAreaItem_ExtIEs = undefined;
-            _val = try runtime.decodeList(b, root.NTNGeographicalAreaItem_ExtIEs, 0, -1, false, internal.decode_NTNGeographicalAreaItem_ExtIEs);
-            return .{ .choice_extensions = _val };
+            return .{ .choice_extensions = try runtime.decodeList(b, root.NTNGeographicalAreaItem_ExtIEs, 0, -1, false, internal.decode_NTNGeographicalAreaItem_ExtIEs) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

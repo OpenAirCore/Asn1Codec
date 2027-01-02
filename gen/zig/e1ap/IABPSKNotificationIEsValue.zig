@@ -55,18 +55,14 @@ pub const IABPSKNotificationIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const IABPSKNotificationIEsValue) runtime.Error!void {
     b.setPath("IABPSKNotificationIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .transaction_id => 0,
-        .iab_donor_cu_uppsk_info => 1,
-    };
-    try b.encodeEnumerated(idx, 2);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .transaction_id => |payload| {
+            try b.encodeEnumerated(0, 2);
             try internal.encode_TransactionID(b, &payload);
         },
         .iab_donor_cu_uppsk_info => |payload| {
+            try b.encodeEnumerated(1, 2);
             try internal.encode_IAB_Donor_CU_UPPSKInfo(b, &payload);
         },
     }

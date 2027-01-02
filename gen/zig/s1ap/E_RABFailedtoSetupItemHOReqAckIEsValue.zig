@@ -54,14 +54,10 @@ pub const E_RABFailedtoSetupItemHOReqAckIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const E_RABFailedtoSetupItemHOReqAckIEsValue) runtime.Error!void {
     b.setPath("E_RABFailedtoSetupItemHOReqAckIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .e_rab_failed_to_setup_item_ho_req_ack => 0,
-    };
-    try b.encodeEnumerated(idx, 1);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .e_rab_failed_to_setup_item_ho_req_ack => |payload| {
+            try b.encodeEnumerated(0, 1);
             try internal.encode_E_RABFailedToSetupItemHOReqAck(b, payload);
         },
     }

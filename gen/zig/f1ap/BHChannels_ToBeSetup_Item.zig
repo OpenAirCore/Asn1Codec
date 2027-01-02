@@ -9,7 +9,7 @@ const internal = @import("_internal.zig");
 pub const BHChannels_ToBeSetup_Item = struct {
     bhrlc_channel_id: root.BHRLCChannelID = .{},
     bh_qo_s_information: root.BHQoSInformation = .{ .none = {} },
-    rl_cmode: root.RLCMode = @as(root.RLCMode, .rlc_am),
+    rl_cmode: root.RLCMode = .rlc_am,
     bap_ctrl_pdu_channel: ?root.BAPCtrlPDUChannel = null,
     traffic_mapping_info: ?root.TrafficMappingInfo = null,
     ie_extensions: ?[]root.BHChannels_ToBeSetup_ItemExtIEs = null,

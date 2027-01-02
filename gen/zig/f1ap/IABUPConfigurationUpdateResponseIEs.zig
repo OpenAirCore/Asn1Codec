@@ -8,7 +8,7 @@ const internal = @import("_internal.zig");
 // IABUPConfigurationUpdateResponseIEs is an IE type of CLASS F1AP_PROTOCOL_IES
 pub const IABUPConfigurationUpdateResponseIEs = struct {
     id: root.ProtocolIE_ID = 0,
-    criticality: root.Criticality = @as(root.Criticality, .reject),
+    criticality: root.Criticality = .reject,
     value: root.IABUPConfigurationUpdateResponseIEsValue = .{ .none = {} },
     unknown_value: ?[]u8 = null,
 

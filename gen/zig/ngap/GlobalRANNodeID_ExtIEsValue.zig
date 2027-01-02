@@ -56,22 +56,18 @@ pub const GlobalRANNodeID_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const GlobalRANNodeID_ExtIEsValue) runtime.Error!void {
     b.setPath("GlobalRANNodeID_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .global_tngf_id => 0,
-        .global_twif_id => 1,
-        .global_w_agf_id => 2,
-    };
-    try b.encodeEnumerated(idx, 3);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .global_tngf_id => |payload| {
+            try b.encodeEnumerated(0, 3);
             try internal.encode_GlobalTNGF_ID(b, payload);
         },
         .global_twif_id => |payload| {
+            try b.encodeEnumerated(1, 3);
             try internal.encode_GlobalTWIF_ID(b, payload);
         },
         .global_w_agf_id => |payload| {
+            try b.encodeEnumerated(2, 3);
             try internal.encode_GlobalW_AGF_ID(b, payload);
         },
     }

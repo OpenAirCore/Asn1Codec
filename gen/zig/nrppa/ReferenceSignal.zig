@@ -134,9 +134,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ReferenceSignal {
         },
         5 => {
             b.setPath("ReferenceSignal.choice-Extension");
-            var _val: []root.ReferenceSignal_ExtensionIE = undefined;
-            _val = try runtime.decodeList(b, root.ReferenceSignal_ExtensionIE, 0, -1, false, internal.decode_ReferenceSignal_ExtensionIE);
-            return .{ .choice_extension = _val };
+            return .{ .choice_extension = try runtime.decodeList(b, root.ReferenceSignal_ExtensionIE, 0, -1, false, internal.decode_ReferenceSignal_ExtensionIE) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

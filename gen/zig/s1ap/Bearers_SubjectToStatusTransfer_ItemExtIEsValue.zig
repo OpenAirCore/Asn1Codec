@@ -57,26 +57,22 @@ pub const Bearers_SubjectToStatusTransfer_ItemExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const Bearers_SubjectToStatusTransfer_ItemExtIEsValue) runtime.Error!void {
     b.setPath("Bearers_SubjectToStatusTransfer_ItemExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .count_value_extended => 0,
-        .receive_status_of_ulpdcpsd_us_extended => 1,
-        .coun_tvalue_pdcp_s_nlength18 => 2,
-        .receive_status_of_ulpdcpsd_us_pdcp_s_nlength18 => 3,
-    };
-    try b.encodeEnumerated(idx, 4);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .count_value_extended => |payload| {
+            try b.encodeEnumerated(0, 4);
             try internal.encode_COUNTValueExtended(b, payload);
         },
         .receive_status_of_ulpdcpsd_us_extended => |payload| {
+            try b.encodeEnumerated(1, 4);
             try internal.encode_ReceiveStatusOfULPDCPSDUsExtended(b, &payload);
         },
         .coun_tvalue_pdcp_s_nlength18 => |payload| {
+            try b.encodeEnumerated(2, 4);
             try internal.encode_COUNTvaluePDCP_SNlength18(b, payload);
         },
         .receive_status_of_ulpdcpsd_us_pdcp_s_nlength18 => |payload| {
+            try b.encodeEnumerated(3, 4);
             try internal.encode_ReceiveStatusOfULPDCPSDUsPDCP_SNlength18(b, &payload);
         },
     }

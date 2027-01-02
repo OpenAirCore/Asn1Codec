@@ -101,9 +101,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!InitiatingCondition_Failure
         },
         2 => {
             b.setPath("InitiatingCondition_FailureIndication.choice-extension");
-            var _val: []root.InitiatingCondition_FailureIndication_ExtIEs = undefined;
-            _val = try runtime.decodeList(b, root.InitiatingCondition_FailureIndication_ExtIEs, 0, -1, false, internal.decode_InitiatingCondition_FailureIndication_ExtIEs);
-            return .{ .choice_extension = _val };
+            return .{ .choice_extension = try runtime.decodeList(b, root.InitiatingCondition_FailureIndication_ExtIEs, 0, -1, false, internal.decode_InitiatingCondition_FailureIndication_ExtIEs) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

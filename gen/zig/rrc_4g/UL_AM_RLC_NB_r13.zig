@@ -8,7 +8,7 @@ const internal = @import("_internal.zig");
 // UL_AM_RLC_NB_r13 is a SEQUENCE type
 pub const UL_AM_RLC_NB_r13 = struct {
     pub const MaxRetxThreshold_r13Enum = enum(i64) { t1 = 0, t2 = 1, t3 = 2, t4 = 3, t6 = 4, t8 = 5, t16 = 6, t32 = 7, };
-    t_poll_retransmit_r13: root.T_PollRetransmit_NB_r13 = @as(root.T_PollRetransmit_NB_r13, .ms250),
+    t_poll_retransmit_r13: root.T_PollRetransmit_NB_r13 = .ms250,
     max_retx_threshold_r13: UL_AM_RLC_NB_r13.MaxRetxThreshold_r13Enum = .t1,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.

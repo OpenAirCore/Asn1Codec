@@ -69,74 +69,70 @@ pub const PagingIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PagingIEsValue) runtime.Error!void {
     b.setPath("PagingIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .ue_paging_identity => 0,
-        .paging_drx => 1,
-        .tai_list_for_paging => 2,
-        .paging_priority => 3,
-        .ue_radio_capability_for_paging => 4,
-        .paging_origin => 5,
-        .assistance_data_for_paging => 6,
-        .nb_io_t_paging_e_drx_info => 7,
-        .nb_io_t_paging_drx => 8,
-        .enhanced_coverage_restriction => 9,
-        .wus_assistance_information => 10,
-        .eutra_paginge_drx_information => 11,
-        .c_emode_brestricted => 12,
-        .nr_paginge_drx_information => 13,
-        .paging_cause => 14,
-        .peip_sassistance_information => 15,
-    };
-    try b.encodeEnumerated(idx, 16);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .ue_paging_identity => |payload| {
+            try b.encodeEnumerated(0, 16);
             try internal.encode_UEPagingIdentity(b, payload);
         },
         .paging_drx => |payload| {
+            try b.encodeEnumerated(1, 16);
             try internal.encode_PagingDRX(b, &payload);
         },
         .tai_list_for_paging => |payload| {
+            try b.encodeEnumerated(2, 16);
             try internal.encode_TAIListForPaging(b, &payload);
         },
         .paging_priority => |payload| {
+            try b.encodeEnumerated(3, 16);
             try internal.encode_PagingPriority(b, &payload);
         },
         .ue_radio_capability_for_paging => |payload| {
+            try b.encodeEnumerated(4, 16);
             try internal.encode_UERadioCapabilityForPaging(b, payload);
         },
         .paging_origin => |payload| {
+            try b.encodeEnumerated(5, 16);
             try internal.encode_PagingOrigin(b, &payload);
         },
         .assistance_data_for_paging => |payload| {
+            try b.encodeEnumerated(6, 16);
             try internal.encode_AssistanceDataForPaging(b, payload);
         },
         .nb_io_t_paging_e_drx_info => |payload| {
+            try b.encodeEnumerated(7, 16);
             try internal.encode_NB_IoT_Paging_eDRXInfo(b, payload);
         },
         .nb_io_t_paging_drx => |payload| {
+            try b.encodeEnumerated(8, 16);
             try internal.encode_NB_IoT_PagingDRX(b, &payload);
         },
         .enhanced_coverage_restriction => |payload| {
+            try b.encodeEnumerated(9, 16);
             try internal.encode_Enhanced_CoverageRestriction(b, &payload);
         },
         .wus_assistance_information => |payload| {
+            try b.encodeEnumerated(10, 16);
             try internal.encode_WUS_Assistance_Information(b, payload);
         },
         .eutra_paginge_drx_information => |payload| {
+            try b.encodeEnumerated(11, 16);
             try internal.encode_EUTRA_PagingeDRXInformation(b, payload);
         },
         .c_emode_brestricted => |payload| {
+            try b.encodeEnumerated(12, 16);
             try internal.encode_CEmodeBrestricted(b, &payload);
         },
         .nr_paginge_drx_information => |payload| {
+            try b.encodeEnumerated(13, 16);
             try internal.encode_NR_PagingeDRXInformation(b, payload);
         },
         .paging_cause => |payload| {
+            try b.encodeEnumerated(14, 16);
             try internal.encode_PagingCause(b, &payload);
         },
         .peip_sassistance_information => |payload| {
+            try b.encodeEnumerated(15, 16);
             try internal.encode_PEIPSassistanceInformation(b, payload);
         },
     }

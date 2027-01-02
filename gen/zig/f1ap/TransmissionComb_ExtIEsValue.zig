@@ -54,14 +54,10 @@ pub const TransmissionComb_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const TransmissionComb_ExtIEsValue) runtime.Error!void {
     b.setPath("TransmissionComb_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .transmission_combn8 => 0,
-    };
-    try b.encodeEnumerated(idx, 1);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .transmission_combn8 => |payload| {
+            try b.encodeEnumerated(0, 1);
             try internal.encode_TransmissionCombn8(b, payload);
         },
     }

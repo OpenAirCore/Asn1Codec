@@ -59,34 +59,30 @@ pub const E_CIDMeasurementInitiationResponse_IEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const E_CIDMeasurementInitiationResponse_IEsValue) runtime.Error!void {
     b.setPath("E_CIDMeasurementInitiationResponse_IEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .ue_measurement_id => 0,
-        .e_cid_measurement_result => 1,
-        .criticality_diagnostics => 2,
-        .cell_portion_id => 3,
-        .other_rat_measurement_result => 4,
-        .wlan_measurement_result => 5,
-    };
-    try b.encodeEnumerated(idx, 6);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .ue_measurement_id => |payload| {
+            try b.encodeEnumerated(0, 6);
             try internal.encode_UE_Measurement_ID(b, &payload);
         },
         .e_cid_measurement_result => |payload| {
+            try b.encodeEnumerated(1, 6);
             try internal.encode_E_CID_MeasurementResult(b, payload);
         },
         .criticality_diagnostics => |payload| {
+            try b.encodeEnumerated(2, 6);
             try internal.encode_CriticalityDiagnostics(b, payload);
         },
         .cell_portion_id => |payload| {
+            try b.encodeEnumerated(3, 6);
             try internal.encode_Cell_Portion_ID(b, &payload);
         },
         .other_rat_measurement_result => |payload| {
+            try b.encodeEnumerated(4, 6);
             try internal.encode_OtherRATMeasurementResult(b, &payload);
         },
         .wlan_measurement_result => |payload| {
+            try b.encodeEnumerated(5, 6);
             try internal.encode_WLANMeasurementResult(b, &payload);
         },
     }

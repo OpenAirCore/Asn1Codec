@@ -7,7 +7,7 @@ const internal = @import("_internal.zig");
 
 // UE_EUTRA_Capability is a SEQUENCE type
 pub const UE_EUTRA_Capability = struct {
-    access_stratum_release: root.AccessStratumRelease = @as(root.AccessStratumRelease, .rel8),
+    access_stratum_release: root.AccessStratumRelease = .rel8,
     ue_category: i64 = 0,
     pdcp_parameters: root.PDCP_Parameters = .{},
     phy_layer_parameters: root.PhyLayerParameters = .{},

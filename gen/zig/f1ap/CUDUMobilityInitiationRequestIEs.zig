@@ -8,7 +8,7 @@ const internal = @import("_internal.zig");
 // CUDUMobilityInitiationRequestIEs is an IE type of CLASS F1AP_PROTOCOL_IES
 pub const CUDUMobilityInitiationRequestIEs = struct {
     id: root.ProtocolIE_ID = 0,
-    criticality: root.Criticality = @as(root.Criticality, .reject),
+    criticality: root.Criticality = .reject,
     value: root.CUDUMobilityInitiationRequestIEsValue = .{ .none = {} },
     unknown_value: ?[]u8 = null,
 

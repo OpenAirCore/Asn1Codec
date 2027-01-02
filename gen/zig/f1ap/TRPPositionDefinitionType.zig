@@ -101,9 +101,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!TRPPositionDefinitionType {
         },
         2 => {
             b.setPath("TRPPositionDefinitionType.choice-extension");
-            var _val: []root.TRPPositionDefinitionType_ExtIEs = undefined;
-            _val = try runtime.decodeList(b, root.TRPPositionDefinitionType_ExtIEs, 0, -1, false, internal.decode_TRPPositionDefinitionType_ExtIEs);
-            return .{ .choice_extension = _val };
+            return .{ .choice_extension = try runtime.decodeList(b, root.TRPPositionDefinitionType_ExtIEs, 0, -1, false, internal.decode_TRPPositionDefinitionType_ExtIEs) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

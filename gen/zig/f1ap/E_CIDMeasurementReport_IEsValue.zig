@@ -59,34 +59,30 @@ pub const E_CIDMeasurementReport_IEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const E_CIDMeasurementReport_IEsValue) runtime.Error!void {
     b.setPath("E_CIDMeasurementReport_IEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .gnb_cu_ue_f1_ap_id => 0,
-        .gnb_du_ue_f1_ap_id => 1,
-        .lmf_ue_measurement_id => 2,
-        .ran_ue_measurement_id => 3,
-        .e_cid_measurement_result => 4,
-        .cell_portion_id => 5,
-    };
-    try b.encodeEnumerated(idx, 6);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .gnb_cu_ue_f1_ap_id => |payload| {
+            try b.encodeEnumerated(0, 6);
             try internal.encode_GNB_CU_UE_F1AP_ID(b, &payload);
         },
         .gnb_du_ue_f1_ap_id => |payload| {
+            try b.encodeEnumerated(1, 6);
             try internal.encode_GNB_DU_UE_F1AP_ID(b, &payload);
         },
         .lmf_ue_measurement_id => |payload| {
+            try b.encodeEnumerated(2, 6);
             try internal.encode_LMF_UE_MeasurementID(b, &payload);
         },
         .ran_ue_measurement_id => |payload| {
+            try b.encodeEnumerated(3, 6);
             try internal.encode_RAN_UE_MeasurementID(b, &payload);
         },
         .e_cid_measurement_result => |payload| {
+            try b.encodeEnumerated(4, 6);
             try internal.encode_E_CID_MeasurementResult(b, payload);
         },
         .cell_portion_id => |payload| {
+            try b.encodeEnumerated(5, 6);
             try internal.encode_Cell_Portion_ID(b, &payload);
         },
     }

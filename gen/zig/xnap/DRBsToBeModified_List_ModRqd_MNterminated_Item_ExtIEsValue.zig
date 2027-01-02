@@ -55,18 +55,14 @@ pub const DRBsToBeModified_List_ModRqd_MNterminated_Item_ExtIEsValue = union(enu
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const DRBsToBeModified_List_ModRqd_MNterminated_Item_ExtIEsValue) runtime.Error!void {
     b.setPath("DRBsToBeModified_List_ModRqd_MNterminated_Item_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .additional_pdcp_duplication_tnl_list => 0,
-        .ecn_markingor_congestion_information_reporting_status => 1,
-    };
-    try b.encodeEnumerated(idx, 2);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .additional_pdcp_duplication_tnl_list => |payload| {
+            try b.encodeEnumerated(0, 2);
             try internal.encode_Additional_PDCP_Duplication_TNL_List(b, &payload);
         },
         .ecn_markingor_congestion_information_reporting_status => |payload| {
+            try b.encodeEnumerated(1, 2);
             try internal.encode_ECNMarkingorCongestionInformationReportingStatus(b, &payload);
         },
     }

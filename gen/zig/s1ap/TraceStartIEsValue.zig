@@ -56,22 +56,18 @@ pub const TraceStartIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const TraceStartIEsValue) runtime.Error!void {
     b.setPath("TraceStartIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .mme_ue_s1_ap_id => 0,
-        .enb_ue_s1_ap_id => 1,
-        .trace_activation => 2,
-    };
-    try b.encodeEnumerated(idx, 3);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .mme_ue_s1_ap_id => |payload| {
+            try b.encodeEnumerated(0, 3);
             try internal.encode_MME_UE_S1AP_ID(b, &payload);
         },
         .enb_ue_s1_ap_id => |payload| {
+            try b.encodeEnumerated(1, 3);
             try internal.encode_ENB_UE_S1AP_ID(b, &payload);
         },
         .trace_activation => |payload| {
+            try b.encodeEnumerated(2, 3);
             try internal.encode_TraceActivation(b, payload);
         },
     }

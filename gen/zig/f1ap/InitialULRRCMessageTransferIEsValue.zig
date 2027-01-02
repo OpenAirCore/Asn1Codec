@@ -66,62 +66,58 @@ pub const InitialULRRCMessageTransferIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const InitialULRRCMessageTransferIEsValue) runtime.Error!void {
     b.setPath("InitialULRRCMessageTransferIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .gnb_du_ue_f1_ap_id => 0,
-        .nrcgi => 1,
-        .c_rnti => 2,
-        .rrc_container => 3,
-        .d_uto_currc_container => 4,
-        .sul_access_indication => 5,
-        .transaction_id => 6,
-        .ranueid => 7,
-        .rrc_container_rrc_setup_complete => 8,
-        .nr_red_cap_ue_indication => 9,
-        .sdt_information => 10,
-        .sidelink_relay_configuration => 11,
-        .n_re_red_cap_ue_indication => 12,
-    };
-    try b.encodeEnumerated(idx, 13);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .gnb_du_ue_f1_ap_id => |payload| {
+            try b.encodeEnumerated(0, 13);
             try internal.encode_GNB_DU_UE_F1AP_ID(b, &payload);
         },
         .nrcgi => |payload| {
+            try b.encodeEnumerated(1, 13);
             try internal.encode_NRCGI(b, payload);
         },
         .c_rnti => |payload| {
+            try b.encodeEnumerated(2, 13);
             try internal.encode_C_RNTI(b, &payload);
         },
         .rrc_container => |payload| {
+            try b.encodeEnumerated(3, 13);
             try internal.encode_RRCContainer(b, &payload);
         },
         .d_uto_currc_container => |payload| {
+            try b.encodeEnumerated(4, 13);
             try internal.encode_DUtoCURRCContainer(b, &payload);
         },
         .sul_access_indication => |payload| {
+            try b.encodeEnumerated(5, 13);
             try internal.encode_SULAccessIndication(b, &payload);
         },
         .transaction_id => |payload| {
+            try b.encodeEnumerated(6, 13);
             try internal.encode_TransactionID(b, &payload);
         },
         .ranueid => |payload| {
+            try b.encodeEnumerated(7, 13);
             try internal.encode_RANUEID(b, &payload);
         },
         .rrc_container_rrc_setup_complete => |payload| {
+            try b.encodeEnumerated(8, 13);
             try internal.encode_RRCContainer_RRCSetupComplete(b, &payload);
         },
         .nr_red_cap_ue_indication => |payload| {
+            try b.encodeEnumerated(9, 13);
             try internal.encode_NRRedCapUEIndication(b, &payload);
         },
         .sdt_information => |payload| {
+            try b.encodeEnumerated(10, 13);
             try internal.encode_SDTInformation(b, payload);
         },
         .sidelink_relay_configuration => |payload| {
+            try b.encodeEnumerated(11, 13);
             try internal.encode_SidelinkRelayConfiguration(b, payload);
         },
         .n_re_red_cap_ue_indication => |payload| {
+            try b.encodeEnumerated(12, 13);
             try internal.encode_NReRedCapUEIndication(b, &payload);
         },
     }

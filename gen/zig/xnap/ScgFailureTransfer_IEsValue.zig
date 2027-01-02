@@ -54,14 +54,10 @@ pub const ScgFailureTransfer_IEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const ScgFailureTransfer_IEsValue) runtime.Error!void {
     b.setPath("ScgFailureTransfer_IEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .ng_ra_nnode_ue_xn_apid => 0,
-    };
-    try b.encodeEnumerated(idx, 1);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .ng_ra_nnode_ue_xn_apid => |payload| {
+            try b.encodeEnumerated(0, 1);
             try internal.encode_NG_RANnodeUEXnAPID(b, &payload);
         },
     }

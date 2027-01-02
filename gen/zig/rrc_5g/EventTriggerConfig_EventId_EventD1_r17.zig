@@ -13,7 +13,7 @@ pub const EventTriggerConfig_EventId_EventD1_r17 = struct {
     reference_location2_r17: root.ReferenceLocation_r17 = &.{},
     report_on_leave_r17: bool = false,
     hysteresis_location_r17: root.HysteresisLocation_r17 = 0,
-    time_to_trigger_r17: root.TimeToTrigger = @as(root.TimeToTrigger, .ms0),
+    time_to_trigger_r17: root.TimeToTrigger = .ms0,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {

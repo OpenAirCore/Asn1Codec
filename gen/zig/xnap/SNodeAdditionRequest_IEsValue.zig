@@ -95,178 +95,174 @@ pub const SNodeAdditionRequest_IEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const SNodeAdditionRequest_IEsValue) runtime.Error!void {
     b.setPath("SNodeAdditionRequest_IEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .ng_ra_nnode_ue_xn_apid => 0,
-        .ue_security_capabilities => 1,
-        .s_ng_ra_nnode_security_key => 2,
-        .ue_aggregate_maximum_bit_rate => 3,
-        .plmn_identity => 4,
-        .mobility_restriction_list => 5,
-        .rfsp_index => 6,
-        .pdu_session_to_be_added_add_req => 7,
-        .octet_string => 8,
-        .expected_ue_behaviour => 9,
-        .split_sr_bs_types => 10,
-        .global_ng_ran_cell_id => 11,
-        .desired_act_notification_level => 12,
-        .drb_list => 13,
-        .bit_rate => 14,
-        .location_information_sn_reporting => 15,
-        .mr_dc_resource_coordination_info => 16,
-        .masked_imeisv => 17,
-        .ne_dc_tdm_pattern => 18,
-        .s_ng_ra_nnode_addition_trigger_ind => 19,
-        .trace_activation => 20,
-        .requested_fast_mcg_recovery_via_srb3 => 21,
-        .ue_radio_capability_id => 22,
-        .global_ng_ran_node_id => 23,
-        .mdtplmn_list => 24,
-        .ue_history_information => 25,
-        .ue_history_information_from_the_ue => 26,
-        .ps_cell_change_history => 27,
-        .iab_node_indication => 28,
-        .no_pdu_session_indication => 29,
-        .ch_oinformation_add_req => 30,
-        .scg_activation_request => 31,
-        .cpa_information_request => 32,
-        .ue_slice_maximum_bit_rate_list => 33,
-        .f1_terminating_iab_donor_indicator => 34,
-        .nid => 35,
-        .qmc_coordination_request => 36,
-        .qmc_config_info => 37,
-        .iab_authorization_status => 38,
-        .data_collection_id => 39,
-        .ltmps_cell_information_add_req => 40,
-        .ltm_information_scg_add_req => 41,
-    };
-    try b.encodeEnumerated(idx, 42);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .ng_ra_nnode_ue_xn_apid => |payload| {
+            try b.encodeEnumerated(0, 42);
             try internal.encode_NG_RANnodeUEXnAPID(b, &payload);
         },
         .ue_security_capabilities => |payload| {
+            try b.encodeEnumerated(1, 42);
             try internal.encode_UESecurityCapabilities(b, payload);
         },
         .s_ng_ra_nnode_security_key => |payload| {
+            try b.encodeEnumerated(2, 42);
             try internal.encode_S_NG_RANnode_SecurityKey(b, &payload);
         },
         .ue_aggregate_maximum_bit_rate => |payload| {
+            try b.encodeEnumerated(3, 42);
             try internal.encode_UEAggregateMaximumBitRate(b, payload);
         },
         .plmn_identity => |payload| {
+            try b.encodeEnumerated(4, 42);
             try internal.encode_PLMN_Identity(b, &payload);
         },
         .mobility_restriction_list => |payload| {
+            try b.encodeEnumerated(5, 42);
             try internal.encode_MobilityRestrictionList(b, payload);
         },
         .rfsp_index => |payload| {
+            try b.encodeEnumerated(6, 42);
             try internal.encode_RFSP_Index(b, &payload);
         },
         .pdu_session_to_be_added_add_req => |payload| {
+            try b.encodeEnumerated(7, 42);
             try internal.encode_PDUSessionToBeAddedAddReq(b, &payload);
         },
         .octet_string => |payload| {
+            try b.encodeEnumerated(8, 42);
             try b.encodeOctetString(payload, 0, -1);
         },
         .expected_ue_behaviour => |payload| {
+            try b.encodeEnumerated(9, 42);
             try internal.encode_ExpectedUEBehaviour(b, payload);
         },
         .split_sr_bs_types => |payload| {
+            try b.encodeEnumerated(10, 42);
             try internal.encode_SplitSRBsTypes(b, &payload);
         },
         .global_ng_ran_cell_id => |payload| {
+            try b.encodeEnumerated(11, 42);
             try internal.encode_GlobalNG_RANCell_ID(b, payload);
         },
         .desired_act_notification_level => |payload| {
+            try b.encodeEnumerated(12, 42);
             try internal.encode_DesiredActNotificationLevel(b, &payload);
         },
         .drb_list => |payload| {
+            try b.encodeEnumerated(13, 42);
             try internal.encode_DRB_List(b, &payload);
         },
         .bit_rate => |payload| {
+            try b.encodeEnumerated(14, 42);
             try internal.encode_BitRate(b, &payload);
         },
         .location_information_sn_reporting => |payload| {
+            try b.encodeEnumerated(15, 42);
             try internal.encode_LocationInformationSNReporting(b, &payload);
         },
         .mr_dc_resource_coordination_info => |payload| {
+            try b.encodeEnumerated(16, 42);
             try internal.encode_MR_DC_ResourceCoordinationInfo(b, payload);
         },
         .masked_imeisv => |payload| {
+            try b.encodeEnumerated(17, 42);
             try internal.encode_MaskedIMEISV(b, &payload);
         },
         .ne_dc_tdm_pattern => |payload| {
+            try b.encodeEnumerated(18, 42);
             try internal.encode_NE_DC_TDM_Pattern(b, payload);
         },
         .s_ng_ra_nnode_addition_trigger_ind => |payload| {
+            try b.encodeEnumerated(19, 42);
             try internal.encode_S_NG_RANnode_Addition_Trigger_Ind(b, &payload);
         },
         .trace_activation => |payload| {
+            try b.encodeEnumerated(20, 42);
             try internal.encode_TraceActivation(b, payload);
         },
         .requested_fast_mcg_recovery_via_srb3 => |payload| {
+            try b.encodeEnumerated(21, 42);
             try internal.encode_RequestedFastMCGRecoveryViaSRB3(b, &payload);
         },
         .ue_radio_capability_id => |payload| {
+            try b.encodeEnumerated(22, 42);
             try internal.encode_UERadioCapabilityID(b, &payload);
         },
         .global_ng_ran_node_id => |payload| {
+            try b.encodeEnumerated(23, 42);
             try internal.encode_GlobalNG_RANNode_ID(b, payload);
         },
         .mdtplmn_list => |payload| {
+            try b.encodeEnumerated(24, 42);
             try internal.encode_MDTPLMNList(b, &payload);
         },
         .ue_history_information => |payload| {
+            try b.encodeEnumerated(25, 42);
             try internal.encode_UEHistoryInformation(b, &payload);
         },
         .ue_history_information_from_the_ue => |payload| {
+            try b.encodeEnumerated(26, 42);
             try internal.encode_UEHistoryInformationFromTheUE(b, payload);
         },
         .ps_cell_change_history => |payload| {
+            try b.encodeEnumerated(27, 42);
             try internal.encode_PSCellChangeHistory(b, &payload);
         },
         .iab_node_indication => |payload| {
+            try b.encodeEnumerated(28, 42);
             try internal.encode_IABNodeIndication(b, &payload);
         },
         .no_pdu_session_indication => |payload| {
+            try b.encodeEnumerated(29, 42);
             try internal.encode_NoPDUSessionIndication(b, &payload);
         },
         .ch_oinformation_add_req => |payload| {
+            try b.encodeEnumerated(30, 42);
             try internal.encode_CHOinformation_AddReq(b, payload);
         },
         .scg_activation_request => |payload| {
+            try b.encodeEnumerated(31, 42);
             try internal.encode_SCGActivationRequest(b, &payload);
         },
         .cpa_information_request => |payload| {
+            try b.encodeEnumerated(32, 42);
             try internal.encode_CPAInformationRequest(b, payload);
         },
         .ue_slice_maximum_bit_rate_list => |payload| {
+            try b.encodeEnumerated(33, 42);
             try internal.encode_UESliceMaximumBitRateList(b, &payload);
         },
         .f1_terminating_iab_donor_indicator => |payload| {
+            try b.encodeEnumerated(34, 42);
             try internal.encode_F1_terminatingIAB_donorIndicator(b, &payload);
         },
         .nid => |payload| {
+            try b.encodeEnumerated(35, 42);
             try internal.encode_NID(b, &payload);
         },
         .qmc_coordination_request => |payload| {
+            try b.encodeEnumerated(36, 42);
             try internal.encode_QMCCoordinationRequest(b, payload);
         },
         .qmc_config_info => |payload| {
+            try b.encodeEnumerated(37, 42);
             try internal.encode_QMCConfigInfo(b, payload);
         },
         .iab_authorization_status => |payload| {
+            try b.encodeEnumerated(38, 42);
             try internal.encode_IABAuthorizationStatus(b, &payload);
         },
         .data_collection_id => |payload| {
+            try b.encodeEnumerated(39, 42);
             try internal.encode_DataCollectionID(b, payload);
         },
         .ltmps_cell_information_add_req => |payload| {
+            try b.encodeEnumerated(40, 42);
             try internal.encode_LTMPSCellInformation_AddReq(b, payload);
         },
         .ltm_information_scg_add_req => |payload| {
+            try b.encodeEnumerated(41, 42);
             try internal.encode_LTMInformationSCG_AddReq(b, payload);
         },
     }

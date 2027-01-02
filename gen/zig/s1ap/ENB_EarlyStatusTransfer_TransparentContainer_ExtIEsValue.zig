@@ -54,14 +54,10 @@ pub const ENB_EarlyStatusTransfer_TransparentContainer_ExtIEsValue = union(enum)
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const ENB_EarlyStatusTransfer_TransparentContainer_ExtIEsValue) runtime.Error!void {
     b.setPath("ENB_EarlyStatusTransfer_TransparentContainer_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .bearers_subject_to_dl_discarding_list => 0,
-    };
-    try b.encodeEnumerated(idx, 1);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .bearers_subject_to_dl_discarding_list => |payload| {
+            try b.encodeEnumerated(0, 1);
             try internal.encode_Bearers_SubjectToDLDiscardingList(b, &payload);
         },
     }

@@ -55,18 +55,14 @@ pub const ServedCellInformation_E_UTRA_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const ServedCellInformation_E_UTRA_ExtIEsValue) runtime.Error!void {
     b.setPath("ServedCellInformation_E_UTRA_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .bplmn_id_info_eutra => 0,
-        .nprach_configuration => 1,
-    };
-    try b.encodeEnumerated(idx, 2);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .bplmn_id_info_eutra => |payload| {
+            try b.encodeEnumerated(0, 2);
             try internal.encode_BPLMN_ID_Info_EUTRA(b, &payload);
         },
         .nprach_configuration => |payload| {
+            try b.encodeEnumerated(1, 2);
             try internal.encode_NPRACHConfiguration(b, payload);
         },
     }

@@ -87,9 +87,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SystemInformationBlockType1
         },
         1 => {
             b.setPath("SystemInformationBlockType14_NB_r13_Ab_Param_r13.ab-PerPLMN-List-r13");
-            var _val: []root.AB_ConfigPLMN_NB_r13 = undefined;
-            _val = try runtime.decodeList(b, root.AB_ConfigPLMN_NB_r13, 1, 6, false, internal.decode_AB_ConfigPLMN_NB_r13);
-            return .{ .ab_per_plmn_list_r13 = _val };
+            return .{ .ab_per_plmn_list_r13 = try runtime.decodeList(b, root.AB_ConfigPLMN_NB_r13, 1, 6, false, internal.decode_AB_ConfigPLMN_NB_r13) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

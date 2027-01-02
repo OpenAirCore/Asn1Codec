@@ -8,7 +8,7 @@ const internal = @import("_internal.zig");
 // ProtocolIE_Field is a SEQUENCE type
 pub const ProtocolIE_Field = struct {
     id: root.ProtocolIE_ID = 0,
-    criticality: root.Criticality = @as(root.Criticality, .reject),
+    criticality: root.Criticality = .reject,
     value: root.ValueValue = .{ .none = {} },
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.

@@ -7,7 +7,7 @@ const internal = @import("_internal.zig");
 
 // HandoverFromEUTRAPreparationRequest_r8_IEs is a SEQUENCE type
 pub const HandoverFromEUTRAPreparationRequest_r8_IEs = struct {
-    cdma2000_type: root.CDMA2000_Type = @as(root.CDMA2000_Type, .type1_xrtt),
+    cdma2000_type: root.CDMA2000_Type = .type1_xrtt,
     rand: ?root.RAND_CDMA2000 = null,
     mobility_parameters: ?root.MobilityParametersCDMA2000 = null,
     non_critical_extension: ?root.HandoverFromEUTRAPreparationRequest_v890_IEs = null,

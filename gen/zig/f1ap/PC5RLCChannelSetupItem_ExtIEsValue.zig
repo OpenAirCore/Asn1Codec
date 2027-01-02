@@ -53,14 +53,10 @@ pub const PC5RLCChannelSetupItem_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PC5RLCChannelSetupItem_ExtIEsValue) runtime.Error!void {
     b.setPath("PC5RLCChannelSetupItem_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .bit_string_size24 => 0,
-    };
-    try b.encodeEnumerated(idx, 1);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .bit_string_size24 => |payload| {
+            try b.encodeEnumerated(0, 1);
             try b.encodeBitString(payload.data, @intCast(payload.bit_len), 24, 24);
         },
     }

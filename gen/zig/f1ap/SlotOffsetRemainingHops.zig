@@ -115,9 +115,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SlotOffsetRemainingHops {
         },
         3 => {
             b.setPath("SlotOffsetRemainingHops.choice-extension");
-            var _val: []root.SlotOffsetRemainingHops_ExtIEs = undefined;
-            _val = try runtime.decodeList(b, root.SlotOffsetRemainingHops_ExtIEs, 0, -1, false, internal.decode_SlotOffsetRemainingHops_ExtIEs);
-            return .{ .choice_extension = _val };
+            return .{ .choice_extension = try runtime.decodeList(b, root.SlotOffsetRemainingHops_ExtIEs, 0, -1, false, internal.decode_SlotOffsetRemainingHops_ExtIEs) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

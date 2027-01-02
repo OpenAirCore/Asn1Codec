@@ -117,9 +117,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!TimeStampSlotIndex {
         },
         4 => {
             b.setPath("TimeStampSlotIndex.choice-extension");
-            var _val: []root.TimeStampSlotIndex_ExtIEs = undefined;
-            _val = try runtime.decodeList(b, root.TimeStampSlotIndex_ExtIEs, 0, -1, false, internal.decode_TimeStampSlotIndex_ExtIEs);
-            return .{ .choice_extension = _val };
+            return .{ .choice_extension = try runtime.decodeList(b, root.TimeStampSlotIndex_ExtIEs, 0, -1, false, internal.decode_TimeStampSlotIndex_ExtIEs) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

@@ -54,14 +54,10 @@ pub const NRPRACHConfigItem_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const NRPRACHConfigItem_ExtIEsValue) runtime.Error!void {
     b.setPath("NRPRACHConfigItem_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .sbfd_across_symbol_type => 0,
-    };
-    try b.encodeEnumerated(idx, 1);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .sbfd_across_symbol_type => |payload| {
+            try b.encodeEnumerated(0, 1);
             try internal.encode_SBFD_AcrossSymbolType(b, &payload);
         },
     }

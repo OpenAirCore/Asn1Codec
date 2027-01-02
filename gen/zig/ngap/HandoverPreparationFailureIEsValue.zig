@@ -58,30 +58,26 @@ pub const HandoverPreparationFailureIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const HandoverPreparationFailureIEsValue) runtime.Error!void {
     b.setPath("HandoverPreparationFailureIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .amf_ue_ngap_id => 0,
-        .ran_ue_ngap_id => 1,
-        .cause => 2,
-        .criticality_diagnostics => 3,
-        .targetto_source_failure_transparent_container => 4,
-    };
-    try b.encodeEnumerated(idx, 5);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .amf_ue_ngap_id => |payload| {
+            try b.encodeEnumerated(0, 5);
             try internal.encode_AMF_UE_NGAP_ID(b, &payload);
         },
         .ran_ue_ngap_id => |payload| {
+            try b.encodeEnumerated(1, 5);
             try internal.encode_RAN_UE_NGAP_ID(b, &payload);
         },
         .cause => |payload| {
+            try b.encodeEnumerated(2, 5);
             try internal.encode_Cause(b, payload);
         },
         .criticality_diagnostics => |payload| {
+            try b.encodeEnumerated(3, 5);
             try internal.encode_CriticalityDiagnostics(b, payload);
         },
         .targetto_source_failure_transparent_container => |payload| {
+            try b.encodeEnumerated(4, 5);
             try internal.encode_TargettoSource_Failure_TransparentContainer(b, &payload);
         },
     }

@@ -13,7 +13,7 @@ pub const WUS_Config_r15 = struct {
     pub const TimeOffset_eDRX_Short_r15Enum = enum(i64) { ms40 = 0, ms80 = 1, ms160 = 2, ms240 = 3, };
     pub const TimeOffset_eDRX_Long_r15Enum = enum(i64) { ms1000 = 0, ms2000 = 1, };
     max_duration_factor_r15: WUS_Config_r15.MaxDurationFactor_r15Enum = .one32th,
-    num_p_os_r15: WUS_Config_r15.NumPOs_r15Enum = @as(WUS_Config_r15.NumPOs_r15Enum, .n1),
+    num_p_os_r15: WUS_Config_r15.NumPOs_r15Enum = .n1,
     freq_location_r15: WUS_Config_r15.FreqLocation_r15Enum = .n0,
     time_offset_drx_r15: WUS_Config_r15.TimeOffsetDRX_r15Enum = .ms40,
     time_offset_e_drx_short_r15: WUS_Config_r15.TimeOffset_eDRX_Short_r15Enum = .ms40,
@@ -63,12 +63,12 @@ pub const WUS_Config_r15 = struct {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const WUS_Config_r15) runtime.Error!void {
     b.setPath("WUS_Config_r15");
-    try b.encodeBoolean(v.num_p_os_r15 != @as(WUS_Config_r15.NumPOs_r15Enum, .n1));
+    try b.encodeBoolean(v.num_p_os_r15 != .n1);
     try b.encodeBoolean(v.time_offset_e_drx_long_r15 != null);
     b.setPath("WUS_Config_r15.maxDurationFactor-r15");
     const _enum_int_538: i64 = @intFromEnum(v.max_duration_factor_r15);
     try b.encodeEnumerated(_enum_int_538, 4);
-    if (v.num_p_os_r15 != @as(WUS_Config_r15.NumPOs_r15Enum, .n1)) {
+    if (v.num_p_os_r15 != .n1) {
         b.setPath("WUS_Config_r15.numPOs-r15");
         const _enum_int_539: i64 = @intFromEnum(v.num_p_os_r15);
         try b.encodeEnumerated(_enum_int_539, 4);
@@ -104,7 +104,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!WUS_Config_r15 {
         b.setPath("WUS_Config_r15.numPOs-r15");
         v.num_p_os_r15 = @enumFromInt(try b.decodeEnumerated(4));
     } else {
-        v.num_p_os_r15 = @as(WUS_Config_r15.NumPOs_r15Enum, .n1);
+        v.num_p_os_r15 = .n1;
     }
     b.setPath("WUS_Config_r15.freqLocation-r15");
     v.freq_location_r15 = @enumFromInt(try b.decodeEnumerated(4));

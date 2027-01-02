@@ -125,35 +125,36 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RF_ParametersMRDC) runtime.Erro
     if (has_extensions) {
         var ext_count: usize = 13;
         if (v.unknown_extension_payloads.len > ext_count) ext_count = v.unknown_extension_payloads.len;
-        const ext_payloads = b.allocator.alloc(?[]u8, ext_count) catch return b.fail(error.OutOfMemory);
+        const ext_payloads = b.allocator.alloc(?[]const u8, ext_count) catch return b.fail(error.OutOfMemory);
         defer b.allocator.free(ext_payloads);
         const ext_owned = b.allocator.alloc(bool, ext_count) catch return b.fail(error.OutOfMemory);
         defer b.allocator.free(ext_owned);
         @memset(ext_payloads, null);
         @memset(ext_owned, false);
         defer {
-            var _k: usize = 0;
-            while (_k < ext_count) : (_k += 1) {
-                if (ext_owned[_k]) { if (ext_payloads[_k]) |data| b.allocator.free(data); }
+            for (0..ext_count) |k| {
+                if (ext_owned[k]) { if (ext_payloads[k]) |data| b.allocator.free(data); }
             }
         }
-        var _u: usize = 0; while (_u < @min(v.unknown_extension_payloads.len, ext_count)) : (_u += 1) {
-            if (v.unknown_extension_payloads[_u]) |data| ext_payloads[_u] = data;
+        for (0..@min(v.unknown_extension_payloads.len, ext_count)) |u| {
+            if (v.unknown_extension_payloads[u]) |data| ext_payloads[u] = data;
         }
         if (v.srs_switching_time_requested != null or v.supported_band_combination_list_v1540 != null) {
             var group_payload_0_storage = b.newChild();
             defer group_payload_0_storage.deinit();
             const group_payload_0 = &group_payload_0_storage;
-            try group_payload_0.encodeBoolean(v.srs_switching_time_requested != null);
-            try group_payload_0.encodeBoolean(v.supported_band_combination_list_v1540 != null);
-            if (v.srs_switching_time_requested != null) {
+            const p_0 = v.srs_switching_time_requested != null;
+            try group_payload_0.encodeBoolean(p_0);
+            const p_1 = v.supported_band_combination_list_v1540 != null;
+            try group_payload_0.encodeBoolean(p_1);
+            if (p_0) {
                 group_payload_0.setPath("RF_ParametersMRDC.srs-SwitchingTimeRequested");
                 if (v.srs_switching_time_requested) |*val| {
                     const _enum_int_1590: i64 = @intFromEnum(val.*);
                     try group_payload_0.encodeEnumerated(_enum_int_1590, 1);
                 }
             }
-            if (v.supported_band_combination_list_v1540 != null) {
+            if (p_1) {
                 group_payload_0.setPath("RF_ParametersMRDC.supportedBandCombinationList-v1540");
                 if (v.supported_band_combination_list_v1540) |*val| {
                     try internal.encode_BandCombinationList_v1540(group_payload_0, &val.*);
@@ -162,18 +163,19 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RF_ParametersMRDC) runtime.Erro
             const _group_bytes = group_payload_0.bytes();
             if (ext_owned[0]) { if (ext_payloads[0]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[0] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[0] = &.{0};
             } else {
-                ext_payloads[0] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[0] = group_payload_0.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[0] = true;
             }
-            ext_owned[0] = true;
         }
         if (v.supported_band_combination_list_v1550 != null) {
             var group_payload_1_storage = b.newChild();
             defer group_payload_1_storage.deinit();
             const group_payload_1 = &group_payload_1_storage;
-            try group_payload_1.encodeBoolean(v.supported_band_combination_list_v1550 != null);
-            if (v.supported_band_combination_list_v1550 != null) {
+            const p_0 = v.supported_band_combination_list_v1550 != null;
+            try group_payload_1.encodeBoolean(p_0);
+            if (p_0) {
                 group_payload_1.setPath("RF_ParametersMRDC.supportedBandCombinationList-v1550");
                 if (v.supported_band_combination_list_v1550) |*val| {
                     try internal.encode_BandCombinationList_v1550(group_payload_1, &val.*);
@@ -182,25 +184,27 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RF_ParametersMRDC) runtime.Erro
             const _group_bytes = group_payload_1.bytes();
             if (ext_owned[1]) { if (ext_payloads[1]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[1] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[1] = &.{0};
             } else {
-                ext_payloads[1] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[1] = group_payload_1.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[1] = true;
             }
-            ext_owned[1] = true;
         }
         if (v.supported_band_combination_list_v1560 != null or v.supported_band_combination_list_nedc_only != null) {
             var group_payload_2_storage = b.newChild();
             defer group_payload_2_storage.deinit();
             const group_payload_2 = &group_payload_2_storage;
-            try group_payload_2.encodeBoolean(v.supported_band_combination_list_v1560 != null);
-            try group_payload_2.encodeBoolean(v.supported_band_combination_list_nedc_only != null);
-            if (v.supported_band_combination_list_v1560 != null) {
+            const p_0 = v.supported_band_combination_list_v1560 != null;
+            try group_payload_2.encodeBoolean(p_0);
+            const p_1 = v.supported_band_combination_list_nedc_only != null;
+            try group_payload_2.encodeBoolean(p_1);
+            if (p_0) {
                 group_payload_2.setPath("RF_ParametersMRDC.supportedBandCombinationList-v1560");
                 if (v.supported_band_combination_list_v1560) |*val| {
                     try internal.encode_BandCombinationList_v1560(group_payload_2, &val.*);
                 }
             }
-            if (v.supported_band_combination_list_nedc_only != null) {
+            if (p_1) {
                 group_payload_2.setPath("RF_ParametersMRDC.supportedBandCombinationListNEDC-Only");
                 if (v.supported_band_combination_list_nedc_only) |*val| {
                     try internal.encode_BandCombinationList(group_payload_2, &val.*);
@@ -209,18 +213,19 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RF_ParametersMRDC) runtime.Erro
             const _group_bytes = group_payload_2.bytes();
             if (ext_owned[2]) { if (ext_payloads[2]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[2] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[2] = &.{0};
             } else {
-                ext_payloads[2] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[2] = group_payload_2.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[2] = true;
             }
-            ext_owned[2] = true;
         }
         if (v.supported_band_combination_list_v1570 != null) {
             var group_payload_3_storage = b.newChild();
             defer group_payload_3_storage.deinit();
             const group_payload_3 = &group_payload_3_storage;
-            try group_payload_3.encodeBoolean(v.supported_band_combination_list_v1570 != null);
-            if (v.supported_band_combination_list_v1570 != null) {
+            const p_0 = v.supported_band_combination_list_v1570 != null;
+            try group_payload_3.encodeBoolean(p_0);
+            if (p_0) {
                 group_payload_3.setPath("RF_ParametersMRDC.supportedBandCombinationList-v1570");
                 if (v.supported_band_combination_list_v1570) |*val| {
                     try internal.encode_BandCombinationList_v1570(group_payload_3, &val.*);
@@ -229,18 +234,19 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RF_ParametersMRDC) runtime.Erro
             const _group_bytes = group_payload_3.bytes();
             if (ext_owned[3]) { if (ext_payloads[3]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[3] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[3] = &.{0};
             } else {
-                ext_payloads[3] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[3] = group_payload_3.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[3] = true;
             }
-            ext_owned[3] = true;
         }
         if (v.supported_band_combination_list_v1580 != null) {
             var group_payload_4_storage = b.newChild();
             defer group_payload_4_storage.deinit();
             const group_payload_4 = &group_payload_4_storage;
-            try group_payload_4.encodeBoolean(v.supported_band_combination_list_v1580 != null);
-            if (v.supported_band_combination_list_v1580 != null) {
+            const p_0 = v.supported_band_combination_list_v1580 != null;
+            try group_payload_4.encodeBoolean(p_0);
+            if (p_0) {
                 group_payload_4.setPath("RF_ParametersMRDC.supportedBandCombinationList-v1580");
                 if (v.supported_band_combination_list_v1580) |*val| {
                     try internal.encode_BandCombinationList_v1580(group_payload_4, &val.*);
@@ -249,18 +255,19 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RF_ParametersMRDC) runtime.Erro
             const _group_bytes = group_payload_4.bytes();
             if (ext_owned[4]) { if (ext_payloads[4]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[4] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[4] = &.{0};
             } else {
-                ext_payloads[4] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[4] = group_payload_4.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[4] = true;
             }
-            ext_owned[4] = true;
         }
         if (v.supported_band_combination_list_v1590 != null) {
             var group_payload_5_storage = b.newChild();
             defer group_payload_5_storage.deinit();
             const group_payload_5 = &group_payload_5_storage;
-            try group_payload_5.encodeBoolean(v.supported_band_combination_list_v1590 != null);
-            if (v.supported_band_combination_list_v1590 != null) {
+            const p_0 = v.supported_band_combination_list_v1590 != null;
+            try group_payload_5.encodeBoolean(p_0);
+            if (p_0) {
                 group_payload_5.setPath("RF_ParametersMRDC.supportedBandCombinationList-v1590");
                 if (v.supported_band_combination_list_v1590) |*val| {
                     try internal.encode_BandCombinationList_v1590(group_payload_5, &val.*);
@@ -269,18 +276,19 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RF_ParametersMRDC) runtime.Erro
             const _group_bytes = group_payload_5.bytes();
             if (ext_owned[5]) { if (ext_payloads[5]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[5] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[5] = &.{0};
             } else {
-                ext_payloads[5] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[5] = group_payload_5.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[5] = true;
             }
-            ext_owned[5] = true;
         }
         if (v.supported_band_combination_list_nedc_only_v15a0 != null) {
             var group_payload_6_storage = b.newChild();
             defer group_payload_6_storage.deinit();
             const group_payload_6 = &group_payload_6_storage;
-            try group_payload_6.encodeBoolean(v.supported_band_combination_list_nedc_only_v15a0 != null);
-            if (v.supported_band_combination_list_nedc_only_v15a0 != null) {
+            const p_0 = v.supported_band_combination_list_nedc_only_v15a0 != null;
+            try group_payload_6.encodeBoolean(p_0);
+            if (p_0) {
                 group_payload_6.setPath("RF_ParametersMRDC.supportedBandCombinationListNEDC-Only-v15a0");
                 if (v.supported_band_combination_list_nedc_only_v15a0) |*val| {
                     try internal.encode_RF_ParametersMRDC_SupportedBandCombinationListNEDC_Only_v15a0(group_payload_6, &val.*);
@@ -289,32 +297,35 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RF_ParametersMRDC) runtime.Erro
             const _group_bytes = group_payload_6.bytes();
             if (ext_owned[6]) { if (ext_payloads[6]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[6] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[6] = &.{0};
             } else {
-                ext_payloads[6] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[6] = group_payload_6.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[6] = true;
             }
-            ext_owned[6] = true;
         }
         if (v.supported_band_combination_list_v1610 != null or v.supported_band_combination_list_nedc_only_v1610 != null or v.supported_band_combination_list_uplink_tx_switch_r16 != null) {
             var group_payload_7_storage = b.newChild();
             defer group_payload_7_storage.deinit();
             const group_payload_7 = &group_payload_7_storage;
-            try group_payload_7.encodeBoolean(v.supported_band_combination_list_v1610 != null);
-            try group_payload_7.encodeBoolean(v.supported_band_combination_list_nedc_only_v1610 != null);
-            try group_payload_7.encodeBoolean(v.supported_band_combination_list_uplink_tx_switch_r16 != null);
-            if (v.supported_band_combination_list_v1610 != null) {
+            const p_0 = v.supported_band_combination_list_v1610 != null;
+            try group_payload_7.encodeBoolean(p_0);
+            const p_1 = v.supported_band_combination_list_nedc_only_v1610 != null;
+            try group_payload_7.encodeBoolean(p_1);
+            const p_2 = v.supported_band_combination_list_uplink_tx_switch_r16 != null;
+            try group_payload_7.encodeBoolean(p_2);
+            if (p_0) {
                 group_payload_7.setPath("RF_ParametersMRDC.supportedBandCombinationList-v1610");
                 if (v.supported_band_combination_list_v1610) |*val| {
                     try internal.encode_BandCombinationList_v1610(group_payload_7, &val.*);
                 }
             }
-            if (v.supported_band_combination_list_nedc_only_v1610 != null) {
+            if (p_1) {
                 group_payload_7.setPath("RF_ParametersMRDC.supportedBandCombinationListNEDC-Only-v1610");
                 if (v.supported_band_combination_list_nedc_only_v1610) |*val| {
                     try internal.encode_BandCombinationList_v1610(group_payload_7, &val.*);
                 }
             }
-            if (v.supported_band_combination_list_uplink_tx_switch_r16 != null) {
+            if (p_2) {
                 group_payload_7.setPath("RF_ParametersMRDC.supportedBandCombinationList-UplinkTxSwitch-r16");
                 if (v.supported_band_combination_list_uplink_tx_switch_r16) |*val| {
                     try internal.encode_BandCombinationList_UplinkTxSwitch_r16(group_payload_7, &val.*);
@@ -323,32 +334,35 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RF_ParametersMRDC) runtime.Erro
             const _group_bytes = group_payload_7.bytes();
             if (ext_owned[7]) { if (ext_payloads[7]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[7] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[7] = &.{0};
             } else {
-                ext_payloads[7] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[7] = group_payload_7.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[7] = true;
             }
-            ext_owned[7] = true;
         }
         if (v.supported_band_combination_list_v1630 != null or v.supported_band_combination_list_nedc_only_v1630 != null or v.supported_band_combination_list_uplink_tx_switch_v1630 != null) {
             var group_payload_8_storage = b.newChild();
             defer group_payload_8_storage.deinit();
             const group_payload_8 = &group_payload_8_storage;
-            try group_payload_8.encodeBoolean(v.supported_band_combination_list_v1630 != null);
-            try group_payload_8.encodeBoolean(v.supported_band_combination_list_nedc_only_v1630 != null);
-            try group_payload_8.encodeBoolean(v.supported_band_combination_list_uplink_tx_switch_v1630 != null);
-            if (v.supported_band_combination_list_v1630 != null) {
+            const p_0 = v.supported_band_combination_list_v1630 != null;
+            try group_payload_8.encodeBoolean(p_0);
+            const p_1 = v.supported_band_combination_list_nedc_only_v1630 != null;
+            try group_payload_8.encodeBoolean(p_1);
+            const p_2 = v.supported_band_combination_list_uplink_tx_switch_v1630 != null;
+            try group_payload_8.encodeBoolean(p_2);
+            if (p_0) {
                 group_payload_8.setPath("RF_ParametersMRDC.supportedBandCombinationList-v1630");
                 if (v.supported_band_combination_list_v1630) |*val| {
                     try internal.encode_BandCombinationList_v1630(group_payload_8, &val.*);
                 }
             }
-            if (v.supported_band_combination_list_nedc_only_v1630 != null) {
+            if (p_1) {
                 group_payload_8.setPath("RF_ParametersMRDC.supportedBandCombinationListNEDC-Only-v1630");
                 if (v.supported_band_combination_list_nedc_only_v1630) |*val| {
                     try internal.encode_BandCombinationList_v1630(group_payload_8, &val.*);
                 }
             }
-            if (v.supported_band_combination_list_uplink_tx_switch_v1630 != null) {
+            if (p_2) {
                 group_payload_8.setPath("RF_ParametersMRDC.supportedBandCombinationList-UplinkTxSwitch-v1630");
                 if (v.supported_band_combination_list_uplink_tx_switch_v1630) |*val| {
                     try internal.encode_BandCombinationList_UplinkTxSwitch_v1630(group_payload_8, &val.*);
@@ -357,32 +371,35 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RF_ParametersMRDC) runtime.Erro
             const _group_bytes = group_payload_8.bytes();
             if (ext_owned[8]) { if (ext_payloads[8]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[8] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[8] = &.{0};
             } else {
-                ext_payloads[8] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[8] = group_payload_8.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[8] = true;
             }
-            ext_owned[8] = true;
         }
         if (v.supported_band_combination_list_v1640 != null or v.supported_band_combination_list_nedc_only_v1640 != null or v.supported_band_combination_list_uplink_tx_switch_v1640 != null) {
             var group_payload_9_storage = b.newChild();
             defer group_payload_9_storage.deinit();
             const group_payload_9 = &group_payload_9_storage;
-            try group_payload_9.encodeBoolean(v.supported_band_combination_list_v1640 != null);
-            try group_payload_9.encodeBoolean(v.supported_band_combination_list_nedc_only_v1640 != null);
-            try group_payload_9.encodeBoolean(v.supported_band_combination_list_uplink_tx_switch_v1640 != null);
-            if (v.supported_band_combination_list_v1640 != null) {
+            const p_0 = v.supported_band_combination_list_v1640 != null;
+            try group_payload_9.encodeBoolean(p_0);
+            const p_1 = v.supported_band_combination_list_nedc_only_v1640 != null;
+            try group_payload_9.encodeBoolean(p_1);
+            const p_2 = v.supported_band_combination_list_uplink_tx_switch_v1640 != null;
+            try group_payload_9.encodeBoolean(p_2);
+            if (p_0) {
                 group_payload_9.setPath("RF_ParametersMRDC.supportedBandCombinationList-v1640");
                 if (v.supported_band_combination_list_v1640) |*val| {
                     try internal.encode_BandCombinationList_v1640(group_payload_9, &val.*);
                 }
             }
-            if (v.supported_band_combination_list_nedc_only_v1640 != null) {
+            if (p_1) {
                 group_payload_9.setPath("RF_ParametersMRDC.supportedBandCombinationListNEDC-Only-v1640");
                 if (v.supported_band_combination_list_nedc_only_v1640) |*val| {
                     try internal.encode_BandCombinationList_v1640(group_payload_9, &val.*);
                 }
             }
-            if (v.supported_band_combination_list_uplink_tx_switch_v1640 != null) {
+            if (p_2) {
                 group_payload_9.setPath("RF_ParametersMRDC.supportedBandCombinationList-UplinkTxSwitch-v1640");
                 if (v.supported_band_combination_list_uplink_tx_switch_v1640) |*val| {
                     try internal.encode_BandCombinationList_UplinkTxSwitch_v1640(group_payload_9, &val.*);
@@ -391,18 +408,19 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RF_ParametersMRDC) runtime.Erro
             const _group_bytes = group_payload_9.bytes();
             if (ext_owned[9]) { if (ext_payloads[9]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[9] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[9] = &.{0};
             } else {
-                ext_payloads[9] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[9] = group_payload_9.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[9] = true;
             }
-            ext_owned[9] = true;
         }
         if (v.supported_band_combination_list_uplink_tx_switch_v1670 != null) {
             var group_payload_10_storage = b.newChild();
             defer group_payload_10_storage.deinit();
             const group_payload_10 = &group_payload_10_storage;
-            try group_payload_10.encodeBoolean(v.supported_band_combination_list_uplink_tx_switch_v1670 != null);
-            if (v.supported_band_combination_list_uplink_tx_switch_v1670 != null) {
+            const p_0 = v.supported_band_combination_list_uplink_tx_switch_v1670 != null;
+            try group_payload_10.encodeBoolean(p_0);
+            if (p_0) {
                 group_payload_10.setPath("RF_ParametersMRDC.supportedBandCombinationList-UplinkTxSwitch-v1670");
                 if (v.supported_band_combination_list_uplink_tx_switch_v1670) |*val| {
                     try internal.encode_BandCombinationList_UplinkTxSwitch_v1670(group_payload_10, &val.*);
@@ -411,25 +429,27 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RF_ParametersMRDC) runtime.Erro
             const _group_bytes = group_payload_10.bytes();
             if (ext_owned[10]) { if (ext_payloads[10]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[10] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[10] = &.{0};
             } else {
-                ext_payloads[10] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[10] = group_payload_10.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[10] = true;
             }
-            ext_owned[10] = true;
         }
         if (v.supported_band_combination_list_v1700 != null or v.supported_band_combination_list_uplink_tx_switch_v1700 != null) {
             var group_payload_11_storage = b.newChild();
             defer group_payload_11_storage.deinit();
             const group_payload_11 = &group_payload_11_storage;
-            try group_payload_11.encodeBoolean(v.supported_band_combination_list_v1700 != null);
-            try group_payload_11.encodeBoolean(v.supported_band_combination_list_uplink_tx_switch_v1700 != null);
-            if (v.supported_band_combination_list_v1700 != null) {
+            const p_0 = v.supported_band_combination_list_v1700 != null;
+            try group_payload_11.encodeBoolean(p_0);
+            const p_1 = v.supported_band_combination_list_uplink_tx_switch_v1700 != null;
+            try group_payload_11.encodeBoolean(p_1);
+            if (p_0) {
                 group_payload_11.setPath("RF_ParametersMRDC.supportedBandCombinationList-v1700");
                 if (v.supported_band_combination_list_v1700) |*val| {
                     try internal.encode_BandCombinationList_v1700(group_payload_11, &val.*);
                 }
             }
-            if (v.supported_band_combination_list_uplink_tx_switch_v1700 != null) {
+            if (p_1) {
                 group_payload_11.setPath("RF_ParametersMRDC.supportedBandCombinationList-UplinkTxSwitch-v1700");
                 if (v.supported_band_combination_list_uplink_tx_switch_v1700) |*val| {
                     try internal.encode_BandCombinationList_UplinkTxSwitch_v1700(group_payload_11, &val.*);
@@ -438,32 +458,35 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RF_ParametersMRDC) runtime.Erro
             const _group_bytes = group_payload_11.bytes();
             if (ext_owned[11]) { if (ext_payloads[11]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[11] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[11] = &.{0};
             } else {
-                ext_payloads[11] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[11] = group_payload_11.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[11] = true;
             }
-            ext_owned[11] = true;
         }
         if (v.supported_band_combination_list_v1720 != null or v.supported_band_combination_list_nedc_only_v1720 != null or v.supported_band_combination_list_uplink_tx_switch_v1720 != null) {
             var group_payload_12_storage = b.newChild();
             defer group_payload_12_storage.deinit();
             const group_payload_12 = &group_payload_12_storage;
-            try group_payload_12.encodeBoolean(v.supported_band_combination_list_v1720 != null);
-            try group_payload_12.encodeBoolean(v.supported_band_combination_list_nedc_only_v1720 != null);
-            try group_payload_12.encodeBoolean(v.supported_band_combination_list_uplink_tx_switch_v1720 != null);
-            if (v.supported_band_combination_list_v1720 != null) {
+            const p_0 = v.supported_band_combination_list_v1720 != null;
+            try group_payload_12.encodeBoolean(p_0);
+            const p_1 = v.supported_band_combination_list_nedc_only_v1720 != null;
+            try group_payload_12.encodeBoolean(p_1);
+            const p_2 = v.supported_band_combination_list_uplink_tx_switch_v1720 != null;
+            try group_payload_12.encodeBoolean(p_2);
+            if (p_0) {
                 group_payload_12.setPath("RF_ParametersMRDC.supportedBandCombinationList-v1720");
                 if (v.supported_band_combination_list_v1720) |*val| {
                     try internal.encode_BandCombinationList_v1720(group_payload_12, &val.*);
                 }
             }
-            if (v.supported_band_combination_list_nedc_only_v1720 != null) {
+            if (p_1) {
                 group_payload_12.setPath("RF_ParametersMRDC.supportedBandCombinationListNEDC-Only-v1720");
                 if (v.supported_band_combination_list_nedc_only_v1720) |*val| {
                     try internal.encode_RF_ParametersMRDC_SupportedBandCombinationListNEDC_Only_v1720(group_payload_12, &val.*);
                 }
             }
-            if (v.supported_band_combination_list_uplink_tx_switch_v1720 != null) {
+            if (p_2) {
                 group_payload_12.setPath("RF_ParametersMRDC.supportedBandCombinationList-UplinkTxSwitch-v1720");
                 if (v.supported_band_combination_list_uplink_tx_switch_v1720) |*val| {
                     try internal.encode_BandCombinationList_UplinkTxSwitch_v1720(group_payload_12, &val.*);
@@ -472,18 +495,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RF_ParametersMRDC) runtime.Erro
             const _group_bytes = group_payload_12.bytes();
             if (ext_owned[12]) { if (ext_payloads[12]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[12] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[12] = &.{0};
             } else {
-                ext_payloads[12] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[12] = group_payload_12.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[12] = true;
             }
-            ext_owned[12] = true;
         }
         try b.encodeExtensionBitmapLength(@intCast(ext_count));
-        var _p: usize = 0; while (_p < ext_count) : (_p += 1) {
-            try b.encodeBoolean(ext_payloads[_p] != null);
+        for (ext_payloads) |payload| {
+            try b.encodeBoolean(payload != null);
         }
-        _p = 0; while (_p < ext_count) : (_p += 1) {
-            if (ext_payloads[_p]) |data| { try b.encodeOctetString(data, 0, -1); }
+        for (ext_payloads) |payload| {
+            if (payload) |data| { try b.encodeOctetString(data, 0, -1); }
         }
     }
 }
@@ -543,17 +566,14 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RF_ParametersMRDC {
         v.unknown_extension_payloads = alloc_count;
         @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
-        var _i: usize = 0;
-        while (_i < ext_count) : (_i += 1) {
-            ext_present[_i] = try b.decodeBoolean();
-        }
-        _i = 0;
-        while (_i < ext_count) : (_i += 1) {
-            if (!ext_present[_i]) continue;
+        defer b.allocator.free(ext_present);
+        for (ext_present) |*present| { present.* = try b.decodeBoolean(); }
+        for (ext_present, 0..) |present, ext_i| {
+            if (!present) continue;
             const data = try b.decodeOctetString(0, -1);
             var payload_storage = b.child(data);
             const payload = &payload_storage;
-            switch (_i) {
+            switch (ext_i) {
                 0 => {
                     const p_0 = try payload.decodeBoolean();
                     const p_1 = try payload.decodeBoolean();
@@ -748,7 +768,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RF_ParametersMRDC {
                         v.supported_band_combination_list_uplink_tx_switch_v1720 = null;
                     }
                 },
-                else => { v.unknown_extension_payloads[_i] = data; },
+                else => { v.unknown_extension_payloads[ext_i] = data; },
             }
         }
     }

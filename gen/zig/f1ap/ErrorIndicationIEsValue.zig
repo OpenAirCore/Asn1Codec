@@ -60,38 +60,34 @@ pub const ErrorIndicationIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const ErrorIndicationIEsValue) runtime.Error!void {
     b.setPath("ErrorIndicationIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .transaction_id => 0,
-        .gnb_cu_ue_f1_ap_id => 1,
-        .gnb_du_ue_f1_ap_id => 2,
-        .cause => 3,
-        .criticality_diagnostics => 4,
-        .gnb_cu_mbs_f1_ap_id => 5,
-        .gnb_du_mbs_f1_ap_id => 6,
-    };
-    try b.encodeEnumerated(idx, 7);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .transaction_id => |payload| {
+            try b.encodeEnumerated(0, 7);
             try internal.encode_TransactionID(b, &payload);
         },
         .gnb_cu_ue_f1_ap_id => |payload| {
+            try b.encodeEnumerated(1, 7);
             try internal.encode_GNB_CU_UE_F1AP_ID(b, &payload);
         },
         .gnb_du_ue_f1_ap_id => |payload| {
+            try b.encodeEnumerated(2, 7);
             try internal.encode_GNB_DU_UE_F1AP_ID(b, &payload);
         },
         .cause => |payload| {
+            try b.encodeEnumerated(3, 7);
             try internal.encode_Cause(b, payload);
         },
         .criticality_diagnostics => |payload| {
+            try b.encodeEnumerated(4, 7);
             try internal.encode_CriticalityDiagnostics(b, payload);
         },
         .gnb_cu_mbs_f1_ap_id => |payload| {
+            try b.encodeEnumerated(5, 7);
             try internal.encode_GNB_CU_MBS_F1AP_ID(b, &payload);
         },
         .gnb_du_mbs_f1_ap_id => |payload| {
+            try b.encodeEnumerated(6, 7);
             try internal.encode_GNB_DU_MBS_F1AP_ID(b, &payload);
         },
     }

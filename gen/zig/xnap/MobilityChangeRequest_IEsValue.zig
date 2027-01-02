@@ -57,26 +57,22 @@ pub const MobilityChangeRequest_IEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const MobilityChangeRequest_IEsValue) runtime.Error!void {
     b.setPath("MobilityChangeRequest_IEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .global_ng_ran_cell_id => 0,
-        .mobility_parameters_information => 1,
-        .cause => 2,
-        .ssb_offsets_list => 3,
-    };
-    try b.encodeEnumerated(idx, 4);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .global_ng_ran_cell_id => |payload| {
+            try b.encodeEnumerated(0, 4);
             try internal.encode_GlobalNG_RANCell_ID(b, payload);
         },
         .mobility_parameters_information => |payload| {
+            try b.encodeEnumerated(1, 4);
             try internal.encode_MobilityParametersInformation(b, payload);
         },
         .cause => |payload| {
+            try b.encodeEnumerated(2, 4);
             try internal.encode_Cause(b, payload);
         },
         .ssb_offsets_list => |payload| {
+            try b.encodeEnumerated(3, 4);
             try internal.encode_SSBOffsets_List(b, &payload);
         },
     }

@@ -112,15 +112,11 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!TRS_ResourceSet_r17_Scrambl
         },
         1 => {
             b.setPath("TRS_ResourceSet_r17_ScramblingID_Info_r17.scramblingIDperResourceListWith2-r17");
-            var _val: []root.ScramblingId = undefined;
-            _val = try runtime.decodeList(b, root.ScramblingId, 2, 2, false, internal.decode_ScramblingId);
-            return .{ .scrambling_i_dper_resource_list_with2_r17 = _val };
+            return .{ .scrambling_i_dper_resource_list_with2_r17 = try runtime.decodeList(b, root.ScramblingId, 2, 2, false, internal.decode_ScramblingId) };
         },
         2 => {
             b.setPath("TRS_ResourceSet_r17_ScramblingID_Info_r17.scramblingIDperResourceListWith4-r17");
-            var _val: []root.ScramblingId = undefined;
-            _val = try runtime.decodeList(b, root.ScramblingId, 4, 4, false, internal.decode_ScramblingId);
-            return .{ .scrambling_i_dper_resource_list_with4_r17 = _val };
+            return .{ .scrambling_i_dper_resource_list_with4_r17 = try runtime.decodeList(b, root.ScramblingId, 4, 4, false, internal.decode_ScramblingId) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

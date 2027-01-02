@@ -54,14 +54,10 @@ pub const SRBs_ToBeSetupMod_ItemIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const SRBs_ToBeSetupMod_ItemIEsValue) runtime.Error!void {
     b.setPath("SRBs_ToBeSetupMod_ItemIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .sr_bs_to_be_setup_mod_item => 0,
-    };
-    try b.encodeEnumerated(idx, 1);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .sr_bs_to_be_setup_mod_item => |payload| {
+            try b.encodeEnumerated(0, 1);
             try internal.encode_SRBs_ToBeSetupMod_Item(b, payload);
         },
     }

@@ -54,14 +54,10 @@ pub const AdditionalDLUPTNLInformationForHOItem_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const AdditionalDLUPTNLInformationForHOItem_ExtIEsValue) runtime.Error!void {
     b.setPath("AdditionalDLUPTNLInformationForHOItem_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .up_transport_layer_information => 0,
-    };
-    try b.encodeEnumerated(idx, 1);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .up_transport_layer_information => |payload| {
+            try b.encodeEnumerated(0, 1);
             try internal.encode_UPTransportLayerInformation(b, payload);
         },
     }

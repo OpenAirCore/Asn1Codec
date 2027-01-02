@@ -55,18 +55,14 @@ pub const DRB_Notify_ItemExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const DRB_Notify_ItemExtIEsValue) runtime.Error!void {
     b.setPath("DRB_Notify_ItemExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .qo_s_para_set_notify_index => 0,
-        .tsc_traffic_characteristics_feedback => 1,
-    };
-    try b.encodeEnumerated(idx, 2);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .qo_s_para_set_notify_index => |payload| {
+            try b.encodeEnumerated(0, 2);
             try internal.encode_QoSParaSetNotifyIndex(b, &payload);
         },
         .tsc_traffic_characteristics_feedback => |payload| {
+            try b.encodeEnumerated(1, 2);
             try internal.encode_TSCTrafficCharacteristicsFeedback(b, payload);
         },
     }

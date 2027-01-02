@@ -101,9 +101,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DRBBStatusTransferChoice {
         },
         2 => {
             b.setPath("DRBBStatusTransferChoice.choice-extension");
-            var _val: []root.DRBBStatusTransferChoice_ExtIEs = undefined;
-            _val = try runtime.decodeList(b, root.DRBBStatusTransferChoice_ExtIEs, 0, -1, false, internal.decode_DRBBStatusTransferChoice_ExtIEs);
-            return .{ .choice_extension = _val };
+            return .{ .choice_extension = try runtime.decodeList(b, root.DRBBStatusTransferChoice_ExtIEs, 0, -1, false, internal.decode_DRBBStatusTransferChoice_ExtIEs) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

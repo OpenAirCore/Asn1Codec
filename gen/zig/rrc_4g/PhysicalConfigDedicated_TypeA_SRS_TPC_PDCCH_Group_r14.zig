@@ -85,9 +85,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PhysicalConfigDedicated_Typ
         },
         1 => {
             b.setPath("PhysicalConfigDedicated_TypeA_SRS_TPC_PDCCH_Group_r14.setup");
-            var _val: []root.SRS_TPC_PDCCH_Config_r14 = undefined;
-            _val = try runtime.decodeList(b, root.SRS_TPC_PDCCH_Config_r14, 1, 32, false, internal.decode_SRS_TPC_PDCCH_Config_r14);
-            return .{ .setup = _val };
+            return .{ .setup = try runtime.decodeList(b, root.SRS_TPC_PDCCH_Config_r14, 1, 32, false, internal.decode_SRS_TPC_PDCCH_Config_r14) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

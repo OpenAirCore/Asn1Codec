@@ -101,9 +101,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SRSType {
         },
         2 => {
             b.setPath("SRSType.choice-Extension");
-            var _val: []root.SRSType_ExtIEs = undefined;
-            _val = try runtime.decodeList(b, root.SRSType_ExtIEs, 0, -1, false, internal.decode_SRSType_ExtIEs);
-            return .{ .choice_extension = _val };
+            return .{ .choice_extension = try runtime.decodeList(b, root.SRSType_ExtIEs, 0, -1, false, internal.decode_SRSType_ExtIEs) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

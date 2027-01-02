@@ -62,46 +62,42 @@ pub const DRBs_ToBeModified_ItemExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const DRBs_ToBeModified_ItemExtIEsValue) runtime.Error!void {
     b.setPath("DRBs_ToBeModified_ItemExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .pdcpsn_length => 0,
-        .bearer_type_change => 1,
-        .rlc_mode => 2,
-        .duplication_activation => 3,
-        .dc_based_duplication_configured => 4,
-        .additional_pdcp_duplication_tnl_list => 5,
-        .rlc_duplication_information => 6,
-        .transmission_stop_indicator => 7,
-        .cg_sd_tindicator_mod => 8,
-    };
-    try b.encodeEnumerated(idx, 9);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .pdcpsn_length => |payload| {
+            try b.encodeEnumerated(0, 9);
             try internal.encode_PDCPSNLength(b, &payload);
         },
         .bearer_type_change => |payload| {
+            try b.encodeEnumerated(1, 9);
             try internal.encode_BearerTypeChange(b, &payload);
         },
         .rlc_mode => |payload| {
+            try b.encodeEnumerated(2, 9);
             try internal.encode_RLCMode(b, &payload);
         },
         .duplication_activation => |payload| {
+            try b.encodeEnumerated(3, 9);
             try internal.encode_DuplicationActivation(b, &payload);
         },
         .dc_based_duplication_configured => |payload| {
+            try b.encodeEnumerated(4, 9);
             try internal.encode_DCBasedDuplicationConfigured(b, &payload);
         },
         .additional_pdcp_duplication_tnl_list => |payload| {
+            try b.encodeEnumerated(5, 9);
             try internal.encode_AdditionalPDCPDuplicationTNL_List(b, &payload);
         },
         .rlc_duplication_information => |payload| {
+            try b.encodeEnumerated(6, 9);
             try internal.encode_RLCDuplicationInformation(b, payload);
         },
         .transmission_stop_indicator => |payload| {
+            try b.encodeEnumerated(7, 9);
             try internal.encode_TransmissionStopIndicator(b, &payload);
         },
         .cg_sd_tindicator_mod => |payload| {
+            try b.encodeEnumerated(8, 9);
             try internal.encode_CG_SDTindicatorMod(b, &payload);
         },
     }

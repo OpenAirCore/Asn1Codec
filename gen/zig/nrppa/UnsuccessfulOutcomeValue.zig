@@ -61,46 +61,41 @@ pub const UnsuccessfulOutcomeValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const UnsuccessfulOutcomeValue) runtime.Error!void {
     b.setPath("UnsuccessfulOutcomeValue");
-    const idx: i64 = switch (v.*) {
-        .none => 0,
-        .e_cid_measurement_initiation_failure => 0,
-        .otdoa_information_failure => 1,
-        .positioning_information_failure => 2,
-        .measurement_failure => 3,
-        .trp_information_failure => 4,
-        .positioning_activation_failure => 5,
-        .prs_configuration_failure => 6,
-        .measurement_preconfiguration_refuse => 7,
-    };
-    if (v.* == .none) {
-        try b.encodeEnumerated(0, 8);
-        return;
-    }
-    try b.encodeEnumerated(idx, 8);
     switch (v.*) {
-        .none => {},
+        .none => {
+            try b.encodeEnumerated(0, 8);
+            return;
+        },
         .e_cid_measurement_initiation_failure => |payload| {
+            try b.encodeEnumerated(0, 8);
             try internal.encode_E_CIDMeasurementInitiationFailure(b, payload);
         },
         .otdoa_information_failure => |payload| {
+            try b.encodeEnumerated(1, 8);
             try internal.encode_OTDOAInformationFailure(b, payload);
         },
         .positioning_information_failure => |payload| {
+            try b.encodeEnumerated(2, 8);
             try internal.encode_PositioningInformationFailure(b, payload);
         },
         .measurement_failure => |payload| {
+            try b.encodeEnumerated(3, 8);
             try internal.encode_MeasurementFailure(b, payload);
         },
         .trp_information_failure => |payload| {
+            try b.encodeEnumerated(4, 8);
             try internal.encode_TRPInformationFailure(b, payload);
         },
         .positioning_activation_failure => |payload| {
+            try b.encodeEnumerated(5, 8);
             try internal.encode_PositioningActivationFailure(b, payload);
         },
         .prs_configuration_failure => |payload| {
+            try b.encodeEnumerated(6, 8);
             try internal.encode_PRSConfigurationFailure(b, payload);
         },
         .measurement_preconfiguration_refuse => |payload| {
+            try b.encodeEnumerated(7, 8);
             try internal.encode_MeasurementPreconfigurationRefuse(b, payload);
         },
     }

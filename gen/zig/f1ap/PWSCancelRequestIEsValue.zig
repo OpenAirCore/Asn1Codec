@@ -58,30 +58,26 @@ pub const PWSCancelRequestIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PWSCancelRequestIEsValue) runtime.Error!void {
     b.setPath("PWSCancelRequestIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .transaction_id => 0,
-        .numberof_broadcast_request => 1,
-        .broadcast_to_be_cancelled_list => 2,
-        .cancel_all_warning_messages_indicator => 3,
-        .notification_information => 4,
-    };
-    try b.encodeEnumerated(idx, 5);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .transaction_id => |payload| {
+            try b.encodeEnumerated(0, 5);
             try internal.encode_TransactionID(b, &payload);
         },
         .numberof_broadcast_request => |payload| {
+            try b.encodeEnumerated(1, 5);
             try internal.encode_NumberofBroadcastRequest(b, &payload);
         },
         .broadcast_to_be_cancelled_list => |payload| {
+            try b.encodeEnumerated(2, 5);
             try internal.encode_Broadcast_To_Be_Cancelled_List(b, &payload);
         },
         .cancel_all_warning_messages_indicator => |payload| {
+            try b.encodeEnumerated(3, 5);
             try internal.encode_Cancel_all_Warning_Messages_Indicator(b, &payload);
         },
         .notification_information => |payload| {
+            try b.encodeEnumerated(4, 5);
             try internal.encode_NotificationInformation(b, payload);
         },
     }

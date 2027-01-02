@@ -14,7 +14,7 @@ pub const PDCP_ParametersNR_r15 = struct {
     pub const Ims_VoiceOverNR_PDCP_MCG_Bearer_r15Enum = enum(i64) { supported = 0, };
     pub const Ims_VoiceOverNR_PDCP_SCG_Bearer_r15Enum = enum(i64) { supported = 0, };
     rohc_profiles_r15: root.ROHC_ProfileSupportList_r15 = .{},
-    rohc_context_max_sessions_r15: PDCP_ParametersNR_r15.Rohc_ContextMaxSessions_r15Enum = @as(PDCP_ParametersNR_r15.Rohc_ContextMaxSessions_r15Enum, .cs16),
+    rohc_context_max_sessions_r15: PDCP_ParametersNR_r15.Rohc_ContextMaxSessions_r15Enum = .cs16,
     rohc_profiles_ul_only_r15: root.PDCP_ParametersNR_r15_Rohc_ProfilesUL_Only_r15 = .{},
     rohc_context_continue_r15: ?PDCP_ParametersNR_r15.Rohc_ContextContinue_r15Enum = null,
     out_of_order_delivery_r15: ?PDCP_ParametersNR_r15.OutOfOrderDelivery_r15Enum = null,
@@ -66,7 +66,7 @@ pub const PDCP_ParametersNR_r15 = struct {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PDCP_ParametersNR_r15) runtime.Error!void {
     b.setPath("PDCP_ParametersNR_r15");
-    try b.encodeBoolean(v.rohc_context_max_sessions_r15 != @as(PDCP_ParametersNR_r15.Rohc_ContextMaxSessions_r15Enum, .cs16));
+    try b.encodeBoolean(v.rohc_context_max_sessions_r15 != .cs16);
     try b.encodeBoolean(v.rohc_context_continue_r15 != null);
     try b.encodeBoolean(v.out_of_order_delivery_r15 != null);
     try b.encodeBoolean(v.sn_size_lo_r15 != null);
@@ -74,7 +74,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDCP_ParametersNR_r15) runtime.
     try b.encodeBoolean(v.ims_voice_over_nr_pdcp_scg_bearer_r15 != null);
     b.setPath("PDCP_ParametersNR_r15.rohc-Profiles-r15");
     try internal.encode_ROHC_ProfileSupportList_r15(b, &v.rohc_profiles_r15);
-    if (v.rohc_context_max_sessions_r15 != @as(PDCP_ParametersNR_r15.Rohc_ContextMaxSessions_r15Enum, .cs16)) {
+    if (v.rohc_context_max_sessions_r15 != .cs16) {
         b.setPath("PDCP_ParametersNR_r15.rohc-ContextMaxSessions-r15");
         const _enum_int_1005: i64 = @intFromEnum(v.rohc_context_max_sessions_r15);
         try b.encodeEnumerated(_enum_int_1005, 16);
@@ -135,7 +135,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDCP_ParametersNR_r15 {
         b.setPath("PDCP_ParametersNR_r15.rohc-ContextMaxSessions-r15");
         v.rohc_context_max_sessions_r15 = @enumFromInt(try b.decodeEnumerated(16));
     } else {
-        v.rohc_context_max_sessions_r15 = @as(PDCP_ParametersNR_r15.Rohc_ContextMaxSessions_r15Enum, .cs16);
+        v.rohc_context_max_sessions_r15 = .cs16;
     }
     b.setPath("PDCP_ParametersNR_r15.rohc-ProfilesUL-Only-r15");
     v.rohc_profiles_ul_only_r15 = try internal.decode_PDCP_ParametersNR_r15_Rohc_ProfilesUL_Only_r15(b);

@@ -54,14 +54,10 @@ pub const E_CID_MeasurementQuantities_ItemIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const E_CID_MeasurementQuantities_ItemIEsValue) runtime.Error!void {
     b.setPath("E_CID_MeasurementQuantities_ItemIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .e_cid_measurement_quantities_item => 0,
-    };
-    try b.encodeEnumerated(idx, 1);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .e_cid_measurement_quantities_item => |payload| {
+            try b.encodeEnumerated(0, 1);
             try internal.encode_E_CID_MeasurementQuantities_Item(b, payload);
         },
     }

@@ -84,9 +84,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!OverloadResponse {
         },
         1 => {
             b.setPath("OverloadResponse.choice-Extensions");
-            var _val: []root.OverloadResponse_ExtIEs = undefined;
-            _val = try runtime.decodeList(b, root.OverloadResponse_ExtIEs, 0, -1, false, internal.decode_OverloadResponse_ExtIEs);
-            return .{ .choice_extensions = _val };
+            return .{ .choice_extensions = try runtime.decodeList(b, root.OverloadResponse_ExtIEs, 0, -1, false, internal.decode_OverloadResponse_ExtIEs) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

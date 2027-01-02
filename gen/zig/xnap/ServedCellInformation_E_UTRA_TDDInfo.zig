@@ -9,7 +9,7 @@ const internal = @import("_internal.zig");
 pub const ServedCellInformation_E_UTRA_TDDInfo = struct {
     pub const SubframeAssignmnetEnum = enum(i64) { sa0 = 0, sa1 = 1, sa2 = 2, sa3 = 3, sa4 = 4, sa5 = 5, sa6 = 6, _, };
     earfcn: root.E_UTRAARFCN = 0,
-    e_utra_tx_bw: root.E_UTRATransmissionBandwidth = @as(root.E_UTRATransmissionBandwidth, .bw6),
+    e_utra_tx_bw: root.E_UTRATransmissionBandwidth = .bw6,
     subframe_assignmnet: ServedCellInformation_E_UTRA_TDDInfo.SubframeAssignmnetEnum = .sa0,
     special_subframe_info: root.SpecialSubframeInfo_E_UTRA = .{},
     ie_extensions: ?[]root.ServedCellInformation_E_UTRA_TDDInfo_ExtIEs = null,
@@ -146,15 +146,12 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ServedCellInformation_E_UTR
         v.unknown_extension_payloads = alloc_count;
         @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
-        var _i: usize = 0;
-        while (_i < ext_count) : (_i += 1) {
-            ext_present[_i] = try b.decodeBoolean();
-        }
-        _i = 0;
-        while (_i < ext_count) : (_i += 1) {
-            if (!ext_present[_i]) continue;
+        defer b.allocator.free(ext_present);
+        for (ext_present) |*present| { present.* = try b.decodeBoolean(); }
+        for (ext_present, 0..) |present, ext_i| {
+            if (!present) continue;
             const data = try b.decodeOctetString(0, -1);
-            v.unknown_extension_payloads[_i] = data;
+            v.unknown_extension_payloads[ext_i] = data;
         }
         const ext_end = b.bitLen();
         v.unknown_extension_raw = try b.bitStringFromRange(ext_start, ext_end);

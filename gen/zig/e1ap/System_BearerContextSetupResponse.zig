@@ -87,21 +87,15 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!System_BearerContextSetupRe
     switch (idx) {
         0 => {
             b.setPath("System_BearerContextSetupResponse.e-UTRAN-BearerContextSetupResponse");
-            var _val: []root.EUTRAN_BearerContextSetupResponse = undefined;
-            _val = try runtime.decodeList(b, root.EUTRAN_BearerContextSetupResponse, 0, root.maxProtocolIEs, false, internal.decode_EUTRAN_BearerContextSetupResponse);
-            return .{ .e_utran_bearer_context_setup_response = _val };
+            return .{ .e_utran_bearer_context_setup_response = try runtime.decodeList(b, root.EUTRAN_BearerContextSetupResponse, 0, root.maxProtocolIEs, false, internal.decode_EUTRAN_BearerContextSetupResponse) };
         },
         1 => {
             b.setPath("System_BearerContextSetupResponse.nG-RAN-BearerContextSetupResponse");
-            var _val: []root.NG_RAN_BearerContextSetupResponse = undefined;
-            _val = try runtime.decodeList(b, root.NG_RAN_BearerContextSetupResponse, 0, root.maxProtocolIEs, false, internal.decode_NG_RAN_BearerContextSetupResponse);
-            return .{ .ng_ran_bearer_context_setup_response = _val };
+            return .{ .ng_ran_bearer_context_setup_response = try runtime.decodeList(b, root.NG_RAN_BearerContextSetupResponse, 0, root.maxProtocolIEs, false, internal.decode_NG_RAN_BearerContextSetupResponse) };
         },
         2 => {
             b.setPath("System_BearerContextSetupResponse.choice-extension");
-            var _val: []root.System_BearerContextSetupResponse_ExtIEs = undefined;
-            _val = try runtime.decodeList(b, root.System_BearerContextSetupResponse_ExtIEs, 0, -1, false, internal.decode_System_BearerContextSetupResponse_ExtIEs);
-            return .{ .choice_extension = _val };
+            return .{ .choice_extension = try runtime.decodeList(b, root.System_BearerContextSetupResponse_ExtIEs, 0, -1, false, internal.decode_System_BearerContextSetupResponse_ExtIEs) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

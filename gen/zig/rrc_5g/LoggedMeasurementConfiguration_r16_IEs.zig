@@ -16,7 +16,7 @@ pub const LoggedMeasurementConfiguration_r16_IEs = struct {
     bt_name_list_r16: ?root.SetupRelease = null,
     wlan_name_list_r16: ?root.SetupRelease = null,
     sensor_name_list_r16: ?root.SetupRelease = null,
-    logging_duration_r16: root.LoggingDuration_r16 = @as(root.LoggingDuration_r16, .min10),
+    logging_duration_r16: root.LoggingDuration_r16 = .min10,
     report_type: root.LoggedMeasurementConfiguration_r16_IEs_ReportType = .{ .none = {} },
     late_non_critical_extension: ?[]u8 = null,
     non_critical_extension: ?root.LoggedMeasurementConfiguration_v1700_IEs = null,

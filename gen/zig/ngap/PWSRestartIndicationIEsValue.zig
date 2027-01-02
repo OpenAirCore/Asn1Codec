@@ -57,26 +57,22 @@ pub const PWSRestartIndicationIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PWSRestartIndicationIEsValue) runtime.Error!void {
     b.setPath("PWSRestartIndicationIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .cell_id_list_for_restart => 0,
-        .global_ran_node_id => 1,
-        .tai_list_for_restart => 2,
-        .emergency_area_id_list_for_restart => 3,
-    };
-    try b.encodeEnumerated(idx, 4);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .cell_id_list_for_restart => |payload| {
+            try b.encodeEnumerated(0, 4);
             try internal.encode_CellIDListForRestart(b, payload);
         },
         .global_ran_node_id => |payload| {
+            try b.encodeEnumerated(1, 4);
             try internal.encode_GlobalRANNodeID(b, payload);
         },
         .tai_list_for_restart => |payload| {
+            try b.encodeEnumerated(2, 4);
             try internal.encode_TAIListForRestart(b, &payload);
         },
         .emergency_area_id_list_for_restart => |payload| {
+            try b.encodeEnumerated(3, 4);
             try internal.encode_EmergencyAreaIDListForRestart(b, &payload);
         },
     }

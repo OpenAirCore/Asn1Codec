@@ -57,26 +57,22 @@ pub const LTMConfiguration_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const LTMConfiguration_ExtIEsValue) runtime.Error!void {
     b.setPath("LTMConfiguration_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .tci_states_configurations_list => 0,
-        .l1_execution_condition_list => 1,
-        .csi_rs_resource_config => 2,
-        .csi_report_config => 3,
-    };
-    try b.encodeEnumerated(idx, 4);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .tci_states_configurations_list => |payload| {
+            try b.encodeEnumerated(0, 4);
             try internal.encode_TCIStatesConfigurationsList(b, &payload);
         },
         .l1_execution_condition_list => |payload| {
+            try b.encodeEnumerated(1, 4);
             try internal.encode_L1ExecutionConditionList(b, &payload);
         },
         .csi_rs_resource_config => |payload| {
+            try b.encodeEnumerated(2, 4);
             try internal.encode_CSI_RSResourceConfig(b, payload);
         },
         .csi_report_config => |payload| {
+            try b.encodeEnumerated(3, 4);
             try internal.encode_CSIReportConfig(b, &payload);
         },
     }

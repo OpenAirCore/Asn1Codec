@@ -115,9 +115,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!EventTypeTrigger {
         },
         2 => {
             b.setPath("EventTypeTrigger.choice-Extensions");
-            var _val: []root.EventTypeTrigger_ExtIEs = undefined;
-            _val = try runtime.decodeList(b, root.EventTypeTrigger_ExtIEs, 0, -1, false, internal.decode_EventTypeTrigger_ExtIEs);
-            return .{ .choice_extensions = _val };
+            return .{ .choice_extensions = try runtime.decodeList(b, root.EventTypeTrigger_ExtIEs, 0, -1, false, internal.decode_EventTypeTrigger_ExtIEs) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

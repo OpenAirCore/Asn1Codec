@@ -7,7 +7,7 @@ const internal = @import("_internal.zig");
 
 // QuantityConfigUTRA_v1020 is a SEQUENCE type
 pub const QuantityConfigUTRA_v1020 = struct {
-    filter_coefficient2_fdd_r10: root.FilterCoefficient = @as(root.FilterCoefficient, .fc4),
+    filter_coefficient2_fdd_r10: root.FilterCoefficient = .fc4,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -53,8 +53,8 @@ pub const QuantityConfigUTRA_v1020 = struct {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const QuantityConfigUTRA_v1020) runtime.Error!void {
     b.setPath("QuantityConfigUTRA_v1020");
-    try b.encodeBoolean(v.filter_coefficient2_fdd_r10 != @as(root.FilterCoefficient, .fc4));
-    if (v.filter_coefficient2_fdd_r10 != @as(root.FilterCoefficient, .fc4)) {
+    try b.encodeBoolean(v.filter_coefficient2_fdd_r10 != .fc4);
+    if (v.filter_coefficient2_fdd_r10 != .fc4) {
         b.setPath("QuantityConfigUTRA_v1020.filterCoefficient2-FDD-r10");
         try internal.encode_FilterCoefficient(b, &v.filter_coefficient2_fdd_r10);
     }
@@ -70,7 +70,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!QuantityConfigUTRA_v1020 {
         b.setPath("QuantityConfigUTRA_v1020.filterCoefficient2-FDD-r10");
         v.filter_coefficient2_fdd_r10 = try internal.decode_FilterCoefficient(b);
     } else {
-        v.filter_coefficient2_fdd_r10 = @as(root.FilterCoefficient, .fc4);
+        v.filter_coefficient2_fdd_r10 = .fc4;
     }
     return v;
 }

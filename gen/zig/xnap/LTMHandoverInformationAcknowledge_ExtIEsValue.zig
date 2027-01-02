@@ -55,18 +55,14 @@ pub const LTMHandoverInformationAcknowledge_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const LTMHandoverInformationAcknowledge_ExtIEsValue) runtime.Error!void {
     b.setPath("LTMHandoverInformationAcknowledge_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .ue_based_ta_measurement_configuration => 0,
-        .target_cgi => 1,
-    };
-    try b.encodeEnumerated(idx, 2);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .ue_based_ta_measurement_configuration => |payload| {
+            try b.encodeEnumerated(0, 2);
             try internal.encode_UEBasedTAMeasurementConfiguration(b, &payload);
         },
         .target_cgi => |payload| {
+            try b.encodeEnumerated(1, 2);
             try internal.encode_Target_CGI(b, payload);
         },
     }

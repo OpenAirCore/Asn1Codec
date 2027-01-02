@@ -57,26 +57,22 @@ pub const BCBearerContextSetupFailureIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const BCBearerContextSetupFailureIEsValue) runtime.Error!void {
     b.setPath("BCBearerContextSetupFailureIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .gnb_cu_cp_mbs_e1_ap_id => 0,
-        .gnb_cu_up_mbs_e1_ap_id => 1,
-        .cause => 2,
-        .criticality_diagnostics => 3,
-    };
-    try b.encodeEnumerated(idx, 4);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .gnb_cu_cp_mbs_e1_ap_id => |payload| {
+            try b.encodeEnumerated(0, 4);
             try internal.encode_GNB_CU_CP_MBS_E1AP_ID(b, &payload);
         },
         .gnb_cu_up_mbs_e1_ap_id => |payload| {
+            try b.encodeEnumerated(1, 4);
             try internal.encode_GNB_CU_UP_MBS_E1AP_ID(b, &payload);
         },
         .cause => |payload| {
+            try b.encodeEnumerated(2, 4);
             try internal.encode_Cause(b, payload);
         },
         .criticality_diagnostics => |payload| {
+            try b.encodeEnumerated(3, 4);
             try internal.encode_CriticalityDiagnostics(b, payload);
         },
     }

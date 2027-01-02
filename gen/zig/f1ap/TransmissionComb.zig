@@ -101,9 +101,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!TransmissionComb {
         },
         2 => {
             b.setPath("TransmissionComb.choice-extension");
-            var _val: []root.TransmissionComb_ExtIEs = undefined;
-            _val = try runtime.decodeList(b, root.TransmissionComb_ExtIEs, 0, -1, false, internal.decode_TransmissionComb_ExtIEs);
-            return .{ .choice_extension = _val };
+            return .{ .choice_extension = try runtime.decodeList(b, root.TransmissionComb_ExtIEs, 0, -1, false, internal.decode_TransmissionComb_ExtIEs) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

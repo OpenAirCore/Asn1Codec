@@ -56,22 +56,18 @@ pub const ConfigurationUpdate_ng_eNBValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const ConfigurationUpdate_ng_eNBValue) runtime.Error!void {
     b.setPath("ConfigurationUpdate_ng_eNBValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .served_cells_to_update_e_utra => 0,
-        .cell_assistance_info_nr => 1,
-        .cell_assistance_info_eutra => 2,
-    };
-    try b.encodeEnumerated(idx, 3);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .served_cells_to_update_e_utra => |payload| {
+            try b.encodeEnumerated(0, 3);
             try internal.encode_ServedCellsToUpdate_E_UTRA(b, payload);
         },
         .cell_assistance_info_nr => |payload| {
+            try b.encodeEnumerated(1, 3);
             try internal.encode_CellAssistanceInfo_NR(b, payload);
         },
         .cell_assistance_info_eutra => |payload| {
+            try b.encodeEnumerated(2, 3);
             try internal.encode_CellAssistanceInfo_EUTRA(b, payload);
         },
     }

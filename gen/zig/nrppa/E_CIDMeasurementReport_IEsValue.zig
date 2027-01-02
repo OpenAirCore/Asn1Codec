@@ -56,22 +56,18 @@ pub const E_CIDMeasurementReport_IEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const E_CIDMeasurementReport_IEsValue) runtime.Error!void {
     b.setPath("E_CIDMeasurementReport_IEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .ue_measurement_id => 0,
-        .e_cid_measurement_result => 1,
-        .cell_portion_id => 2,
-    };
-    try b.encodeEnumerated(idx, 3);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .ue_measurement_id => |payload| {
+            try b.encodeEnumerated(0, 3);
             try internal.encode_UE_Measurement_ID(b, &payload);
         },
         .e_cid_measurement_result => |payload| {
+            try b.encodeEnumerated(1, 3);
             try internal.encode_E_CID_MeasurementResult(b, payload);
         },
         .cell_portion_id => |payload| {
+            try b.encodeEnumerated(2, 3);
             try internal.encode_Cell_Portion_ID(b, &payload);
         },
     }

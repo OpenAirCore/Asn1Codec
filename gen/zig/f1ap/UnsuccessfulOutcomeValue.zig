@@ -81,126 +81,121 @@ pub const UnsuccessfulOutcomeValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const UnsuccessfulOutcomeValue) runtime.Error!void {
     b.setPath("UnsuccessfulOutcomeValue");
-    const idx: i64 = switch (v.*) {
-        .none => 0,
-        .f1_setup_failure => 0,
-        .gnbdu_configuration_update_failure => 1,
-        .gnbcu_configuration_update_failure => 2,
-        .ue_context_setup_failure => 3,
-        .ue_context_modification_failure => 4,
-        .ue_context_modification_refuse => 5,
-        .f1_removal_failure => 6,
-        .bap_mapping_configuration_failure => 7,
-        .gnbdu_resource_configuration_failure => 8,
-        .iabtnl_address_failure => 9,
-        .iabup_configuration_update_failure => 10,
-        .resource_status_failure => 11,
-        .positioning_measurement_failure => 12,
-        .trp_information_failure => 13,
-        .positioning_information_failure => 14,
-        .positioning_activation_failure => 15,
-        .e_cid_measurement_initiation_failure => 16,
-        .broadcast_context_setup_failure => 17,
-        .broadcast_context_modification_failure => 18,
-        .multicast_context_setup_failure => 19,
-        .multicast_context_modification_failure => 20,
-        .multicast_distribution_setup_failure => 21,
-        .pdc_measurement_initiation_failure => 22,
-        .prs_configuration_failure => 23,
-        .measurement_preconfiguration_refuse => 24,
-        .timing_synchronisation_status_failure => 25,
-        .multicast_context_notification_refuse => 26,
-        .multicast_common_configuration_refuse => 27,
-    };
-    if (v.* == .none) {
-        try b.encodeEnumerated(0, 28);
-        return;
-    }
-    try b.encodeEnumerated(idx, 28);
     switch (v.*) {
-        .none => {},
+        .none => {
+            try b.encodeEnumerated(0, 28);
+            return;
+        },
         .f1_setup_failure => |payload| {
+            try b.encodeEnumerated(0, 28);
             try internal.encode_F1SetupFailure(b, payload);
         },
         .gnbdu_configuration_update_failure => |payload| {
+            try b.encodeEnumerated(1, 28);
             try internal.encode_GNBDUConfigurationUpdateFailure(b, payload);
         },
         .gnbcu_configuration_update_failure => |payload| {
+            try b.encodeEnumerated(2, 28);
             try internal.encode_GNBCUConfigurationUpdateFailure(b, payload);
         },
         .ue_context_setup_failure => |payload| {
+            try b.encodeEnumerated(3, 28);
             try internal.encode_UEContextSetupFailure(b, payload);
         },
         .ue_context_modification_failure => |payload| {
+            try b.encodeEnumerated(4, 28);
             try internal.encode_UEContextModificationFailure(b, payload);
         },
         .ue_context_modification_refuse => |payload| {
+            try b.encodeEnumerated(5, 28);
             try internal.encode_UEContextModificationRefuse(b, payload);
         },
         .f1_removal_failure => |payload| {
+            try b.encodeEnumerated(6, 28);
             try internal.encode_F1RemovalFailure(b, payload);
         },
         .bap_mapping_configuration_failure => |payload| {
+            try b.encodeEnumerated(7, 28);
             try internal.encode_BAPMappingConfigurationFailure(b, payload);
         },
         .gnbdu_resource_configuration_failure => |payload| {
+            try b.encodeEnumerated(8, 28);
             try internal.encode_GNBDUResourceConfigurationFailure(b, payload);
         },
         .iabtnl_address_failure => |payload| {
+            try b.encodeEnumerated(9, 28);
             try internal.encode_IABTNLAddressFailure(b, payload);
         },
         .iabup_configuration_update_failure => |payload| {
+            try b.encodeEnumerated(10, 28);
             try internal.encode_IABUPConfigurationUpdateFailure(b, payload);
         },
         .resource_status_failure => |payload| {
+            try b.encodeEnumerated(11, 28);
             try internal.encode_ResourceStatusFailure(b, payload);
         },
         .positioning_measurement_failure => |payload| {
+            try b.encodeEnumerated(12, 28);
             try internal.encode_PositioningMeasurementFailure(b, payload);
         },
         .trp_information_failure => |payload| {
+            try b.encodeEnumerated(13, 28);
             try internal.encode_TRPInformationFailure(b, payload);
         },
         .positioning_information_failure => |payload| {
+            try b.encodeEnumerated(14, 28);
             try internal.encode_PositioningInformationFailure(b, payload);
         },
         .positioning_activation_failure => |payload| {
+            try b.encodeEnumerated(15, 28);
             try internal.encode_PositioningActivationFailure(b, payload);
         },
         .e_cid_measurement_initiation_failure => |payload| {
+            try b.encodeEnumerated(16, 28);
             try internal.encode_E_CIDMeasurementInitiationFailure(b, payload);
         },
         .broadcast_context_setup_failure => |payload| {
+            try b.encodeEnumerated(17, 28);
             try internal.encode_BroadcastContextSetupFailure(b, payload);
         },
         .broadcast_context_modification_failure => |payload| {
+            try b.encodeEnumerated(18, 28);
             try internal.encode_BroadcastContextModificationFailure(b, payload);
         },
         .multicast_context_setup_failure => |payload| {
+            try b.encodeEnumerated(19, 28);
             try internal.encode_MulticastContextSetupFailure(b, payload);
         },
         .multicast_context_modification_failure => |payload| {
+            try b.encodeEnumerated(20, 28);
             try internal.encode_MulticastContextModificationFailure(b, payload);
         },
         .multicast_distribution_setup_failure => |payload| {
+            try b.encodeEnumerated(21, 28);
             try internal.encode_MulticastDistributionSetupFailure(b, payload);
         },
         .pdc_measurement_initiation_failure => |payload| {
+            try b.encodeEnumerated(22, 28);
             try internal.encode_PDCMeasurementInitiationFailure(b, payload);
         },
         .prs_configuration_failure => |payload| {
+            try b.encodeEnumerated(23, 28);
             try internal.encode_PRSConfigurationFailure(b, payload);
         },
         .measurement_preconfiguration_refuse => |payload| {
+            try b.encodeEnumerated(24, 28);
             try internal.encode_MeasurementPreconfigurationRefuse(b, payload);
         },
         .timing_synchronisation_status_failure => |payload| {
+            try b.encodeEnumerated(25, 28);
             try internal.encode_TimingSynchronisationStatusFailure(b, payload);
         },
         .multicast_context_notification_refuse => |payload| {
+            try b.encodeEnumerated(26, 28);
             try internal.encode_MulticastContextNotificationRefuse(b, payload);
         },
         .multicast_common_configuration_refuse => |payload| {
+            try b.encodeEnumerated(27, 28);
             try internal.encode_MulticastCommonConfigurationRefuse(b, payload);
         },
     }

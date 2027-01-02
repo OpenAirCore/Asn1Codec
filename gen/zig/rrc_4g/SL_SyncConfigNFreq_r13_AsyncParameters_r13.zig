@@ -7,7 +7,7 @@ const internal = @import("_internal.zig");
 
 // SL_SyncConfigNFreq_r13_AsyncParameters_r13 is a SEQUENCE type
 pub const SL_SyncConfigNFreq_r13_AsyncParameters_r13 = struct {
-    sync_cp_len_r13: root.SL_CP_Len_r12 = @as(root.SL_CP_Len_r12, .normal),
+    sync_cp_len_r13: root.SL_CP_Len_r12 = .normal,
     sync_offset_indicator_r13: root.SL_OffsetIndicatorSync_r12 = 0,
     slssid_r13: root.SLSSID_r12 = 0,
 

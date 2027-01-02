@@ -57,26 +57,22 @@ pub const MCBearerContextToSetup_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const MCBearerContextToSetup_ExtIEsValue) runtime.Error!void {
     b.setPath("MCBearerContextToSetup_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .mbs_session_associated_info_non_support_to_support => 0,
-        .mbs_area_session_id => 1,
-        .inactivity_timer => 2,
-        .mc_bearer_context_status_change => 3,
-    };
-    try b.encodeEnumerated(idx, 4);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .mbs_session_associated_info_non_support_to_support => |payload| {
+            try b.encodeEnumerated(0, 4);
             try internal.encode_MBSSessionAssociatedInfoNonSupportToSupport(b, payload);
         },
         .mbs_area_session_id => |payload| {
+            try b.encodeEnumerated(1, 4);
             try internal.encode_MBSAreaSessionID(b, &payload);
         },
         .inactivity_timer => |payload| {
+            try b.encodeEnumerated(2, 4);
             try internal.encode_Inactivity_Timer(b, &payload);
         },
         .mc_bearer_context_status_change => |payload| {
+            try b.encodeEnumerated(3, 4);
             try internal.encode_MCBearerContextStatusChange(b, &payload);
         },
     }

@@ -55,18 +55,14 @@ pub const PWSFailureIndicationIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PWSFailureIndicationIEsValue) runtime.Error!void {
     b.setPath("PWSFailureIndicationIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .pws_failed_cell_id_list => 0,
-        .global_ran_node_id => 1,
-    };
-    try b.encodeEnumerated(idx, 2);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .pws_failed_cell_id_list => |payload| {
+            try b.encodeEnumerated(0, 2);
             try internal.encode_PWSFailedCellIDList(b, payload);
         },
         .global_ran_node_id => |payload| {
+            try b.encodeEnumerated(1, 2);
             try internal.encode_GlobalRANNodeID(b, payload);
         },
     }

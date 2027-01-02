@@ -7,7 +7,7 @@ const internal = @import("_internal.zig");
 
 // SL_QuantityConfig_r16 is a SEQUENCE type
 pub const SL_QuantityConfig_r16 = struct {
-    sl_filter_coefficient_dmrs_r16: root.FilterCoefficient = @as(root.FilterCoefficient, .fc4),
+    sl_filter_coefficient_dmrs_r16: root.FilterCoefficient = .fc4,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
@@ -58,8 +58,8 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_QuantityConfig_r16) runtime.
     b.setPath("SL_QuantityConfig_r16");
     const has_extensions: bool = v.unknown_extension_payloads.len > 0 or v.unknown_extension_raw.bit_len > 0;
     try b.encodeBoolean(has_extensions);
-    try b.encodeBoolean(v.sl_filter_coefficient_dmrs_r16 != @as(root.FilterCoefficient, .fc4));
-    if (v.sl_filter_coefficient_dmrs_r16 != @as(root.FilterCoefficient, .fc4)) {
+    try b.encodeBoolean(v.sl_filter_coefficient_dmrs_r16 != .fc4);
+    if (v.sl_filter_coefficient_dmrs_r16 != .fc4) {
         b.setPath("SL_QuantityConfig_r16.sl-FilterCoefficientDMRS-r16");
         try internal.encode_FilterCoefficient(b, &v.sl_filter_coefficient_dmrs_r16);
     }
@@ -94,7 +94,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_QuantityConfig_r16 {
         b.setPath("SL_QuantityConfig_r16.sl-FilterCoefficientDMRS-r16");
         v.sl_filter_coefficient_dmrs_r16 = try internal.decode_FilterCoefficient(b);
     } else {
-        v.sl_filter_coefficient_dmrs_r16 = @as(root.FilterCoefficient, .fc4);
+        v.sl_filter_coefficient_dmrs_r16 = .fc4;
     }
     v.unknown_extension_payloads = &.{};
     v.unknown_extension_raw = .{};
@@ -109,15 +109,12 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_QuantityConfig_r16 {
         v.unknown_extension_payloads = alloc_count;
         @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
-        var _i: usize = 0;
-        while (_i < ext_count) : (_i += 1) {
-            ext_present[_i] = try b.decodeBoolean();
-        }
-        _i = 0;
-        while (_i < ext_count) : (_i += 1) {
-            if (!ext_present[_i]) continue;
+        defer b.allocator.free(ext_present);
+        for (ext_present) |*present| { present.* = try b.decodeBoolean(); }
+        for (ext_present, 0..) |present, ext_i| {
+            if (!present) continue;
             const data = try b.decodeOctetString(0, -1);
-            v.unknown_extension_payloads[_i] = data;
+            v.unknown_extension_payloads[ext_i] = data;
         }
         const ext_end = b.bitLen();
         v.unknown_extension_raw = try b.bitStringFromRange(ext_start, ext_end);

@@ -9,7 +9,7 @@ const internal = @import("_internal.zig");
 pub const QuantityConfigGERAN = struct {
     pub const MeasQuantityGERANEnum = enum(i64) { rssi = 0, };
     meas_quantity_geran: QuantityConfigGERAN.MeasQuantityGERANEnum = .rssi,
-    filter_coefficient: root.FilterCoefficient = @as(root.FilterCoefficient, .fc2),
+    filter_coefficient: root.FilterCoefficient = .fc2,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -55,11 +55,11 @@ pub const QuantityConfigGERAN = struct {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const QuantityConfigGERAN) runtime.Error!void {
     b.setPath("QuantityConfigGERAN");
-    try b.encodeBoolean(v.filter_coefficient != @as(root.FilterCoefficient, .fc2));
+    try b.encodeBoolean(v.filter_coefficient != .fc2);
     b.setPath("QuantityConfigGERAN.measQuantityGERAN");
     const _enum_int_596: i64 = @intFromEnum(v.meas_quantity_geran);
     try b.encodeEnumerated(_enum_int_596, 1);
-    if (v.filter_coefficient != @as(root.FilterCoefficient, .fc2)) {
+    if (v.filter_coefficient != .fc2) {
         b.setPath("QuantityConfigGERAN.filterCoefficient");
         try internal.encode_FilterCoefficient(b, &v.filter_coefficient);
     }
@@ -77,7 +77,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!QuantityConfigGERAN {
         b.setPath("QuantityConfigGERAN.filterCoefficient");
         v.filter_coefficient = try internal.decode_FilterCoefficient(b);
     } else {
-        v.filter_coefficient = @as(root.FilterCoefficient, .fc2);
+        v.filter_coefficient = .fc2;
     }
     return v;
 }

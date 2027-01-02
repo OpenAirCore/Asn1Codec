@@ -58,30 +58,26 @@ pub const GNB_CU_UP_E1SetupResponseIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const GNB_CU_UP_E1SetupResponseIEsValue) runtime.Error!void {
     b.setPath("GNB_CU_UP_E1SetupResponseIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .transaction_id => 0,
-        .gnb_cu_cp_name => 1,
-        .transport_layer_address_info => 2,
-        .extended_gnb_cu_cp_name => 3,
-        .criticality_diagnostics => 4,
-    };
-    try b.encodeEnumerated(idx, 5);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .transaction_id => |payload| {
+            try b.encodeEnumerated(0, 5);
             try internal.encode_TransactionID(b, &payload);
         },
         .gnb_cu_cp_name => |payload| {
+            try b.encodeEnumerated(1, 5);
             try internal.encode_GNB_CU_CP_Name(b, payload);
         },
         .transport_layer_address_info => |payload| {
+            try b.encodeEnumerated(2, 5);
             try internal.encode_Transport_Layer_Address_Info(b, payload);
         },
         .extended_gnb_cu_cp_name => |payload| {
+            try b.encodeEnumerated(3, 5);
             try internal.encode_Extended_GNB_CU_CP_Name(b, payload);
         },
         .criticality_diagnostics => |payload| {
+            try b.encodeEnumerated(4, 5);
             try internal.encode_CriticalityDiagnostics(b, payload);
         },
     }

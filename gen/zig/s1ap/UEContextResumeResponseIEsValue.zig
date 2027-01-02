@@ -59,34 +59,30 @@ pub const UEContextResumeResponseIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const UEContextResumeResponseIEsValue) runtime.Error!void {
     b.setPath("UEContextResumeResponseIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .mme_ue_s1_ap_id => 0,
-        .enb_ue_s1_ap_id => 1,
-        .e_rab_failed_to_resume_list_resume_res => 2,
-        .criticality_diagnostics => 3,
-        .security_context => 4,
-        .pending_data_indication => 5,
-    };
-    try b.encodeEnumerated(idx, 6);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .mme_ue_s1_ap_id => |payload| {
+            try b.encodeEnumerated(0, 6);
             try internal.encode_MME_UE_S1AP_ID(b, &payload);
         },
         .enb_ue_s1_ap_id => |payload| {
+            try b.encodeEnumerated(1, 6);
             try internal.encode_ENB_UE_S1AP_ID(b, &payload);
         },
         .e_rab_failed_to_resume_list_resume_res => |payload| {
+            try b.encodeEnumerated(2, 6);
             try internal.encode_E_RABFailedToResumeListResumeRes(b, &payload);
         },
         .criticality_diagnostics => |payload| {
+            try b.encodeEnumerated(3, 6);
             try internal.encode_CriticalityDiagnostics(b, payload);
         },
         .security_context => |payload| {
+            try b.encodeEnumerated(4, 6);
             try internal.encode_SecurityContext(b, payload);
         },
         .pending_data_indication => |payload| {
+            try b.encodeEnumerated(5, 6);
             try internal.encode_PendingDataIndication(b, &payload);
         },
     }

@@ -56,22 +56,18 @@ pub const PositioningMeasurementAbortIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PositioningMeasurementAbortIEsValue) runtime.Error!void {
     b.setPath("PositioningMeasurementAbortIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .transaction_id => 0,
-        .lmf_measurement_id => 1,
-        .ran_measurement_id => 2,
-    };
-    try b.encodeEnumerated(idx, 3);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .transaction_id => |payload| {
+            try b.encodeEnumerated(0, 3);
             try internal.encode_TransactionID(b, &payload);
         },
         .lmf_measurement_id => |payload| {
+            try b.encodeEnumerated(1, 3);
             try internal.encode_LMF_MeasurementID(b, &payload);
         },
         .ran_measurement_id => |payload| {
+            try b.encodeEnumerated(2, 3);
             try internal.encode_RAN_MeasurementID(b, &payload);
         },
     }

@@ -58,30 +58,26 @@ pub const CellSwitchNotification_IEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const CellSwitchNotification_IEsValue) runtime.Error!void {
     b.setPath("CellSwitchNotification_IEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .ng_ra_nnode_ue_xn_apid => 0,
-        .target_cgi => 1,
-        .ltm_cell_switch_information => 2,
-        .ltmue_association_information_list => 3,
-        .cell_switch_ta_information_list => 4,
-    };
-    try b.encodeEnumerated(idx, 5);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .ng_ra_nnode_ue_xn_apid => |payload| {
+            try b.encodeEnumerated(0, 5);
             try internal.encode_NG_RANnodeUEXnAPID(b, &payload);
         },
         .target_cgi => |payload| {
+            try b.encodeEnumerated(1, 5);
             try internal.encode_Target_CGI(b, payload);
         },
         .ltm_cell_switch_information => |payload| {
+            try b.encodeEnumerated(2, 5);
             try internal.encode_LTMCellSwitchInformation(b, payload);
         },
         .ltmue_association_information_list => |payload| {
+            try b.encodeEnumerated(3, 5);
             try internal.encode_LTMUEAssociationInformation_List(b, &payload);
         },
         .cell_switch_ta_information_list => |payload| {
+            try b.encodeEnumerated(4, 5);
             try internal.encode_CellSwitchTAInformation_List(b, &payload);
         },
     }

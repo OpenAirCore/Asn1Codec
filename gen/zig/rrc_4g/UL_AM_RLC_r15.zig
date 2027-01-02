@@ -8,9 +8,9 @@ const internal = @import("_internal.zig");
 // UL_AM_RLC_r15 is a SEQUENCE type
 pub const UL_AM_RLC_r15 = struct {
     pub const MaxRetxThreshold_r15Enum = enum(i64) { t1 = 0, t2 = 1, t3 = 2, t4 = 3, t6 = 4, t8 = 5, t16 = 6, t32 = 7, };
-    t_poll_retransmit_r15: root.T_PollRetransmit = @as(root.T_PollRetransmit, .ms5),
-    poll_pdu_r15: root.PollPDU_r15 = @as(root.PollPDU_r15, .p4),
-    poll_byte_r15: root.PollByte_r14 = @as(root.PollByte_r14, .kb1),
+    t_poll_retransmit_r15: root.T_PollRetransmit = .ms5,
+    poll_pdu_r15: root.PollPDU_r15 = .p4,
+    poll_byte_r15: root.PollByte_r14 = .kb1,
     max_retx_threshold_r15: UL_AM_RLC_r15.MaxRetxThreshold_r15Enum = .t1,
     extended_rlc_li_field_r15: bool = false,
 

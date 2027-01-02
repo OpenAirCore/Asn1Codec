@@ -8,7 +8,7 @@ const internal = @import("_internal.zig");
 // UDC_Parameters is a SEQUENCE type
 pub const UDC_Parameters = struct {
     pub const ContinueUDCEnum = enum(i64) { true = 0, _, };
-    buffer_size: root.BufferSize = @as(root.BufferSize, .kbyte2),
+    buffer_size: root.BufferSize = .kbyte2,
     dictionary: ?root.Dictionary = null,
     continue_udc: ?UDC_Parameters.ContinueUDCEnum = null,
     ie_extensions: ?[]root.UDC_Parameters_ExtIEs = null,

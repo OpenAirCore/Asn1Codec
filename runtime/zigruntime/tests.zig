@@ -382,3 +382,30 @@ test "encodeInto nested encoder uses scratch allocator" {
     defer decoded.deinit();
     try std.testing.expectEqual(@as(i64, 3), decoded.value.x);
 }
+
+test "fragmented octet string and bitstring temporary buffers are freed" {
+    var diag: rt.Diagnostic = .{};
+    const data = try std.testing.allocator.alloc(u8, 16384);
+    defer std.testing.allocator.free(data);
+    @memset(data, 0x5a);
+    var enc = rt.Encoder.init(std.testing.allocator, .uper, &diag);
+    defer enc.deinit();
+    try enc.encodeOctetString(data, 0, -1);
+    var budget = rt.DecodeBudget.init(.{});
+    var dec = rt.Decoder.init(std.testing.allocator, enc.bytes(), .uper, &budget, &diag);
+    const got = try dec.decodeOctetString(0, -1);
+    defer std.testing.allocator.free(got);
+    try std.testing.expectEqualSlices(u8, data, got);
+
+    const bits = try std.testing.allocator.alloc(u8, 2048);
+    defer std.testing.allocator.free(bits);
+    @memset(bits, 0xa5);
+    var enc2 = rt.Encoder.init(std.testing.allocator, .uper, &diag);
+    defer enc2.deinit();
+    try enc2.encodeBitString(bits, 16384, 0, -1);
+    var budget2 = rt.DecodeBudget.init(.{});
+    var dec2 = rt.Decoder.init(std.testing.allocator, enc2.bytes(), .uper, &budget2, &diag);
+    const got_bits = try dec2.decodeBitString(0, -1);
+    defer std.testing.allocator.free(got_bits.data);
+    try std.testing.expectEqual(@as(usize, 16384), got_bits.bit_len);
+}

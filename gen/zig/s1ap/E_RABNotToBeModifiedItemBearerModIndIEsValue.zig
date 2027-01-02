@@ -54,14 +54,10 @@ pub const E_RABNotToBeModifiedItemBearerModIndIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const E_RABNotToBeModifiedItemBearerModIndIEsValue) runtime.Error!void {
     b.setPath("E_RABNotToBeModifiedItemBearerModIndIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .e_rab_not_to_be_modified_item_bearer_mod_ind => 0,
-    };
-    try b.encodeEnumerated(idx, 1);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .e_rab_not_to_be_modified_item_bearer_mod_ind => |payload| {
+            try b.encodeEnumerated(0, 1);
             try internal.encode_E_RABNotToBeModifiedItemBearerModInd(b, payload);
         },
     }

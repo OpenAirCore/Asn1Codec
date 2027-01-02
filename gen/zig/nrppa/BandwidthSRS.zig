@@ -129,9 +129,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BandwidthSRS {
         },
         2 => {
             b.setPath("BandwidthSRS.choice-extension");
-            var _val: []root.BandwidthSRS_ExtIEs = undefined;
-            _val = try runtime.decodeList(b, root.BandwidthSRS_ExtIEs, 0, -1, false, internal.decode_BandwidthSRS_ExtIEs);
-            return .{ .choice_extension = _val };
+            return .{ .choice_extension = try runtime.decodeList(b, root.BandwidthSRS_ExtIEs, 0, -1, false, internal.decode_BandwidthSRS_ExtIEs) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

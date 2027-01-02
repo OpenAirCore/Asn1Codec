@@ -8,7 +8,7 @@ const internal = @import("_internal.zig");
 // BH_Routing_Information_Added_List_ItemExtIEs is an IE type of CLASS F1AP_PROTOCOL_EXTENSION
 pub const BH_Routing_Information_Added_List_ItemExtIEs = struct {
     id: root.ProtocolExtensionID = 0,
-    criticality: root.Criticality = @as(root.Criticality, .reject),
+    criticality: root.Criticality = .reject,
     extension: root.BH_Routing_Information_Added_List_ItemExtIEsValue = .{ .none = {} },
     unknown_value: ?[]u8 = null,
 

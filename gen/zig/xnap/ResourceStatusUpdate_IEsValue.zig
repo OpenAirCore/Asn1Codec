@@ -55,18 +55,14 @@ pub const ResourceStatusUpdate_IEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const ResourceStatusUpdate_IEsValue) runtime.Error!void {
     b.setPath("ResourceStatusUpdate_IEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .measurement_id => 0,
-        .cell_measurement_result => 1,
-    };
-    try b.encodeEnumerated(idx, 2);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .measurement_id => |payload| {
+            try b.encodeEnumerated(0, 2);
             try internal.encode_Measurement_ID(b, &payload);
         },
         .cell_measurement_result => |payload| {
+            try b.encodeEnumerated(1, 2);
             try internal.encode_CellMeasurementResult(b, &payload);
         },
     }

@@ -55,18 +55,14 @@ pub const MulticastCommonConfigurationRequestIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const MulticastCommonConfigurationRequestIEsValue) runtime.Error!void {
     b.setPath("MulticastCommonConfigurationRequestIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .transaction_id => 0,
-        .multicast_cu2_du_common_rrc_info => 1,
-    };
-    try b.encodeEnumerated(idx, 2);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .transaction_id => |payload| {
+            try b.encodeEnumerated(0, 2);
             try internal.encode_TransactionID(b, &payload);
         },
         .multicast_cu2_du_common_rrc_info => |payload| {
+            try b.encodeEnumerated(1, 2);
             try internal.encode_MulticastCU2DUCommonRRCInfo(b, payload);
         },
     }

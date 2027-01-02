@@ -11,7 +11,7 @@ pub const EventTriggerConfig_EventId_EventX1_r17 = struct {
     x1_threshold2_r17: root.MeasTriggerQuantity = .{ .none = {} },
     report_on_leave_r17: bool = false,
     hysteresis_r17: root.Hysteresis = 0,
-    time_to_trigger_r17: root.TimeToTrigger = @as(root.TimeToTrigger, .ms0),
+    time_to_trigger_r17: root.TimeToTrigger = .ms0,
     use_allowed_cell_list_r17: bool = false,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.

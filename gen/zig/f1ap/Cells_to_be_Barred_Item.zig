@@ -8,7 +8,7 @@ const internal = @import("_internal.zig");
 // Cells_to_be_Barred_Item is a SEQUENCE type
 pub const Cells_to_be_Barred_Item = struct {
     nrcgi: root.NRCGI = .{},
-    cell_barred: root.CellBarred = @as(root.CellBarred, .barred),
+    cell_barred: root.CellBarred = .barred,
     ie_extensions: ?[]root.Cells_to_be_Barred_Item_ExtIEs = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.

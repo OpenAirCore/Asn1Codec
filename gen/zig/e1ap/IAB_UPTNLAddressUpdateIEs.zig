@@ -8,7 +8,7 @@ const internal = @import("_internal.zig");
 // IAB_UPTNLAddressUpdateIEs is an IE type of CLASS E1AP_PROTOCOL_IES
 pub const IAB_UPTNLAddressUpdateIEs = struct {
     id: root.ProtocolIE_ID = 0,
-    criticality: root.Criticality = @as(root.Criticality, .reject),
+    criticality: root.Criticality = .reject,
     value: root.IAB_UPTNLAddressUpdateIEsValue = .{ .none = {} },
     unknown_value: ?[]u8 = null,
 

@@ -101,9 +101,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!TrafficProfile {
         },
         2 => {
             b.setPath("TrafficProfile.choice-extension");
-            var _val: []root.TrafficProfile_ExtIEs = undefined;
-            _val = try runtime.decodeList(b, root.TrafficProfile_ExtIEs, 0, -1, false, internal.decode_TrafficProfile_ExtIEs);
-            return .{ .choice_extension = _val };
+            return .{ .choice_extension = try runtime.decodeList(b, root.TrafficProfile_ExtIEs, 0, -1, false, internal.decode_TrafficProfile_ExtIEs) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

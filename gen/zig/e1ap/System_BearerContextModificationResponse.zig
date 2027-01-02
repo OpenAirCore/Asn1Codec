@@ -87,21 +87,15 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!System_BearerContextModific
     switch (idx) {
         0 => {
             b.setPath("System_BearerContextModificationResponse.e-UTRAN-BearerContextModificationResponse");
-            var _val: []root.EUTRAN_BearerContextModificationResponse = undefined;
-            _val = try runtime.decodeList(b, root.EUTRAN_BearerContextModificationResponse, 0, root.maxProtocolIEs, false, internal.decode_EUTRAN_BearerContextModificationResponse);
-            return .{ .e_utran_bearer_context_modification_response = _val };
+            return .{ .e_utran_bearer_context_modification_response = try runtime.decodeList(b, root.EUTRAN_BearerContextModificationResponse, 0, root.maxProtocolIEs, false, internal.decode_EUTRAN_BearerContextModificationResponse) };
         },
         1 => {
             b.setPath("System_BearerContextModificationResponse.nG-RAN-BearerContextModificationResponse");
-            var _val: []root.NG_RAN_BearerContextModificationResponse = undefined;
-            _val = try runtime.decodeList(b, root.NG_RAN_BearerContextModificationResponse, 0, root.maxProtocolIEs, false, internal.decode_NG_RAN_BearerContextModificationResponse);
-            return .{ .ng_ran_bearer_context_modification_response = _val };
+            return .{ .ng_ran_bearer_context_modification_response = try runtime.decodeList(b, root.NG_RAN_BearerContextModificationResponse, 0, root.maxProtocolIEs, false, internal.decode_NG_RAN_BearerContextModificationResponse) };
         },
         2 => {
             b.setPath("System_BearerContextModificationResponse.choice-extension");
-            var _val: []root.System_BearerContextModificationResponse_ExtIEs = undefined;
-            _val = try runtime.decodeList(b, root.System_BearerContextModificationResponse_ExtIEs, 0, -1, false, internal.decode_System_BearerContextModificationResponse_ExtIEs);
-            return .{ .choice_extension = _val };
+            return .{ .choice_extension = try runtime.decodeList(b, root.System_BearerContextModificationResponse_ExtIEs, 0, -1, false, internal.decode_System_BearerContextModificationResponse_ExtIEs) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

@@ -54,14 +54,10 @@ pub const Configuration_successfully_applied_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const Configuration_successfully_applied_ExtIEsValue) runtime.Error!void {
     b.setPath("Configuration_successfully_applied_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .sk_counter => 0,
-    };
-    try b.encodeEnumerated(idx, 1);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .sk_counter => |payload| {
+            try b.encodeEnumerated(0, 1);
             try internal.encode_SK_COUNTER(b, &payload);
         },
     }

@@ -8,7 +8,7 @@ const internal = @import("_internal.zig");
 // RecommendedCellItemIEs is an IE type of CLASS S1AP_PROTOCOL_IES
 pub const RecommendedCellItemIEs = struct {
     id: root.ProtocolIE_ID = 0,
-    criticality: root.Criticality = @as(root.Criticality, .reject),
+    criticality: root.Criticality = .reject,
     value: root.RecommendedCellItemIEsValue = .{ .none = {} },
     unknown_value: ?[]u8 = null,
 

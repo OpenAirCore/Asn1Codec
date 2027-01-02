@@ -8,7 +8,7 @@ const internal = @import("_internal.zig");
 // UplinkNonUEAssociatedNRPPaTransportIEs is an IE type of CLASS NGAP_PROTOCOL_IES
 pub const UplinkNonUEAssociatedNRPPaTransportIEs = struct {
     id: root.ProtocolIE_ID = 0,
-    criticality: root.Criticality = @as(root.Criticality, .reject),
+    criticality: root.Criticality = .reject,
     value: root.UplinkNonUEAssociatedNRPPaTransportIEsValue = .{ .none = {} },
     unknown_value: ?[]u8 = null,
 

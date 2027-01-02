@@ -9,7 +9,7 @@ const internal = @import("_internal.zig");
 pub const Inband_DifferentPCI_NB_r13 = struct {
     pub const Eutra_NumCRS_Ports_r13Enum = enum(i64) { same = 0, four = 1, };
     eutra_num_crs_ports_r13: Inband_DifferentPCI_NB_r13.Eutra_NumCRS_Ports_r13Enum = .same,
-    raster_offset_r13: root.ChannelRasterOffset_NB_r13 = @as(root.ChannelRasterOffset_NB_r13, .khz_7dot5),
+    raster_offset_r13: root.ChannelRasterOffset_NB_r13 = .khz_7dot5,
     spare: runtime.BitString = .{},
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.

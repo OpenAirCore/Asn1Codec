@@ -183,9 +183,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PRSMutingConfiguration_EUTR
         },
         10 => {
             b.setPath("PRSMutingConfiguration_EUTRA.choice-Extension");
-            var _val: []root.PRSMutingConfiguration_EUTRA_ExtensionIE = undefined;
-            _val = try runtime.decodeList(b, root.PRSMutingConfiguration_EUTRA_ExtensionIE, 0, -1, false, internal.decode_PRSMutingConfiguration_EUTRA_ExtensionIE);
-            return .{ .choice_extension = _val };
+            return .{ .choice_extension = try runtime.decodeList(b, root.PRSMutingConfiguration_EUTRA_ExtensionIE, 0, -1, false, internal.decode_PRSMutingConfiguration_EUTRA_ExtensionIE) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

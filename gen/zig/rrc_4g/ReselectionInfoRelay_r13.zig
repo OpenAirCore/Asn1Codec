@@ -9,7 +9,7 @@ const internal = @import("_internal.zig");
 pub const ReselectionInfoRelay_r13 = struct {
     pub const MinHyst_r13Enum = enum(i64) { db0 = 0, db3 = 1, db6 = 2, db9 = 3, db12 = 4, d_binf = 5, };
     q_rx_lev_min_r13: root.Q_RxLevMin = 0,
-    filter_coefficient_r13: root.FilterCoefficient = @as(root.FilterCoefficient, .fc0),
+    filter_coefficient_r13: root.FilterCoefficient = .fc0,
     min_hyst_r13: ?ReselectionInfoRelay_r13.MinHyst_r13Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.

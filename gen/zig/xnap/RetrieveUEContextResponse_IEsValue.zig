@@ -79,114 +79,110 @@ pub const RetrieveUEContextResponse_IEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const RetrieveUEContextResponse_IEsValue) runtime.Error!void {
     b.setPath("RetrieveUEContextResponse_IEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .ng_ra_nnode_ue_xn_apid => 0,
-        .guami => 1,
-        .ue_context_info_retr_ue_ctxt_resp => 2,
-        .trace_activation => 3,
-        .masked_imeisv => 4,
-        .location_reporting_information => 5,
-        .criticality_diagnostics => 6,
-        .nrv2_x_services_authorized => 7,
-        .ltev2_x_services_authorized => 8,
-        .pc5_qo_s_parameters => 9,
-        .ue_history_information => 10,
-        .ue_history_information_from_the_ue => 11,
-        .mdtplmn_list => 12,
-        .iab_node_indication => 13,
-        .ue_context_ref_at_sn_ho_request => 14,
-        .time_synchronization_assistance_information => 15,
-        .qmc_config_info => 16,
-        .five_g_pro_se_authorized => 17,
-        .five_g_pro_se_pc5_qo_s_parameters => 18,
-        .aerial_ue_subscription_information => 19,
-        .nra2_x_services_authorized => 20,
-        .ltea2_x_services_authorized => 21,
-        .a2_xpc5_qo_s_parameters => 22,
-        .mobile_iab_authorization_status => 23,
-        .sl_positioning_ranging_services_info => 24,
-        .ng_ran_trace_id => 25,
-    };
-    try b.encodeEnumerated(idx, 26);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .ng_ra_nnode_ue_xn_apid => |payload| {
+            try b.encodeEnumerated(0, 26);
             try internal.encode_NG_RANnodeUEXnAPID(b, &payload);
         },
         .guami => |payload| {
+            try b.encodeEnumerated(1, 26);
             try internal.encode_GUAMI(b, payload);
         },
         .ue_context_info_retr_ue_ctxt_resp => |payload| {
+            try b.encodeEnumerated(2, 26);
             try internal.encode_UEContextInfoRetrUECtxtResp(b, payload);
         },
         .trace_activation => |payload| {
+            try b.encodeEnumerated(3, 26);
             try internal.encode_TraceActivation(b, payload);
         },
         .masked_imeisv => |payload| {
+            try b.encodeEnumerated(4, 26);
             try internal.encode_MaskedIMEISV(b, &payload);
         },
         .location_reporting_information => |payload| {
+            try b.encodeEnumerated(5, 26);
             try internal.encode_LocationReportingInformation(b, payload);
         },
         .criticality_diagnostics => |payload| {
+            try b.encodeEnumerated(6, 26);
             try internal.encode_CriticalityDiagnostics(b, payload);
         },
         .nrv2_x_services_authorized => |payload| {
+            try b.encodeEnumerated(7, 26);
             try internal.encode_NRV2XServicesAuthorized(b, payload);
         },
         .ltev2_x_services_authorized => |payload| {
+            try b.encodeEnumerated(8, 26);
             try internal.encode_LTEV2XServicesAuthorized(b, payload);
         },
         .pc5_qo_s_parameters => |payload| {
+            try b.encodeEnumerated(9, 26);
             try internal.encode_PC5QoSParameters(b, payload);
         },
         .ue_history_information => |payload| {
+            try b.encodeEnumerated(10, 26);
             try internal.encode_UEHistoryInformation(b, &payload);
         },
         .ue_history_information_from_the_ue => |payload| {
+            try b.encodeEnumerated(11, 26);
             try internal.encode_UEHistoryInformationFromTheUE(b, payload);
         },
         .mdtplmn_list => |payload| {
+            try b.encodeEnumerated(12, 26);
             try internal.encode_MDTPLMNList(b, &payload);
         },
         .iab_node_indication => |payload| {
+            try b.encodeEnumerated(13, 26);
             try internal.encode_IABNodeIndication(b, &payload);
         },
         .ue_context_ref_at_sn_ho_request => |payload| {
+            try b.encodeEnumerated(14, 26);
             try internal.encode_UEContextRefAtSN_HORequest(b, payload);
         },
         .time_synchronization_assistance_information => |payload| {
+            try b.encodeEnumerated(15, 26);
             try internal.encode_TimeSynchronizationAssistanceInformation(b, payload);
         },
         .qmc_config_info => |payload| {
+            try b.encodeEnumerated(16, 26);
             try internal.encode_QMCConfigInfo(b, payload);
         },
         .five_g_pro_se_authorized => |payload| {
+            try b.encodeEnumerated(17, 26);
             try internal.encode_FiveGProSeAuthorized(b, payload);
         },
         .five_g_pro_se_pc5_qo_s_parameters => |payload| {
+            try b.encodeEnumerated(18, 26);
             try internal.encode_FiveGProSePC5QoSParameters(b, payload);
         },
         .aerial_ue_subscription_information => |payload| {
+            try b.encodeEnumerated(19, 26);
             try internal.encode_AerialUESubscriptionInformation(b, &payload);
         },
         .nra2_x_services_authorized => |payload| {
+            try b.encodeEnumerated(20, 26);
             try internal.encode_NRA2XServicesAuthorized(b, payload);
         },
         .ltea2_x_services_authorized => |payload| {
+            try b.encodeEnumerated(21, 26);
             try internal.encode_LTEA2XServicesAuthorized(b, payload);
         },
         .a2_xpc5_qo_s_parameters => |payload| {
+            try b.encodeEnumerated(22, 26);
             try internal.encode_A2XPC5QoSParameters(b, payload);
         },
         .mobile_iab_authorization_status => |payload| {
+            try b.encodeEnumerated(23, 26);
             try internal.encode_MobileIAB_AuthorizationStatus(b, &payload);
         },
         .sl_positioning_ranging_services_info => |payload| {
+            try b.encodeEnumerated(24, 26);
             try internal.encode_SLPositioning_Ranging_Services_Info(b, payload);
         },
         .ng_ran_trace_id => |payload| {
+            try b.encodeEnumerated(25, 26);
             try internal.encode_NG_RANTraceID(b, &payload);
         },
     }

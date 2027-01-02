@@ -96,182 +96,178 @@ pub const InitialContextSetupRequestIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const InitialContextSetupRequestIEsValue) runtime.Error!void {
     b.setPath("InitialContextSetupRequestIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .amf_ue_ngap_id => 0,
-        .ran_ue_ngap_id => 1,
-        .amf_name => 2,
-        .ue_aggregate_maximum_bit_rate => 3,
-        .core_network_assistance_information_for_inactive => 4,
-        .guami => 5,
-        .pdu_session_resource_setup_list_cxt_req => 6,
-        .allowed_nssai => 7,
-        .ue_security_capabilities => 8,
-        .security_key => 9,
-        .trace_activation => 10,
-        .mobility_restriction_list => 11,
-        .ue_radio_capability => 12,
-        .index_to_rfsp => 13,
-        .masked_imeisv => 14,
-        .nas_pdu => 15,
-        .emergency_fallback_indicator => 16,
-        .rrc_inactive_transition_report_request => 17,
-        .ue_radio_capability_for_paging => 18,
-        .redirection_voice_fallback => 19,
-        .location_reporting_request_type => 20,
-        .cn_assisted_ran_tuning => 21,
-        .srvcc_operation_possible => 22,
-        .iab_authorized => 23,
-        .enhanced_coverage_restriction => 24,
-        .extended_connected_time => 25,
-        .ue_differentiation_info => 26,
-        .nrv2_x_services_authorized => 27,
-        .ltev2_x_services_authorized => 28,
-        .nrue_sidelink_aggregate_maximum_bitrate => 29,
-        .lteue_sidelink_aggregate_maximum_bitrate => 30,
-        .pc5_qo_s_parameters => 31,
-        .c_emode_brestricted => 32,
-        .ue_up_c_io_t_support => 33,
-        .rg_level_wireline_access_characteristics => 34,
-        .mdtplmn_list => 35,
-        .ue_radio_capability_id => 36,
-        .time_sync_assistance_info => 37,
-        .qmc_config_info => 38,
-        .target_nssai_information => 39,
-        .ue_slice_maximum_bit_rate_list => 40,
-        .five_g_pro_se_authorized => 41,
-        .five_g_pro_se_pc5_qo_s_parameters => 42,
-    };
-    try b.encodeEnumerated(idx, 43);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .amf_ue_ngap_id => |payload| {
+            try b.encodeEnumerated(0, 43);
             try internal.encode_AMF_UE_NGAP_ID(b, &payload);
         },
         .ran_ue_ngap_id => |payload| {
+            try b.encodeEnumerated(1, 43);
             try internal.encode_RAN_UE_NGAP_ID(b, &payload);
         },
         .amf_name => |payload| {
+            try b.encodeEnumerated(2, 43);
             try internal.encode_AMFName(b, payload);
         },
         .ue_aggregate_maximum_bit_rate => |payload| {
+            try b.encodeEnumerated(3, 43);
             try internal.encode_UEAggregateMaximumBitRate(b, payload);
         },
         .core_network_assistance_information_for_inactive => |payload| {
+            try b.encodeEnumerated(4, 43);
             try internal.encode_CoreNetworkAssistanceInformationForInactive(b, payload);
         },
         .guami => |payload| {
+            try b.encodeEnumerated(5, 43);
             try internal.encode_GUAMI(b, payload);
         },
         .pdu_session_resource_setup_list_cxt_req => |payload| {
+            try b.encodeEnumerated(6, 43);
             try internal.encode_PDUSessionResourceSetupListCxtReq(b, &payload);
         },
         .allowed_nssai => |payload| {
+            try b.encodeEnumerated(7, 43);
             try internal.encode_AllowedNSSAI(b, &payload);
         },
         .ue_security_capabilities => |payload| {
+            try b.encodeEnumerated(8, 43);
             try internal.encode_UESecurityCapabilities(b, payload);
         },
         .security_key => |payload| {
+            try b.encodeEnumerated(9, 43);
             try internal.encode_SecurityKey(b, &payload);
         },
         .trace_activation => |payload| {
+            try b.encodeEnumerated(10, 43);
             try internal.encode_TraceActivation(b, payload);
         },
         .mobility_restriction_list => |payload| {
+            try b.encodeEnumerated(11, 43);
             try internal.encode_MobilityRestrictionList(b, payload);
         },
         .ue_radio_capability => |payload| {
+            try b.encodeEnumerated(12, 43);
             try internal.encode_UERadioCapability(b, &payload);
         },
         .index_to_rfsp => |payload| {
+            try b.encodeEnumerated(13, 43);
             try internal.encode_IndexToRFSP(b, &payload);
         },
         .masked_imeisv => |payload| {
+            try b.encodeEnumerated(14, 43);
             try internal.encode_MaskedIMEISV(b, &payload);
         },
         .nas_pdu => |payload| {
+            try b.encodeEnumerated(15, 43);
             try internal.encode_NAS_PDU(b, &payload);
         },
         .emergency_fallback_indicator => |payload| {
+            try b.encodeEnumerated(16, 43);
             try internal.encode_EmergencyFallbackIndicator(b, payload);
         },
         .rrc_inactive_transition_report_request => |payload| {
+            try b.encodeEnumerated(17, 43);
             try internal.encode_RRCInactiveTransitionReportRequest(b, &payload);
         },
         .ue_radio_capability_for_paging => |payload| {
+            try b.encodeEnumerated(18, 43);
             try internal.encode_UERadioCapabilityForPaging(b, payload);
         },
         .redirection_voice_fallback => |payload| {
+            try b.encodeEnumerated(19, 43);
             try internal.encode_RedirectionVoiceFallback(b, &payload);
         },
         .location_reporting_request_type => |payload| {
+            try b.encodeEnumerated(20, 43);
             try internal.encode_LocationReportingRequestType(b, payload);
         },
         .cn_assisted_ran_tuning => |payload| {
+            try b.encodeEnumerated(21, 43);
             try internal.encode_CNAssistedRANTuning(b, payload);
         },
         .srvcc_operation_possible => |payload| {
+            try b.encodeEnumerated(22, 43);
             try internal.encode_SRVCCOperationPossible(b, &payload);
         },
         .iab_authorized => |payload| {
+            try b.encodeEnumerated(23, 43);
             try internal.encode_IAB_Authorized(b, &payload);
         },
         .enhanced_coverage_restriction => |payload| {
+            try b.encodeEnumerated(24, 43);
             try internal.encode_Enhanced_CoverageRestriction(b, &payload);
         },
         .extended_connected_time => |payload| {
+            try b.encodeEnumerated(25, 43);
             try internal.encode_Extended_ConnectedTime(b, &payload);
         },
         .ue_differentiation_info => |payload| {
+            try b.encodeEnumerated(26, 43);
             try internal.encode_UE_DifferentiationInfo(b, payload);
         },
         .nrv2_x_services_authorized => |payload| {
+            try b.encodeEnumerated(27, 43);
             try internal.encode_NRV2XServicesAuthorized(b, payload);
         },
         .ltev2_x_services_authorized => |payload| {
+            try b.encodeEnumerated(28, 43);
             try internal.encode_LTEV2XServicesAuthorized(b, payload);
         },
         .nrue_sidelink_aggregate_maximum_bitrate => |payload| {
+            try b.encodeEnumerated(29, 43);
             try internal.encode_NRUESidelinkAggregateMaximumBitrate(b, payload);
         },
         .lteue_sidelink_aggregate_maximum_bitrate => |payload| {
+            try b.encodeEnumerated(30, 43);
             try internal.encode_LTEUESidelinkAggregateMaximumBitrate(b, payload);
         },
         .pc5_qo_s_parameters => |payload| {
+            try b.encodeEnumerated(31, 43);
             try internal.encode_PC5QoSParameters(b, payload);
         },
         .c_emode_brestricted => |payload| {
+            try b.encodeEnumerated(32, 43);
             try internal.encode_CEmodeBrestricted(b, &payload);
         },
         .ue_up_c_io_t_support => |payload| {
+            try b.encodeEnumerated(33, 43);
             try internal.encode_UE_UP_CIoT_Support(b, &payload);
         },
         .rg_level_wireline_access_characteristics => |payload| {
+            try b.encodeEnumerated(34, 43);
             try internal.encode_RGLevelWirelineAccessCharacteristics(b, &payload);
         },
         .mdtplmn_list => |payload| {
+            try b.encodeEnumerated(35, 43);
             try internal.encode_MDTPLMNList(b, &payload);
         },
         .ue_radio_capability_id => |payload| {
+            try b.encodeEnumerated(36, 43);
             try internal.encode_UERadioCapabilityID(b, &payload);
         },
         .time_sync_assistance_info => |payload| {
+            try b.encodeEnumerated(37, 43);
             try internal.encode_TimeSyncAssistanceInfo(b, payload);
         },
         .qmc_config_info => |payload| {
+            try b.encodeEnumerated(38, 43);
             try internal.encode_QMCConfigInfo(b, payload);
         },
         .target_nssai_information => |payload| {
+            try b.encodeEnumerated(39, 43);
             try internal.encode_TargetNSSAIInformation(b, payload);
         },
         .ue_slice_maximum_bit_rate_list => |payload| {
+            try b.encodeEnumerated(40, 43);
             try internal.encode_UESliceMaximumBitRateList(b, &payload);
         },
         .five_g_pro_se_authorized => |payload| {
+            try b.encodeEnumerated(41, 43);
             try internal.encode_FiveG_ProSeAuthorized(b, payload);
         },
         .five_g_pro_se_pc5_qo_s_parameters => |payload| {
+            try b.encodeEnumerated(42, 43);
             try internal.encode_FiveG_ProSePC5QoSParameters(b, payload);
         },
     }

@@ -9,7 +9,7 @@ const internal = @import("_internal.zig");
 pub const CellsToAddModNR_r16 = struct {
     cell_index_r16: i64 = 0,
     phys_cell_id_r16: root.PhysCellIdNR_r15 = 0,
-    cell_individual_offset_r16: root.Q_OffsetRange = @as(root.Q_OffsetRange, .db_24),
+    cell_individual_offset_r16: root.Q_OffsetRange = .db_24,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {

@@ -7,7 +7,7 @@ const internal = @import("_internal.zig");
 
 // RRCConnectionRelease_NB_r13_IEs is a SEQUENCE type
 pub const RRCConnectionRelease_NB_r13_IEs = struct {
-    release_cause_r13: root.ReleaseCause_NB_r13 = @as(root.ReleaseCause_NB_r13, .load_balancing_ta_urequired),
+    release_cause_r13: root.ReleaseCause_NB_r13 = .load_balancing_ta_urequired,
     resume_identity_r13: ?root.ResumeIdentity_r13 = null,
     extended_wait_time_r13: ?i64 = null,
     redirected_carrier_info_r13: ?root.RedirectedCarrierInfo_NB_r13 = null,

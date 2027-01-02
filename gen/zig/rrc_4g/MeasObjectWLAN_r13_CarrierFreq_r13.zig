@@ -80,15 +80,11 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasObjectWLAN_r13_CarrierF
     switch (idx) {
         0 => {
             b.setPath("MeasObjectWLAN_r13_CarrierFreq_r13.bandIndicatorListWLAN-r13");
-            var _val: []root.WLAN_BandIndicator_r13 = undefined;
-            _val = try runtime.decodeList(b, root.WLAN_BandIndicator_r13, 1, 8, false, internal.decode_WLAN_BandIndicator_r13);
-            return .{ .band_indicator_list_wlan_r13 = _val };
+            return .{ .band_indicator_list_wlan_r13 = try runtime.decodeList(b, root.WLAN_BandIndicator_r13, 1, 8, false, internal.decode_WLAN_BandIndicator_r13) };
         },
         1 => {
             b.setPath("MeasObjectWLAN_r13_CarrierFreq_r13.carrierInfoListWLAN-r13");
-            var _val: []root.WLAN_CarrierInfo_r13 = undefined;
-            _val = try runtime.decodeList(b, root.WLAN_CarrierInfo_r13, 1, 8, false, internal.decode_WLAN_CarrierInfo_r13);
-            return .{ .carrier_info_list_wlan_r13 = _val };
+            return .{ .carrier_info_list_wlan_r13 = try runtime.decodeList(b, root.WLAN_CarrierInfo_r13, 1, 8, false, internal.decode_WLAN_CarrierInfo_r13) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

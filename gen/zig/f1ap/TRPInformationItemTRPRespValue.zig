@@ -54,14 +54,10 @@ pub const TRPInformationItemTRPRespValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const TRPInformationItemTRPRespValue) runtime.Error!void {
     b.setPath("TRPInformationItemTRPRespValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .trp_information_item => 0,
-    };
-    try b.encodeEnumerated(idx, 1);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .trp_information_item => |payload| {
+            try b.encodeEnumerated(0, 1);
             try internal.encode_TRPInformationItem(b, payload);
         },
     }

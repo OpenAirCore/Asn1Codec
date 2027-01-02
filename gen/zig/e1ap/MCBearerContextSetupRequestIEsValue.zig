@@ -56,22 +56,18 @@ pub const MCBearerContextSetupRequestIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const MCBearerContextSetupRequestIEsValue) runtime.Error!void {
     b.setPath("MCBearerContextSetupRequestIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .gnb_cu_cp_mbs_e1_ap_id => 0,
-        .global_mbs_session_id => 1,
-        .mc_bearer_context_to_setup => 2,
-    };
-    try b.encodeEnumerated(idx, 3);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .gnb_cu_cp_mbs_e1_ap_id => |payload| {
+            try b.encodeEnumerated(0, 3);
             try internal.encode_GNB_CU_CP_MBS_E1AP_ID(b, &payload);
         },
         .global_mbs_session_id => |payload| {
+            try b.encodeEnumerated(1, 3);
             try internal.encode_GlobalMBSSessionID(b, payload);
         },
         .mc_bearer_context_to_setup => |payload| {
+            try b.encodeEnumerated(2, 3);
             try internal.encode_MCBearerContextToSetup(b, payload);
         },
     }

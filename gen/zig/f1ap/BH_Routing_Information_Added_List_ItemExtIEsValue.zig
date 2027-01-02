@@ -54,14 +54,10 @@ pub const BH_Routing_Information_Added_List_ItemExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const BH_Routing_Information_Added_List_ItemExtIEsValue) runtime.Error!void {
     b.setPath("BH_Routing_Information_Added_List_ItemExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .non_f1terminating_topology_indicator => 0,
-    };
-    try b.encodeEnumerated(idx, 1);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .non_f1terminating_topology_indicator => |payload| {
+            try b.encodeEnumerated(0, 1);
             try internal.encode_NonF1terminatingTopologyIndicator(b, &payload);
         },
     }

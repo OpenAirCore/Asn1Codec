@@ -58,30 +58,26 @@ pub const RANCPRelocationIndicationIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const RANCPRelocationIndicationIEsValue) runtime.Error!void {
     b.setPath("RANCPRelocationIndicationIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .ran_ue_ngap_id => 0,
-        .five_g_s_tmsi => 1,
-        .eutra_cgi => 2,
-        .tai => 3,
-        .ul_cp_security_information => 4,
-    };
-    try b.encodeEnumerated(idx, 5);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .ran_ue_ngap_id => |payload| {
+            try b.encodeEnumerated(0, 5);
             try internal.encode_RAN_UE_NGAP_ID(b, &payload);
         },
         .five_g_s_tmsi => |payload| {
+            try b.encodeEnumerated(1, 5);
             try internal.encode_FiveG_S_TMSI(b, payload);
         },
         .eutra_cgi => |payload| {
+            try b.encodeEnumerated(2, 5);
             try internal.encode_EUTRA_CGI(b, payload);
         },
         .tai => |payload| {
+            try b.encodeEnumerated(3, 5);
             try internal.encode_TAI(b, payload);
         },
         .ul_cp_security_information => |payload| {
+            try b.encodeEnumerated(4, 5);
             try internal.encode_UL_CP_SecurityInformation(b, payload);
         },
     }

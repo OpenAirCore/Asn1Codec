@@ -7,7 +7,7 @@ const internal = @import("_internal.zig");
 
 // CarrierFreqCDMA2000 is a SEQUENCE type
 pub const CarrierFreqCDMA2000 = struct {
-    band_class: root.BandclassCDMA2000 = @as(root.BandclassCDMA2000, .bc0),
+    band_class: root.BandclassCDMA2000 = .bc0,
     arfcn: root.ARFCN_ValueCDMA2000 = 0,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.

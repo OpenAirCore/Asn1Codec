@@ -20,7 +20,7 @@ pub const SoundingRS_UL_ConfigDedicatedUpPTsExt_r13_Setup = struct {
     srs_config_index_r13: i64 = 0,
     transmission_comb_r13: i64 = 0,
     cyclic_shift_r13: SoundingRS_UL_ConfigDedicatedUpPTsExt_r13_Setup.CyclicShift_r13Enum = .cs0,
-    srs_antenna_port_r13: root.SRS_AntennaPort = @as(root.SRS_AntennaPort, .an1),
+    srs_antenna_port_r13: root.SRS_AntennaPort = .an1,
     transmission_comb_num_r13: SoundingRS_UL_ConfigDedicatedUpPTsExt_r13_Setup.TransmissionCombNum_r13Enum = .n2,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.

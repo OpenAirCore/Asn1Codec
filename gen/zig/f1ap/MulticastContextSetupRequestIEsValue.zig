@@ -60,38 +60,34 @@ pub const MulticastContextSetupRequestIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const MulticastContextSetupRequestIEsValue) runtime.Error!void {
     b.setPath("MulticastContextSetupRequestIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .gnb_cu_mbs_f1_ap_id => 0,
-        .mbs_session_id => 1,
-        .mbs_service_area => 2,
-        .snssai => 3,
-        .multicast_mr_bs_to_be_setup_list => 4,
-        .multicast_cu2_durrc_info => 5,
-        .mbs_multicast_session_reception_state => 6,
-    };
-    try b.encodeEnumerated(idx, 7);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .gnb_cu_mbs_f1_ap_id => |payload| {
+            try b.encodeEnumerated(0, 7);
             try internal.encode_GNB_CU_MBS_F1AP_ID(b, &payload);
         },
         .mbs_session_id => |payload| {
+            try b.encodeEnumerated(1, 7);
             try internal.encode_MBS_Session_ID(b, payload);
         },
         .mbs_service_area => |payload| {
+            try b.encodeEnumerated(2, 7);
             try internal.encode_MBS_ServiceArea(b, payload);
         },
         .snssai => |payload| {
+            try b.encodeEnumerated(3, 7);
             try internal.encode_SNSSAI(b, payload);
         },
         .multicast_mr_bs_to_be_setup_list => |payload| {
+            try b.encodeEnumerated(4, 7);
             try internal.encode_MulticastMRBs_ToBeSetup_List(b, &payload);
         },
         .multicast_cu2_durrc_info => |payload| {
+            try b.encodeEnumerated(5, 7);
             try internal.encode_MulticastCU2DURRCInfo(b, payload);
         },
         .mbs_multicast_session_reception_state => |payload| {
+            try b.encodeEnumerated(6, 7);
             try internal.encode_MBSMulticastSessionReceptionState(b, &payload);
         },
     }

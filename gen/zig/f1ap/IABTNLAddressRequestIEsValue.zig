@@ -58,30 +58,26 @@ pub const IABTNLAddressRequestIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const IABTNLAddressRequestIEsValue) runtime.Error!void {
     b.setPath("IABTNLAddressRequestIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .transaction_id => 0,
-        .ia_bv4_addresses_requested => 1,
-        .iabi_pv6_request_type => 2,
-        .iab_tnl_addresses_to_remove_list => 3,
-        .iab_tnl_addresses_exception => 4,
-    };
-    try b.encodeEnumerated(idx, 5);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .transaction_id => |payload| {
+            try b.encodeEnumerated(0, 5);
             try internal.encode_TransactionID(b, &payload);
         },
         .ia_bv4_addresses_requested => |payload| {
+            try b.encodeEnumerated(1, 5);
             try internal.encode_IABv4AddressesRequested(b, payload);
         },
         .iabi_pv6_request_type => |payload| {
+            try b.encodeEnumerated(2, 5);
             try internal.encode_IABIPv6RequestType(b, payload);
         },
         .iab_tnl_addresses_to_remove_list => |payload| {
+            try b.encodeEnumerated(3, 5);
             try internal.encode_IAB_TNL_Addresses_To_Remove_List(b, &payload);
         },
         .iab_tnl_addresses_exception => |payload| {
+            try b.encodeEnumerated(4, 5);
             try internal.encode_IAB_TNL_Addresses_Exception(b, payload);
         },
     }

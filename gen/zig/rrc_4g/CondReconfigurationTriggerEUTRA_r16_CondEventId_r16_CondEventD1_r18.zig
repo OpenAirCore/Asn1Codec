@@ -12,7 +12,7 @@ pub const CondReconfigurationTriggerEUTRA_r16_CondEventId_r16_CondEventD1_r18 = 
     reference_location1_r18: root.ReferenceLocation_r18 = &.{},
     reference_location2_r18: root.ReferenceLocation_r18 = &.{},
     hysteresis_location_r18: root.HysteresisLocation_r18 = 0,
-    time_to_trigger_r18: root.TimeToTrigger = @as(root.TimeToTrigger, .ms0),
+    time_to_trigger_r18: root.TimeToTrigger = .ms0,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {

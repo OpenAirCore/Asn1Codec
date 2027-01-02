@@ -62,46 +62,42 @@ pub const HandoverRequestAcknowledgeIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const HandoverRequestAcknowledgeIEsValue) runtime.Error!void {
     b.setPath("HandoverRequestAcknowledgeIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .mme_ue_s1_ap_id => 0,
-        .enb_ue_s1_ap_id => 1,
-        .e_rab_admitted_list => 2,
-        .e_rab_failedto_setup_list_ho_req_ack => 3,
-        .target_to_source_transparent_container => 4,
-        .csg_id => 5,
-        .criticality_diagnostics => 6,
-        .cell_access_mode => 7,
-        .ce_mode_b_support_indicator => 8,
-    };
-    try b.encodeEnumerated(idx, 9);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .mme_ue_s1_ap_id => |payload| {
+            try b.encodeEnumerated(0, 9);
             try internal.encode_MME_UE_S1AP_ID(b, &payload);
         },
         .enb_ue_s1_ap_id => |payload| {
+            try b.encodeEnumerated(1, 9);
             try internal.encode_ENB_UE_S1AP_ID(b, &payload);
         },
         .e_rab_admitted_list => |payload| {
+            try b.encodeEnumerated(2, 9);
             try internal.encode_E_RABAdmittedList(b, &payload);
         },
         .e_rab_failedto_setup_list_ho_req_ack => |payload| {
+            try b.encodeEnumerated(3, 9);
             try internal.encode_E_RABFailedtoSetupListHOReqAck(b, &payload);
         },
         .target_to_source_transparent_container => |payload| {
+            try b.encodeEnumerated(4, 9);
             try internal.encode_Target_ToSource_TransparentContainer(b, &payload);
         },
         .csg_id => |payload| {
+            try b.encodeEnumerated(5, 9);
             try internal.encode_CSG_Id(b, &payload);
         },
         .criticality_diagnostics => |payload| {
+            try b.encodeEnumerated(6, 9);
             try internal.encode_CriticalityDiagnostics(b, payload);
         },
         .cell_access_mode => |payload| {
+            try b.encodeEnumerated(7, 9);
             try internal.encode_CellAccessMode(b, &payload);
         },
         .ce_mode_b_support_indicator => |payload| {
+            try b.encodeEnumerated(8, 9);
             try internal.encode_CE_mode_B_SupportIndicator(b, &payload);
         },
     }

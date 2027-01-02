@@ -9,7 +9,7 @@ const internal = @import("_internal.zig");
 pub const BWP = struct {
     pub const CyclicPrefixEnum = enum(i64) { extended = 0, };
     location_and_bandwidth: i64 = 0,
-    subcarrier_spacing: root.SubcarrierSpacing = @as(root.SubcarrierSpacing, .k_hz15),
+    subcarrier_spacing: root.SubcarrierSpacing = .k_hz15,
     cyclic_prefix: ?BWP.CyclicPrefixEnum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.

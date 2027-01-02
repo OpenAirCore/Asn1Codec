@@ -98,9 +98,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UACCategoryType {
         },
         2 => {
             b.setPath("UACCategoryType.choice-extension");
-            var _val: []root.UACCategoryType_ExtIEs = undefined;
-            _val = try runtime.decodeList(b, root.UACCategoryType_ExtIEs, 0, -1, false, internal.decode_UACCategoryType_ExtIEs);
-            return .{ .choice_extension = _val };
+            return .{ .choice_extension = try runtime.decodeList(b, root.UACCategoryType_ExtIEs, 0, -1, false, internal.decode_UACCategoryType_ExtIEs) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

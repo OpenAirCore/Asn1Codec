@@ -59,34 +59,30 @@ pub const DLDataNotificationIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const DLDataNotificationIEsValue) runtime.Error!void {
     b.setPath("DLDataNotificationIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .gnb_cu_cp_ue_e1_ap_id => 0,
-        .gnb_cu_up_ue_e1_ap_id => 1,
-        .ppi => 2,
-        .pdu_session_to_notify_list => 3,
-        .mt_sdt_information => 4,
-        .sdt_data_size_threshold_crossed => 5,
-    };
-    try b.encodeEnumerated(idx, 6);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .gnb_cu_cp_ue_e1_ap_id => |payload| {
+            try b.encodeEnumerated(0, 6);
             try internal.encode_GNB_CU_CP_UE_E1AP_ID(b, &payload);
         },
         .gnb_cu_up_ue_e1_ap_id => |payload| {
+            try b.encodeEnumerated(1, 6);
             try internal.encode_GNB_CU_UP_UE_E1AP_ID(b, &payload);
         },
         .ppi => |payload| {
+            try b.encodeEnumerated(2, 6);
             try internal.encode_PPI(b, &payload);
         },
         .pdu_session_to_notify_list => |payload| {
+            try b.encodeEnumerated(3, 6);
             try internal.encode_PDU_Session_To_Notify_List(b, &payload);
         },
         .mt_sdt_information => |payload| {
+            try b.encodeEnumerated(4, 6);
             try internal.encode_MT_SDT_Information(b, payload);
         },
         .sdt_data_size_threshold_crossed => |payload| {
+            try b.encodeEnumerated(5, 6);
             try internal.encode_SDT_data_size_threshold_Crossed(b, &payload);
         },
     }

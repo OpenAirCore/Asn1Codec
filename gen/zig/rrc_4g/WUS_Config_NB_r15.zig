@@ -12,8 +12,8 @@ pub const WUS_Config_NB_r15 = struct {
     pub const TimeOffsetDRX_r15Enum = enum(i64) { ms40 = 0, ms80 = 1, ms160 = 2, ms240 = 3, };
     pub const TimeOffset_eDRX_Short_r15Enum = enum(i64) { ms40 = 0, ms80 = 1, ms160 = 2, ms240 = 3, };
     pub const TimeOffset_eDRX_Long_r15Enum = enum(i64) { ms1000 = 0, ms2000 = 1, };
-    max_duration_factor_r15: root.WUS_MaxDurationFactor_NB_r15 = @as(root.WUS_MaxDurationFactor_NB_r15, .one128th),
-    num_p_os_r15: WUS_Config_NB_r15.NumPOs_r15Enum = @as(WUS_Config_NB_r15.NumPOs_r15Enum, .n1),
+    max_duration_factor_r15: root.WUS_MaxDurationFactor_NB_r15 = .one128th,
+    num_p_os_r15: WUS_Config_NB_r15.NumPOs_r15Enum = .n1,
     num_drx_cycles_relaxed_r15: WUS_Config_NB_r15.NumDRX_CyclesRelaxed_r15Enum = .n1,
     time_offset_drx_r15: WUS_Config_NB_r15.TimeOffsetDRX_r15Enum = .ms40,
     time_offset_e_drx_short_r15: WUS_Config_NB_r15.TimeOffset_eDRX_Short_r15Enum = .ms40,
@@ -68,11 +68,11 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const WUS_Config_NB_r15) runtime.Erro
     b.setPath("WUS_Config_NB_r15");
     const has_extensions: bool = v.unknown_extension_payloads.len > 0 or v.unknown_extension_raw.bit_len > 0;
     try b.encodeBoolean(has_extensions);
-    try b.encodeBoolean(v.num_p_os_r15 != @as(WUS_Config_NB_r15.NumPOs_r15Enum, .n1));
+    try b.encodeBoolean(v.num_p_os_r15 != .n1);
     try b.encodeBoolean(v.time_offset_e_drx_long_r15 != null);
     b.setPath("WUS_Config_NB_r15.maxDurationFactor-r15");
     try internal.encode_WUS_MaxDurationFactor_NB_r15(b, &v.max_duration_factor_r15);
-    if (v.num_p_os_r15 != @as(WUS_Config_NB_r15.NumPOs_r15Enum, .n1)) {
+    if (v.num_p_os_r15 != .n1) {
         b.setPath("WUS_Config_NB_r15.numPOs-r15");
         const _enum_int_1500: i64 = @intFromEnum(v.num_p_os_r15);
         try b.encodeEnumerated(_enum_int_1500, 3);
@@ -127,7 +127,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!WUS_Config_NB_r15 {
         b.setPath("WUS_Config_NB_r15.numPOs-r15");
         v.num_p_os_r15 = @enumFromInt(try b.decodeEnumerated(3));
     } else {
-        v.num_p_os_r15 = @as(WUS_Config_NB_r15.NumPOs_r15Enum, .n1);
+        v.num_p_os_r15 = .n1;
     }
     b.setPath("WUS_Config_NB_r15.numDRX-CyclesRelaxed-r15");
     v.num_drx_cycles_relaxed_r15 = @enumFromInt(try b.decodeEnumerated(4));
@@ -154,15 +154,12 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!WUS_Config_NB_r15 {
         v.unknown_extension_payloads = alloc_count;
         @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
-        var _i: usize = 0;
-        while (_i < ext_count) : (_i += 1) {
-            ext_present[_i] = try b.decodeBoolean();
-        }
-        _i = 0;
-        while (_i < ext_count) : (_i += 1) {
-            if (!ext_present[_i]) continue;
+        defer b.allocator.free(ext_present);
+        for (ext_present) |*present| { present.* = try b.decodeBoolean(); }
+        for (ext_present, 0..) |present, ext_i| {
+            if (!present) continue;
             const data = try b.decodeOctetString(0, -1);
-            v.unknown_extension_payloads[_i] = data;
+            v.unknown_extension_payloads[ext_i] = data;
         }
         const ext_end = b.bitLen();
         v.unknown_extension_raw = try b.bitStringFromRange(ext_start, ext_end);

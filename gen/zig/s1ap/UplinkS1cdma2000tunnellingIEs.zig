@@ -8,7 +8,7 @@ const internal = @import("_internal.zig");
 // UplinkS1cdma2000tunnellingIEs is an IE type of CLASS S1AP_PROTOCOL_IES
 pub const UplinkS1cdma2000tunnellingIEs = struct {
     id: root.ProtocolIE_ID = 0,
-    criticality: root.Criticality = @as(root.Criticality, .reject),
+    criticality: root.Criticality = .reject,
     value: root.UplinkS1cdma2000tunnellingIEsValue = .{ .none = {} },
     unknown_value: ?[]u8 = null,
 

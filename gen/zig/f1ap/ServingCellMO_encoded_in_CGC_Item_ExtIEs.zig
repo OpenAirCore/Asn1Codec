@@ -8,7 +8,7 @@ const internal = @import("_internal.zig");
 // ServingCellMO_encoded_in_CGC_Item_ExtIEs is an IE type of CLASS F1AP_PROTOCOL_EXTENSION
 pub const ServingCellMO_encoded_in_CGC_Item_ExtIEs = struct {
     id: root.ProtocolExtensionID = 0,
-    criticality: root.Criticality = @as(root.Criticality, .reject),
+    criticality: root.Criticality = .reject,
     extension: root.ServingCellMO_encoded_in_CGC_Item_ExtIEsValue = .{ .none = {} },
     unknown_value: ?[]u8 = null,
 

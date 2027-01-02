@@ -176,9 +176,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!TRPInformationTypeResponseI
         },
         8 => {
             b.setPath("TRPInformationTypeResponseItem.choice-extension");
-            var _val: []root.TRPInformationTypeResponseItem_ExtIEs = undefined;
-            _val = try runtime.decodeList(b, root.TRPInformationTypeResponseItem_ExtIEs, 0, -1, false, internal.decode_TRPInformationTypeResponseItem_ExtIEs);
-            return .{ .choice_extension = _val };
+            return .{ .choice_extension = try runtime.decodeList(b, root.TRPInformationTypeResponseItem_ExtIEs, 0, -1, false, internal.decode_TRPInformationTypeResponseItem_ExtIEs) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

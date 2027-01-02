@@ -80,15 +80,11 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BetaOffsetsCrossPriSelDCI_0
     switch (idx) {
         0 => {
             b.setPath("BetaOffsetsCrossPriSelDCI_0_2_r17_DynamicDCI_0_2_r17.oneBit-r17");
-            var _val: []root.BetaOffsetsCrossPri_r17 = undefined;
-            _val = try runtime.decodeList(b, root.BetaOffsetsCrossPri_r17, 2, 2, false, internal.decode_BetaOffsetsCrossPri_r17);
-            return .{ .one_bit_r17 = _val };
+            return .{ .one_bit_r17 = try runtime.decodeList(b, root.BetaOffsetsCrossPri_r17, 2, 2, false, internal.decode_BetaOffsetsCrossPri_r17) };
         },
         1 => {
             b.setPath("BetaOffsetsCrossPriSelDCI_0_2_r17_DynamicDCI_0_2_r17.twoBits-r17");
-            var _val: []root.BetaOffsetsCrossPri_r17 = undefined;
-            _val = try runtime.decodeList(b, root.BetaOffsetsCrossPri_r17, 4, 4, false, internal.decode_BetaOffsetsCrossPri_r17);
-            return .{ .two_bits_r17 = _val };
+            return .{ .two_bits_r17 = try runtime.decodeList(b, root.BetaOffsetsCrossPri_r17, 4, 4, false, internal.decode_BetaOffsetsCrossPri_r17) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

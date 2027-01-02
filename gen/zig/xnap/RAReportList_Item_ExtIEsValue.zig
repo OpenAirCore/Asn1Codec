@@ -55,18 +55,14 @@ pub const RAReportList_Item_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const RAReportList_Item_ExtIEsValue) runtime.Error!void {
     b.setPath("RAReportList_Item_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .ng_ra_nnode_ue_xn_apid => 0,
-        .ps_cell_list_container => 1,
-    };
-    try b.encodeEnumerated(idx, 2);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .ng_ra_nnode_ue_xn_apid => |payload| {
+            try b.encodeEnumerated(0, 2);
             try internal.encode_NG_RANnodeUEXnAPID(b, &payload);
         },
         .ps_cell_list_container => |payload| {
+            try b.encodeEnumerated(1, 2);
             try internal.encode_PSCellListContainer(b, &payload);
         },
     }

@@ -56,22 +56,18 @@ pub const MBSSessionSetupOrModRequestTransferIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const MBSSessionSetupOrModRequestTransferIEsValue) runtime.Error!void {
     b.setPath("MBSSessionSetupOrModRequestTransferIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .mbs_session_tnl_info5_gc => 0,
-        .mbs_qo_s_flows_to_be_setup_list => 1,
-        .mbs_session_fsaid_list => 2,
-    };
-    try b.encodeEnumerated(idx, 3);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .mbs_session_tnl_info5_gc => |payload| {
+            try b.encodeEnumerated(0, 3);
             try internal.encode_MBS_SessionTNLInfo5GC(b, payload);
         },
         .mbs_qo_s_flows_to_be_setup_list => |payload| {
+            try b.encodeEnumerated(1, 3);
             try internal.encode_MBS_QoSFlowsToBeSetupList(b, &payload);
         },
         .mbs_session_fsaid_list => |payload| {
+            try b.encodeEnumerated(2, 3);
             try internal.encode_MBS_SessionFSAIDList(b, &payload);
         },
     }

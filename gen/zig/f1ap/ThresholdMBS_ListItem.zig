@@ -99,9 +99,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ThresholdMBS_ListItem {
         },
         2 => {
             b.setPath("ThresholdMBS_ListItem.choice-extension");
-            var _val: []root.ThresholdMBS_ListItem_ExtIEs = undefined;
-            _val = try runtime.decodeList(b, root.ThresholdMBS_ListItem_ExtIEs, 0, -1, false, internal.decode_ThresholdMBS_ListItem_ExtIEs);
-            return .{ .choice_extension = _val };
+            return .{ .choice_extension = try runtime.decodeList(b, root.ThresholdMBS_ListItem_ExtIEs, 0, -1, false, internal.decode_ThresholdMBS_ListItem_ExtIEs) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

@@ -54,14 +54,10 @@ pub const DRBsSubjectToStatusTransferItem_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const DRBsSubjectToStatusTransferItem_ExtIEsValue) runtime.Error!void {
     b.setPath("DRBsSubjectToStatusTransferItem_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .associated_qos_flow_list => 0,
-    };
-    try b.encodeEnumerated(idx, 1);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .associated_qos_flow_list => |payload| {
+            try b.encodeEnumerated(0, 1);
             try internal.encode_AssociatedQosFlowList(b, &payload);
         },
     }

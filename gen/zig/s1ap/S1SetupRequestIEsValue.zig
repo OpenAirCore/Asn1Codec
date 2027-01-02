@@ -61,42 +61,38 @@ pub const S1SetupRequestIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const S1SetupRequestIEsValue) runtime.Error!void {
     b.setPath("S1SetupRequestIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .global_enb_id => 0,
-        .en_bname => 1,
-        .supported_t_as => 2,
-        .paging_drx => 3,
-        .csg_id_list => 4,
-        .ue_retention_information => 5,
-        .nb_io_t_default_paging_drx => 6,
-        .connectedeng_nb_list => 7,
-    };
-    try b.encodeEnumerated(idx, 8);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .global_enb_id => |payload| {
+            try b.encodeEnumerated(0, 8);
             try internal.encode_Global_ENB_ID(b, payload);
         },
         .en_bname => |payload| {
+            try b.encodeEnumerated(1, 8);
             try internal.encode_ENBname(b, payload);
         },
         .supported_t_as => |payload| {
+            try b.encodeEnumerated(2, 8);
             try internal.encode_SupportedTAs(b, &payload);
         },
         .paging_drx => |payload| {
+            try b.encodeEnumerated(3, 8);
             try internal.encode_PagingDRX(b, &payload);
         },
         .csg_id_list => |payload| {
+            try b.encodeEnumerated(4, 8);
             try internal.encode_CSG_IdList(b, &payload);
         },
         .ue_retention_information => |payload| {
+            try b.encodeEnumerated(5, 8);
             try internal.encode_UE_RetentionInformation(b, &payload);
         },
         .nb_io_t_default_paging_drx => |payload| {
+            try b.encodeEnumerated(6, 8);
             try internal.encode_NB_IoT_DefaultPagingDRX(b, &payload);
         },
         .connectedeng_nb_list => |payload| {
+            try b.encodeEnumerated(7, 8);
             try internal.encode_ConnectedengNBList(b, &payload);
         },
     }

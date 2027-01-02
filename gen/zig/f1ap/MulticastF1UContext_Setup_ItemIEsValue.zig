@@ -54,14 +54,10 @@ pub const MulticastF1UContext_Setup_ItemIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const MulticastF1UContext_Setup_ItemIEsValue) runtime.Error!void {
     b.setPath("MulticastF1UContext_Setup_ItemIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .multicast_f1_u_context_setup_item => 0,
-    };
-    try b.encodeEnumerated(idx, 1);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .multicast_f1_u_context_setup_item => |payload| {
+            try b.encodeEnumerated(0, 1);
             try internal.encode_MulticastF1UContext_Setup_Item(b, payload);
         },
     }

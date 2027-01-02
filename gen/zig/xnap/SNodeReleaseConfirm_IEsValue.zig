@@ -57,26 +57,22 @@ pub const SNodeReleaseConfirm_IEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const SNodeReleaseConfirm_IEsValue) runtime.Error!void {
     b.setPath("SNodeReleaseConfirm_IEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .ng_ra_nnode_ue_xn_apid => 0,
-        .pdu_session_released_list_rel_conf => 1,
-        .criticality_diagnostics => 2,
-        .scgue_history_information => 3,
-    };
-    try b.encodeEnumerated(idx, 4);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .ng_ra_nnode_ue_xn_apid => |payload| {
+            try b.encodeEnumerated(0, 4);
             try internal.encode_NG_RANnodeUEXnAPID(b, &payload);
         },
         .pdu_session_released_list_rel_conf => |payload| {
+            try b.encodeEnumerated(1, 4);
             try internal.encode_PDUSessionReleasedList_RelConf(b, payload);
         },
         .criticality_diagnostics => |payload| {
+            try b.encodeEnumerated(2, 4);
             try internal.encode_CriticalityDiagnostics(b, payload);
         },
         .scgue_history_information => |payload| {
+            try b.encodeEnumerated(3, 4);
             try internal.encode_SCGUEHistoryInformation(b, payload);
         },
     }

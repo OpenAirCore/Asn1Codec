@@ -55,18 +55,14 @@ pub const PDUSessionResourceModifyConfirmTransfer_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PDUSessionResourceModifyConfirmTransfer_ExtIEsValue) runtime.Error!void {
     b.setPath("PDUSessionResourceModifyConfirmTransfer_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .up_transport_layer_information => 0,
-        .up_transport_layer_information_pair_list => 1,
-    };
-    try b.encodeEnumerated(idx, 2);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .up_transport_layer_information => |payload| {
+            try b.encodeEnumerated(0, 2);
             try internal.encode_UPTransportLayerInformation(b, payload);
         },
         .up_transport_layer_information_pair_list => |payload| {
+            try b.encodeEnumerated(1, 2);
             try internal.encode_UPTransportLayerInformationPairList(b, &payload);
         },
     }

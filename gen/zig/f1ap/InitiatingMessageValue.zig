@@ -150,402 +150,397 @@ pub const InitiatingMessageValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const InitiatingMessageValue) runtime.Error!void {
     b.setPath("InitiatingMessageValue");
-    const idx: i64 = switch (v.*) {
-        .none => 0,
-        .reset => 0,
-        .f1_setup_request => 1,
-        .gnbdu_configuration_update => 2,
-        .gnbcu_configuration_update => 3,
-        .ue_context_setup_request => 4,
-        .ue_context_release_command => 5,
-        .ue_context_modification_request => 6,
-        .ue_context_modification_required => 7,
-        .write_replace_warning_request => 8,
-        .pws_cancel_request => 9,
-        .error_indication => 10,
-        .ue_context_release_request => 11,
-        .initial_ulrrc_message_transfer => 12,
-        .dlrrc_message_transfer => 13,
-        .ulrrc_message_transfer => 14,
-        .ue_inactivity_notification => 15,
-        .gnbdu_resource_coordination_request => 16,
-        .private_message => 17,
-        .system_information_delivery_command => 18,
-        .paging => 19,
-        .notify => 20,
-        .network_access_rate_reduction => 21,
-        .pws_restart_indication => 22,
-        .pws_failure_indication => 23,
-        .gnbdu_status_indication => 24,
-        .rrc_delivery_report => 25,
-        .f1_removal_request => 26,
-        .trace_start => 27,
-        .deactivate_trace => 28,
-        .ducu_radio_information_transfer => 29,
-        .cudu_radio_information_transfer => 30,
-        .bap_mapping_configuration => 31,
-        .gnbdu_resource_configuration => 32,
-        .iabtnl_address_request => 33,
-        .iabup_configuration_update_request => 34,
-        .resource_status_request => 35,
-        .resource_status_update => 36,
-        .access_and_mobility_indication => 37,
-        .reference_time_information_reporting_control => 38,
-        .reference_time_information_report => 39,
-        .access_success => 40,
-        .cell_traffic_trace => 41,
-        .positioning_assistance_information_control => 42,
-        .positioning_assistance_information_feedback => 43,
-        .positioning_measurement_request => 44,
-        .positioning_measurement_report => 45,
-        .positioning_measurement_abort => 46,
-        .positioning_measurement_failure_indication => 47,
-        .positioning_measurement_update => 48,
-        .trp_information_request => 49,
-        .positioning_information_request => 50,
-        .positioning_activation_request => 51,
-        .positioning_deactivation => 52,
-        .e_cid_measurement_initiation_request => 53,
-        .e_cid_measurement_failure_indication => 54,
-        .e_cid_measurement_report => 55,
-        .e_cid_measurement_termination_command => 56,
-        .positioning_information_update => 57,
-        .broadcast_context_setup_request => 58,
-        .broadcast_context_release_command => 59,
-        .broadcast_context_release_request => 60,
-        .broadcast_context_modification_request => 61,
-        .multicast_group_paging => 62,
-        .multicast_context_setup_request => 63,
-        .multicast_context_release_command => 64,
-        .multicast_context_release_request => 65,
-        .multicast_context_modification_request => 66,
-        .multicast_distribution_setup_request => 67,
-        .multicast_distribution_release_command => 68,
-        .pdc_measurement_initiation_request => 69,
-        .pdc_measurement_report => 70,
-        .pdc_measurement_termination_command => 71,
-        .pdc_measurement_failure_indication => 72,
-        .prs_configuration_request => 73,
-        .measurement_preconfiguration_required => 74,
-        .measurement_activation => 75,
-        .qo_e_information_transfer => 76,
-        .pos_system_information_delivery_command => 77,
-        .ducu_cell_switch_notification => 78,
-        .cudu_cell_switch_notification => 79,
-        .ducuta_information_transfer => 80,
-        .cuduta_information_transfer => 81,
-        .qo_e_information_transfer_control => 82,
-        .rach_indication => 83,
-        .timing_synchronisation_status_request => 84,
-        .timing_synchronisation_status_report => 85,
-        .miabf1_setup_triggering => 86,
-        .miabf1_setup_outcome_notification => 87,
-        .multicast_context_notification_indication => 88,
-        .multicast_common_configuration_request => 89,
-        .broadcast_transport_resource_request => 90,
-        .ducu_access_and_mobility_indication => 91,
-        .srs_information_reservation_notification => 92,
-        .cudu_mobility_initiation_request => 93,
-        .cli_indication => 94,
-        .ducucsirs_coordination_request => 95,
-        .cuducsirs_coordination_request => 96,
-    };
-    if (v.* == .none) {
-        try b.encodeEnumerated(0, 97);
-        return;
-    }
-    try b.encodeEnumerated(idx, 97);
     switch (v.*) {
-        .none => {},
+        .none => {
+            try b.encodeEnumerated(0, 97);
+            return;
+        },
         .reset => |payload| {
+            try b.encodeEnumerated(0, 97);
             try internal.encode_Reset(b, payload);
         },
         .f1_setup_request => |payload| {
+            try b.encodeEnumerated(1, 97);
             try internal.encode_F1SetupRequest(b, payload);
         },
         .gnbdu_configuration_update => |payload| {
+            try b.encodeEnumerated(2, 97);
             try internal.encode_GNBDUConfigurationUpdate(b, payload);
         },
         .gnbcu_configuration_update => |payload| {
+            try b.encodeEnumerated(3, 97);
             try internal.encode_GNBCUConfigurationUpdate(b, payload);
         },
         .ue_context_setup_request => |payload| {
+            try b.encodeEnumerated(4, 97);
             try internal.encode_UEContextSetupRequest(b, payload);
         },
         .ue_context_release_command => |payload| {
+            try b.encodeEnumerated(5, 97);
             try internal.encode_UEContextReleaseCommand(b, payload);
         },
         .ue_context_modification_request => |payload| {
+            try b.encodeEnumerated(6, 97);
             try internal.encode_UEContextModificationRequest(b, payload);
         },
         .ue_context_modification_required => |payload| {
+            try b.encodeEnumerated(7, 97);
             try internal.encode_UEContextModificationRequired(b, payload);
         },
         .write_replace_warning_request => |payload| {
+            try b.encodeEnumerated(8, 97);
             try internal.encode_WriteReplaceWarningRequest(b, payload);
         },
         .pws_cancel_request => |payload| {
+            try b.encodeEnumerated(9, 97);
             try internal.encode_PWSCancelRequest(b, payload);
         },
         .error_indication => |payload| {
+            try b.encodeEnumerated(10, 97);
             try internal.encode_ErrorIndication(b, payload);
         },
         .ue_context_release_request => |payload| {
+            try b.encodeEnumerated(11, 97);
             try internal.encode_UEContextReleaseRequest(b, payload);
         },
         .initial_ulrrc_message_transfer => |payload| {
+            try b.encodeEnumerated(12, 97);
             try internal.encode_InitialULRRCMessageTransfer(b, payload);
         },
         .dlrrc_message_transfer => |payload| {
+            try b.encodeEnumerated(13, 97);
             try internal.encode_DLRRCMessageTransfer(b, payload);
         },
         .ulrrc_message_transfer => |payload| {
+            try b.encodeEnumerated(14, 97);
             try internal.encode_ULRRCMessageTransfer(b, payload);
         },
         .ue_inactivity_notification => |payload| {
+            try b.encodeEnumerated(15, 97);
             try internal.encode_UEInactivityNotification(b, payload);
         },
         .gnbdu_resource_coordination_request => |payload| {
+            try b.encodeEnumerated(16, 97);
             try internal.encode_GNBDUResourceCoordinationRequest(b, payload);
         },
         .private_message => |payload| {
+            try b.encodeEnumerated(17, 97);
             try internal.encode_PrivateMessage(b, payload);
         },
         .system_information_delivery_command => |payload| {
+            try b.encodeEnumerated(18, 97);
             try internal.encode_SystemInformationDeliveryCommand(b, payload);
         },
         .paging => |payload| {
+            try b.encodeEnumerated(19, 97);
             try internal.encode_Paging(b, payload);
         },
         .notify => |payload| {
+            try b.encodeEnumerated(20, 97);
             try internal.encode_Notify(b, payload);
         },
         .network_access_rate_reduction => |payload| {
+            try b.encodeEnumerated(21, 97);
             try internal.encode_NetworkAccessRateReduction(b, payload);
         },
         .pws_restart_indication => |payload| {
+            try b.encodeEnumerated(22, 97);
             try internal.encode_PWSRestartIndication(b, payload);
         },
         .pws_failure_indication => |payload| {
+            try b.encodeEnumerated(23, 97);
             try internal.encode_PWSFailureIndication(b, payload);
         },
         .gnbdu_status_indication => |payload| {
+            try b.encodeEnumerated(24, 97);
             try internal.encode_GNBDUStatusIndication(b, payload);
         },
         .rrc_delivery_report => |payload| {
+            try b.encodeEnumerated(25, 97);
             try internal.encode_RRCDeliveryReport(b, payload);
         },
         .f1_removal_request => |payload| {
+            try b.encodeEnumerated(26, 97);
             try internal.encode_F1RemovalRequest(b, payload);
         },
         .trace_start => |payload| {
+            try b.encodeEnumerated(27, 97);
             try internal.encode_TraceStart(b, payload);
         },
         .deactivate_trace => |payload| {
+            try b.encodeEnumerated(28, 97);
             try internal.encode_DeactivateTrace(b, payload);
         },
         .ducu_radio_information_transfer => |payload| {
+            try b.encodeEnumerated(29, 97);
             try internal.encode_DUCURadioInformationTransfer(b, payload);
         },
         .cudu_radio_information_transfer => |payload| {
+            try b.encodeEnumerated(30, 97);
             try internal.encode_CUDURadioInformationTransfer(b, payload);
         },
         .bap_mapping_configuration => |payload| {
+            try b.encodeEnumerated(31, 97);
             try internal.encode_BAPMappingConfiguration(b, payload);
         },
         .gnbdu_resource_configuration => |payload| {
+            try b.encodeEnumerated(32, 97);
             try internal.encode_GNBDUResourceConfiguration(b, payload);
         },
         .iabtnl_address_request => |payload| {
+            try b.encodeEnumerated(33, 97);
             try internal.encode_IABTNLAddressRequest(b, payload);
         },
         .iabup_configuration_update_request => |payload| {
+            try b.encodeEnumerated(34, 97);
             try internal.encode_IABUPConfigurationUpdateRequest(b, payload);
         },
         .resource_status_request => |payload| {
+            try b.encodeEnumerated(35, 97);
             try internal.encode_ResourceStatusRequest(b, payload);
         },
         .resource_status_update => |payload| {
+            try b.encodeEnumerated(36, 97);
             try internal.encode_ResourceStatusUpdate(b, payload);
         },
         .access_and_mobility_indication => |payload| {
+            try b.encodeEnumerated(37, 97);
             try internal.encode_AccessAndMobilityIndication(b, payload);
         },
         .reference_time_information_reporting_control => |payload| {
+            try b.encodeEnumerated(38, 97);
             try internal.encode_ReferenceTimeInformationReportingControl(b, payload);
         },
         .reference_time_information_report => |payload| {
+            try b.encodeEnumerated(39, 97);
             try internal.encode_ReferenceTimeInformationReport(b, payload);
         },
         .access_success => |payload| {
+            try b.encodeEnumerated(40, 97);
             try internal.encode_AccessSuccess(b, payload);
         },
         .cell_traffic_trace => |payload| {
+            try b.encodeEnumerated(41, 97);
             try internal.encode_CellTrafficTrace(b, payload);
         },
         .positioning_assistance_information_control => |payload| {
+            try b.encodeEnumerated(42, 97);
             try internal.encode_PositioningAssistanceInformationControl(b, payload);
         },
         .positioning_assistance_information_feedback => |payload| {
+            try b.encodeEnumerated(43, 97);
             try internal.encode_PositioningAssistanceInformationFeedback(b, payload);
         },
         .positioning_measurement_request => |payload| {
+            try b.encodeEnumerated(44, 97);
             try internal.encode_PositioningMeasurementRequest(b, payload);
         },
         .positioning_measurement_report => |payload| {
+            try b.encodeEnumerated(45, 97);
             try internal.encode_PositioningMeasurementReport(b, payload);
         },
         .positioning_measurement_abort => |payload| {
+            try b.encodeEnumerated(46, 97);
             try internal.encode_PositioningMeasurementAbort(b, payload);
         },
         .positioning_measurement_failure_indication => |payload| {
+            try b.encodeEnumerated(47, 97);
             try internal.encode_PositioningMeasurementFailureIndication(b, payload);
         },
         .positioning_measurement_update => |payload| {
+            try b.encodeEnumerated(48, 97);
             try internal.encode_PositioningMeasurementUpdate(b, payload);
         },
         .trp_information_request => |payload| {
+            try b.encodeEnumerated(49, 97);
             try internal.encode_TRPInformationRequest(b, payload);
         },
         .positioning_information_request => |payload| {
+            try b.encodeEnumerated(50, 97);
             try internal.encode_PositioningInformationRequest(b, payload);
         },
         .positioning_activation_request => |payload| {
+            try b.encodeEnumerated(51, 97);
             try internal.encode_PositioningActivationRequest(b, payload);
         },
         .positioning_deactivation => |payload| {
+            try b.encodeEnumerated(52, 97);
             try internal.encode_PositioningDeactivation(b, payload);
         },
         .e_cid_measurement_initiation_request => |payload| {
+            try b.encodeEnumerated(53, 97);
             try internal.encode_E_CIDMeasurementInitiationRequest(b, payload);
         },
         .e_cid_measurement_failure_indication => |payload| {
+            try b.encodeEnumerated(54, 97);
             try internal.encode_E_CIDMeasurementFailureIndication(b, payload);
         },
         .e_cid_measurement_report => |payload| {
+            try b.encodeEnumerated(55, 97);
             try internal.encode_E_CIDMeasurementReport(b, payload);
         },
         .e_cid_measurement_termination_command => |payload| {
+            try b.encodeEnumerated(56, 97);
             try internal.encode_E_CIDMeasurementTerminationCommand(b, payload);
         },
         .positioning_information_update => |payload| {
+            try b.encodeEnumerated(57, 97);
             try internal.encode_PositioningInformationUpdate(b, payload);
         },
         .broadcast_context_setup_request => |payload| {
+            try b.encodeEnumerated(58, 97);
             try internal.encode_BroadcastContextSetupRequest(b, payload);
         },
         .broadcast_context_release_command => |payload| {
+            try b.encodeEnumerated(59, 97);
             try internal.encode_BroadcastContextReleaseCommand(b, payload);
         },
         .broadcast_context_release_request => |payload| {
+            try b.encodeEnumerated(60, 97);
             try internal.encode_BroadcastContextReleaseRequest(b, payload);
         },
         .broadcast_context_modification_request => |payload| {
+            try b.encodeEnumerated(61, 97);
             try internal.encode_BroadcastContextModificationRequest(b, payload);
         },
         .multicast_group_paging => |payload| {
+            try b.encodeEnumerated(62, 97);
             try internal.encode_MulticastGroupPaging(b, payload);
         },
         .multicast_context_setup_request => |payload| {
+            try b.encodeEnumerated(63, 97);
             try internal.encode_MulticastContextSetupRequest(b, payload);
         },
         .multicast_context_release_command => |payload| {
+            try b.encodeEnumerated(64, 97);
             try internal.encode_MulticastContextReleaseCommand(b, payload);
         },
         .multicast_context_release_request => |payload| {
+            try b.encodeEnumerated(65, 97);
             try internal.encode_MulticastContextReleaseRequest(b, payload);
         },
         .multicast_context_modification_request => |payload| {
+            try b.encodeEnumerated(66, 97);
             try internal.encode_MulticastContextModificationRequest(b, payload);
         },
         .multicast_distribution_setup_request => |payload| {
+            try b.encodeEnumerated(67, 97);
             try internal.encode_MulticastDistributionSetupRequest(b, payload);
         },
         .multicast_distribution_release_command => |payload| {
+            try b.encodeEnumerated(68, 97);
             try internal.encode_MulticastDistributionReleaseCommand(b, payload);
         },
         .pdc_measurement_initiation_request => |payload| {
+            try b.encodeEnumerated(69, 97);
             try internal.encode_PDCMeasurementInitiationRequest(b, payload);
         },
         .pdc_measurement_report => |payload| {
+            try b.encodeEnumerated(70, 97);
             try internal.encode_PDCMeasurementReport(b, payload);
         },
         .pdc_measurement_termination_command => |payload| {
+            try b.encodeEnumerated(71, 97);
             try internal.encode_PDCMeasurementTerminationCommand(b, payload);
         },
         .pdc_measurement_failure_indication => |payload| {
+            try b.encodeEnumerated(72, 97);
             try internal.encode_PDCMeasurementFailureIndication(b, payload);
         },
         .prs_configuration_request => |payload| {
+            try b.encodeEnumerated(73, 97);
             try internal.encode_PRSConfigurationRequest(b, payload);
         },
         .measurement_preconfiguration_required => |payload| {
+            try b.encodeEnumerated(74, 97);
             try internal.encode_MeasurementPreconfigurationRequired(b, payload);
         },
         .measurement_activation => |payload| {
+            try b.encodeEnumerated(75, 97);
             try internal.encode_MeasurementActivation(b, payload);
         },
         .qo_e_information_transfer => |payload| {
+            try b.encodeEnumerated(76, 97);
             try internal.encode_QoEInformationTransfer(b, payload);
         },
         .pos_system_information_delivery_command => |payload| {
+            try b.encodeEnumerated(77, 97);
             try internal.encode_PosSystemInformationDeliveryCommand(b, payload);
         },
         .ducu_cell_switch_notification => |payload| {
+            try b.encodeEnumerated(78, 97);
             try internal.encode_DUCUCellSwitchNotification(b, payload);
         },
         .cudu_cell_switch_notification => |payload| {
+            try b.encodeEnumerated(79, 97);
             try internal.encode_CUDUCellSwitchNotification(b, payload);
         },
         .ducuta_information_transfer => |payload| {
+            try b.encodeEnumerated(80, 97);
             try internal.encode_DUCUTAInformationTransfer(b, payload);
         },
         .cuduta_information_transfer => |payload| {
+            try b.encodeEnumerated(81, 97);
             try internal.encode_CUDUTAInformationTransfer(b, payload);
         },
         .qo_e_information_transfer_control => |payload| {
+            try b.encodeEnumerated(82, 97);
             try internal.encode_QoEInformationTransferControl(b, payload);
         },
         .rach_indication => |payload| {
+            try b.encodeEnumerated(83, 97);
             try internal.encode_RachIndication(b, payload);
         },
         .timing_synchronisation_status_request => |payload| {
+            try b.encodeEnumerated(84, 97);
             try internal.encode_TimingSynchronisationStatusRequest(b, payload);
         },
         .timing_synchronisation_status_report => |payload| {
+            try b.encodeEnumerated(85, 97);
             try internal.encode_TimingSynchronisationStatusReport(b, payload);
         },
         .miabf1_setup_triggering => |payload| {
+            try b.encodeEnumerated(86, 97);
             try internal.encode_MIABF1SetupTriggering(b, payload);
         },
         .miabf1_setup_outcome_notification => |payload| {
+            try b.encodeEnumerated(87, 97);
             try internal.encode_MIABF1SetupOutcomeNotification(b, payload);
         },
         .multicast_context_notification_indication => |payload| {
+            try b.encodeEnumerated(88, 97);
             try internal.encode_MulticastContextNotificationIndication(b, payload);
         },
         .multicast_common_configuration_request => |payload| {
+            try b.encodeEnumerated(89, 97);
             try internal.encode_MulticastCommonConfigurationRequest(b, payload);
         },
         .broadcast_transport_resource_request => |payload| {
+            try b.encodeEnumerated(90, 97);
             try internal.encode_BroadcastTransportResourceRequest(b, payload);
         },
         .ducu_access_and_mobility_indication => |payload| {
+            try b.encodeEnumerated(91, 97);
             try internal.encode_DUCUAccessAndMobilityIndication(b, payload);
         },
         .srs_information_reservation_notification => |payload| {
+            try b.encodeEnumerated(92, 97);
             try internal.encode_SRSInformationReservationNotification(b, payload);
         },
         .cudu_mobility_initiation_request => |payload| {
+            try b.encodeEnumerated(93, 97);
             try internal.encode_CUDUMobilityInitiationRequest(b, payload);
         },
         .cli_indication => |payload| {
+            try b.encodeEnumerated(94, 97);
             try internal.encode_CLI_Indication(b, payload);
         },
         .ducucsirs_coordination_request => |payload| {
+            try b.encodeEnumerated(95, 97);
             try internal.encode_DUCUCSIRSCoordinationRequest(b, payload);
         },
         .cuducsirs_coordination_request => |payload| {
+            try b.encodeEnumerated(96, 97);
             try internal.encode_CUDUCSIRSCoordinationRequest(b, payload);
         },
     }

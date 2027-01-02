@@ -68,74 +68,69 @@ pub const UnsuccessfulOutcomeValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const UnsuccessfulOutcomeValue) runtime.Error!void {
     b.setPath("UnsuccessfulOutcomeValue");
-    const idx: i64 = switch (v.*) {
-        .none => 0,
-        .amf_configuration_update_failure => 0,
-        .broadcast_session_modification_failure => 1,
-        .broadcast_session_setup_failure => 2,
-        .distribution_setup_failure => 3,
-        .handover_preparation_failure => 4,
-        .handover_failure => 5,
-        .initial_context_setup_failure => 6,
-        .multicast_session_activation_failure => 7,
-        .multicast_session_update_failure => 8,
-        .ng_setup_failure => 9,
-        .path_switch_request_failure => 10,
-        .ran_configuration_update_failure => 11,
-        .ue_context_modification_failure => 12,
-        .ue_context_resume_failure => 13,
-        .ue_context_suspend_failure => 14,
-    };
-    if (v.* == .none) {
-        try b.encodeEnumerated(0, 15);
-        return;
-    }
-    try b.encodeEnumerated(idx, 15);
     switch (v.*) {
-        .none => {},
+        .none => {
+            try b.encodeEnumerated(0, 15);
+            return;
+        },
         .amf_configuration_update_failure => |payload| {
+            try b.encodeEnumerated(0, 15);
             try internal.encode_AMFConfigurationUpdateFailure(b, payload);
         },
         .broadcast_session_modification_failure => |payload| {
+            try b.encodeEnumerated(1, 15);
             try internal.encode_BroadcastSessionModificationFailure(b, payload);
         },
         .broadcast_session_setup_failure => |payload| {
+            try b.encodeEnumerated(2, 15);
             try internal.encode_BroadcastSessionSetupFailure(b, payload);
         },
         .distribution_setup_failure => |payload| {
+            try b.encodeEnumerated(3, 15);
             try internal.encode_DistributionSetupFailure(b, payload);
         },
         .handover_preparation_failure => |payload| {
+            try b.encodeEnumerated(4, 15);
             try internal.encode_HandoverPreparationFailure(b, payload);
         },
         .handover_failure => |payload| {
+            try b.encodeEnumerated(5, 15);
             try internal.encode_HandoverFailure(b, payload);
         },
         .initial_context_setup_failure => |payload| {
+            try b.encodeEnumerated(6, 15);
             try internal.encode_InitialContextSetupFailure(b, payload);
         },
         .multicast_session_activation_failure => |payload| {
+            try b.encodeEnumerated(7, 15);
             try internal.encode_MulticastSessionActivationFailure(b, payload);
         },
         .multicast_session_update_failure => |payload| {
+            try b.encodeEnumerated(8, 15);
             try internal.encode_MulticastSessionUpdateFailure(b, payload);
         },
         .ng_setup_failure => |payload| {
+            try b.encodeEnumerated(9, 15);
             try internal.encode_NGSetupFailure(b, payload);
         },
         .path_switch_request_failure => |payload| {
+            try b.encodeEnumerated(10, 15);
             try internal.encode_PathSwitchRequestFailure(b, payload);
         },
         .ran_configuration_update_failure => |payload| {
+            try b.encodeEnumerated(11, 15);
             try internal.encode_RANConfigurationUpdateFailure(b, payload);
         },
         .ue_context_modification_failure => |payload| {
+            try b.encodeEnumerated(12, 15);
             try internal.encode_UEContextModificationFailure(b, payload);
         },
         .ue_context_resume_failure => |payload| {
+            try b.encodeEnumerated(13, 15);
             try internal.encode_UEContextResumeFailure(b, payload);
         },
         .ue_context_suspend_failure => |payload| {
+            try b.encodeEnumerated(14, 15);
             try internal.encode_UEContextSuspendFailure(b, payload);
         },
     }

@@ -55,18 +55,14 @@ pub const RespondingNodeTypeConfigUpdateAck_gNB_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const RespondingNodeTypeConfigUpdateAck_gNB_ExtIEsValue) runtime.Error!void {
     b.setPath("RespondingNodeTypeConfigUpdateAck_gNB_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .partial_list_indicator => 0,
-        .cell_and_capacity_assistance_info_nr => 1,
-    };
-    try b.encodeEnumerated(idx, 2);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .partial_list_indicator => |payload| {
+            try b.encodeEnumerated(0, 2);
             try internal.encode_PartialListIndicator(b, &payload);
         },
         .cell_and_capacity_assistance_info_nr => |payload| {
+            try b.encodeEnumerated(1, 2);
             try internal.encode_CellAndCapacityAssistanceInfo_NR(b, payload);
         },
     }

@@ -99,9 +99,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MBSMulticastNeighbourCellLi
         },
         2 => {
             b.setPath("MBSMulticastNeighbourCellListItem.choice-extension");
-            var _val: []root.MBSMulticastNeighbourCellListItem_ExtIEs = undefined;
-            _val = try runtime.decodeList(b, root.MBSMulticastNeighbourCellListItem_ExtIEs, 0, -1, false, internal.decode_MBSMulticastNeighbourCellListItem_ExtIEs);
-            return .{ .choice_extension = _val };
+            return .{ .choice_extension = try runtime.decodeList(b, root.MBSMulticastNeighbourCellListItem_ExtIEs, 0, -1, false, internal.decode_MBSMulticastNeighbourCellListItem_ExtIEs) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

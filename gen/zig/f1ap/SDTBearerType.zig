@@ -95,9 +95,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SDTBearerType {
         },
         2 => {
             b.setPath("SDTBearerType.choice-extension");
-            var _val: []root.SDTBearerType_ExtIEs = undefined;
-            _val = try runtime.decodeList(b, root.SDTBearerType_ExtIEs, 0, -1, false, internal.decode_SDTBearerType_ExtIEs);
-            return .{ .choice_extension = _val };
+            return .{ .choice_extension = try runtime.decodeList(b, root.SDTBearerType_ExtIEs, 0, -1, false, internal.decode_SDTBearerType_ExtIEs) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

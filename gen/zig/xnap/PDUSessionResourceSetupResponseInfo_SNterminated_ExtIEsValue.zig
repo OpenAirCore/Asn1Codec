@@ -58,30 +58,26 @@ pub const PDUSessionResourceSetupResponseInfo_SNterminated_ExtIEsValue = union(e
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PDUSessionResourceSetupResponseInfo_SNterminated_ExtIEsValue) runtime.Error!void {
     b.setPath("PDUSessionResourceSetupResponseInfo_SNterminated_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .drb_list => 0,
-        .up_transport_layer_information => 1,
-        .redundant_pdu_session_information => 2,
-        .dataforwardingand_offloading_infofrom_source => 3,
-        .additional_drb_setup_info_list => 4,
-    };
-    try b.encodeEnumerated(idx, 5);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .drb_list => |payload| {
+            try b.encodeEnumerated(0, 5);
             try internal.encode_DRB_List(b, &payload);
         },
         .up_transport_layer_information => |payload| {
+            try b.encodeEnumerated(1, 5);
             try internal.encode_UPTransportLayerInformation(b, payload);
         },
         .redundant_pdu_session_information => |payload| {
+            try b.encodeEnumerated(2, 5);
             try internal.encode_RedundantPDUSessionInformation(b, payload);
         },
         .dataforwardingand_offloading_infofrom_source => |payload| {
+            try b.encodeEnumerated(3, 5);
             try internal.encode_DataforwardingandOffloadingInfofromSource(b, payload);
         },
         .additional_drb_setup_info_list => |payload| {
+            try b.encodeEnumerated(4, 5);
             try internal.encode_AdditionalDRBSetupInfoList(b, &payload);
         },
     }

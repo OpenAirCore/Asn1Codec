@@ -54,14 +54,10 @@ pub const E_RABInformationListIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const E_RABInformationListIEsValue) runtime.Error!void {
     b.setPath("E_RABInformationListIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .e_rab_information_list_item => 0,
-    };
-    try b.encodeEnumerated(idx, 1);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .e_rab_information_list_item => |payload| {
+            try b.encodeEnumerated(0, 1);
             try internal.encode_E_RABInformationListItem(b, payload);
         },
     }

@@ -109,9 +109,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ApplicableDisasterInfo_r17 
         },
         3 => {
             b.setPath("ApplicableDisasterInfo_r17.dedicatedPLMNs-r17");
-            var _val: []root.PLMN_Identity = undefined;
-            _val = try runtime.decodeList(b, root.PLMN_Identity, 1, 6, false, internal.decode_PLMN_Identity);
-            return .{ .dedicated_plm_ns_r17 = _val };
+            return .{ .dedicated_plm_ns_r17 = try runtime.decodeList(b, root.PLMN_Identity, 1, 6, false, internal.decode_PLMN_Identity) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

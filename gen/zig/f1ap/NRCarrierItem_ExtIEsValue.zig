@@ -54,14 +54,10 @@ pub const NRCarrierItem_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const NRCarrierItem_ExtIEsValue) runtime.Error!void {
     b.setPath("NRCarrierItem_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .sbfd_frequency_configuration => 0,
-    };
-    try b.encodeEnumerated(idx, 1);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .sbfd_frequency_configuration => |payload| {
+            try b.encodeEnumerated(0, 1);
             try internal.encode_SBFD_Frequency_Configuration(b, &payload);
         },
     }

@@ -7,7 +7,7 @@ const internal = @import("_internal.zig");
 
 // ResourceTypeSemi_persistentPos is a SEQUENCE type
 pub const ResourceTypeSemi_persistentPos = struct {
-    periodicity: root.SRS_Periodicity = @as(root.SRS_Periodicity, .slot1),
+    periodicity: root.SRS_Periodicity = .slot1,
     offset: i64 = 0,
     ie_extensions: ?[]root.ResourceTypeSemi_persistentPos_ExtIEs = null,
 

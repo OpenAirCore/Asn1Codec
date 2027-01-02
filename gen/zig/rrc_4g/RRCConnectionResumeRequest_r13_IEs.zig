@@ -9,7 +9,7 @@ const internal = @import("_internal.zig");
 pub const RRCConnectionResumeRequest_r13_IEs = struct {
     resume_identity_r13: root.RRCConnectionResumeRequest_r13_IEs_ResumeIdentity_r13 = .{ .none = {} },
     short_resume_mac_i_r13: runtime.BitString = .{},
-    resume_cause_r13: root.ResumeCause = @as(root.ResumeCause, .emergency),
+    resume_cause_r13: root.ResumeCause = .emergency,
     spare: runtime.BitString = .{},
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.

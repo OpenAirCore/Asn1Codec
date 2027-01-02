@@ -95,9 +95,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CellAssistanceInfo_EUTRA {
     switch (idx) {
         0 => {
             b.setPath("CellAssistanceInfo_EUTRA.limitedEUTRA-List");
-            var _val: []root.E_UTRA_CGI = undefined;
-            _val = try runtime.decodeList(b, root.E_UTRA_CGI, 1, 16384, false, internal.decode_E_UTRA_CGI);
-            return .{ .limited_eutra_list = _val };
+            return .{ .limited_eutra_list = try runtime.decodeList(b, root.E_UTRA_CGI, 1, 16384, false, internal.decode_E_UTRA_CGI) };
         },
         1 => {
             b.setPath("CellAssistanceInfo_EUTRA.full-List");
@@ -114,9 +112,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CellAssistanceInfo_EUTRA {
         },
         2 => {
             b.setPath("CellAssistanceInfo_EUTRA.choice-extension");
-            var _val: []root.CellAssistanceInfo_EUTRA_ExtIEs = undefined;
-            _val = try runtime.decodeList(b, root.CellAssistanceInfo_EUTRA_ExtIEs, 0, -1, false, internal.decode_CellAssistanceInfo_EUTRA_ExtIEs);
-            return .{ .choice_extension = _val };
+            return .{ .choice_extension = try runtime.decodeList(b, root.CellAssistanceInfo_EUTRA_ExtIEs, 0, -1, false, internal.decode_CellAssistanceInfo_EUTRA_ExtIEs) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

@@ -54,14 +54,10 @@ pub const PosMeasurementResultList_ItemExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PosMeasurementResultList_ItemExtIEsValue) runtime.Error!void {
     b.setPath("PosMeasurementResultList_ItemExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .nrcgi => 0,
-    };
-    try b.encodeEnumerated(idx, 1);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .nrcgi => |payload| {
+            try b.encodeEnumerated(0, 1);
             try internal.encode_NRCGI(b, payload);
         },
     }

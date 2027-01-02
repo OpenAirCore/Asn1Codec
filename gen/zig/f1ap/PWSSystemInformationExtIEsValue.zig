@@ -55,18 +55,14 @@ pub const PWSSystemInformationExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PWSSystemInformationExtIEsValue) runtime.Error!void {
     b.setPath("PWSSystemInformationExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .notification_information => 0,
-        .additional_sib_message_list => 1,
-    };
-    try b.encodeEnumerated(idx, 2);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .notification_information => |payload| {
+            try b.encodeEnumerated(0, 2);
             try internal.encode_NotificationInformation(b, payload);
         },
         .additional_sib_message_list => |payload| {
+            try b.encodeEnumerated(1, 2);
             try internal.encode_AdditionalSIBMessageList(b, &payload);
         },
     }

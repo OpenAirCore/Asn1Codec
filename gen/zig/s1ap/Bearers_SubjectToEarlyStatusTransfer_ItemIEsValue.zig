@@ -54,14 +54,10 @@ pub const Bearers_SubjectToEarlyStatusTransfer_ItemIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const Bearers_SubjectToEarlyStatusTransfer_ItemIEsValue) runtime.Error!void {
     b.setPath("Bearers_SubjectToEarlyStatusTransfer_ItemIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .bearers_subject_to_early_status_transfer_item => 0,
-    };
-    try b.encodeEnumerated(idx, 1);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .bearers_subject_to_early_status_transfer_item => |payload| {
+            try b.encodeEnumerated(0, 1);
             try internal.encode_Bearers_SubjectToEarlyStatusTransfer_Item(b, payload);
         },
     }

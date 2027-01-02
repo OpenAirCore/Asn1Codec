@@ -67,66 +67,62 @@ pub const DLRRCMessageTransferIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const DLRRCMessageTransferIEsValue) runtime.Error!void {
     b.setPath("DLRRCMessageTransferIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .gnb_cu_ue_f1_ap_id => 0,
-        .gnb_du_ue_f1_ap_id => 1,
-        .srbid => 2,
-        .execute_duplication => 3,
-        .rrc_container => 4,
-        .rat_frequency_priority_information => 5,
-        .rrc_delivery_status_request => 6,
-        .ue_context_not_retrievable => 7,
-        .octet_string => 8,
-        .plmn_identity => 9,
-        .additional_rrm_priority_index => 10,
-        .uu_rlc_channel_id => 11,
-        .plmn_index_nr => 12,
-        .area_specific_semi_persistent_srs_pos_info => 13,
-    };
-    try b.encodeEnumerated(idx, 14);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .gnb_cu_ue_f1_ap_id => |payload| {
+            try b.encodeEnumerated(0, 14);
             try internal.encode_GNB_CU_UE_F1AP_ID(b, &payload);
         },
         .gnb_du_ue_f1_ap_id => |payload| {
+            try b.encodeEnumerated(1, 14);
             try internal.encode_GNB_DU_UE_F1AP_ID(b, &payload);
         },
         .srbid => |payload| {
+            try b.encodeEnumerated(2, 14);
             try internal.encode_SRBID(b, &payload);
         },
         .execute_duplication => |payload| {
+            try b.encodeEnumerated(3, 14);
             try internal.encode_ExecuteDuplication(b, &payload);
         },
         .rrc_container => |payload| {
+            try b.encodeEnumerated(4, 14);
             try internal.encode_RRCContainer(b, &payload);
         },
         .rat_frequency_priority_information => |payload| {
+            try b.encodeEnumerated(5, 14);
             try internal.encode_RAT_FrequencyPriorityInformation(b, payload);
         },
         .rrc_delivery_status_request => |payload| {
+            try b.encodeEnumerated(6, 14);
             try internal.encode_RRCDeliveryStatusRequest(b, &payload);
         },
         .ue_context_not_retrievable => |payload| {
+            try b.encodeEnumerated(7, 14);
             try internal.encode_UEContextNotRetrievable(b, &payload);
         },
         .octet_string => |payload| {
+            try b.encodeEnumerated(8, 14);
             try b.encodeOctetString(payload, 0, -1);
         },
         .plmn_identity => |payload| {
+            try b.encodeEnumerated(9, 14);
             try internal.encode_PLMN_Identity(b, &payload);
         },
         .additional_rrm_priority_index => |payload| {
+            try b.encodeEnumerated(10, 14);
             try internal.encode_AdditionalRRMPriorityIndex(b, &payload);
         },
         .uu_rlc_channel_id => |payload| {
+            try b.encodeEnumerated(11, 14);
             try internal.encode_UuRLCChannelID(b, &payload);
         },
         .plmn_index_nr => |payload| {
+            try b.encodeEnumerated(12, 14);
             try internal.encode_PLMNIndexNR(b, &payload);
         },
         .area_specific_semi_persistent_srs_pos_info => |payload| {
+            try b.encodeEnumerated(13, 14);
             try internal.encode_AreaSpecificSemiPersistentSRSPosInfo(b, payload);
         },
     }

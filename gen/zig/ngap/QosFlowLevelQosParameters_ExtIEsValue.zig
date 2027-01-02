@@ -55,18 +55,14 @@ pub const QosFlowLevelQosParameters_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const QosFlowLevelQosParameters_ExtIEsValue) runtime.Error!void {
     b.setPath("QosFlowLevelQosParameters_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .qos_monitoring_request => 0,
-        .qos_monitoring_reporting_frequency => 1,
-    };
-    try b.encodeEnumerated(idx, 2);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .qos_monitoring_request => |payload| {
+            try b.encodeEnumerated(0, 2);
             try internal.encode_QosMonitoringRequest(b, &payload);
         },
         .qos_monitoring_reporting_frequency => |payload| {
+            try b.encodeEnumerated(1, 2);
             try internal.encode_QosMonitoringReportingFrequency(b, &payload);
         },
     }

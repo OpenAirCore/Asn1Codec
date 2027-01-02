@@ -56,22 +56,18 @@ pub const EarlySyncCandidateCellInformation_Item_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const EarlySyncCandidateCellInformation_Item_ExtIEsValue) runtime.Error!void {
     b.setPath("EarlySyncCandidateCellInformation_Item_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .ssb_positions_in_burst => 0,
-        .ltm_residual_ta_info_list => 1,
-        .early_sync_information_release => 2,
-    };
-    try b.encodeEnumerated(idx, 3);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .ssb_positions_in_burst => |payload| {
+            try b.encodeEnumerated(0, 3);
             try internal.encode_SSB_PositionsInBurst(b, payload);
         },
         .ltm_residual_ta_info_list => |payload| {
+            try b.encodeEnumerated(1, 3);
             try internal.encode_LTMResidualTAInfoList(b, &payload);
         },
         .early_sync_information_release => |payload| {
+            try b.encodeEnumerated(2, 3);
             try internal.encode_EarlySyncInformationRelease(b, payload);
         },
     }

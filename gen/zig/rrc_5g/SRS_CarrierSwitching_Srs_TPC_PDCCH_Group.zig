@@ -80,9 +80,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SRS_CarrierSwitching_Srs_TP
     switch (idx) {
         0 => {
             b.setPath("SRS_CarrierSwitching_Srs_TPC_PDCCH_Group.typeA");
-            var _val: []root.SRS_TPC_PDCCH_Config = undefined;
-            _val = try runtime.decodeList(b, root.SRS_TPC_PDCCH_Config, 1, 32, false, internal.decode_SRS_TPC_PDCCH_Config);
-            return .{ .type_a = _val };
+            return .{ .type_a = try runtime.decodeList(b, root.SRS_TPC_PDCCH_Config, 1, 32, false, internal.decode_SRS_TPC_PDCCH_Config) };
         },
         1 => {
             b.setPath("SRS_CarrierSwitching_Srs_TPC_PDCCH_Group.typeB");

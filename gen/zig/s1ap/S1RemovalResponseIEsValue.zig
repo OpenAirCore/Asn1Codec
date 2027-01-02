@@ -55,18 +55,14 @@ pub const S1RemovalResponseIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const S1RemovalResponseIEsValue) runtime.Error!void {
     b.setPath("S1RemovalResponseIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .mm_ename => 0,
-        .criticality_diagnostics => 1,
-    };
-    try b.encodeEnumerated(idx, 2);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .mm_ename => |payload| {
+            try b.encodeEnumerated(0, 2);
             try internal.encode_MMEname(b, payload);
         },
         .criticality_diagnostics => |payload| {
+            try b.encodeEnumerated(1, 2);
             try internal.encode_CriticalityDiagnostics(b, payload);
         },
     }

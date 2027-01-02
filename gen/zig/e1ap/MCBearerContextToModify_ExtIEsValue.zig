@@ -60,38 +60,34 @@ pub const MCBearerContextToModify_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const MCBearerContextToModify_ExtIEsValue) runtime.Error!void {
     b.setPath("MCBearerContextToModify_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .mc_forwarding_resource_request => 0,
-        .mc_forwarding_resource_indication => 1,
-        .mc_forwarding_resource_release => 2,
-        .mbs_session_associated_info_non_support_to_support => 3,
-        .inactivity_timer => 4,
-        .mc_bearer_context_status_change => 5,
-        .mc_bearer_context_ngu_tnl_infoat_ngran_request => 6,
-    };
-    try b.encodeEnumerated(idx, 7);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .mc_forwarding_resource_request => |payload| {
+            try b.encodeEnumerated(0, 7);
             try internal.encode_MCForwardingResourceRequest(b, payload);
         },
         .mc_forwarding_resource_indication => |payload| {
+            try b.encodeEnumerated(1, 7);
             try internal.encode_MCForwardingResourceIndication(b, payload);
         },
         .mc_forwarding_resource_release => |payload| {
+            try b.encodeEnumerated(2, 7);
             try internal.encode_MCForwardingResourceRelease(b, payload);
         },
         .mbs_session_associated_info_non_support_to_support => |payload| {
+            try b.encodeEnumerated(3, 7);
             try internal.encode_MBSSessionAssociatedInfoNonSupportToSupport(b, payload);
         },
         .inactivity_timer => |payload| {
+            try b.encodeEnumerated(4, 7);
             try internal.encode_Inactivity_Timer(b, &payload);
         },
         .mc_bearer_context_status_change => |payload| {
+            try b.encodeEnumerated(5, 7);
             try internal.encode_MCBearerContextStatusChange(b, &payload);
         },
         .mc_bearer_context_ngu_tnl_infoat_ngran_request => |payload| {
+            try b.encodeEnumerated(6, 7);
             try internal.encode_MCBearerContextNGUTnlInfoatNGRANRequest(b, payload);
         },
     }

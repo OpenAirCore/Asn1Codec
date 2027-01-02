@@ -57,26 +57,22 @@ pub const DRB_Information_ItemExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const DRB_Information_ItemExtIEsValue) runtime.Error!void {
     b.setPath("DRB_Information_ItemExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .ecn_markingor_congestion_information_reporting_request => 0,
-        .ps_ibased_sd_udiscard_ul => 1,
-        .ps_ibased_sd_udiscard_dl => 2,
-        .ue_performance_delay_monitoring => 3,
-    };
-    try b.encodeEnumerated(idx, 4);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .ecn_markingor_congestion_information_reporting_request => |payload| {
+            try b.encodeEnumerated(0, 4);
             try internal.encode_ECNMarkingorCongestionInformationReportingRequest(b, payload);
         },
         .ps_ibased_sd_udiscard_ul => |payload| {
+            try b.encodeEnumerated(1, 4);
             try internal.encode_PSIbasedSDUdiscardUL(b, &payload);
         },
         .ps_ibased_sd_udiscard_dl => |payload| {
+            try b.encodeEnumerated(2, 4);
             try internal.encode_PSIbasedSDUdiscardDL(b, &payload);
         },
         .ue_performance_delay_monitoring => |payload| {
+            try b.encodeEnumerated(3, 4);
             try internal.encode_UEPerformanceDelayMonitoring(b, payload);
         },
     }

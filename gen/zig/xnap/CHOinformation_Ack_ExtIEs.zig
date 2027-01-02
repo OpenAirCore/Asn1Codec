@@ -8,7 +8,7 @@ const internal = @import("_internal.zig");
 // CHOinformation_Ack_ExtIEs is an IE type of CLASS XNAP_PROTOCOL_EXTENSION
 pub const CHOinformation_Ack_ExtIEs = struct {
     id: root.ProtocolIE_ID = 0,
-    criticality: root.Criticality = @as(root.Criticality, .reject),
+    criticality: root.Criticality = .reject,
     extension: root.CHOinformation_Ack_ExtIEsValue = .{ .none = {} },
     unknown_value: ?[]u8 = null,
 

@@ -61,42 +61,38 @@ pub const PathSwitchRequestIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PathSwitchRequestIEsValue) runtime.Error!void {
     b.setPath("PathSwitchRequestIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .ran_ue_ngap_id => 0,
-        .amf_ue_ngap_id => 1,
-        .user_location_information => 2,
-        .ue_security_capabilities => 3,
-        .pdu_session_resource_to_be_switched_dl_list => 4,
-        .pdu_session_resource_failed_to_setup_list_ps_req => 5,
-        .rrc_establishment_cause => 6,
-        .red_cap_indication => 7,
-    };
-    try b.encodeEnumerated(idx, 8);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .ran_ue_ngap_id => |payload| {
+            try b.encodeEnumerated(0, 8);
             try internal.encode_RAN_UE_NGAP_ID(b, &payload);
         },
         .amf_ue_ngap_id => |payload| {
+            try b.encodeEnumerated(1, 8);
             try internal.encode_AMF_UE_NGAP_ID(b, &payload);
         },
         .user_location_information => |payload| {
+            try b.encodeEnumerated(2, 8);
             try internal.encode_UserLocationInformation(b, payload);
         },
         .ue_security_capabilities => |payload| {
+            try b.encodeEnumerated(3, 8);
             try internal.encode_UESecurityCapabilities(b, payload);
         },
         .pdu_session_resource_to_be_switched_dl_list => |payload| {
+            try b.encodeEnumerated(4, 8);
             try internal.encode_PDUSessionResourceToBeSwitchedDLList(b, &payload);
         },
         .pdu_session_resource_failed_to_setup_list_ps_req => |payload| {
+            try b.encodeEnumerated(5, 8);
             try internal.encode_PDUSessionResourceFailedToSetupListPSReq(b, &payload);
         },
         .rrc_establishment_cause => |payload| {
+            try b.encodeEnumerated(6, 8);
             try internal.encode_RRCEstablishmentCause(b, &payload);
         },
         .red_cap_indication => |payload| {
+            try b.encodeEnumerated(7, 8);
             try internal.encode_RedCapIndication(b, &payload);
         },
     }

@@ -57,26 +57,22 @@ pub const ResourceStatusResponseIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const ResourceStatusResponseIEsValue) runtime.Error!void {
     b.setPath("ResourceStatusResponseIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .transaction_id => 0,
-        .gnbcu_measurement_id => 1,
-        .gnbdu_measurement_id => 2,
-        .criticality_diagnostics => 3,
-    };
-    try b.encodeEnumerated(idx, 4);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .transaction_id => |payload| {
+            try b.encodeEnumerated(0, 4);
             try internal.encode_TransactionID(b, &payload);
         },
         .gnbcu_measurement_id => |payload| {
+            try b.encodeEnumerated(1, 4);
             try internal.encode_GNBCUMeasurementID(b, &payload);
         },
         .gnbdu_measurement_id => |payload| {
+            try b.encodeEnumerated(2, 4);
             try internal.encode_GNBDUMeasurementID(b, &payload);
         },
         .criticality_diagnostics => |payload| {
+            try b.encodeEnumerated(3, 4);
             try internal.encode_CriticalityDiagnostics(b, payload);
         },
     }

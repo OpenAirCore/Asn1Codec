@@ -60,38 +60,34 @@ pub const ResourceStatusUpdateIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const ResourceStatusUpdateIEsValue) runtime.Error!void {
     b.setPath("ResourceStatusUpdateIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .transaction_id => 0,
-        .gnbcu_measurement_id => 1,
-        .gnbdu_measurement_id => 2,
-        .hardware_load_indicator => 3,
-        .tnl_capacity_indicator => 4,
-        .cell_measurement_result_list => 5,
-        .node_associated_info_result => 6,
-    };
-    try b.encodeEnumerated(idx, 7);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .transaction_id => |payload| {
+            try b.encodeEnumerated(0, 7);
             try internal.encode_TransactionID(b, &payload);
         },
         .gnbcu_measurement_id => |payload| {
+            try b.encodeEnumerated(1, 7);
             try internal.encode_GNBCUMeasurementID(b, &payload);
         },
         .gnbdu_measurement_id => |payload| {
+            try b.encodeEnumerated(2, 7);
             try internal.encode_GNBDUMeasurementID(b, &payload);
         },
         .hardware_load_indicator => |payload| {
+            try b.encodeEnumerated(3, 7);
             try internal.encode_HardwareLoadIndicator(b, payload);
         },
         .tnl_capacity_indicator => |payload| {
+            try b.encodeEnumerated(4, 7);
             try internal.encode_TNLCapacityIndicator(b, payload);
         },
         .cell_measurement_result_list => |payload| {
+            try b.encodeEnumerated(5, 7);
             try internal.encode_CellMeasurementResultList(b, &payload);
         },
         .node_associated_info_result => |payload| {
+            try b.encodeEnumerated(6, 7);
             try internal.encode_NodeAssociatedInfoResult(b, payload);
         },
     }

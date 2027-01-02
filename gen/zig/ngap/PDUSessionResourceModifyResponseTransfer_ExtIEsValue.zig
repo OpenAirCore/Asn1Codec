@@ -60,38 +60,34 @@ pub const PDUSessionResourceModifyResponseTransfer_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PDUSessionResourceModifyResponseTransfer_ExtIEsValue) runtime.Error!void {
     b.setPath("PDUSessionResourceModifyResponseTransfer_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .up_transport_layer_information_pair_list => 0,
-        .up_transport_layer_information => 1,
-        .qos_flow_per_tnl_information_list => 2,
-        .secondary_rat_usage_information => 3,
-        .mbs_support_indicator => 4,
-        .mbs_session_setup_response_list => 5,
-        .mbs_session_failedto_setup_list => 6,
-    };
-    try b.encodeEnumerated(idx, 7);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .up_transport_layer_information_pair_list => |payload| {
+            try b.encodeEnumerated(0, 7);
             try internal.encode_UPTransportLayerInformationPairList(b, &payload);
         },
         .up_transport_layer_information => |payload| {
+            try b.encodeEnumerated(1, 7);
             try internal.encode_UPTransportLayerInformation(b, payload);
         },
         .qos_flow_per_tnl_information_list => |payload| {
+            try b.encodeEnumerated(2, 7);
             try internal.encode_QosFlowPerTNLInformationList(b, &payload);
         },
         .secondary_rat_usage_information => |payload| {
+            try b.encodeEnumerated(3, 7);
             try internal.encode_SecondaryRATUsageInformation(b, payload);
         },
         .mbs_support_indicator => |payload| {
+            try b.encodeEnumerated(4, 7);
             try internal.encode_MBS_SupportIndicator(b, &payload);
         },
         .mbs_session_setup_response_list => |payload| {
+            try b.encodeEnumerated(5, 7);
             try internal.encode_MBSSessionSetupResponseList(b, &payload);
         },
         .mbs_session_failedto_setup_list => |payload| {
+            try b.encodeEnumerated(6, 7);
             try internal.encode_MBSSessionFailedtoSetupList(b, &payload);
         },
     }

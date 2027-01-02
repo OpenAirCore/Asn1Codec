@@ -130,27 +130,27 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhysicalConfigDedicated_NB_r13)
     if (has_extensions) {
         var ext_count: usize = 11;
         if (v.unknown_extension_payloads.len > ext_count) ext_count = v.unknown_extension_payloads.len;
-        const ext_payloads = b.allocator.alloc(?[]u8, ext_count) catch return b.fail(error.OutOfMemory);
+        const ext_payloads = b.allocator.alloc(?[]const u8, ext_count) catch return b.fail(error.OutOfMemory);
         defer b.allocator.free(ext_payloads);
         const ext_owned = b.allocator.alloc(bool, ext_count) catch return b.fail(error.OutOfMemory);
         defer b.allocator.free(ext_owned);
         @memset(ext_payloads, null);
         @memset(ext_owned, false);
         defer {
-            var _k: usize = 0;
-            while (_k < ext_count) : (_k += 1) {
-                if (ext_owned[_k]) { if (ext_payloads[_k]) |data| b.allocator.free(data); }
+            for (0..ext_count) |k| {
+                if (ext_owned[k]) { if (ext_payloads[k]) |data| b.allocator.free(data); }
             }
         }
-        var _u: usize = 0; while (_u < @min(v.unknown_extension_payloads.len, ext_count)) : (_u += 1) {
-            if (v.unknown_extension_payloads[_u]) |data| ext_payloads[_u] = data;
+        for (0..@min(v.unknown_extension_payloads.len, ext_count)) |u| {
+            if (v.unknown_extension_payloads[u]) |data| ext_payloads[u] = data;
         }
         if (v.two_harq_processes_config_r14 != null) {
             var group_payload_0_storage = b.newChild();
             defer group_payload_0_storage.deinit();
             const group_payload_0 = &group_payload_0_storage;
-            try group_payload_0.encodeBoolean(v.two_harq_processes_config_r14 != null);
-            if (v.two_harq_processes_config_r14 != null) {
+            const p_0 = v.two_harq_processes_config_r14 != null;
+            try group_payload_0.encodeBoolean(p_0);
+            if (p_0) {
                 group_payload_0.setPath("PhysicalConfigDedicated_NB_r13.twoHARQ-ProcessesConfig-r14");
                 if (v.two_harq_processes_config_r14) |*val| {
                     const _enum_int_1470: i64 = @intFromEnum(val.*);
@@ -160,18 +160,19 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhysicalConfigDedicated_NB_r13)
             const _group_bytes = group_payload_0.bytes();
             if (ext_owned[0]) { if (ext_payloads[0]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[0] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[0] = &.{0};
             } else {
-                ext_payloads[0] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[0] = group_payload_0.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[0] = true;
             }
-            ext_owned[0] = true;
         }
         if (v.interference_randomisation_config_r14 != null) {
             var group_payload_1_storage = b.newChild();
             defer group_payload_1_storage.deinit();
             const group_payload_1 = &group_payload_1_storage;
-            try group_payload_1.encodeBoolean(v.interference_randomisation_config_r14 != null);
-            if (v.interference_randomisation_config_r14 != null) {
+            const p_0 = v.interference_randomisation_config_r14 != null;
+            try group_payload_1.encodeBoolean(p_0);
+            if (p_0) {
                 group_payload_1.setPath("PhysicalConfigDedicated_NB_r13.interferenceRandomisationConfig-r14");
                 if (v.interference_randomisation_config_r14) |*val| {
                     const _enum_int_1471: i64 = @intFromEnum(val.*);
@@ -181,18 +182,19 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhysicalConfigDedicated_NB_r13)
             const _group_bytes = group_payload_1.bytes();
             if (ext_owned[1]) { if (ext_payloads[1]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[1] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[1] = &.{0};
             } else {
-                ext_payloads[1] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[1] = group_payload_1.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[1] = true;
             }
-            ext_owned[1] = true;
         }
         if (v.npdcch_config_dedicated_v1530 != null) {
             var group_payload_2_storage = b.newChild();
             defer group_payload_2_storage.deinit();
             const group_payload_2 = &group_payload_2_storage;
-            try group_payload_2.encodeBoolean(v.npdcch_config_dedicated_v1530 != null);
-            if (v.npdcch_config_dedicated_v1530 != null) {
+            const p_0 = v.npdcch_config_dedicated_v1530 != null;
+            try group_payload_2.encodeBoolean(p_0);
+            if (p_0) {
                 group_payload_2.setPath("PhysicalConfigDedicated_NB_r13.npdcch-ConfigDedicated-v1530");
                 if (v.npdcch_config_dedicated_v1530) |*val| {
                     try internal.encode_NPDCCH_ConfigDedicated_NB_v1530(group_payload_2, &val.*);
@@ -201,18 +203,19 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhysicalConfigDedicated_NB_r13)
             const _group_bytes = group_payload_2.bytes();
             if (ext_owned[2]) { if (ext_payloads[2]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[2] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[2] = &.{0};
             } else {
-                ext_payloads[2] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[2] = group_payload_2.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[2] = true;
             }
-            ext_owned[2] = true;
         }
         if (v.additional_tx_sib1_config_v1540 != null) {
             var group_payload_3_storage = b.newChild();
             defer group_payload_3_storage.deinit();
             const group_payload_3 = &group_payload_3_storage;
-            try group_payload_3.encodeBoolean(v.additional_tx_sib1_config_v1540 != null);
-            if (v.additional_tx_sib1_config_v1540 != null) {
+            const p_0 = v.additional_tx_sib1_config_v1540 != null;
+            try group_payload_3.encodeBoolean(p_0);
+            if (p_0) {
                 group_payload_3.setPath("PhysicalConfigDedicated_NB_r13.additionalTxSIB1-Config-v1540");
                 if (v.additional_tx_sib1_config_v1540) |*val| {
                     const _enum_int_1472: i64 = @intFromEnum(val.*);
@@ -222,39 +225,43 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhysicalConfigDedicated_NB_r13)
             const _group_bytes = group_payload_3.bytes();
             if (ext_owned[3]) { if (ext_payloads[3]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[3] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[3] = &.{0};
             } else {
-                ext_payloads[3] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[3] = group_payload_3.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[3] = true;
             }
-            ext_owned[3] = true;
         }
         if (v.npusch_config_dedicated_v1610 != null or v.npdsch_config_dedicated_r16 != null or v.resource_reservation_config_dl_r16 != null or v.resource_reservation_config_ul_r16 != null) {
             var group_payload_4_storage = b.newChild();
             defer group_payload_4_storage.deinit();
             const group_payload_4 = &group_payload_4_storage;
-            try group_payload_4.encodeBoolean(v.npusch_config_dedicated_v1610 != null);
-            try group_payload_4.encodeBoolean(v.npdsch_config_dedicated_r16 != null);
-            try group_payload_4.encodeBoolean(v.resource_reservation_config_dl_r16 != null);
-            try group_payload_4.encodeBoolean(v.resource_reservation_config_ul_r16 != null);
-            if (v.npusch_config_dedicated_v1610 != null) {
+            const p_0 = v.npusch_config_dedicated_v1610 != null;
+            try group_payload_4.encodeBoolean(p_0);
+            const p_1 = v.npdsch_config_dedicated_r16 != null;
+            try group_payload_4.encodeBoolean(p_1);
+            const p_2 = v.resource_reservation_config_dl_r16 != null;
+            try group_payload_4.encodeBoolean(p_2);
+            const p_3 = v.resource_reservation_config_ul_r16 != null;
+            try group_payload_4.encodeBoolean(p_3);
+            if (p_0) {
                 group_payload_4.setPath("PhysicalConfigDedicated_NB_r13.npusch-ConfigDedicated-v1610");
                 if (v.npusch_config_dedicated_v1610) |*val| {
                     try internal.encode_NPUSCH_ConfigDedicated_NB_v1610(group_payload_4, &val.*);
                 }
             }
-            if (v.npdsch_config_dedicated_r16 != null) {
+            if (p_1) {
                 group_payload_4.setPath("PhysicalConfigDedicated_NB_r13.npdsch-ConfigDedicated-r16");
                 if (v.npdsch_config_dedicated_r16) |*val| {
                     try internal.encode_NPDSCH_ConfigDedicated_NB_r16(group_payload_4, &val.*);
                 }
             }
-            if (v.resource_reservation_config_dl_r16 != null) {
+            if (p_2) {
                 group_payload_4.setPath("PhysicalConfigDedicated_NB_r13.resourceReservationConfigDL-r16");
                 if (v.resource_reservation_config_dl_r16) |*val| {
                     try internal.encode_SetupRelease(group_payload_4, &val.*);
                 }
             }
-            if (v.resource_reservation_config_ul_r16 != null) {
+            if (p_3) {
                 group_payload_4.setPath("PhysicalConfigDedicated_NB_r13.resourceReservationConfigUL-r16");
                 if (v.resource_reservation_config_ul_r16) |*val| {
                     try internal.encode_SetupRelease(group_payload_4, &val.*);
@@ -263,32 +270,35 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhysicalConfigDedicated_NB_r13)
             const _group_bytes = group_payload_4.bytes();
             if (ext_owned[4]) { if (ext_payloads[4]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[4] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[4] = &.{0};
             } else {
-                ext_payloads[4] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[4] = group_payload_4.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[4] = true;
             }
-            ext_owned[4] = true;
         }
         if (v.ntn_config_dedicated_r17 != null or v.npdsch_config_dedicated_v1700 != null or v.uplink_power_control_dedicated_v1700 != null) {
             var group_payload_5_storage = b.newChild();
             defer group_payload_5_storage.deinit();
             const group_payload_5 = &group_payload_5_storage;
-            try group_payload_5.encodeBoolean(v.ntn_config_dedicated_r17 != null);
-            try group_payload_5.encodeBoolean(v.npdsch_config_dedicated_v1700 != null);
-            try group_payload_5.encodeBoolean(v.uplink_power_control_dedicated_v1700 != null);
-            if (v.ntn_config_dedicated_r17 != null) {
+            const p_0 = v.ntn_config_dedicated_r17 != null;
+            try group_payload_5.encodeBoolean(p_0);
+            const p_1 = v.npdsch_config_dedicated_v1700 != null;
+            try group_payload_5.encodeBoolean(p_1);
+            const p_2 = v.uplink_power_control_dedicated_v1700 != null;
+            try group_payload_5.encodeBoolean(p_2);
+            if (p_0) {
                 group_payload_5.setPath("PhysicalConfigDedicated_NB_r13.ntn-ConfigDedicated-r17");
                 if (v.ntn_config_dedicated_r17) |*val| {
                     try internal.encode_PhysicalConfigDedicated_NB_r13_Ntn_ConfigDedicated_r17(group_payload_5, &val.*);
                 }
             }
-            if (v.npdsch_config_dedicated_v1700 != null) {
+            if (p_1) {
                 group_payload_5.setPath("PhysicalConfigDedicated_NB_r13.npdsch-ConfigDedicated-v1700");
                 if (v.npdsch_config_dedicated_v1700) |*val| {
                     try internal.encode_NPDSCH_ConfigDedicated_NB_v1710(group_payload_5, &val.*);
                 }
             }
-            if (v.uplink_power_control_dedicated_v1700 != null) {
+            if (p_2) {
                 group_payload_5.setPath("PhysicalConfigDedicated_NB_r13.uplinkPowerControlDedicated-v1700");
                 if (v.uplink_power_control_dedicated_v1700) |*val| {
                     try internal.encode_UplinkPowerControlDedicated_NB_v1700(group_payload_5, &val.*);
@@ -297,18 +307,19 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhysicalConfigDedicated_NB_r13)
             const _group_bytes = group_payload_5.bytes();
             if (ext_owned[5]) { if (ext_payloads[5]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[5] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[5] = &.{0};
             } else {
-                ext_payloads[5] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[5] = group_payload_5.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[5] = true;
             }
-            ext_owned[5] = true;
         }
         if (v.uplink_segmented_precompensation_gap_r17 != null) {
             var group_payload_6_storage = b.newChild();
             defer group_payload_6_storage.deinit();
             const group_payload_6 = &group_payload_6_storage;
-            try group_payload_6.encodeBoolean(v.uplink_segmented_precompensation_gap_r17 != null);
-            if (v.uplink_segmented_precompensation_gap_r17 != null) {
+            const p_0 = v.uplink_segmented_precompensation_gap_r17 != null;
+            try group_payload_6.encodeBoolean(p_0);
+            if (p_0) {
                 group_payload_6.setPath("PhysicalConfigDedicated_NB_r13.uplinkSegmentedPrecompensationGap-r17");
                 if (v.uplink_segmented_precompensation_gap_r17) |*val| {
                     const _enum_int_1473: i64 = @intFromEnum(val.*);
@@ -318,18 +329,19 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhysicalConfigDedicated_NB_r13)
             const _group_bytes = group_payload_6.bytes();
             if (ext_owned[6]) { if (ext_payloads[6]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[6] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[6] = &.{0};
             } else {
-                ext_payloads[6] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[6] = group_payload_6.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[6] = true;
             }
-            ext_owned[6] = true;
         }
         if (v.npusch_config_dedicated_v1740 != null) {
             var group_payload_7_storage = b.newChild();
             defer group_payload_7_storage.deinit();
             const group_payload_7 = &group_payload_7_storage;
-            try group_payload_7.encodeBoolean(v.npusch_config_dedicated_v1740 != null);
-            if (v.npusch_config_dedicated_v1740 != null) {
+            const p_0 = v.npusch_config_dedicated_v1740 != null;
+            try group_payload_7.encodeBoolean(p_0);
+            if (p_0) {
                 group_payload_7.setPath("PhysicalConfigDedicated_NB_r13.npusch-ConfigDedicated-v1740");
                 if (v.npusch_config_dedicated_v1740) |*val| {
                     try internal.encode_NPUSCH_ConfigDedicated_NB_v1700(group_payload_7, &val.*);
@@ -338,25 +350,27 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhysicalConfigDedicated_NB_r13)
             const _group_bytes = group_payload_7.bytes();
             if (ext_owned[7]) { if (ext_payloads[7]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[7] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[7] = &.{0};
             } else {
-                ext_payloads[7] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[7] = group_payload_7.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[7] = true;
             }
-            ext_owned[7] = true;
         }
         if (v.npdsch_config_dedicated_v1800 != null or v.npusch_config_dedicated_v1800 != null) {
             var group_payload_8_storage = b.newChild();
             defer group_payload_8_storage.deinit();
             const group_payload_8 = &group_payload_8_storage;
-            try group_payload_8.encodeBoolean(v.npdsch_config_dedicated_v1800 != null);
-            try group_payload_8.encodeBoolean(v.npusch_config_dedicated_v1800 != null);
-            if (v.npdsch_config_dedicated_v1800 != null) {
+            const p_0 = v.npdsch_config_dedicated_v1800 != null;
+            try group_payload_8.encodeBoolean(p_0);
+            const p_1 = v.npusch_config_dedicated_v1800 != null;
+            try group_payload_8.encodeBoolean(p_1);
+            if (p_0) {
                 group_payload_8.setPath("PhysicalConfigDedicated_NB_r13.npdsch-ConfigDedicated-v1800");
                 if (v.npdsch_config_dedicated_v1800) |*val| {
                     try internal.encode_NPDSCH_ConfigDedicated_NB_v1800(group_payload_8, &val.*);
                 }
             }
-            if (v.npusch_config_dedicated_v1800 != null) {
+            if (p_1) {
                 group_payload_8.setPath("PhysicalConfigDedicated_NB_r13.npusch-ConfigDedicated-v1800");
                 if (v.npusch_config_dedicated_v1800) |*val| {
                     try internal.encode_NPUSCH_ConfigDedicated_NB_v1800(group_payload_8, &val.*);
@@ -365,18 +379,19 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhysicalConfigDedicated_NB_r13)
             const _group_bytes = group_payload_8.bytes();
             if (ext_owned[8]) { if (ext_payloads[8]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[8] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[8] = &.{0};
             } else {
-                ext_payloads[8] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[8] = group_payload_8.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[8] = true;
             }
-            ext_owned[8] = true;
         }
         if (v.npusch_config_dedicated_v1900 != null) {
             var group_payload_9_storage = b.newChild();
             defer group_payload_9_storage.deinit();
             const group_payload_9 = &group_payload_9_storage;
-            try group_payload_9.encodeBoolean(v.npusch_config_dedicated_v1900 != null);
-            if (v.npusch_config_dedicated_v1900 != null) {
+            const p_0 = v.npusch_config_dedicated_v1900 != null;
+            try group_payload_9.encodeBoolean(p_0);
+            if (p_0) {
                 group_payload_9.setPath("PhysicalConfigDedicated_NB_r13.npusch-ConfigDedicated-v1900");
                 if (v.npusch_config_dedicated_v1900) |*val| {
                     try internal.encode_NPUSCH_ConfigDedicated_NB_v1900(group_payload_9, &val.*);
@@ -385,18 +400,19 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhysicalConfigDedicated_NB_r13)
             const _group_bytes = group_payload_9.bytes();
             if (ext_owned[9]) { if (ext_payloads[9]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[9] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[9] = &.{0};
             } else {
-                ext_payloads[9] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[9] = group_payload_9.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[9] = true;
             }
-            ext_owned[9] = true;
         }
         if (v.uplink_power_control_dedicated_v1930 != null) {
             var group_payload_10_storage = b.newChild();
             defer group_payload_10_storage.deinit();
             const group_payload_10 = &group_payload_10_storage;
-            try group_payload_10.encodeBoolean(v.uplink_power_control_dedicated_v1930 != null);
-            if (v.uplink_power_control_dedicated_v1930 != null) {
+            const p_0 = v.uplink_power_control_dedicated_v1930 != null;
+            try group_payload_10.encodeBoolean(p_0);
+            if (p_0) {
                 group_payload_10.setPath("PhysicalConfigDedicated_NB_r13.uplinkPowerControlDedicated-v1930");
                 if (v.uplink_power_control_dedicated_v1930) |*val| {
                     try internal.encode_UplinkPowerControlDedicated_NB_v1930(group_payload_10, &val.*);
@@ -405,18 +421,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhysicalConfigDedicated_NB_r13)
             const _group_bytes = group_payload_10.bytes();
             if (ext_owned[10]) { if (ext_payloads[10]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[10] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[10] = &.{0};
             } else {
-                ext_payloads[10] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[10] = group_payload_10.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[10] = true;
             }
-            ext_owned[10] = true;
         }
         try b.encodeExtensionBitmapLength(@intCast(ext_count));
-        var _p: usize = 0; while (_p < ext_count) : (_p += 1) {
-            try b.encodeBoolean(ext_payloads[_p] != null);
+        for (ext_payloads) |payload| {
+            try b.encodeBoolean(payload != null);
         }
-        _p = 0; while (_p < ext_count) : (_p += 1) {
-            if (ext_payloads[_p]) |data| { try b.encodeOctetString(data, 0, -1); }
+        for (ext_payloads) |payload| {
+            if (payload) |data| { try b.encodeOctetString(data, 0, -1); }
         }
     }
 }
@@ -483,17 +499,14 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PhysicalConfigDedicated_NB_
         v.unknown_extension_payloads = alloc_count;
         @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
-        var _i: usize = 0;
-        while (_i < ext_count) : (_i += 1) {
-            ext_present[_i] = try b.decodeBoolean();
-        }
-        _i = 0;
-        while (_i < ext_count) : (_i += 1) {
-            if (!ext_present[_i]) continue;
+        defer b.allocator.free(ext_present);
+        for (ext_present) |*present| { present.* = try b.decodeBoolean(); }
+        for (ext_present, 0..) |present, ext_i| {
+            if (!present) continue;
             const data = try b.decodeOctetString(0, -1);
             var payload_storage = b.child(data);
             const payload = &payload_storage;
-            switch (_i) {
+            switch (ext_i) {
                 0 => {
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
@@ -635,7 +648,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PhysicalConfigDedicated_NB_
                         v.uplink_power_control_dedicated_v1930 = null;
                     }
                 },
-                else => { v.unknown_extension_payloads[_i] = data; },
+                else => { v.unknown_extension_payloads[ext_i] = data; },
             }
         }
     }

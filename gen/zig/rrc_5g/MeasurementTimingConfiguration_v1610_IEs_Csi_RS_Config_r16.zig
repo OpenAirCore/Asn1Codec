@@ -7,7 +7,7 @@ const internal = @import("_internal.zig");
 
 // MeasurementTimingConfiguration_v1610_IEs_Csi_RS_Config_r16 is a SEQUENCE type
 pub const MeasurementTimingConfiguration_v1610_IEs_Csi_RS_Config_r16 = struct {
-    csi_rs_subcarrier_spacing_r16: root.SubcarrierSpacing = @as(root.SubcarrierSpacing, .k_hz15),
+    csi_rs_subcarrier_spacing_r16: root.SubcarrierSpacing = .k_hz15,
     csi_rs_cell_mobility_r16: root.CSI_RS_CellMobility = .{},
     ref_ssb_freq_r16: root.ARFCN_ValueNR = 0,
 

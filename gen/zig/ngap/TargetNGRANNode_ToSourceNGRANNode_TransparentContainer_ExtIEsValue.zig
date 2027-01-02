@@ -57,26 +57,22 @@ pub const TargetNGRANNode_ToSourceNGRANNode_TransparentContainer_ExtIEsValue = u
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const TargetNGRANNode_ToSourceNGRANNode_TransparentContainer_ExtIEsValue) runtime.Error!void {
     b.setPath("TargetNGRANNode_ToSourceNGRANNode_TransparentContainer_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .daps_response_info_list => 0,
-        .direct_forwarding_path_availability => 1,
-        .mbs_active_session_information_targetto_source_list => 2,
-        .ngapie_support_information_response_list => 3,
-    };
-    try b.encodeEnumerated(idx, 4);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .daps_response_info_list => |payload| {
+            try b.encodeEnumerated(0, 4);
             try internal.encode_DAPSResponseInfoList(b, &payload);
         },
         .direct_forwarding_path_availability => |payload| {
+            try b.encodeEnumerated(1, 4);
             try internal.encode_DirectForwardingPathAvailability(b, &payload);
         },
         .mbs_active_session_information_targetto_source_list => |payload| {
+            try b.encodeEnumerated(2, 4);
             try internal.encode_MBS_ActiveSessionInformation_TargettoSourceList(b, &payload);
         },
         .ngapie_support_information_response_list => |payload| {
+            try b.encodeEnumerated(3, 4);
             try internal.encode_NGAPIESupportInformationResponseList(b, &payload);
         },
     }

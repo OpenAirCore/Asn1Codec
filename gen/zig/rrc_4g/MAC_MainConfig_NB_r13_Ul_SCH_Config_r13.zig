@@ -8,7 +8,7 @@ const internal = @import("_internal.zig");
 // MAC_MainConfig_NB_r13_Ul_SCH_Config_r13 is a SEQUENCE type
 pub const MAC_MainConfig_NB_r13_Ul_SCH_Config_r13 = struct {
     periodic_bsr_timer_r13: ?root.PeriodicBSR_Timer_NB_r13 = null,
-    retx_bsr_timer_r13: root.RetxBSR_Timer_NB_r13 = @as(root.RetxBSR_Timer_NB_r13, .pp4),
+    retx_bsr_timer_r13: root.RetxBSR_Timer_NB_r13 = .pp4,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {

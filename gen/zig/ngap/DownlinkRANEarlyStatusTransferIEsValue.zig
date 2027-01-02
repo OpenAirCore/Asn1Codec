@@ -56,22 +56,18 @@ pub const DownlinkRANEarlyStatusTransferIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const DownlinkRANEarlyStatusTransferIEsValue) runtime.Error!void {
     b.setPath("DownlinkRANEarlyStatusTransferIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .amf_ue_ngap_id => 0,
-        .ran_ue_ngap_id => 1,
-        .early_status_transfer_transparent_container => 2,
-    };
-    try b.encodeEnumerated(idx, 3);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .amf_ue_ngap_id => |payload| {
+            try b.encodeEnumerated(0, 3);
             try internal.encode_AMF_UE_NGAP_ID(b, &payload);
         },
         .ran_ue_ngap_id => |payload| {
+            try b.encodeEnumerated(1, 3);
             try internal.encode_RAN_UE_NGAP_ID(b, &payload);
         },
         .early_status_transfer_transparent_container => |payload| {
+            try b.encodeEnumerated(2, 3);
             try internal.encode_EarlyStatusTransfer_TransparentContainer(b, payload);
         },
     }

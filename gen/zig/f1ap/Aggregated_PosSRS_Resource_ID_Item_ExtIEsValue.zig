@@ -56,22 +56,18 @@ pub const Aggregated_PosSRS_Resource_ID_Item_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const Aggregated_PosSRS_Resource_ID_Item_ExtIEsValue) runtime.Error!void {
     b.setPath("Aggregated_PosSRS_Resource_ID_Item_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .point_a => 0,
-        .scs_specific_carrier => 1,
-        .nrpci => 2,
-    };
-    try b.encodeEnumerated(idx, 3);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .point_a => |payload| {
+            try b.encodeEnumerated(0, 3);
             try internal.encode_PointA(b, &payload);
         },
         .scs_specific_carrier => |payload| {
+            try b.encodeEnumerated(1, 3);
             try internal.encode_SCS_SpecificCarrier(b, payload);
         },
         .nrpci => |payload| {
+            try b.encodeEnumerated(2, 3);
             try internal.encode_NRPCI(b, &payload);
         },
     }

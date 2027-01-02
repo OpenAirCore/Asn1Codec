@@ -63,50 +63,46 @@ pub const F1SetupRequestIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const F1SetupRequestIEsValue) runtime.Error!void {
     b.setPath("F1SetupRequestIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .transaction_id => 0,
-        .gnb_du_id => 1,
-        .gnb_du_name => 2,
-        .gnb_du_served_cells_list => 3,
-        .rrc_version => 4,
-        .transport_layer_address_info => 5,
-        .bap_address => 6,
-        .extended_gnb_du_name => 7,
-        .global_gnb_id => 8,
-        .mobile_iab_mt_user_location_information => 9,
-    };
-    try b.encodeEnumerated(idx, 10);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .transaction_id => |payload| {
+            try b.encodeEnumerated(0, 10);
             try internal.encode_TransactionID(b, &payload);
         },
         .gnb_du_id => |payload| {
+            try b.encodeEnumerated(1, 10);
             try internal.encode_GNB_DU_ID(b, &payload);
         },
         .gnb_du_name => |payload| {
+            try b.encodeEnumerated(2, 10);
             try internal.encode_GNB_DU_Name(b, payload);
         },
         .gnb_du_served_cells_list => |payload| {
+            try b.encodeEnumerated(3, 10);
             try internal.encode_GNB_DU_Served_Cells_List(b, &payload);
         },
         .rrc_version => |payload| {
+            try b.encodeEnumerated(4, 10);
             try internal.encode_RRC_Version(b, payload);
         },
         .transport_layer_address_info => |payload| {
+            try b.encodeEnumerated(5, 10);
             try internal.encode_Transport_Layer_Address_Info(b, payload);
         },
         .bap_address => |payload| {
+            try b.encodeEnumerated(6, 10);
             try internal.encode_BAPAddress(b, &payload);
         },
         .extended_gnb_du_name => |payload| {
+            try b.encodeEnumerated(7, 10);
             try internal.encode_Extended_GNB_DU_Name(b, payload);
         },
         .global_gnb_id => |payload| {
+            try b.encodeEnumerated(8, 10);
             try internal.encode_GlobalGNB_ID(b, payload);
         },
         .mobile_iab_mt_user_location_information => |payload| {
+            try b.encodeEnumerated(9, 10);
             try internal.encode_Mobile_IAB_MTUserLocationInformation(b, payload);
         },
     }

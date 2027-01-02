@@ -54,14 +54,10 @@ pub const BHChannels_ToBeReleased_ItemIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const BHChannels_ToBeReleased_ItemIEsValue) runtime.Error!void {
     b.setPath("BHChannels_ToBeReleased_ItemIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .bh_channels_to_be_released_item => 0,
-    };
-    try b.encodeEnumerated(idx, 1);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .bh_channels_to_be_released_item => |payload| {
+            try b.encodeEnumerated(0, 1);
             try internal.encode_BHChannels_ToBeReleased_Item(b, payload);
         },
     }

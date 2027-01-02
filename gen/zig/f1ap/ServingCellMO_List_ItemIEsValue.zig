@@ -54,14 +54,10 @@ pub const ServingCellMO_List_ItemIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const ServingCellMO_List_ItemIEsValue) runtime.Error!void {
     b.setPath("ServingCellMO_List_ItemIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .serving_cell_mo_list_item => 0,
-    };
-    try b.encodeEnumerated(idx, 1);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .serving_cell_mo_list_item => |payload| {
+            try b.encodeEnumerated(0, 1);
             try internal.encode_ServingCellMO_List_Item(b, payload);
         },
     }

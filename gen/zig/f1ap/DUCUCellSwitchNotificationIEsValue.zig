@@ -58,30 +58,26 @@ pub const DUCUCellSwitchNotificationIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const DUCUCellSwitchNotificationIEsValue) runtime.Error!void {
     b.setPath("DUCUCellSwitchNotificationIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .gnb_cu_ue_f1_ap_id => 0,
-        .gnb_du_ue_f1_ap_id => 1,
-        .nrcgi => 2,
-        .ltm_cell_switch_information => 3,
-        .ta_information_list => 4,
-    };
-    try b.encodeEnumerated(idx, 5);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .gnb_cu_ue_f1_ap_id => |payload| {
+            try b.encodeEnumerated(0, 5);
             try internal.encode_GNB_CU_UE_F1AP_ID(b, &payload);
         },
         .gnb_du_ue_f1_ap_id => |payload| {
+            try b.encodeEnumerated(1, 5);
             try internal.encode_GNB_DU_UE_F1AP_ID(b, &payload);
         },
         .nrcgi => |payload| {
+            try b.encodeEnumerated(2, 5);
             try internal.encode_NRCGI(b, payload);
         },
         .ltm_cell_switch_information => |payload| {
+            try b.encodeEnumerated(3, 5);
             try internal.encode_LTMCellSwitchInformation(b, payload);
         },
         .ta_information_list => |payload| {
+            try b.encodeEnumerated(4, 5);
             try internal.encode_TAInformation_List(b, &payload);
         },
     }

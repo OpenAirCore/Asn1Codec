@@ -7,7 +7,7 @@ const internal = @import("_internal.zig");
 
 // WLANConnectionStatusReport_v1430_IEs is a SEQUENCE type
 pub const WLANConnectionStatusReport_v1430_IEs = struct {
-    wlan_status_v1430: root.WLAN_Status_v1430 = @as(root.WLAN_Status_v1430, .suspended),
+    wlan_status_v1430: root.WLAN_Status_v1430 = .suspended,
     non_critical_extension: ?void = null,
     non_critical_extension_trailing_raw: ?runtime.BitString = null,
 

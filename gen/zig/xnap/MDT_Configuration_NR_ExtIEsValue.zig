@@ -55,18 +55,14 @@ pub const MDT_Configuration_NR_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const MDT_Configuration_NR_ExtIEsValue) runtime.Error!void {
     b.setPath("MDT_Configuration_NR_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .pni_npn_area_scopeof_mdt => 0,
-        .network_slice_area_scopeof_mdt => 1,
-    };
-    try b.encodeEnumerated(idx, 2);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .pni_npn_area_scopeof_mdt => |payload| {
+            try b.encodeEnumerated(0, 2);
             try internal.encode_PNI_NPN_AreaScopeofMDT(b, payload);
         },
         .network_slice_area_scopeof_mdt => |payload| {
+            try b.encodeEnumerated(1, 2);
             try internal.encode_NetworkSliceAreaScopeofMDT(b, payload);
         },
     }

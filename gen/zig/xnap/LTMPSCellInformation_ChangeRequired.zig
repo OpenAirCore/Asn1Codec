@@ -7,7 +7,7 @@ const internal = @import("_internal.zig");
 
 // LTMPSCellInformation_ChangeRequired is a SEQUENCE type
 pub const LTMPSCellInformation_ChangeRequired = struct {
-    ltm_request_indication: root.LTM_RequestIndication = @as(root.LTM_RequestIndication, .request),
+    ltm_request_indication: root.LTM_RequestIndication = .request,
     multiple_sn_change_required_list: root.MultipleCandidateSNChangeRequired_List = &.{},
     csi_resource_configuration: ?root.CSIResourceConfiguration = null,
     ltm_configuration_id_mapping_list: ?root.LTMConfigurationIDMappingList = null,
@@ -151,15 +151,12 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!LTMPSCellInformation_Change
         v.unknown_extension_payloads = alloc_count;
         @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
-        var _i: usize = 0;
-        while (_i < ext_count) : (_i += 1) {
-            ext_present[_i] = try b.decodeBoolean();
-        }
-        _i = 0;
-        while (_i < ext_count) : (_i += 1) {
-            if (!ext_present[_i]) continue;
+        defer b.allocator.free(ext_present);
+        for (ext_present) |*present| { present.* = try b.decodeBoolean(); }
+        for (ext_present, 0..) |present, ext_i| {
+            if (!present) continue;
             const data = try b.decodeOctetString(0, -1);
-            v.unknown_extension_payloads[_i] = data;
+            v.unknown_extension_payloads[ext_i] = data;
         }
         const ext_end = b.bitLen();
         v.unknown_extension_raw = try b.bitStringFromRange(ext_start, ext_end);

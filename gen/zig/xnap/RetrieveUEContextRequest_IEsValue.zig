@@ -60,38 +60,34 @@ pub const RetrieveUEContextRequest_IEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const RetrieveUEContextRequest_IEsValue) runtime.Error!void {
     b.setPath("RetrieveUEContextRequest_IEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .ng_ra_nnode_ue_xn_apid => 0,
-        .ue_context_id => 1,
-        .mac_i => 2,
-        .ng_ran_cell_identity => 3,
-        .rrc_resume_cause => 4,
-        .sdt_support_request => 5,
-        .srs_positioning_config_or_activation_request => 6,
-    };
-    try b.encodeEnumerated(idx, 7);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .ng_ra_nnode_ue_xn_apid => |payload| {
+            try b.encodeEnumerated(0, 7);
             try internal.encode_NG_RANnodeUEXnAPID(b, &payload);
         },
         .ue_context_id => |payload| {
+            try b.encodeEnumerated(1, 7);
             try internal.encode_UEContextID(b, payload);
         },
         .mac_i => |payload| {
+            try b.encodeEnumerated(2, 7);
             try internal.encode_MAC_I(b, &payload);
         },
         .ng_ran_cell_identity => |payload| {
+            try b.encodeEnumerated(3, 7);
             try internal.encode_NG_RAN_Cell_Identity(b, payload);
         },
         .rrc_resume_cause => |payload| {
+            try b.encodeEnumerated(4, 7);
             try internal.encode_RRCResumeCause(b, &payload);
         },
         .sdt_support_request => |payload| {
+            try b.encodeEnumerated(5, 7);
             try internal.encode_SDTSupportRequest(b, payload);
         },
         .srs_positioning_config_or_activation_request => |payload| {
+            try b.encodeEnumerated(6, 7);
             try internal.encode_SRSPositioningConfigOrActivationRequest(b, &payload);
         },
     }

@@ -56,22 +56,18 @@ pub const ConditionalInterDUMobilityInformation_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const ConditionalInterDUMobilityInformation_ExtIEsValue) runtime.Error!void {
     b.setPath("ConditionalInterDUMobilityInformation_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .cho_probability => 0,
-        .scpac_request => 1,
-        .s_cpac_lower_layer_reference_config_request => 2,
-    };
-    try b.encodeEnumerated(idx, 3);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .cho_probability => |payload| {
+            try b.encodeEnumerated(0, 3);
             try internal.encode_CHO_Probability(b, &payload);
         },
         .scpac_request => |payload| {
+            try b.encodeEnumerated(1, 3);
             try internal.encode_SCPAC_Request(b, &payload);
         },
         .s_cpac_lower_layer_reference_config_request => |payload| {
+            try b.encodeEnumerated(2, 3);
             try internal.encode_S_CPACLowerLayerReferenceConfigRequest(b, &payload);
         },
     }

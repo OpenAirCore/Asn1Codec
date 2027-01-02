@@ -54,14 +54,10 @@ pub const UL_UP_TNL_Address_to_Update_List_ItemIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const UL_UP_TNL_Address_to_Update_List_ItemIEsValue) runtime.Error!void {
     b.setPath("UL_UP_TNL_Address_to_Update_List_ItemIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .ul_up_tnl_address_to_update_list_item => 0,
-    };
-    try b.encodeEnumerated(idx, 1);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .ul_up_tnl_address_to_update_list_item => |payload| {
+            try b.encodeEnumerated(0, 1);
             try internal.encode_UL_UP_TNL_Address_to_Update_List_Item(b, payload);
         },
     }

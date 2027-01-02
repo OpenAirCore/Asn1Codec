@@ -58,30 +58,26 @@ pub const MCBearerContextModificationFailureIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const MCBearerContextModificationFailureIEsValue) runtime.Error!void {
     b.setPath("MCBearerContextModificationFailureIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .gnb_cu_cp_mbs_e1_ap_id => 0,
-        .gnb_cu_up_mbs_e1_ap_id => 1,
-        .mbs_multicast_f1_u_context_descriptor => 2,
-        .cause => 3,
-        .criticality_diagnostics => 4,
-    };
-    try b.encodeEnumerated(idx, 5);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .gnb_cu_cp_mbs_e1_ap_id => |payload| {
+            try b.encodeEnumerated(0, 5);
             try internal.encode_GNB_CU_CP_MBS_E1AP_ID(b, &payload);
         },
         .gnb_cu_up_mbs_e1_ap_id => |payload| {
+            try b.encodeEnumerated(1, 5);
             try internal.encode_GNB_CU_UP_MBS_E1AP_ID(b, &payload);
         },
         .mbs_multicast_f1_u_context_descriptor => |payload| {
+            try b.encodeEnumerated(2, 5);
             try internal.encode_MBSMulticastF1UContextDescriptor(b, payload);
         },
         .cause => |payload| {
+            try b.encodeEnumerated(3, 5);
             try internal.encode_Cause(b, payload);
         },
         .criticality_diagnostics => |payload| {
+            try b.encodeEnumerated(4, 5);
             try internal.encode_CriticalityDiagnostics(b, payload);
         },
     }

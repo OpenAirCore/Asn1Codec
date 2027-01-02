@@ -10,7 +10,7 @@ pub const CondTriggerConfig_r16_CondEventId_CondEventA5 = struct {
     a5_threshold1: root.MeasTriggerQuantity = .{ .none = {} },
     a5_threshold2: root.MeasTriggerQuantity = .{ .none = {} },
     hysteresis: root.Hysteresis = 0,
-    time_to_trigger: root.TimeToTrigger = @as(root.TimeToTrigger, .ms0),
+    time_to_trigger: root.TimeToTrigger = .ms0,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {

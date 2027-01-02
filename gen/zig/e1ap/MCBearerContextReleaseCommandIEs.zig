@@ -8,7 +8,7 @@ const internal = @import("_internal.zig");
 // MCBearerContextReleaseCommandIEs is an IE type of CLASS E1AP_PROTOCOL_IES
 pub const MCBearerContextReleaseCommandIEs = struct {
     id: root.ProtocolIE_ID = 0,
-    criticality: root.Criticality = @as(root.Criticality, .reject),
+    criticality: root.Criticality = .reject,
     value: root.MCBearerContextReleaseCommandIEsValue = .{ .none = {} },
     unknown_value: ?[]u8 = null,
 

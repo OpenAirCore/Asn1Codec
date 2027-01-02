@@ -8,7 +8,7 @@ const internal = @import("_internal.zig");
 // RAT_RestrictionsItem_ExtIEs is an IE type of CLASS XNAP_PROTOCOL_EXTENSION
 pub const RAT_RestrictionsItem_ExtIEs = struct {
     id: root.ProtocolIE_ID = 0,
-    criticality: root.Criticality = @as(root.Criticality, .reject),
+    criticality: root.Criticality = .reject,
     extension: root.RAT_RestrictionsItem_ExtIEsValue = .{ .none = {} },
     unknown_value: ?[]u8 = null,
 

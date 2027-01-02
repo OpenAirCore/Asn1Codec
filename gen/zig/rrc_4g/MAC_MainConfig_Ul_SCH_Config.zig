@@ -10,7 +10,7 @@ pub const MAC_MainConfig_Ul_SCH_Config = struct {
     pub const MaxHARQ_TxEnum = enum(i64) { n1 = 0, n2 = 1, n3 = 2, n4 = 3, n5 = 4, n6 = 5, n7 = 6, n8 = 7, n10 = 8, n12 = 9, n16 = 10, n20 = 11, n24 = 12, n28 = 13, spare2 = 14, spare1 = 15, };
     max_harq_tx: ?MAC_MainConfig_Ul_SCH_Config.MaxHARQ_TxEnum = null,
     periodic_bsr_timer: ?root.PeriodicBSR_Timer_r12 = null,
-    retx_bsr_timer: root.RetxBSR_Timer_r12 = @as(root.RetxBSR_Timer_r12, .sf320),
+    retx_bsr_timer: root.RetxBSR_Timer_r12 = .sf320,
     tti_bundling: bool = false,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.

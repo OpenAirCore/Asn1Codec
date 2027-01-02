@@ -54,14 +54,10 @@ pub const AMFStatusIndicationIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const AMFStatusIndicationIEsValue) runtime.Error!void {
     b.setPath("AMFStatusIndicationIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .unavailable_guami_list => 0,
-    };
-    try b.encodeEnumerated(idx, 1);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .unavailable_guami_list => |payload| {
+            try b.encodeEnumerated(0, 1);
             try internal.encode_UnavailableGUAMIList(b, &payload);
         },
     }

@@ -87,9 +87,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!IntersystemSONInformation {
         },
         1 => {
             b.setPath("IntersystemSONInformation.choice-Extensions");
-            var _val: []root.IntersystemSONInformation_ExtIEs = undefined;
-            _val = try runtime.decodeList(b, root.IntersystemSONInformation_ExtIEs, 0, -1, false, internal.decode_IntersystemSONInformation_ExtIEs);
-            return .{ .choice_extensions = _val };
+            return .{ .choice_extensions = try runtime.decodeList(b, root.IntersystemSONInformation_ExtIEs, 0, -1, false, internal.decode_IntersystemSONInformation_ExtIEs) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

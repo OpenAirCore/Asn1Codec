@@ -59,34 +59,30 @@ pub const DownlinkS1cdma2000tunnellingIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const DownlinkS1cdma2000tunnellingIEsValue) runtime.Error!void {
     b.setPath("DownlinkS1cdma2000tunnellingIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .mme_ue_s1_ap_id => 0,
-        .enb_ue_s1_ap_id => 1,
-        .e_rab_subjectto_data_forwarding_list => 2,
-        .cdma2000_ho_status => 3,
-        .cdma2000_rat_type => 4,
-        .cdma2000_pdu => 5,
-    };
-    try b.encodeEnumerated(idx, 6);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .mme_ue_s1_ap_id => |payload| {
+            try b.encodeEnumerated(0, 6);
             try internal.encode_MME_UE_S1AP_ID(b, &payload);
         },
         .enb_ue_s1_ap_id => |payload| {
+            try b.encodeEnumerated(1, 6);
             try internal.encode_ENB_UE_S1AP_ID(b, &payload);
         },
         .e_rab_subjectto_data_forwarding_list => |payload| {
+            try b.encodeEnumerated(2, 6);
             try internal.encode_E_RABSubjecttoDataForwardingList(b, &payload);
         },
         .cdma2000_ho_status => |payload| {
+            try b.encodeEnumerated(3, 6);
             try internal.encode_Cdma2000HOStatus(b, &payload);
         },
         .cdma2000_rat_type => |payload| {
+            try b.encodeEnumerated(4, 6);
             try internal.encode_Cdma2000RATType(b, &payload);
         },
         .cdma2000_pdu => |payload| {
+            try b.encodeEnumerated(5, 6);
             try internal.encode_Cdma2000PDU(b, &payload);
         },
     }

@@ -63,50 +63,46 @@ pub const HandoverReport_IEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const HandoverReport_IEsValue) runtime.Error!void {
     b.setPath("HandoverReport_IEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .handover_report_type => 0,
-        .cause => 1,
-        .global_ng_ran_cell_id => 2,
-        .global_cell_id => 3,
-        .target_cellin_eutran => 4,
-        .c_rnti => 5,
-        .mobility_information => 6,
-        .uerlf_report_container => 7,
-        .cho_configuration => 8,
-        .time_since_failure => 9,
-    };
-    try b.encodeEnumerated(idx, 10);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .handover_report_type => |payload| {
+            try b.encodeEnumerated(0, 10);
             try internal.encode_HandoverReportType(b, &payload);
         },
         .cause => |payload| {
+            try b.encodeEnumerated(1, 10);
             try internal.encode_Cause(b, payload);
         },
         .global_ng_ran_cell_id => |payload| {
+            try b.encodeEnumerated(2, 10);
             try internal.encode_GlobalNG_RANCell_ID(b, payload);
         },
         .global_cell_id => |payload| {
+            try b.encodeEnumerated(3, 10);
             try internal.encode_GlobalCell_ID(b, payload);
         },
         .target_cellin_eutran => |payload| {
+            try b.encodeEnumerated(4, 10);
             try internal.encode_TargetCellinEUTRAN(b, &payload);
         },
         .c_rnti => |payload| {
+            try b.encodeEnumerated(5, 10);
             try internal.encode_C_RNTI(b, &payload);
         },
         .mobility_information => |payload| {
+            try b.encodeEnumerated(6, 10);
             try internal.encode_MobilityInformation(b, &payload);
         },
         .uerlf_report_container => |payload| {
+            try b.encodeEnumerated(7, 10);
             try internal.encode_UERLFReportContainer(b, payload);
         },
         .cho_configuration => |payload| {
+            try b.encodeEnumerated(8, 10);
             try internal.encode_CHOConfiguration(b, payload);
         },
         .time_since_failure => |payload| {
+            try b.encodeEnumerated(9, 10);
             try internal.encode_TimeSinceFailure(b, &payload);
         },
     }

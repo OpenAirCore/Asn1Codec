@@ -58,30 +58,26 @@ pub const EUTRAN_BearerContextModificationResponseValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const EUTRAN_BearerContextModificationResponseValue) runtime.Error!void {
     b.setPath("EUTRAN_BearerContextModificationResponseValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .drb_setup_mod_list_eutran => 0,
-        .drb_failed_mod_list_eutran => 1,
-        .drb_modified_list_eutran => 2,
-        .drb_failed_to_modify_list_eutran => 3,
-        .retainability_measurements_info => 4,
-    };
-    try b.encodeEnumerated(idx, 5);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .drb_setup_mod_list_eutran => |payload| {
+            try b.encodeEnumerated(0, 5);
             try internal.encode_DRB_Setup_Mod_List_EUTRAN(b, &payload);
         },
         .drb_failed_mod_list_eutran => |payload| {
+            try b.encodeEnumerated(1, 5);
             try internal.encode_DRB_Failed_Mod_List_EUTRAN(b, &payload);
         },
         .drb_modified_list_eutran => |payload| {
+            try b.encodeEnumerated(2, 5);
             try internal.encode_DRB_Modified_List_EUTRAN(b, &payload);
         },
         .drb_failed_to_modify_list_eutran => |payload| {
+            try b.encodeEnumerated(3, 5);
             try internal.encode_DRB_Failed_To_Modify_List_EUTRAN(b, &payload);
         },
         .retainability_measurements_info => |payload| {
+            try b.encodeEnumerated(4, 5);
             try internal.encode_RetainabilityMeasurementsInfo(b, &payload);
         },
     }

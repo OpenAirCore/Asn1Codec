@@ -8,7 +8,7 @@ const internal = @import("_internal.zig");
 // InitiatingMessage is a SEQUENCE type
 pub const InitiatingMessage = struct {
     procedure_code: root.ProcedureCode = 0,
-    criticality: root.Criticality = @as(root.Criticality, .reject),
+    criticality: root.Criticality = .reject,
     nrppatransaction_id: root.NRPPATransactionID = 0,
     value: root.InitiatingMessageValue = .{ .none = {} },
 

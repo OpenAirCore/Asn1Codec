@@ -295,982 +295,977 @@ pub const ValueValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const ValueValue) runtime.Error!void {
     b.setPath("ValueValue");
-    const idx: i64 = switch (v.*) {
-        .none => 0,
-        .amf_ue_ngap_id => 0,
-        .ran_ue_ngap_id => 1,
-        .ran_paging_priority => 2,
-        .nas_pdu => 3,
-        .pdu_session_resource_setup_list_su_req => 4,
-        .ue_aggregate_maximum_bit_rate => 5,
-        .ue_slice_maximum_bit_rate_list => 6,
-        .pdu_session_resource_setup_list_su_res => 7,
-        .pdu_session_resource_failed_to_setup_list_su_res => 8,
-        .criticality_diagnostics => 9,
-        .user_location_information => 10,
-        .pdu_session_resource_to_release_list_rel_cmd => 11,
-        .pdu_session_resource_released_list_rel_res => 12,
-        .pdu_session_resource_modify_list_mod_req => 13,
-        .pdu_session_resource_modify_list_mod_res => 14,
-        .pdu_session_resource_failed_to_modify_list_mod_res => 15,
-        .pdu_session_resource_notify_list => 16,
-        .pdu_session_resource_released_list_not => 17,
-        .pdu_session_resource_modify_list_mod_ind => 18,
-        .pdu_session_resource_modify_list_mod_cfm => 19,
-        .pdu_session_resource_failed_to_modify_list_mod_cfm => 20,
-        .amf_name => 21,
-        .core_network_assistance_information_for_inactive => 22,
-        .guami => 23,
-        .pdu_session_resource_setup_list_cxt_req => 24,
-        .allowed_nssai => 25,
-        .ue_security_capabilities => 26,
-        .security_key => 27,
-        .trace_activation => 28,
-        .mobility_restriction_list => 29,
-        .ue_radio_capability => 30,
-        .index_to_rfsp => 31,
-        .masked_imeisv => 32,
-        .emergency_fallback_indicator => 33,
-        .rrc_inactive_transition_report_request => 34,
-        .ue_radio_capability_for_paging => 35,
-        .redirection_voice_fallback => 36,
-        .location_reporting_request_type => 37,
-        .cn_assisted_ran_tuning => 38,
-        .srvcc_operation_possible => 39,
-        .iab_authorized => 40,
-        .enhanced_coverage_restriction => 41,
-        .extended_connected_time => 42,
-        .ue_differentiation_info => 43,
-        .nrv2_x_services_authorized => 44,
-        .ltev2_x_services_authorized => 45,
-        .nrue_sidelink_aggregate_maximum_bitrate => 46,
-        .lteue_sidelink_aggregate_maximum_bitrate => 47,
-        .pc5_qo_s_parameters => 48,
-        .c_emode_brestricted => 49,
-        .ue_up_c_io_t_support => 50,
-        .rg_level_wireline_access_characteristics => 51,
-        .mdtplmn_list => 52,
-        .ue_radio_capability_id => 53,
-        .time_sync_assistance_info => 54,
-        .qmc_config_info => 55,
-        .target_nssai_information => 56,
-        .five_g_pro_se_authorized => 57,
-        .five_g_pro_se_pc5_qo_s_parameters => 58,
-        .pdu_session_resource_setup_list_cxt_res => 59,
-        .pdu_session_resource_failed_to_setup_list_cxt_res => 60,
-        .pdu_session_resource_failed_to_setup_list_cxt_fail => 61,
-        .cause => 62,
-        .pdu_session_resource_list_cxt_rel_req => 63,
-        .ue_ngap_i_ds => 64,
-        .info_on_recommended_cells_and_ran_nodes_for_paging => 65,
-        .pdu_session_resource_list_cxt_rel_cpl => 66,
-        .paging_assis_datafor_c_ecapab_ue => 67,
-        .rrc_establishment_cause => 68,
-        .pdu_session_resource_resume_list_res_req => 69,
-        .pdu_session_resource_failed_to_resume_list_res_req => 70,
-        .suspend_request_indication => 71,
-        .pdu_session_resource_resume_list_res_res => 72,
-        .pdu_session_resource_failed_to_resume_list_res_res => 73,
-        .security_context => 74,
-        .suspend_response_indication => 75,
-        .pdu_session_resource_suspend_list_sus_req => 76,
-        .qmc_deactivation => 77,
-        .mdtplmn_modification_list => 78,
-        .rrc_state => 79,
-        .five_g_s_tmsi => 80,
-        .nb_io_t_ue_priority => 81,
-        .s_nssai => 82,
-        .eutra_cgi => 83,
-        .tai => 84,
-        .ul_cp_security_information => 85,
-        .handover_type => 86,
-        .target_id => 87,
-        .direct_forwarding_path_availability => 88,
-        .pdu_session_resource_list_ho_rqd => 89,
-        .source_to_target_transparent_container => 90,
-        .nas_security_parameters_from_ngran => 91,
-        .pdu_session_resource_handover_list => 92,
-        .pdu_session_resource_to_release_list_ho_cmd => 93,
-        .target_to_source_transparent_container => 94,
-        .targetto_source_failure_transparent_container => 95,
-        .new_security_context_ind => 96,
-        .pdu_session_resource_setup_list_ho_req => 97,
-        .pdu_session_resource_admitted_list => 98,
-        .pdu_session_resource_failed_to_setup_list_ho_ack => 99,
-        .npn_access_information => 100,
-        .red_cap_indication => 101,
-        .notify_source_ngran_node => 102,
-        .pdu_session_resource_to_be_switched_dl_list => 103,
-        .pdu_session_resource_failed_to_setup_list_ps_req => 104,
-        .pdu_session_resource_switched_list => 105,
-        .pdu_session_resource_released_list_ps_ack => 106,
-        .pdu_session_resource_released_list_ps_fail => 107,
-        .early_status_transfer_transparent_container => 108,
-        .ran_status_transfer_transparent_container => 109,
-        .ue_paging_identity => 110,
-        .paging_drx => 111,
-        .tai_list_for_paging => 112,
-        .paging_priority => 113,
-        .paging_origin => 114,
-        .assistance_data_for_paging => 115,
-        .nb_io_t_paging_e_drx_info => 116,
-        .nb_io_t_paging_drx => 117,
-        .wus_assistance_information => 118,
-        .eutra_paginge_drx_information => 119,
-        .nr_paginge_drx_information => 120,
-        .paging_cause => 121,
-        .peip_sassistance_information => 122,
-        .amf_set_id => 123,
-        .ue_context_request => 124,
-        .source_to_target_amf_information_reroute => 125,
-        .plmn_identity => 126,
-        .iab_node_indication => 127,
-        .c_emode_b_support_indicator => 128,
-        .ltem_indication => 129,
-        .edt_session => 130,
-        .authenticated_indication => 131,
-        .ue_capability_info_request => 132,
-        .end_indication => 133,
-        .octet_string => 134,
-        .global_ran_node_id => 135,
-        .ran_node_name => 136,
-        .supported_ta_list => 137,
-        .ue_retention_information => 138,
-        .nb_io_t_default_paging_drx => 139,
-        .extended_ran_node_name => 140,
-        .served_guami_list => 141,
-        .relative_amf_capacity => 142,
-        .plmn_support_list => 143,
-        .iab_supported => 144,
-        .extended_amf_name => 145,
-        .time_to_wait => 146,
-        .ngran_tnl_association_to_remove_list => 147,
-        .amf_tnl_association_to_add_list => 148,
-        .amf_tnl_association_to_remove_list => 149,
-        .amf_tnl_association_to_update_list => 150,
-        .amf_tnl_association_setup_list => 151,
-        .tnl_association_list => 152,
-        .unavailable_guami_list => 153,
-        .reset_type => 154,
-        .ue_associated_logical_ng_connection_list => 155,
-        .overload_response => 156,
-        .traffic_load_reduction_indication => 157,
-        .overload_start_nssai_list => 158,
-        .son_configuration_transfer => 159,
-        .en_dcson_configuration_transfer => 160,
-        .intersystem_son_configuration_transfer => 161,
-        .message_identifier => 162,
-        .serial_number => 163,
-        .warning_area_list => 164,
-        .repetition_period => 165,
-        .number_of_broadcasts_requested => 166,
-        .warning_type => 167,
-        .warning_security_info => 168,
-        .data_coding_scheme => 169,
-        .warning_message_contents => 170,
-        .concurrent_warning_message_ind => 171,
-        .warning_area_coordinates => 172,
-        .broadcast_completed_area_list => 173,
-        .cancel_all_warning_messages => 174,
-        .broadcast_cancelled_area_list => 175,
-        .cell_id_list_for_restart => 176,
-        .tai_list_for_restart => 177,
-        .emergency_area_id_list_for_restart => 178,
-        .pws_failed_cell_id_list => 179,
-        .routing_id => 180,
-        .nrp_pa_pdu => 181,
-        .ngran_trace_id => 182,
-        .ngran_cgi => 183,
-        .transport_layer_address => 184,
-        .privacy_indicator => 185,
-        .uri_address => 186,
-        .ue_presence_in_area_of_interest_list => 187,
-        .ims_voice_support_indicator => 188,
-        .pdu_session_resource_secondary_rat_usage_list => 189,
-        .handover_flag => 190,
-        .rim_information_transfer => 191,
-        .dl_cp_security_information => 192,
-        .mbs_session_id => 193,
-        .mbs_service_area => 194,
-        .mbs_session_setup_or_mod_request_transfer => 195,
-        .mbs_session_setup_or_mod_response_transfer => 196,
-        .mbs_session_setup_or_mod_failure_transfer => 197,
-        .mbs_session_release_response_transfer => 198,
-        .mbs_area_session_id => 199,
-        .mbs_distribution_setup_request_transfer => 200,
-        .mbs_distribution_setup_response_transfer => 201,
-        .mbs_distribution_setup_unsuccessful_transfer => 202,
-        .mbs_distribution_release_request_transfer => 203,
-        .multicast_session_activation_request_transfer => 204,
-        .multicast_session_deactivation_request_transfer => 205,
-        .multicast_session_update_request_transfer => 206,
-        .multicast_group_paging_area_list => 207,
-        .endpoint_ip_address_and_port => 208,
-        .global_tngf_id => 209,
-        .global_twif_id => 210,
-        .global_w_agf_id => 211,
-        .intersystem_son_information_request => 212,
-        .intersystem_son_information_reply => 213,
-        .intersystem_cell_state_indication => 214,
-        .intersystem_resource_status_report => 215,
-        .mbs_session_tnl_info5_gc => 216,
-        .mbs_qo_s_flows_to_be_setup_list => 217,
-        .mbs_session_fsaid_list => 218,
-        .qos_flow_list_with_cause => 219,
-        .pdu_session_aggregate_maximum_bit_rate => 220,
-        .ul_ngu_up_tnl_modify_list => 221,
-        .network_instance => 222,
-        .qos_flow_add_or_modify_request_list => 223,
-        .up_transport_layer_information_list => 224,
-        .common_network_instance => 225,
-        .up_transport_layer_information => 226,
-        .security_indication => 227,
-        .mbs_session_setupor_modify_request_list => 228,
-        .mbs_session_to_release_list => 229,
-        .data_forwarding_not_possible => 230,
-        .pdu_session_type => 231,
-        .qos_flow_setup_request_list => 232,
-        .redundant_pdu_session_information => 233,
-        .mbs_session_setup_request_list => 234,
-        .son_information_report => 235,
-        .successful_handover_report_list => 236,
-        .target_rnc_id => 237,
-        .user_location_information_tngf => 238,
-        .user_location_information_twif => 239,
-        .user_location_information_w_agf => 240,
-        .global_cable_id => 241,
-    };
-    if (v.* == .none) {
-        try b.encodeEnumerated(0, 242);
-        return;
-    }
-    try b.encodeEnumerated(idx, 242);
     switch (v.*) {
-        .none => {},
+        .none => {
+            try b.encodeEnumerated(0, 242);
+            return;
+        },
         .amf_ue_ngap_id => |payload| {
+            try b.encodeEnumerated(0, 242);
             try internal.encode_AMF_UE_NGAP_ID(b, payload);
         },
         .ran_ue_ngap_id => |payload| {
+            try b.encodeEnumerated(1, 242);
             try internal.encode_RAN_UE_NGAP_ID(b, payload);
         },
         .ran_paging_priority => |payload| {
+            try b.encodeEnumerated(2, 242);
             try internal.encode_RANPagingPriority(b, payload);
         },
         .nas_pdu => |payload| {
+            try b.encodeEnumerated(3, 242);
             try internal.encode_NAS_PDU(b, payload);
         },
         .pdu_session_resource_setup_list_su_req => |payload| {
+            try b.encodeEnumerated(4, 242);
             try internal.encode_PDUSessionResourceSetupListSUReq(b, payload);
         },
         .ue_aggregate_maximum_bit_rate => |payload| {
+            try b.encodeEnumerated(5, 242);
             try internal.encode_UEAggregateMaximumBitRate(b, payload);
         },
         .ue_slice_maximum_bit_rate_list => |payload| {
+            try b.encodeEnumerated(6, 242);
             try internal.encode_UESliceMaximumBitRateList(b, payload);
         },
         .pdu_session_resource_setup_list_su_res => |payload| {
+            try b.encodeEnumerated(7, 242);
             try internal.encode_PDUSessionResourceSetupListSURes(b, payload);
         },
         .pdu_session_resource_failed_to_setup_list_su_res => |payload| {
+            try b.encodeEnumerated(8, 242);
             try internal.encode_PDUSessionResourceFailedToSetupListSURes(b, payload);
         },
         .criticality_diagnostics => |payload| {
+            try b.encodeEnumerated(9, 242);
             try internal.encode_CriticalityDiagnostics(b, payload);
         },
         .user_location_information => |payload| {
+            try b.encodeEnumerated(10, 242);
             try internal.encode_UserLocationInformation(b, payload);
         },
         .pdu_session_resource_to_release_list_rel_cmd => |payload| {
+            try b.encodeEnumerated(11, 242);
             try internal.encode_PDUSessionResourceToReleaseListRelCmd(b, payload);
         },
         .pdu_session_resource_released_list_rel_res => |payload| {
+            try b.encodeEnumerated(12, 242);
             try internal.encode_PDUSessionResourceReleasedListRelRes(b, payload);
         },
         .pdu_session_resource_modify_list_mod_req => |payload| {
+            try b.encodeEnumerated(13, 242);
             try internal.encode_PDUSessionResourceModifyListModReq(b, payload);
         },
         .pdu_session_resource_modify_list_mod_res => |payload| {
+            try b.encodeEnumerated(14, 242);
             try internal.encode_PDUSessionResourceModifyListModRes(b, payload);
         },
         .pdu_session_resource_failed_to_modify_list_mod_res => |payload| {
+            try b.encodeEnumerated(15, 242);
             try internal.encode_PDUSessionResourceFailedToModifyListModRes(b, payload);
         },
         .pdu_session_resource_notify_list => |payload| {
+            try b.encodeEnumerated(16, 242);
             try internal.encode_PDUSessionResourceNotifyList(b, payload);
         },
         .pdu_session_resource_released_list_not => |payload| {
+            try b.encodeEnumerated(17, 242);
             try internal.encode_PDUSessionResourceReleasedListNot(b, payload);
         },
         .pdu_session_resource_modify_list_mod_ind => |payload| {
+            try b.encodeEnumerated(18, 242);
             try internal.encode_PDUSessionResourceModifyListModInd(b, payload);
         },
         .pdu_session_resource_modify_list_mod_cfm => |payload| {
+            try b.encodeEnumerated(19, 242);
             try internal.encode_PDUSessionResourceModifyListModCfm(b, payload);
         },
         .pdu_session_resource_failed_to_modify_list_mod_cfm => |payload| {
+            try b.encodeEnumerated(20, 242);
             try internal.encode_PDUSessionResourceFailedToModifyListModCfm(b, payload);
         },
         .amf_name => |payload| {
+            try b.encodeEnumerated(21, 242);
             try internal.encode_AMFName(b, payload);
         },
         .core_network_assistance_information_for_inactive => |payload| {
+            try b.encodeEnumerated(22, 242);
             try internal.encode_CoreNetworkAssistanceInformationForInactive(b, payload);
         },
         .guami => |payload| {
+            try b.encodeEnumerated(23, 242);
             try internal.encode_GUAMI(b, payload);
         },
         .pdu_session_resource_setup_list_cxt_req => |payload| {
+            try b.encodeEnumerated(24, 242);
             try internal.encode_PDUSessionResourceSetupListCxtReq(b, payload);
         },
         .allowed_nssai => |payload| {
+            try b.encodeEnumerated(25, 242);
             try internal.encode_AllowedNSSAI(b, payload);
         },
         .ue_security_capabilities => |payload| {
+            try b.encodeEnumerated(26, 242);
             try internal.encode_UESecurityCapabilities(b, payload);
         },
         .security_key => |payload| {
+            try b.encodeEnumerated(27, 242);
             try internal.encode_SecurityKey(b, payload);
         },
         .trace_activation => |payload| {
+            try b.encodeEnumerated(28, 242);
             try internal.encode_TraceActivation(b, payload);
         },
         .mobility_restriction_list => |payload| {
+            try b.encodeEnumerated(29, 242);
             try internal.encode_MobilityRestrictionList(b, payload);
         },
         .ue_radio_capability => |payload| {
+            try b.encodeEnumerated(30, 242);
             try internal.encode_UERadioCapability(b, payload);
         },
         .index_to_rfsp => |payload| {
+            try b.encodeEnumerated(31, 242);
             try internal.encode_IndexToRFSP(b, payload);
         },
         .masked_imeisv => |payload| {
+            try b.encodeEnumerated(32, 242);
             try internal.encode_MaskedIMEISV(b, payload);
         },
         .emergency_fallback_indicator => |payload| {
+            try b.encodeEnumerated(33, 242);
             try internal.encode_EmergencyFallbackIndicator(b, payload);
         },
         .rrc_inactive_transition_report_request => |payload| {
+            try b.encodeEnumerated(34, 242);
             try internal.encode_RRCInactiveTransitionReportRequest(b, payload);
         },
         .ue_radio_capability_for_paging => |payload| {
+            try b.encodeEnumerated(35, 242);
             try internal.encode_UERadioCapabilityForPaging(b, payload);
         },
         .redirection_voice_fallback => |payload| {
+            try b.encodeEnumerated(36, 242);
             try internal.encode_RedirectionVoiceFallback(b, payload);
         },
         .location_reporting_request_type => |payload| {
+            try b.encodeEnumerated(37, 242);
             try internal.encode_LocationReportingRequestType(b, payload);
         },
         .cn_assisted_ran_tuning => |payload| {
+            try b.encodeEnumerated(38, 242);
             try internal.encode_CNAssistedRANTuning(b, payload);
         },
         .srvcc_operation_possible => |payload| {
+            try b.encodeEnumerated(39, 242);
             try internal.encode_SRVCCOperationPossible(b, payload);
         },
         .iab_authorized => |payload| {
+            try b.encodeEnumerated(40, 242);
             try internal.encode_IAB_Authorized(b, payload);
         },
         .enhanced_coverage_restriction => |payload| {
+            try b.encodeEnumerated(41, 242);
             try internal.encode_Enhanced_CoverageRestriction(b, payload);
         },
         .extended_connected_time => |payload| {
+            try b.encodeEnumerated(42, 242);
             try internal.encode_Extended_ConnectedTime(b, payload);
         },
         .ue_differentiation_info => |payload| {
+            try b.encodeEnumerated(43, 242);
             try internal.encode_UE_DifferentiationInfo(b, payload);
         },
         .nrv2_x_services_authorized => |payload| {
+            try b.encodeEnumerated(44, 242);
             try internal.encode_NRV2XServicesAuthorized(b, payload);
         },
         .ltev2_x_services_authorized => |payload| {
+            try b.encodeEnumerated(45, 242);
             try internal.encode_LTEV2XServicesAuthorized(b, payload);
         },
         .nrue_sidelink_aggregate_maximum_bitrate => |payload| {
+            try b.encodeEnumerated(46, 242);
             try internal.encode_NRUESidelinkAggregateMaximumBitrate(b, payload);
         },
         .lteue_sidelink_aggregate_maximum_bitrate => |payload| {
+            try b.encodeEnumerated(47, 242);
             try internal.encode_LTEUESidelinkAggregateMaximumBitrate(b, payload);
         },
         .pc5_qo_s_parameters => |payload| {
+            try b.encodeEnumerated(48, 242);
             try internal.encode_PC5QoSParameters(b, payload);
         },
         .c_emode_brestricted => |payload| {
+            try b.encodeEnumerated(49, 242);
             try internal.encode_CEmodeBrestricted(b, payload);
         },
         .ue_up_c_io_t_support => |payload| {
+            try b.encodeEnumerated(50, 242);
             try internal.encode_UE_UP_CIoT_Support(b, payload);
         },
         .rg_level_wireline_access_characteristics => |payload| {
+            try b.encodeEnumerated(51, 242);
             try internal.encode_RGLevelWirelineAccessCharacteristics(b, payload);
         },
         .mdtplmn_list => |payload| {
+            try b.encodeEnumerated(52, 242);
             try internal.encode_MDTPLMNList(b, payload);
         },
         .ue_radio_capability_id => |payload| {
+            try b.encodeEnumerated(53, 242);
             try internal.encode_UERadioCapabilityID(b, payload);
         },
         .time_sync_assistance_info => |payload| {
+            try b.encodeEnumerated(54, 242);
             try internal.encode_TimeSyncAssistanceInfo(b, payload);
         },
         .qmc_config_info => |payload| {
+            try b.encodeEnumerated(55, 242);
             try internal.encode_QMCConfigInfo(b, payload);
         },
         .target_nssai_information => |payload| {
+            try b.encodeEnumerated(56, 242);
             try internal.encode_TargetNSSAIInformation(b, payload);
         },
         .five_g_pro_se_authorized => |payload| {
+            try b.encodeEnumerated(57, 242);
             try internal.encode_FiveG_ProSeAuthorized(b, payload);
         },
         .five_g_pro_se_pc5_qo_s_parameters => |payload| {
+            try b.encodeEnumerated(58, 242);
             try internal.encode_FiveG_ProSePC5QoSParameters(b, payload);
         },
         .pdu_session_resource_setup_list_cxt_res => |payload| {
+            try b.encodeEnumerated(59, 242);
             try internal.encode_PDUSessionResourceSetupListCxtRes(b, payload);
         },
         .pdu_session_resource_failed_to_setup_list_cxt_res => |payload| {
+            try b.encodeEnumerated(60, 242);
             try internal.encode_PDUSessionResourceFailedToSetupListCxtRes(b, payload);
         },
         .pdu_session_resource_failed_to_setup_list_cxt_fail => |payload| {
+            try b.encodeEnumerated(61, 242);
             try internal.encode_PDUSessionResourceFailedToSetupListCxtFail(b, payload);
         },
         .cause => |payload| {
+            try b.encodeEnumerated(62, 242);
             try internal.encode_Cause(b, payload);
         },
         .pdu_session_resource_list_cxt_rel_req => |payload| {
+            try b.encodeEnumerated(63, 242);
             try internal.encode_PDUSessionResourceListCxtRelReq(b, payload);
         },
         .ue_ngap_i_ds => |payload| {
+            try b.encodeEnumerated(64, 242);
             try internal.encode_UE_NGAP_IDs(b, payload);
         },
         .info_on_recommended_cells_and_ran_nodes_for_paging => |payload| {
+            try b.encodeEnumerated(65, 242);
             try internal.encode_InfoOnRecommendedCellsAndRANNodesForPaging(b, payload);
         },
         .pdu_session_resource_list_cxt_rel_cpl => |payload| {
+            try b.encodeEnumerated(66, 242);
             try internal.encode_PDUSessionResourceListCxtRelCpl(b, payload);
         },
         .paging_assis_datafor_c_ecapab_ue => |payload| {
+            try b.encodeEnumerated(67, 242);
             try internal.encode_PagingAssisDataforCEcapabUE(b, payload);
         },
         .rrc_establishment_cause => |payload| {
+            try b.encodeEnumerated(68, 242);
             try internal.encode_RRCEstablishmentCause(b, payload);
         },
         .pdu_session_resource_resume_list_res_req => |payload| {
+            try b.encodeEnumerated(69, 242);
             try internal.encode_PDUSessionResourceResumeListRESReq(b, payload);
         },
         .pdu_session_resource_failed_to_resume_list_res_req => |payload| {
+            try b.encodeEnumerated(70, 242);
             try internal.encode_PDUSessionResourceFailedToResumeListRESReq(b, payload);
         },
         .suspend_request_indication => |payload| {
+            try b.encodeEnumerated(71, 242);
             try internal.encode_Suspend_Request_Indication(b, payload);
         },
         .pdu_session_resource_resume_list_res_res => |payload| {
+            try b.encodeEnumerated(72, 242);
             try internal.encode_PDUSessionResourceResumeListRESRes(b, payload);
         },
         .pdu_session_resource_failed_to_resume_list_res_res => |payload| {
+            try b.encodeEnumerated(73, 242);
             try internal.encode_PDUSessionResourceFailedToResumeListRESRes(b, payload);
         },
         .security_context => |payload| {
+            try b.encodeEnumerated(74, 242);
             try internal.encode_SecurityContext(b, payload);
         },
         .suspend_response_indication => |payload| {
+            try b.encodeEnumerated(75, 242);
             try internal.encode_Suspend_Response_Indication(b, payload);
         },
         .pdu_session_resource_suspend_list_sus_req => |payload| {
+            try b.encodeEnumerated(76, 242);
             try internal.encode_PDUSessionResourceSuspendListSUSReq(b, payload);
         },
         .qmc_deactivation => |payload| {
+            try b.encodeEnumerated(77, 242);
             try internal.encode_QMCDeactivation(b, payload);
         },
         .mdtplmn_modification_list => |payload| {
+            try b.encodeEnumerated(78, 242);
             try internal.encode_MDTPLMNModificationList(b, payload);
         },
         .rrc_state => |payload| {
+            try b.encodeEnumerated(79, 242);
             try internal.encode_RRCState(b, payload);
         },
         .five_g_s_tmsi => |payload| {
+            try b.encodeEnumerated(80, 242);
             try internal.encode_FiveG_S_TMSI(b, payload);
         },
         .nb_io_t_ue_priority => |payload| {
+            try b.encodeEnumerated(81, 242);
             try internal.encode_NB_IoT_UEPriority(b, payload);
         },
         .s_nssai => |payload| {
+            try b.encodeEnumerated(82, 242);
             try internal.encode_S_NSSAI(b, payload);
         },
         .eutra_cgi => |payload| {
+            try b.encodeEnumerated(83, 242);
             try internal.encode_EUTRA_CGI(b, payload);
         },
         .tai => |payload| {
+            try b.encodeEnumerated(84, 242);
             try internal.encode_TAI(b, payload);
         },
         .ul_cp_security_information => |payload| {
+            try b.encodeEnumerated(85, 242);
             try internal.encode_UL_CP_SecurityInformation(b, payload);
         },
         .handover_type => |payload| {
+            try b.encodeEnumerated(86, 242);
             try internal.encode_HandoverType(b, payload);
         },
         .target_id => |payload| {
+            try b.encodeEnumerated(87, 242);
             try internal.encode_TargetID(b, payload);
         },
         .direct_forwarding_path_availability => |payload| {
+            try b.encodeEnumerated(88, 242);
             try internal.encode_DirectForwardingPathAvailability(b, payload);
         },
         .pdu_session_resource_list_ho_rqd => |payload| {
+            try b.encodeEnumerated(89, 242);
             try internal.encode_PDUSessionResourceListHORqd(b, payload);
         },
         .source_to_target_transparent_container => |payload| {
+            try b.encodeEnumerated(90, 242);
             try internal.encode_SourceToTarget_TransparentContainer(b, payload);
         },
         .nas_security_parameters_from_ngran => |payload| {
+            try b.encodeEnumerated(91, 242);
             try internal.encode_NASSecurityParametersFromNGRAN(b, payload);
         },
         .pdu_session_resource_handover_list => |payload| {
+            try b.encodeEnumerated(92, 242);
             try internal.encode_PDUSessionResourceHandoverList(b, payload);
         },
         .pdu_session_resource_to_release_list_ho_cmd => |payload| {
+            try b.encodeEnumerated(93, 242);
             try internal.encode_PDUSessionResourceToReleaseListHOCmd(b, payload);
         },
         .target_to_source_transparent_container => |payload| {
+            try b.encodeEnumerated(94, 242);
             try internal.encode_TargetToSource_TransparentContainer(b, payload);
         },
         .targetto_source_failure_transparent_container => |payload| {
+            try b.encodeEnumerated(95, 242);
             try internal.encode_TargettoSource_Failure_TransparentContainer(b, payload);
         },
         .new_security_context_ind => |payload| {
+            try b.encodeEnumerated(96, 242);
             try internal.encode_NewSecurityContextInd(b, payload);
         },
         .pdu_session_resource_setup_list_ho_req => |payload| {
+            try b.encodeEnumerated(97, 242);
             try internal.encode_PDUSessionResourceSetupListHOReq(b, payload);
         },
         .pdu_session_resource_admitted_list => |payload| {
+            try b.encodeEnumerated(98, 242);
             try internal.encode_PDUSessionResourceAdmittedList(b, payload);
         },
         .pdu_session_resource_failed_to_setup_list_ho_ack => |payload| {
+            try b.encodeEnumerated(99, 242);
             try internal.encode_PDUSessionResourceFailedToSetupListHOAck(b, payload);
         },
         .npn_access_information => |payload| {
+            try b.encodeEnumerated(100, 242);
             try internal.encode_NPN_AccessInformation(b, payload);
         },
         .red_cap_indication => |payload| {
+            try b.encodeEnumerated(101, 242);
             try internal.encode_RedCapIndication(b, payload);
         },
         .notify_source_ngran_node => |payload| {
+            try b.encodeEnumerated(102, 242);
             try internal.encode_NotifySourceNGRANNode(b, payload);
         },
         .pdu_session_resource_to_be_switched_dl_list => |payload| {
+            try b.encodeEnumerated(103, 242);
             try internal.encode_PDUSessionResourceToBeSwitchedDLList(b, payload);
         },
         .pdu_session_resource_failed_to_setup_list_ps_req => |payload| {
+            try b.encodeEnumerated(104, 242);
             try internal.encode_PDUSessionResourceFailedToSetupListPSReq(b, payload);
         },
         .pdu_session_resource_switched_list => |payload| {
+            try b.encodeEnumerated(105, 242);
             try internal.encode_PDUSessionResourceSwitchedList(b, payload);
         },
         .pdu_session_resource_released_list_ps_ack => |payload| {
+            try b.encodeEnumerated(106, 242);
             try internal.encode_PDUSessionResourceReleasedListPSAck(b, payload);
         },
         .pdu_session_resource_released_list_ps_fail => |payload| {
+            try b.encodeEnumerated(107, 242);
             try internal.encode_PDUSessionResourceReleasedListPSFail(b, payload);
         },
         .early_status_transfer_transparent_container => |payload| {
+            try b.encodeEnumerated(108, 242);
             try internal.encode_EarlyStatusTransfer_TransparentContainer(b, payload);
         },
         .ran_status_transfer_transparent_container => |payload| {
+            try b.encodeEnumerated(109, 242);
             try internal.encode_RANStatusTransfer_TransparentContainer(b, payload);
         },
         .ue_paging_identity => |payload| {
+            try b.encodeEnumerated(110, 242);
             try internal.encode_UEPagingIdentity(b, payload);
         },
         .paging_drx => |payload| {
+            try b.encodeEnumerated(111, 242);
             try internal.encode_PagingDRX(b, payload);
         },
         .tai_list_for_paging => |payload| {
+            try b.encodeEnumerated(112, 242);
             try internal.encode_TAIListForPaging(b, payload);
         },
         .paging_priority => |payload| {
+            try b.encodeEnumerated(113, 242);
             try internal.encode_PagingPriority(b, payload);
         },
         .paging_origin => |payload| {
+            try b.encodeEnumerated(114, 242);
             try internal.encode_PagingOrigin(b, payload);
         },
         .assistance_data_for_paging => |payload| {
+            try b.encodeEnumerated(115, 242);
             try internal.encode_AssistanceDataForPaging(b, payload);
         },
         .nb_io_t_paging_e_drx_info => |payload| {
+            try b.encodeEnumerated(116, 242);
             try internal.encode_NB_IoT_Paging_eDRXInfo(b, payload);
         },
         .nb_io_t_paging_drx => |payload| {
+            try b.encodeEnumerated(117, 242);
             try internal.encode_NB_IoT_PagingDRX(b, payload);
         },
         .wus_assistance_information => |payload| {
+            try b.encodeEnumerated(118, 242);
             try internal.encode_WUS_Assistance_Information(b, payload);
         },
         .eutra_paginge_drx_information => |payload| {
+            try b.encodeEnumerated(119, 242);
             try internal.encode_EUTRA_PagingeDRXInformation(b, payload);
         },
         .nr_paginge_drx_information => |payload| {
+            try b.encodeEnumerated(120, 242);
             try internal.encode_NR_PagingeDRXInformation(b, payload);
         },
         .paging_cause => |payload| {
+            try b.encodeEnumerated(121, 242);
             try internal.encode_PagingCause(b, payload);
         },
         .peip_sassistance_information => |payload| {
+            try b.encodeEnumerated(122, 242);
             try internal.encode_PEIPSassistanceInformation(b, payload);
         },
         .amf_set_id => |payload| {
+            try b.encodeEnumerated(123, 242);
             try internal.encode_AMFSetID(b, payload);
         },
         .ue_context_request => |payload| {
+            try b.encodeEnumerated(124, 242);
             try internal.encode_UEContextRequest(b, payload);
         },
         .source_to_target_amf_information_reroute => |payload| {
+            try b.encodeEnumerated(125, 242);
             try internal.encode_SourceToTarget_AMFInformationReroute(b, payload);
         },
         .plmn_identity => |payload| {
+            try b.encodeEnumerated(126, 242);
             try internal.encode_PLMNIdentity(b, payload);
         },
         .iab_node_indication => |payload| {
+            try b.encodeEnumerated(127, 242);
             try internal.encode_IABNodeIndication(b, payload);
         },
         .c_emode_b_support_indicator => |payload| {
+            try b.encodeEnumerated(128, 242);
             try internal.encode_CEmodeBSupport_Indicator(b, payload);
         },
         .ltem_indication => |payload| {
+            try b.encodeEnumerated(129, 242);
             try internal.encode_LTEM_Indication(b, payload);
         },
         .edt_session => |payload| {
+            try b.encodeEnumerated(130, 242);
             try internal.encode_EDT_Session(b, payload);
         },
         .authenticated_indication => |payload| {
+            try b.encodeEnumerated(131, 242);
             try internal.encode_AuthenticatedIndication(b, payload);
         },
         .ue_capability_info_request => |payload| {
+            try b.encodeEnumerated(132, 242);
             try internal.encode_UECapabilityInfoRequest(b, payload);
         },
         .end_indication => |payload| {
+            try b.encodeEnumerated(133, 242);
             try internal.encode_EndIndication(b, payload);
         },
         .octet_string => |payload| {
+            try b.encodeEnumerated(134, 242);
             try b.encodeOctetString(payload, 0, -1);
         },
         .global_ran_node_id => |payload| {
+            try b.encodeEnumerated(135, 242);
             try internal.encode_GlobalRANNodeID(b, payload);
         },
         .ran_node_name => |payload| {
+            try b.encodeEnumerated(136, 242);
             try internal.encode_RANNodeName(b, payload);
         },
         .supported_ta_list => |payload| {
+            try b.encodeEnumerated(137, 242);
             try internal.encode_SupportedTAList(b, payload);
         },
         .ue_retention_information => |payload| {
+            try b.encodeEnumerated(138, 242);
             try internal.encode_UERetentionInformation(b, payload);
         },
         .nb_io_t_default_paging_drx => |payload| {
+            try b.encodeEnumerated(139, 242);
             try internal.encode_NB_IoT_DefaultPagingDRX(b, payload);
         },
         .extended_ran_node_name => |payload| {
+            try b.encodeEnumerated(140, 242);
             try internal.encode_Extended_RANNodeName(b, payload);
         },
         .served_guami_list => |payload| {
+            try b.encodeEnumerated(141, 242);
             try internal.encode_ServedGUAMIList(b, payload);
         },
         .relative_amf_capacity => |payload| {
+            try b.encodeEnumerated(142, 242);
             try internal.encode_RelativeAMFCapacity(b, payload);
         },
         .plmn_support_list => |payload| {
+            try b.encodeEnumerated(143, 242);
             try internal.encode_PLMNSupportList(b, payload);
         },
         .iab_supported => |payload| {
+            try b.encodeEnumerated(144, 242);
             try internal.encode_IAB_Supported(b, payload);
         },
         .extended_amf_name => |payload| {
+            try b.encodeEnumerated(145, 242);
             try internal.encode_Extended_AMFName(b, payload);
         },
         .time_to_wait => |payload| {
+            try b.encodeEnumerated(146, 242);
             try internal.encode_TimeToWait(b, payload);
         },
         .ngran_tnl_association_to_remove_list => |payload| {
+            try b.encodeEnumerated(147, 242);
             try internal.encode_NGRAN_TNLAssociationToRemoveList(b, payload);
         },
         .amf_tnl_association_to_add_list => |payload| {
+            try b.encodeEnumerated(148, 242);
             try internal.encode_AMF_TNLAssociationToAddList(b, payload);
         },
         .amf_tnl_association_to_remove_list => |payload| {
+            try b.encodeEnumerated(149, 242);
             try internal.encode_AMF_TNLAssociationToRemoveList(b, payload);
         },
         .amf_tnl_association_to_update_list => |payload| {
+            try b.encodeEnumerated(150, 242);
             try internal.encode_AMF_TNLAssociationToUpdateList(b, payload);
         },
         .amf_tnl_association_setup_list => |payload| {
+            try b.encodeEnumerated(151, 242);
             try internal.encode_AMF_TNLAssociationSetupList(b, payload);
         },
         .tnl_association_list => |payload| {
+            try b.encodeEnumerated(152, 242);
             try internal.encode_TNLAssociationList(b, payload);
         },
         .unavailable_guami_list => |payload| {
+            try b.encodeEnumerated(153, 242);
             try internal.encode_UnavailableGUAMIList(b, payload);
         },
         .reset_type => |payload| {
+            try b.encodeEnumerated(154, 242);
             try internal.encode_ResetType(b, payload);
         },
         .ue_associated_logical_ng_connection_list => |payload| {
+            try b.encodeEnumerated(155, 242);
             try internal.encode_UE_associatedLogicalNG_connectionList(b, payload);
         },
         .overload_response => |payload| {
+            try b.encodeEnumerated(156, 242);
             try internal.encode_OverloadResponse(b, payload);
         },
         .traffic_load_reduction_indication => |payload| {
+            try b.encodeEnumerated(157, 242);
             try internal.encode_TrafficLoadReductionIndication(b, payload);
         },
         .overload_start_nssai_list => |payload| {
+            try b.encodeEnumerated(158, 242);
             try internal.encode_OverloadStartNSSAIList(b, payload);
         },
         .son_configuration_transfer => |payload| {
+            try b.encodeEnumerated(159, 242);
             try internal.encode_SONConfigurationTransfer(b, payload);
         },
         .en_dcson_configuration_transfer => |payload| {
+            try b.encodeEnumerated(160, 242);
             try internal.encode_EN_DCSONConfigurationTransfer(b, payload);
         },
         .intersystem_son_configuration_transfer => |payload| {
+            try b.encodeEnumerated(161, 242);
             try internal.encode_IntersystemSONConfigurationTransfer(b, payload);
         },
         .message_identifier => |payload| {
+            try b.encodeEnumerated(162, 242);
             try internal.encode_MessageIdentifier(b, payload);
         },
         .serial_number => |payload| {
+            try b.encodeEnumerated(163, 242);
             try internal.encode_SerialNumber(b, payload);
         },
         .warning_area_list => |payload| {
+            try b.encodeEnumerated(164, 242);
             try internal.encode_WarningAreaList(b, payload);
         },
         .repetition_period => |payload| {
+            try b.encodeEnumerated(165, 242);
             try internal.encode_RepetitionPeriod(b, payload);
         },
         .number_of_broadcasts_requested => |payload| {
+            try b.encodeEnumerated(166, 242);
             try internal.encode_NumberOfBroadcastsRequested(b, payload);
         },
         .warning_type => |payload| {
+            try b.encodeEnumerated(167, 242);
             try internal.encode_WarningType(b, payload);
         },
         .warning_security_info => |payload| {
+            try b.encodeEnumerated(168, 242);
             try internal.encode_WarningSecurityInfo(b, payload);
         },
         .data_coding_scheme => |payload| {
+            try b.encodeEnumerated(169, 242);
             try internal.encode_DataCodingScheme(b, payload);
         },
         .warning_message_contents => |payload| {
+            try b.encodeEnumerated(170, 242);
             try internal.encode_WarningMessageContents(b, payload);
         },
         .concurrent_warning_message_ind => |payload| {
+            try b.encodeEnumerated(171, 242);
             try internal.encode_ConcurrentWarningMessageInd(b, payload);
         },
         .warning_area_coordinates => |payload| {
+            try b.encodeEnumerated(172, 242);
             try internal.encode_WarningAreaCoordinates(b, payload);
         },
         .broadcast_completed_area_list => |payload| {
+            try b.encodeEnumerated(173, 242);
             try internal.encode_BroadcastCompletedAreaList(b, payload);
         },
         .cancel_all_warning_messages => |payload| {
+            try b.encodeEnumerated(174, 242);
             try internal.encode_CancelAllWarningMessages(b, payload);
         },
         .broadcast_cancelled_area_list => |payload| {
+            try b.encodeEnumerated(175, 242);
             try internal.encode_BroadcastCancelledAreaList(b, payload);
         },
         .cell_id_list_for_restart => |payload| {
+            try b.encodeEnumerated(176, 242);
             try internal.encode_CellIDListForRestart(b, payload);
         },
         .tai_list_for_restart => |payload| {
+            try b.encodeEnumerated(177, 242);
             try internal.encode_TAIListForRestart(b, payload);
         },
         .emergency_area_id_list_for_restart => |payload| {
+            try b.encodeEnumerated(178, 242);
             try internal.encode_EmergencyAreaIDListForRestart(b, payload);
         },
         .pws_failed_cell_id_list => |payload| {
+            try b.encodeEnumerated(179, 242);
             try internal.encode_PWSFailedCellIDList(b, payload);
         },
         .routing_id => |payload| {
+            try b.encodeEnumerated(180, 242);
             try internal.encode_RoutingID(b, payload);
         },
         .nrp_pa_pdu => |payload| {
+            try b.encodeEnumerated(181, 242);
             try internal.encode_NRPPa_PDU(b, payload);
         },
         .ngran_trace_id => |payload| {
+            try b.encodeEnumerated(182, 242);
             try internal.encode_NGRANTraceID(b, payload);
         },
         .ngran_cgi => |payload| {
+            try b.encodeEnumerated(183, 242);
             try internal.encode_NGRAN_CGI(b, payload);
         },
         .transport_layer_address => |payload| {
+            try b.encodeEnumerated(184, 242);
             try internal.encode_TransportLayerAddress(b, payload);
         },
         .privacy_indicator => |payload| {
+            try b.encodeEnumerated(185, 242);
             try internal.encode_PrivacyIndicator(b, payload);
         },
         .uri_address => |payload| {
+            try b.encodeEnumerated(186, 242);
             try internal.encode_URI_address(b, payload);
         },
         .ue_presence_in_area_of_interest_list => |payload| {
+            try b.encodeEnumerated(187, 242);
             try internal.encode_UEPresenceInAreaOfInterestList(b, payload);
         },
         .ims_voice_support_indicator => |payload| {
+            try b.encodeEnumerated(188, 242);
             try internal.encode_IMSVoiceSupportIndicator(b, payload);
         },
         .pdu_session_resource_secondary_rat_usage_list => |payload| {
+            try b.encodeEnumerated(189, 242);
             try internal.encode_PDUSessionResourceSecondaryRATUsageList(b, payload);
         },
         .handover_flag => |payload| {
+            try b.encodeEnumerated(190, 242);
             try internal.encode_HandoverFlag(b, payload);
         },
         .rim_information_transfer => |payload| {
+            try b.encodeEnumerated(191, 242);
             try internal.encode_RIMInformationTransfer(b, payload);
         },
         .dl_cp_security_information => |payload| {
+            try b.encodeEnumerated(192, 242);
             try internal.encode_DL_CP_SecurityInformation(b, payload);
         },
         .mbs_session_id => |payload| {
+            try b.encodeEnumerated(193, 242);
             try internal.encode_MBS_SessionID(b, payload);
         },
         .mbs_service_area => |payload| {
+            try b.encodeEnumerated(194, 242);
             try internal.encode_MBS_ServiceArea(b, payload);
         },
         .mbs_session_setup_or_mod_request_transfer => |payload| {
+            try b.encodeEnumerated(195, 242);
             try b.encodeOctetString(payload, 0, -1);
         },
         .mbs_session_setup_or_mod_response_transfer => |payload| {
+            try b.encodeEnumerated(196, 242);
             try b.encodeOctetString(payload, 0, -1);
         },
         .mbs_session_setup_or_mod_failure_transfer => |payload| {
+            try b.encodeEnumerated(197, 242);
             try b.encodeOctetString(payload, 0, -1);
         },
         .mbs_session_release_response_transfer => |payload| {
+            try b.encodeEnumerated(198, 242);
             try b.encodeOctetString(payload, 0, -1);
         },
         .mbs_area_session_id => |payload| {
+            try b.encodeEnumerated(199, 242);
             try internal.encode_MBS_AreaSessionID(b, payload);
         },
         .mbs_distribution_setup_request_transfer => |payload| {
+            try b.encodeEnumerated(200, 242);
             try b.encodeOctetString(payload, 0, -1);
         },
         .mbs_distribution_setup_response_transfer => |payload| {
+            try b.encodeEnumerated(201, 242);
             try b.encodeOctetString(payload, 0, -1);
         },
         .mbs_distribution_setup_unsuccessful_transfer => |payload| {
+            try b.encodeEnumerated(202, 242);
             try b.encodeOctetString(payload, 0, -1);
         },
         .mbs_distribution_release_request_transfer => |payload| {
+            try b.encodeEnumerated(203, 242);
             try b.encodeOctetString(payload, 0, -1);
         },
         .multicast_session_activation_request_transfer => |payload| {
+            try b.encodeEnumerated(204, 242);
             try b.encodeOctetString(payload, 0, -1);
         },
         .multicast_session_deactivation_request_transfer => |payload| {
+            try b.encodeEnumerated(205, 242);
             try b.encodeOctetString(payload, 0, -1);
         },
         .multicast_session_update_request_transfer => |payload| {
+            try b.encodeEnumerated(206, 242);
             try b.encodeOctetString(payload, 0, -1);
         },
         .multicast_group_paging_area_list => |payload| {
+            try b.encodeEnumerated(207, 242);
             try internal.encode_MulticastGroupPagingAreaList(b, payload);
         },
         .endpoint_ip_address_and_port => |payload| {
+            try b.encodeEnumerated(208, 242);
             try internal.encode_EndpointIPAddressAndPort(b, payload);
         },
         .global_tngf_id => |payload| {
+            try b.encodeEnumerated(209, 242);
             try internal.encode_GlobalTNGF_ID(b, payload);
         },
         .global_twif_id => |payload| {
+            try b.encodeEnumerated(210, 242);
             try internal.encode_GlobalTWIF_ID(b, payload);
         },
         .global_w_agf_id => |payload| {
+            try b.encodeEnumerated(211, 242);
             try internal.encode_GlobalW_AGF_ID(b, payload);
         },
         .intersystem_son_information_request => |payload| {
+            try b.encodeEnumerated(212, 242);
             try internal.encode_IntersystemSONInformationRequest(b, payload);
         },
         .intersystem_son_information_reply => |payload| {
+            try b.encodeEnumerated(213, 242);
             try internal.encode_IntersystemSONInformationReply(b, payload);
         },
         .intersystem_cell_state_indication => |payload| {
+            try b.encodeEnumerated(214, 242);
             try internal.encode_IntersystemCellStateIndication(b, payload);
         },
         .intersystem_resource_status_report => |payload| {
+            try b.encodeEnumerated(215, 242);
             try internal.encode_IntersystemResourceStatusReport(b, payload);
         },
         .mbs_session_tnl_info5_gc => |payload| {
+            try b.encodeEnumerated(216, 242);
             try internal.encode_MBS_SessionTNLInfo5GC(b, payload);
         },
         .mbs_qo_s_flows_to_be_setup_list => |payload| {
+            try b.encodeEnumerated(217, 242);
             try internal.encode_MBS_QoSFlowsToBeSetupList(b, payload);
         },
         .mbs_session_fsaid_list => |payload| {
+            try b.encodeEnumerated(218, 242);
             try internal.encode_MBS_SessionFSAIDList(b, payload);
         },
         .qos_flow_list_with_cause => |payload| {
+            try b.encodeEnumerated(219, 242);
             try internal.encode_QosFlowListWithCause(b, payload);
         },
         .pdu_session_aggregate_maximum_bit_rate => |payload| {
+            try b.encodeEnumerated(220, 242);
             try internal.encode_PDUSessionAggregateMaximumBitRate(b, payload);
         },
         .ul_ngu_up_tnl_modify_list => |payload| {
+            try b.encodeEnumerated(221, 242);
             try internal.encode_UL_NGU_UP_TNLModifyList(b, payload);
         },
         .network_instance => |payload| {
+            try b.encodeEnumerated(222, 242);
             try internal.encode_NetworkInstance(b, payload);
         },
         .qos_flow_add_or_modify_request_list => |payload| {
+            try b.encodeEnumerated(223, 242);
             try internal.encode_QosFlowAddOrModifyRequestList(b, payload);
         },
         .up_transport_layer_information_list => |payload| {
+            try b.encodeEnumerated(224, 242);
             try internal.encode_UPTransportLayerInformationList(b, payload);
         },
         .common_network_instance => |payload| {
+            try b.encodeEnumerated(225, 242);
             try internal.encode_CommonNetworkInstance(b, payload);
         },
         .up_transport_layer_information => |payload| {
+            try b.encodeEnumerated(226, 242);
             try internal.encode_UPTransportLayerInformation(b, payload);
         },
         .security_indication => |payload| {
+            try b.encodeEnumerated(227, 242);
             try internal.encode_SecurityIndication(b, payload);
         },
         .mbs_session_setupor_modify_request_list => |payload| {
+            try b.encodeEnumerated(228, 242);
             try internal.encode_MBSSessionSetuporModifyRequestList(b, payload);
         },
         .mbs_session_to_release_list => |payload| {
+            try b.encodeEnumerated(229, 242);
             try internal.encode_MBSSessionToReleaseList(b, payload);
         },
         .data_forwarding_not_possible => |payload| {
+            try b.encodeEnumerated(230, 242);
             try internal.encode_DataForwardingNotPossible(b, payload);
         },
         .pdu_session_type => |payload| {
+            try b.encodeEnumerated(231, 242);
             try internal.encode_PDUSessionType(b, payload);
         },
         .qos_flow_setup_request_list => |payload| {
+            try b.encodeEnumerated(232, 242);
             try internal.encode_QosFlowSetupRequestList(b, payload);
         },
         .redundant_pdu_session_information => |payload| {
+            try b.encodeEnumerated(233, 242);
             try internal.encode_RedundantPDUSessionInformation(b, payload);
         },
         .mbs_session_setup_request_list => |payload| {
+            try b.encodeEnumerated(234, 242);
             try internal.encode_MBSSessionSetupRequestList(b, payload);
         },
         .son_information_report => |payload| {
+            try b.encodeEnumerated(235, 242);
             try internal.encode_SONInformationReport(b, payload);
         },
         .successful_handover_report_list => |payload| {
+            try b.encodeEnumerated(236, 242);
             try internal.encode_SuccessfulHandoverReportList(b, payload);
         },
         .target_rnc_id => |payload| {
+            try b.encodeEnumerated(237, 242);
             try internal.encode_TargetRNC_ID(b, payload);
         },
         .user_location_information_tngf => |payload| {
+            try b.encodeEnumerated(238, 242);
             try internal.encode_UserLocationInformationTNGF(b, payload);
         },
         .user_location_information_twif => |payload| {
+            try b.encodeEnumerated(239, 242);
             try internal.encode_UserLocationInformationTWIF(b, payload);
         },
         .user_location_information_w_agf => |payload| {
+            try b.encodeEnumerated(240, 242);
             try internal.encode_UserLocationInformationW_AGF(b, payload);
         },
         .global_cable_id => |payload| {
+            try b.encodeEnumerated(241, 242);
             try internal.encode_GlobalCable_ID(b, payload);
         },
     }

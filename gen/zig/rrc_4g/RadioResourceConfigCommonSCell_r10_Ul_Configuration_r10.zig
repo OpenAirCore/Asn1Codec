@@ -11,7 +11,7 @@ pub const RadioResourceConfigCommonSCell_r10_Ul_Configuration_r10 = struct {
     p_max_r10: ?root.P_Max = null,
     uplink_power_control_common_s_cell_r10: root.UplinkPowerControlCommonSCell_r10 = .{},
     sounding_rs_ul_config_common_r10: root.SoundingRS_UL_ConfigCommon = .{ .none = {} },
-    ul_cyclic_prefix_length_r10: root.UL_CyclicPrefixLength = @as(root.UL_CyclicPrefixLength, .len1),
+    ul_cyclic_prefix_length_r10: root.UL_CyclicPrefixLength = .len1,
     prach_config_s_cell_r10: ?root.PRACH_ConfigSCell_r10 = null,
     pusch_config_common_r10: root.PUSCH_ConfigCommon = .{},
 

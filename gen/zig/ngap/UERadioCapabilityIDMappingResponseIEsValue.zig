@@ -56,22 +56,18 @@ pub const UERadioCapabilityIDMappingResponseIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const UERadioCapabilityIDMappingResponseIEsValue) runtime.Error!void {
     b.setPath("UERadioCapabilityIDMappingResponseIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .ue_radio_capability_id => 0,
-        .ue_radio_capability => 1,
-        .criticality_diagnostics => 2,
-    };
-    try b.encodeEnumerated(idx, 3);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .ue_radio_capability_id => |payload| {
+            try b.encodeEnumerated(0, 3);
             try internal.encode_UERadioCapabilityID(b, &payload);
         },
         .ue_radio_capability => |payload| {
+            try b.encodeEnumerated(1, 3);
             try internal.encode_UERadioCapability(b, &payload);
         },
         .criticality_diagnostics => |payload| {
+            try b.encodeEnumerated(2, 3);
             try internal.encode_CriticalityDiagnostics(b, payload);
         },
     }

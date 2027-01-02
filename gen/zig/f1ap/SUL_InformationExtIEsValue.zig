@@ -55,18 +55,14 @@ pub const SUL_InformationExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const SUL_InformationExtIEsValue) runtime.Error!void {
     b.setPath("SUL_InformationExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .nr_carrier_list => 0,
-        .frequency_shift7p5khz => 1,
-    };
-    try b.encodeEnumerated(idx, 2);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .nr_carrier_list => |payload| {
+            try b.encodeEnumerated(0, 2);
             try internal.encode_NRCarrierList(b, &payload);
         },
         .frequency_shift7p5khz => |payload| {
+            try b.encodeEnumerated(1, 2);
             try internal.encode_FrequencyShift7p5khz(b, &payload);
         },
     }

@@ -7,7 +7,7 @@ const internal = @import("_internal.zig");
 
 // SLPositioning_Ranging_Services_Info is a SEQUENCE type
 pub const SLPositioning_Ranging_Services_Info = struct {
-    sl_positioning_ranging_authorized: root.SLPositioning_Ranging_Authorized = @as(root.SLPositioning_Ranging_Authorized, .authorized),
+    sl_positioning_ranging_authorized: root.SLPositioning_Ranging_Authorized = .authorized,
     rspp_transport_qo_s_parameters: ?root.RSPP_transport_QoS_parameters = null,
     ie_extensions: ?[]root.SLPositioning_Ranging_Services_Info_ExtIEs = null,
 

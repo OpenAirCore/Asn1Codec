@@ -80,9 +80,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BetaOffsetsCrossPriSel_r17 
     switch (idx) {
         0 => {
             b.setPath("BetaOffsetsCrossPriSel_r17.dynamic-r17");
-            var _val: []root.BetaOffsetsCrossPri_r17 = undefined;
-            _val = try runtime.decodeList(b, root.BetaOffsetsCrossPri_r17, 4, 4, false, internal.decode_BetaOffsetsCrossPri_r17);
-            return .{ .dynamic_r17 = _val };
+            return .{ .dynamic_r17 = try runtime.decodeList(b, root.BetaOffsetsCrossPri_r17, 4, 4, false, internal.decode_BetaOffsetsCrossPri_r17) };
         },
         1 => {
             b.setPath("BetaOffsetsCrossPriSel_r17.semiStatic-r17");

@@ -60,38 +60,34 @@ pub const PDUSessionResourceSetupRequestIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PDUSessionResourceSetupRequestIEsValue) runtime.Error!void {
     b.setPath("PDUSessionResourceSetupRequestIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .amf_ue_ngap_id => 0,
-        .ran_ue_ngap_id => 1,
-        .ran_paging_priority => 2,
-        .nas_pdu => 3,
-        .pdu_session_resource_setup_list_su_req => 4,
-        .ue_aggregate_maximum_bit_rate => 5,
-        .ue_slice_maximum_bit_rate_list => 6,
-    };
-    try b.encodeEnumerated(idx, 7);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .amf_ue_ngap_id => |payload| {
+            try b.encodeEnumerated(0, 7);
             try internal.encode_AMF_UE_NGAP_ID(b, &payload);
         },
         .ran_ue_ngap_id => |payload| {
+            try b.encodeEnumerated(1, 7);
             try internal.encode_RAN_UE_NGAP_ID(b, &payload);
         },
         .ran_paging_priority => |payload| {
+            try b.encodeEnumerated(2, 7);
             try internal.encode_RANPagingPriority(b, &payload);
         },
         .nas_pdu => |payload| {
+            try b.encodeEnumerated(3, 7);
             try internal.encode_NAS_PDU(b, &payload);
         },
         .pdu_session_resource_setup_list_su_req => |payload| {
+            try b.encodeEnumerated(4, 7);
             try internal.encode_PDUSessionResourceSetupListSUReq(b, &payload);
         },
         .ue_aggregate_maximum_bit_rate => |payload| {
+            try b.encodeEnumerated(5, 7);
             try internal.encode_UEAggregateMaximumBitRate(b, payload);
         },
         .ue_slice_maximum_bit_rate_list => |payload| {
+            try b.encodeEnumerated(6, 7);
             try internal.encode_UESliceMaximumBitRateList(b, &payload);
         },
     }

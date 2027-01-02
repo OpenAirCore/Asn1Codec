@@ -104,218 +104,213 @@ pub const ExtensionValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const ExtensionValue) runtime.Error!void {
     b.setPath("ExtensionValue");
-    const idx: i64 = switch (v.*) {
-        .none => 0,
-        .spatial_relation_info => 0,
-        .spatial_relation_per_srs_resource => 1,
-        .pos_srs_resource_set_aggregation_list => 2,
-        .multiple_ul_ao_a => 3,
-        .ul_srs_rsrpp => 4,
-        .point_a => 5,
-        .scs_specific_carrier => 6,
-        .nr_pci => 7,
-        .geographical_coordinates => 8,
-        .mobile_trp_location_information => 9,
-        .measured_results_associated_info_list => 10,
-        .arp_location_information => 11,
-        .extended_additional_path_list => 12,
-        .trpteg_information => 13,
-        .dl_reference_signal_ue_rx_tx_td => 14,
-        .tx_hopping_configuration => 15,
-        .prs_resource_id => 16,
-        .aggregated_prs_resource_set_list => 17,
-        .extended_resource_symbol_offset => 18,
-        .prsbw_aggregation_request_info_list => 19,
-        .srs_frequency => 20,
-        .bandwidth_aggregation_request_indication => 21,
-        .pos_validity_area_cell_list => 22,
-        .validity_area_specific_srs_information => 23,
-        .validity_area_specific_srs_information_extended => 24,
-        .srs_pos_periodic_config_hyper_sfn_index => 25,
-        .nrof_symbols_extended => 26,
-        .repetition_factor_extended => 27,
-        .start_rb_hopping => 28,
-        .start_rb_index => 29,
-        .srs_port_index => 30,
-        .symbol_index => 31,
-        .timing_reporting_granularity_factor_extended => 32,
-        .channel_response_information => 33,
-        .srs_resourcetype => 34,
-        .arp_id => 35,
-        .lo_s_n_lo_s_information => 36,
-        .measured_frequency_hops => 37,
-        .aggregated_pos_srs_resource_id_list => 38,
-        .meas_based_on_aggregated_resources => 39,
-        .inferred_measurement => 40,
-        .cgi_nr => 41,
-        .ao_a_assistance_info => 42,
-        .number_of_trp_rx_teg => 43,
-        .number_of_trp_rx_tx_teg => 44,
-        .positioning_data_collection_needed => 45,
-        .mobile_iab_mt_ue_id => 46,
-        .wab_mt_ue_id => 47,
-        .ue_reporting_interval_milliseconds => 48,
-        .timing_error_margin => 49,
-        .trp_rx_teg_information => 50,
-    };
-    if (v.* == .none) {
-        try b.encodeEnumerated(0, 51);
-        return;
-    }
-    try b.encodeEnumerated(idx, 51);
     switch (v.*) {
-        .none => {},
+        .none => {
+            try b.encodeEnumerated(0, 51);
+            return;
+        },
         .spatial_relation_info => |payload| {
+            try b.encodeEnumerated(0, 51);
             try internal.encode_SpatialRelationInfo(b, payload);
         },
         .spatial_relation_per_srs_resource => |payload| {
+            try b.encodeEnumerated(1, 51);
             try internal.encode_SpatialRelationPerSRSResource(b, payload);
         },
         .pos_srs_resource_set_aggregation_list => |payload| {
+            try b.encodeEnumerated(2, 51);
             try internal.encode_PosSRSResourceSet_Aggregation_List(b, payload);
         },
         .multiple_ul_ao_a => |payload| {
+            try b.encodeEnumerated(3, 51);
             try internal.encode_MultipleULAoA(b, payload);
         },
         .ul_srs_rsrpp => |payload| {
+            try b.encodeEnumerated(4, 51);
             try internal.encode_UL_SRS_RSRPP(b, payload);
         },
         .point_a => |payload| {
+            try b.encodeEnumerated(5, 51);
             try internal.encode_PointA(b, payload);
         },
         .scs_specific_carrier => |payload| {
+            try b.encodeEnumerated(6, 51);
             try internal.encode_SCS_SpecificCarrier(b, payload);
         },
         .nr_pci => |payload| {
+            try b.encodeEnumerated(7, 51);
             try internal.encode_NR_PCI(b, payload);
         },
         .geographical_coordinates => |payload| {
+            try b.encodeEnumerated(8, 51);
             try internal.encode_GeographicalCoordinates(b, payload);
         },
         .mobile_trp_location_information => |payload| {
+            try b.encodeEnumerated(9, 51);
             try internal.encode_Mobile_TRP_LocationInformation(b, payload);
         },
         .measured_results_associated_info_list => |payload| {
+            try b.encodeEnumerated(10, 51);
             try internal.encode_MeasuredResultsAssociatedInfoList(b, payload);
         },
         .arp_location_information => |payload| {
+            try b.encodeEnumerated(11, 51);
             try internal.encode_ARPLocationInformation(b, payload);
         },
         .extended_additional_path_list => |payload| {
+            try b.encodeEnumerated(12, 51);
             try internal.encode_ExtendedAdditionalPathList(b, payload);
         },
         .trpteg_information => |payload| {
+            try b.encodeEnumerated(13, 51);
             try internal.encode_TRPTEGInformation(b, payload);
         },
         .dl_reference_signal_ue_rx_tx_td => |payload| {
+            try b.encodeEnumerated(14, 51);
             try internal.encode_DL_reference_signal_UERxTx_TD(b, payload);
         },
         .tx_hopping_configuration => |payload| {
+            try b.encodeEnumerated(15, 51);
             try internal.encode_TxHoppingConfiguration(b, payload);
         },
         .prs_resource_id => |payload| {
+            try b.encodeEnumerated(16, 51);
             try internal.encode_PRS_Resource_ID(b, payload);
         },
         .aggregated_prs_resource_set_list => |payload| {
+            try b.encodeEnumerated(17, 51);
             try internal.encode_AggregatedPRSResourceSetList(b, payload);
         },
         .extended_resource_symbol_offset => |payload| {
+            try b.encodeEnumerated(18, 51);
             try internal.encode_ExtendedResourceSymbolOffset(b, payload);
         },
         .prsbw_aggregation_request_info_list => |payload| {
+            try b.encodeEnumerated(19, 51);
             try internal.encode_PRSBWAggregationRequestInfoList(b, payload);
         },
         .srs_frequency => |payload| {
+            try b.encodeEnumerated(20, 51);
             try internal.encode_SrsFrequency(b, payload);
         },
         .bandwidth_aggregation_request_indication => |payload| {
+            try b.encodeEnumerated(21, 51);
             try internal.encode_Bandwidth_Aggregation_Request_Indication(b, payload);
         },
         .pos_validity_area_cell_list => |payload| {
+            try b.encodeEnumerated(22, 51);
             try internal.encode_PosValidityAreaCellList(b, payload);
         },
         .validity_area_specific_srs_information => |payload| {
+            try b.encodeEnumerated(23, 51);
             try internal.encode_ValidityAreaSpecificSRSInformation(b, payload);
         },
         .validity_area_specific_srs_information_extended => |payload| {
+            try b.encodeEnumerated(24, 51);
             try internal.encode_ValidityAreaSpecificSRSInformationExtended(b, payload);
         },
         .srs_pos_periodic_config_hyper_sfn_index => |payload| {
+            try b.encodeEnumerated(25, 51);
             try internal.encode_SRSPosPeriodicConfigHyperSFNIndex(b, payload);
         },
         .nrof_symbols_extended => |payload| {
+            try b.encodeEnumerated(26, 51);
             try internal.encode_NrofSymbolsExtended(b, payload);
         },
         .repetition_factor_extended => |payload| {
+            try b.encodeEnumerated(27, 51);
             try internal.encode_RepetitionFactorExtended(b, payload);
         },
         .start_rb_hopping => |payload| {
+            try b.encodeEnumerated(28, 51);
             try internal.encode_StartRBHopping(b, payload);
         },
         .start_rb_index => |payload| {
+            try b.encodeEnumerated(29, 51);
             try internal.encode_StartRBIndex(b, payload);
         },
         .srs_port_index => |payload| {
+            try b.encodeEnumerated(30, 51);
             try internal.encode_SRSPortIndex(b, payload);
         },
         .symbol_index => |payload| {
+            try b.encodeEnumerated(31, 51);
             try internal.encode_SymbolIndex(b, payload);
         },
         .timing_reporting_granularity_factor_extended => |payload| {
+            try b.encodeEnumerated(32, 51);
             try internal.encode_TimingReportingGranularityFactorExtended(b, payload);
         },
         .channel_response_information => |payload| {
+            try b.encodeEnumerated(33, 51);
             try internal.encode_ChannelResponseInformation(b, payload);
         },
         .srs_resourcetype => |payload| {
+            try b.encodeEnumerated(34, 51);
             try internal.encode_SRSResourcetype(b, payload);
         },
         .arp_id => |payload| {
+            try b.encodeEnumerated(35, 51);
             try internal.encode_ARP_ID(b, payload);
         },
         .lo_s_n_lo_s_information => |payload| {
+            try b.encodeEnumerated(36, 51);
             try internal.encode_LoS_NLoSInformation(b, payload);
         },
         .measured_frequency_hops => |payload| {
+            try b.encodeEnumerated(37, 51);
             try internal.encode_MeasuredFrequencyHops(b, payload);
         },
         .aggregated_pos_srs_resource_id_list => |payload| {
+            try b.encodeEnumerated(38, 51);
             try internal.encode_AggregatedPosSRSResourceID_List(b, payload);
         },
         .meas_based_on_aggregated_resources => |payload| {
+            try b.encodeEnumerated(39, 51);
             try internal.encode_MeasBasedOnAggregatedResources(b, payload);
         },
         .inferred_measurement => |payload| {
+            try b.encodeEnumerated(40, 51);
             try internal.encode_Inferred_measurement(b, payload);
         },
         .cgi_nr => |payload| {
+            try b.encodeEnumerated(41, 51);
             try internal.encode_CGI_NR(b, payload);
         },
         .ao_a_assistance_info => |payload| {
+            try b.encodeEnumerated(42, 51);
             try internal.encode_AoA_AssistanceInfo(b, payload);
         },
         .number_of_trp_rx_teg => |payload| {
+            try b.encodeEnumerated(43, 51);
             try internal.encode_NumberOfTRPRxTEG(b, payload);
         },
         .number_of_trp_rx_tx_teg => |payload| {
+            try b.encodeEnumerated(44, 51);
             try internal.encode_NumberOfTRPRxTxTEG(b, payload);
         },
         .positioning_data_collection_needed => |payload| {
+            try b.encodeEnumerated(45, 51);
             try internal.encode_PositioningDataCollectionNeeded(b, payload);
         },
         .mobile_iab_mt_ue_id => |payload| {
+            try b.encodeEnumerated(46, 51);
             try internal.encode_Mobile_IAB_MT_UE_ID(b, payload);
         },
         .wab_mt_ue_id => |payload| {
+            try b.encodeEnumerated(47, 51);
             try internal.encode_WAB_MT_UE_ID(b, payload);
         },
         .ue_reporting_interval_milliseconds => |payload| {
+            try b.encodeEnumerated(48, 51);
             try internal.encode_UEReportingInterval_milliseconds(b, payload);
         },
         .timing_error_margin => |payload| {
+            try b.encodeEnumerated(49, 51);
             try internal.encode_TimingErrorMargin(b, payload);
         },
         .trp_rx_teg_information => |payload| {
+            try b.encodeEnumerated(50, 51);
             try internal.encode_TRP_Rx_TEGInformation(b, payload);
         },
     }

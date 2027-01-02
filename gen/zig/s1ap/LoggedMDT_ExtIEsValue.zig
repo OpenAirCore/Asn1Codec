@@ -57,26 +57,22 @@ pub const LoggedMDT_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const LoggedMDT_ExtIEsValue) runtime.Error!void {
     b.setPath("LoggedMDT_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .bluetooth_measurement_configuration => 0,
-        .wlan_measurement_configuration => 1,
-        .logged_mdt_trigger => 2,
-        .sensor_measurement_configuration => 3,
-    };
-    try b.encodeEnumerated(idx, 4);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .bluetooth_measurement_configuration => |payload| {
+            try b.encodeEnumerated(0, 4);
             try internal.encode_BluetoothMeasurementConfiguration(b, payload);
         },
         .wlan_measurement_configuration => |payload| {
+            try b.encodeEnumerated(1, 4);
             try internal.encode_WLANMeasurementConfiguration(b, payload);
         },
         .logged_mdt_trigger => |payload| {
+            try b.encodeEnumerated(2, 4);
             try internal.encode_LoggedMDTTrigger(b, payload);
         },
         .sensor_measurement_configuration => |payload| {
+            try b.encodeEnumerated(3, 4);
             try internal.encode_SensorMeasurementConfiguration(b, payload);
         },
     }

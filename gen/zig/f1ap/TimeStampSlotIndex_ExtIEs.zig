@@ -8,7 +8,7 @@ const internal = @import("_internal.zig");
 // TimeStampSlotIndex_ExtIEs is an IE type of CLASS F1AP_PROTOCOL_IES
 pub const TimeStampSlotIndex_ExtIEs = struct {
     id: root.ProtocolIE_ID = 0,
-    criticality: root.Criticality = @as(root.Criticality, .reject),
+    criticality: root.Criticality = .reject,
     value: root.TimeStampSlotIndex_ExtIEsValue = .{ .none = {} },
     unknown_value: ?[]u8 = null,
 

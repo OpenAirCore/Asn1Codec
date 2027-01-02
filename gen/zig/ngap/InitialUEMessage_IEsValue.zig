@@ -70,78 +70,74 @@ pub const InitialUEMessage_IEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const InitialUEMessage_IEsValue) runtime.Error!void {
     b.setPath("InitialUEMessage_IEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .ran_ue_ngap_id => 0,
-        .nas_pdu => 1,
-        .user_location_information => 2,
-        .rrc_establishment_cause => 3,
-        .five_g_s_tmsi => 4,
-        .amf_set_id => 5,
-        .ue_context_request => 6,
-        .allowed_nssai => 7,
-        .source_to_target_amf_information_reroute => 8,
-        .plmn_identity => 9,
-        .iab_node_indication => 10,
-        .c_emode_b_support_indicator => 11,
-        .ltem_indication => 12,
-        .edt_session => 13,
-        .authenticated_indication => 14,
-        .npn_access_information => 15,
-        .red_cap_indication => 16,
-    };
-    try b.encodeEnumerated(idx, 17);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .ran_ue_ngap_id => |payload| {
+            try b.encodeEnumerated(0, 17);
             try internal.encode_RAN_UE_NGAP_ID(b, &payload);
         },
         .nas_pdu => |payload| {
+            try b.encodeEnumerated(1, 17);
             try internal.encode_NAS_PDU(b, &payload);
         },
         .user_location_information => |payload| {
+            try b.encodeEnumerated(2, 17);
             try internal.encode_UserLocationInformation(b, payload);
         },
         .rrc_establishment_cause => |payload| {
+            try b.encodeEnumerated(3, 17);
             try internal.encode_RRCEstablishmentCause(b, &payload);
         },
         .five_g_s_tmsi => |payload| {
+            try b.encodeEnumerated(4, 17);
             try internal.encode_FiveG_S_TMSI(b, payload);
         },
         .amf_set_id => |payload| {
+            try b.encodeEnumerated(5, 17);
             try internal.encode_AMFSetID(b, &payload);
         },
         .ue_context_request => |payload| {
+            try b.encodeEnumerated(6, 17);
             try internal.encode_UEContextRequest(b, &payload);
         },
         .allowed_nssai => |payload| {
+            try b.encodeEnumerated(7, 17);
             try internal.encode_AllowedNSSAI(b, &payload);
         },
         .source_to_target_amf_information_reroute => |payload| {
+            try b.encodeEnumerated(8, 17);
             try internal.encode_SourceToTarget_AMFInformationReroute(b, payload);
         },
         .plmn_identity => |payload| {
+            try b.encodeEnumerated(9, 17);
             try internal.encode_PLMNIdentity(b, &payload);
         },
         .iab_node_indication => |payload| {
+            try b.encodeEnumerated(10, 17);
             try internal.encode_IABNodeIndication(b, &payload);
         },
         .c_emode_b_support_indicator => |payload| {
+            try b.encodeEnumerated(11, 17);
             try internal.encode_CEmodeBSupport_Indicator(b, &payload);
         },
         .ltem_indication => |payload| {
+            try b.encodeEnumerated(12, 17);
             try internal.encode_LTEM_Indication(b, &payload);
         },
         .edt_session => |payload| {
+            try b.encodeEnumerated(13, 17);
             try internal.encode_EDT_Session(b, &payload);
         },
         .authenticated_indication => |payload| {
+            try b.encodeEnumerated(14, 17);
             try internal.encode_AuthenticatedIndication(b, &payload);
         },
         .npn_access_information => |payload| {
+            try b.encodeEnumerated(15, 17);
             try internal.encode_NPN_AccessInformation(b, payload);
         },
         .red_cap_indication => |payload| {
+            try b.encodeEnumerated(16, 17);
             try internal.encode_RedCapIndication(b, &payload);
         },
     }

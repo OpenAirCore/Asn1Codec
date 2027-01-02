@@ -61,42 +61,38 @@ pub const DRB_To_Modify_Item_NG_RAN_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const DRB_To_Modify_Item_NG_RAN_ExtIEsValue) runtime.Error!void {
     b.setPath("DRB_To_Modify_Item_NG_RAN_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .qo_s_flow_list => 0,
-        .qo_s_flow_level_qo_s_parameters => 1,
-        .early_forwarding_count_req => 2,
-        .early_forwarding_count_info => 3,
-        .daps_request_info => 4,
-        .early_data_forwarding_indicator => 5,
-        .sd_tindicator_mod => 6,
-        .pdcp_count_reset => 7,
-    };
-    try b.encodeEnumerated(idx, 8);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .qo_s_flow_list => |payload| {
+            try b.encodeEnumerated(0, 8);
             try internal.encode_QoS_Flow_List(b, &payload);
         },
         .qo_s_flow_level_qo_s_parameters => |payload| {
+            try b.encodeEnumerated(1, 8);
             try internal.encode_QoSFlowLevelQoSParameters(b, payload);
         },
         .early_forwarding_count_req => |payload| {
+            try b.encodeEnumerated(2, 8);
             try internal.encode_EarlyForwardingCOUNTReq(b, &payload);
         },
         .early_forwarding_count_info => |payload| {
+            try b.encodeEnumerated(3, 8);
             try internal.encode_EarlyForwardingCOUNTInfo(b, payload);
         },
         .daps_request_info => |payload| {
+            try b.encodeEnumerated(4, 8);
             try internal.encode_DAPSRequestInfo(b, payload);
         },
         .early_data_forwarding_indicator => |payload| {
+            try b.encodeEnumerated(5, 8);
             try internal.encode_EarlyDataForwardingIndicator(b, &payload);
         },
         .sd_tindicator_mod => |payload| {
+            try b.encodeEnumerated(6, 8);
             try internal.encode_SDTindicatorMod(b, &payload);
         },
         .pdcp_count_reset => |payload| {
+            try b.encodeEnumerated(7, 8);
             try internal.encode_PDCP_COUNT_Reset(b, &payload);
         },
     }

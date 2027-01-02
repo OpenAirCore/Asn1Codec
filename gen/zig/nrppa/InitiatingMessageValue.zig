@@ -77,110 +77,105 @@ pub const InitiatingMessageValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const InitiatingMessageValue) runtime.Error!void {
     b.setPath("InitiatingMessageValue");
-    const idx: i64 = switch (v.*) {
-        .none => 0,
-        .e_cid_measurement_initiation_request => 0,
-        .e_cid_measurement_failure_indication => 1,
-        .e_cid_measurement_report => 2,
-        .e_cid_measurement_termination_command => 3,
-        .otdoa_information_request => 4,
-        .assistance_information_control => 5,
-        .assistance_information_feedback => 6,
-        .error_indication => 7,
-        .private_message => 8,
-        .positioning_information_request => 9,
-        .positioning_information_update => 10,
-        .measurement_request => 11,
-        .measurement_report => 12,
-        .measurement_update => 13,
-        .measurement_abort => 14,
-        .measurement_failure_indication => 15,
-        .trp_information_request => 16,
-        .positioning_activation_request => 17,
-        .positioning_deactivation => 18,
-        .prs_configuration_request => 19,
-        .measurement_preconfiguration_required => 20,
-        .measurement_activation => 21,
-        .srs_information_reservation_notification => 22,
-        .positioning_data_collection_report => 23,
-    };
-    if (v.* == .none) {
-        try b.encodeEnumerated(0, 24);
-        return;
-    }
-    try b.encodeEnumerated(idx, 24);
     switch (v.*) {
-        .none => {},
+        .none => {
+            try b.encodeEnumerated(0, 24);
+            return;
+        },
         .e_cid_measurement_initiation_request => |payload| {
+            try b.encodeEnumerated(0, 24);
             try internal.encode_E_CIDMeasurementInitiationRequest(b, payload);
         },
         .e_cid_measurement_failure_indication => |payload| {
+            try b.encodeEnumerated(1, 24);
             try internal.encode_E_CIDMeasurementFailureIndication(b, payload);
         },
         .e_cid_measurement_report => |payload| {
+            try b.encodeEnumerated(2, 24);
             try internal.encode_E_CIDMeasurementReport(b, payload);
         },
         .e_cid_measurement_termination_command => |payload| {
+            try b.encodeEnumerated(3, 24);
             try internal.encode_E_CIDMeasurementTerminationCommand(b, payload);
         },
         .otdoa_information_request => |payload| {
+            try b.encodeEnumerated(4, 24);
             try internal.encode_OTDOAInformationRequest(b, payload);
         },
         .assistance_information_control => |payload| {
+            try b.encodeEnumerated(5, 24);
             try internal.encode_AssistanceInformationControl(b, payload);
         },
         .assistance_information_feedback => |payload| {
+            try b.encodeEnumerated(6, 24);
             try internal.encode_AssistanceInformationFeedback(b, payload);
         },
         .error_indication => |payload| {
+            try b.encodeEnumerated(7, 24);
             try internal.encode_ErrorIndication(b, payload);
         },
         .private_message => |payload| {
+            try b.encodeEnumerated(8, 24);
             try internal.encode_PrivateMessage(b, payload);
         },
         .positioning_information_request => |payload| {
+            try b.encodeEnumerated(9, 24);
             try internal.encode_PositioningInformationRequest(b, payload);
         },
         .positioning_information_update => |payload| {
+            try b.encodeEnumerated(10, 24);
             try internal.encode_PositioningInformationUpdate(b, payload);
         },
         .measurement_request => |payload| {
+            try b.encodeEnumerated(11, 24);
             try internal.encode_MeasurementRequest(b, payload);
         },
         .measurement_report => |payload| {
+            try b.encodeEnumerated(12, 24);
             try internal.encode_MeasurementReport(b, payload);
         },
         .measurement_update => |payload| {
+            try b.encodeEnumerated(13, 24);
             try internal.encode_MeasurementUpdate(b, payload);
         },
         .measurement_abort => |payload| {
+            try b.encodeEnumerated(14, 24);
             try internal.encode_MeasurementAbort(b, payload);
         },
         .measurement_failure_indication => |payload| {
+            try b.encodeEnumerated(15, 24);
             try internal.encode_MeasurementFailureIndication(b, payload);
         },
         .trp_information_request => |payload| {
+            try b.encodeEnumerated(16, 24);
             try internal.encode_TRPInformationRequest(b, payload);
         },
         .positioning_activation_request => |payload| {
+            try b.encodeEnumerated(17, 24);
             try internal.encode_PositioningActivationRequest(b, payload);
         },
         .positioning_deactivation => |payload| {
+            try b.encodeEnumerated(18, 24);
             try internal.encode_PositioningDeactivation(b, payload);
         },
         .prs_configuration_request => |payload| {
+            try b.encodeEnumerated(19, 24);
             try internal.encode_PRSConfigurationRequest(b, payload);
         },
         .measurement_preconfiguration_required => |payload| {
+            try b.encodeEnumerated(20, 24);
             try internal.encode_MeasurementPreconfigurationRequired(b, payload);
         },
         .measurement_activation => |payload| {
+            try b.encodeEnumerated(21, 24);
             try internal.encode_MeasurementActivation(b, payload);
         },
         .srs_information_reservation_notification => |payload| {
+            try b.encodeEnumerated(22, 24);
             try internal.encode_SRSInformationReservationNotification(b, payload);
         },
         .positioning_data_collection_report => |payload| {
+            try b.encodeEnumerated(23, 24);
             try internal.encode_PositioningDataCollectionReport(b, payload);
         },
     }

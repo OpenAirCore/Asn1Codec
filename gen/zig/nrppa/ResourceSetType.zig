@@ -115,9 +115,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ResourceSetType {
         },
         3 => {
             b.setPath("ResourceSetType.choice-extension");
-            var _val: []root.ResourceSetType_ExtIEs = undefined;
-            _val = try runtime.decodeList(b, root.ResourceSetType_ExtIEs, 0, -1, false, internal.decode_ResourceSetType_ExtIEs);
-            return .{ .choice_extension = _val };
+            return .{ .choice_extension = try runtime.decodeList(b, root.ResourceSetType_ExtIEs, 0, -1, false, internal.decode_ResourceSetType_ExtIEs) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

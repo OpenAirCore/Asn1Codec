@@ -54,14 +54,10 @@ pub const BCMRBSetupConfiguration_Item_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const BCMRBSetupConfiguration_Item_ExtIEsValue) runtime.Error!void {
     b.setPath("BCMRBSetupConfiguration_Item_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .f1_u_tnl_info_to_add_list => 0,
-    };
-    try b.encodeEnumerated(idx, 1);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .f1_u_tnl_info_to_add_list => |payload| {
+            try b.encodeEnumerated(0, 1);
             try internal.encode_F1U_TNL_InfoToAdd_List(b, &payload);
         },
     }

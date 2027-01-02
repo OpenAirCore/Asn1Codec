@@ -87,9 +87,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEPagingIdentity {
         },
         1 => {
             b.setPath("UEPagingIdentity.choice-Extensions");
-            var _val: []root.UEPagingIdentity_ExtIEs = undefined;
-            _val = try runtime.decodeList(b, root.UEPagingIdentity_ExtIEs, 0, -1, false, internal.decode_UEPagingIdentity_ExtIEs);
-            return .{ .choice_extensions = _val };
+            return .{ .choice_extensions = try runtime.decodeList(b, root.UEPagingIdentity_ExtIEs, 0, -1, false, internal.decode_UEPagingIdentity_ExtIEs) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

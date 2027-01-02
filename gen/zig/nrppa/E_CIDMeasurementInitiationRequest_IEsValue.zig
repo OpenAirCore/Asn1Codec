@@ -60,38 +60,34 @@ pub const E_CIDMeasurementInitiationRequest_IEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const E_CIDMeasurementInitiationRequest_IEsValue) runtime.Error!void {
     b.setPath("E_CIDMeasurementInitiationRequest_IEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .ue_measurement_id => 0,
-        .report_characteristics => 1,
-        .measurement_periodicity => 2,
-        .measurement_quantities => 3,
-        .other_rat_measurement_quantities => 4,
-        .wlan_measurement_quantities => 5,
-        .measurement_periodicity_nr_ao_a => 6,
-    };
-    try b.encodeEnumerated(idx, 7);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .ue_measurement_id => |payload| {
+            try b.encodeEnumerated(0, 7);
             try internal.encode_UE_Measurement_ID(b, &payload);
         },
         .report_characteristics => |payload| {
+            try b.encodeEnumerated(1, 7);
             try internal.encode_ReportCharacteristics(b, &payload);
         },
         .measurement_periodicity => |payload| {
+            try b.encodeEnumerated(2, 7);
             try internal.encode_MeasurementPeriodicity(b, &payload);
         },
         .measurement_quantities => |payload| {
+            try b.encodeEnumerated(3, 7);
             try internal.encode_MeasurementQuantities(b, &payload);
         },
         .other_rat_measurement_quantities => |payload| {
+            try b.encodeEnumerated(4, 7);
             try internal.encode_OtherRATMeasurementQuantities(b, &payload);
         },
         .wlan_measurement_quantities => |payload| {
+            try b.encodeEnumerated(5, 7);
             try internal.encode_WLANMeasurementQuantities(b, &payload);
         },
         .measurement_periodicity_nr_ao_a => |payload| {
+            try b.encodeEnumerated(6, 7);
             try internal.encode_MeasurementPeriodicityNR_AoA(b, &payload);
         },
     }

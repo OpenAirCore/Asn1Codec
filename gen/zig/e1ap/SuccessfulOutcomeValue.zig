@@ -74,98 +74,93 @@ pub const SuccessfulOutcomeValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const SuccessfulOutcomeValue) runtime.Error!void {
     b.setPath("SuccessfulOutcomeValue");
-    const idx: i64 = switch (v.*) {
-        .none => 0,
-        .reset_acknowledge => 0,
-        .gnb_cu_up_e1_setup_response => 1,
-        .gnb_cu_cp_e1_setup_response => 2,
-        .gnb_cu_up_configuration_update_acknowledge => 3,
-        .gnb_cu_cp_configuration_update_acknowledge => 4,
-        .e1_release_response => 5,
-        .bearer_context_setup_response => 6,
-        .bearer_context_modification_response => 7,
-        .bearer_context_modification_confirm => 8,
-        .bearer_context_release_complete => 9,
-        .resource_status_response => 10,
-        .iab_uptnl_address_update_acknowledge => 11,
-        .bc_bearer_context_setup_response => 12,
-        .bc_bearer_context_modification_response => 13,
-        .bc_bearer_context_modification_confirm => 14,
-        .bc_bearer_context_release_complete => 15,
-        .mc_bearer_context_setup_response => 16,
-        .mc_bearer_context_modification_response => 17,
-        .mc_bearer_context_modification_confirm => 18,
-        .mc_bearer_context_release_complete => 19,
-        .data_collection_response => 20,
-    };
-    if (v.* == .none) {
-        try b.encodeEnumerated(0, 21);
-        return;
-    }
-    try b.encodeEnumerated(idx, 21);
     switch (v.*) {
-        .none => {},
+        .none => {
+            try b.encodeEnumerated(0, 21);
+            return;
+        },
         .reset_acknowledge => |payload| {
+            try b.encodeEnumerated(0, 21);
             try internal.encode_ResetAcknowledge(b, payload);
         },
         .gnb_cu_up_e1_setup_response => |payload| {
+            try b.encodeEnumerated(1, 21);
             try internal.encode_GNB_CU_UP_E1SetupResponse(b, payload);
         },
         .gnb_cu_cp_e1_setup_response => |payload| {
+            try b.encodeEnumerated(2, 21);
             try internal.encode_GNB_CU_CP_E1SetupResponse(b, payload);
         },
         .gnb_cu_up_configuration_update_acknowledge => |payload| {
+            try b.encodeEnumerated(3, 21);
             try internal.encode_GNB_CU_UP_ConfigurationUpdateAcknowledge(b, payload);
         },
         .gnb_cu_cp_configuration_update_acknowledge => |payload| {
+            try b.encodeEnumerated(4, 21);
             try internal.encode_GNB_CU_CP_ConfigurationUpdateAcknowledge(b, payload);
         },
         .e1_release_response => |payload| {
+            try b.encodeEnumerated(5, 21);
             try internal.encode_E1ReleaseResponse(b, payload);
         },
         .bearer_context_setup_response => |payload| {
+            try b.encodeEnumerated(6, 21);
             try internal.encode_BearerContextSetupResponse(b, payload);
         },
         .bearer_context_modification_response => |payload| {
+            try b.encodeEnumerated(7, 21);
             try internal.encode_BearerContextModificationResponse(b, payload);
         },
         .bearer_context_modification_confirm => |payload| {
+            try b.encodeEnumerated(8, 21);
             try internal.encode_BearerContextModificationConfirm(b, payload);
         },
         .bearer_context_release_complete => |payload| {
+            try b.encodeEnumerated(9, 21);
             try internal.encode_BearerContextReleaseComplete(b, payload);
         },
         .resource_status_response => |payload| {
+            try b.encodeEnumerated(10, 21);
             try internal.encode_ResourceStatusResponse(b, payload);
         },
         .iab_uptnl_address_update_acknowledge => |payload| {
+            try b.encodeEnumerated(11, 21);
             try internal.encode_IAB_UPTNLAddressUpdateAcknowledge(b, payload);
         },
         .bc_bearer_context_setup_response => |payload| {
+            try b.encodeEnumerated(12, 21);
             try internal.encode_BCBearerContextSetupResponse(b, payload);
         },
         .bc_bearer_context_modification_response => |payload| {
+            try b.encodeEnumerated(13, 21);
             try internal.encode_BCBearerContextModificationResponse(b, payload);
         },
         .bc_bearer_context_modification_confirm => |payload| {
+            try b.encodeEnumerated(14, 21);
             try internal.encode_BCBearerContextModificationConfirm(b, payload);
         },
         .bc_bearer_context_release_complete => |payload| {
+            try b.encodeEnumerated(15, 21);
             try internal.encode_BCBearerContextReleaseComplete(b, payload);
         },
         .mc_bearer_context_setup_response => |payload| {
+            try b.encodeEnumerated(16, 21);
             try internal.encode_MCBearerContextSetupResponse(b, payload);
         },
         .mc_bearer_context_modification_response => |payload| {
+            try b.encodeEnumerated(17, 21);
             try internal.encode_MCBearerContextModificationResponse(b, payload);
         },
         .mc_bearer_context_modification_confirm => |payload| {
+            try b.encodeEnumerated(18, 21);
             try internal.encode_MCBearerContextModificationConfirm(b, payload);
         },
         .mc_bearer_context_release_complete => |payload| {
+            try b.encodeEnumerated(19, 21);
             try internal.encode_MCBearerContextReleaseComplete(b, payload);
         },
         .data_collection_response => |payload| {
+            try b.encodeEnumerated(20, 21);
             try internal.encode_DataCollectionResponse(b, payload);
         },
     }

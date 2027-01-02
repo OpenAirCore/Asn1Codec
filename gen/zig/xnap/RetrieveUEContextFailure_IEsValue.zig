@@ -58,30 +58,26 @@ pub const RetrieveUEContextFailure_IEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const RetrieveUEContextFailure_IEsValue) runtime.Error!void {
     b.setPath("RetrieveUEContextFailure_IEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .ng_ra_nnode_ue_xn_apid => 0,
-        .octet_string => 1,
-        .cause => 2,
-        .criticality_diagnostics => 3,
-        .semipersistent_positioning_information => 4,
-    };
-    try b.encodeEnumerated(idx, 5);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .ng_ra_nnode_ue_xn_apid => |payload| {
+            try b.encodeEnumerated(0, 5);
             try internal.encode_NG_RANnodeUEXnAPID(b, &payload);
         },
         .octet_string => |payload| {
+            try b.encodeEnumerated(1, 5);
             try b.encodeOctetString(payload, 0, -1);
         },
         .cause => |payload| {
+            try b.encodeEnumerated(2, 5);
             try internal.encode_Cause(b, payload);
         },
         .criticality_diagnostics => |payload| {
+            try b.encodeEnumerated(3, 5);
             try internal.encode_CriticalityDiagnostics(b, payload);
         },
         .semipersistent_positioning_information => |payload| {
+            try b.encodeEnumerated(4, 5);
             try internal.encode_SemipersistentPositioningInformation(b, payload);
         },
     }

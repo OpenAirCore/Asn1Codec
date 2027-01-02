@@ -9,7 +9,7 @@ const internal = @import("_internal.zig");
 pub const CO_DurationsPerCell_r17 = struct {
     serving_cell_id_r17: root.ServCellIndex = 0,
     position_in_dci_r17: i64 = 0,
-    subcarrier_spacing_r17: root.SubcarrierSpacing = @as(root.SubcarrierSpacing, .k_hz15),
+    subcarrier_spacing_r17: root.SubcarrierSpacing = .k_hz15,
     co_duration_list_r17: []root.CO_Duration_r17 = &.{},
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.

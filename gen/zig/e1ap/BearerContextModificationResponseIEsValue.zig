@@ -58,30 +58,26 @@ pub const BearerContextModificationResponseIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const BearerContextModificationResponseIEsValue) runtime.Error!void {
     b.setPath("BearerContextModificationResponseIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .gnb_cu_cp_ue_e1_ap_id => 0,
-        .gnb_cu_up_ue_e1_ap_id => 1,
-        .system_bearer_context_modification_response => 2,
-        .criticality_diagnostics => 3,
-        .ue_inactivity_information => 4,
-    };
-    try b.encodeEnumerated(idx, 5);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .gnb_cu_cp_ue_e1_ap_id => |payload| {
+            try b.encodeEnumerated(0, 5);
             try internal.encode_GNB_CU_CP_UE_E1AP_ID(b, &payload);
         },
         .gnb_cu_up_ue_e1_ap_id => |payload| {
+            try b.encodeEnumerated(1, 5);
             try internal.encode_GNB_CU_UP_UE_E1AP_ID(b, &payload);
         },
         .system_bearer_context_modification_response => |payload| {
+            try b.encodeEnumerated(2, 5);
             try internal.encode_System_BearerContextModificationResponse(b, payload);
         },
         .criticality_diagnostics => |payload| {
+            try b.encodeEnumerated(3, 5);
             try internal.encode_CriticalityDiagnostics(b, payload);
         },
         .ue_inactivity_information => |payload| {
+            try b.encodeEnumerated(4, 5);
             try internal.encode_UEInactivityInformation(b, &payload);
         },
     }

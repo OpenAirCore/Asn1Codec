@@ -58,30 +58,26 @@ pub const DRB_To_Setup_Mod_Item_NG_RAN_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const DRB_To_Setup_Mod_Item_NG_RAN_ExtIEsValue) runtime.Error!void {
     b.setPath("DRB_To_Setup_Mod_Item_NG_RAN_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .qo_s_flow_level_qo_s_parameters => 0,
-        .ignore_mapping_rule_indication => 1,
-        .daps_request_info => 2,
-        .sd_tindicator_setup => 3,
-        .special_triggering_purpose => 4,
-    };
-    try b.encodeEnumerated(idx, 5);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .qo_s_flow_level_qo_s_parameters => |payload| {
+            try b.encodeEnumerated(0, 5);
             try internal.encode_QoSFlowLevelQoSParameters(b, payload);
         },
         .ignore_mapping_rule_indication => |payload| {
+            try b.encodeEnumerated(1, 5);
             try internal.encode_IgnoreMappingRuleIndication(b, &payload);
         },
         .daps_request_info => |payload| {
+            try b.encodeEnumerated(2, 5);
             try internal.encode_DAPSRequestInfo(b, payload);
         },
         .sd_tindicator_setup => |payload| {
+            try b.encodeEnumerated(3, 5);
             try internal.encode_SDTindicatorSetup(b, &payload);
         },
         .special_triggering_purpose => |payload| {
+            try b.encodeEnumerated(4, 5);
             try internal.encode_SpecialTriggeringPurpose(b, &payload);
         },
     }

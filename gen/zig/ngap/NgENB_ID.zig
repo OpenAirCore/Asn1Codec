@@ -106,9 +106,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NgENB_ID {
         },
         3 => {
             b.setPath("NgENB_ID.choice-Extensions");
-            var _val: []root.NgENB_ID_ExtIEs = undefined;
-            _val = try runtime.decodeList(b, root.NgENB_ID_ExtIEs, 0, -1, false, internal.decode_NgENB_ID_ExtIEs);
-            return .{ .choice_extensions = _val };
+            return .{ .choice_extensions = try runtime.decodeList(b, root.NgENB_ID_ExtIEs, 0, -1, false, internal.decode_NgENB_ID_ExtIEs) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

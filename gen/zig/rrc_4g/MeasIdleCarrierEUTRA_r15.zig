@@ -9,7 +9,7 @@ const internal = @import("_internal.zig");
 pub const MeasIdleCarrierEUTRA_r15 = struct {
     pub const ReportQuantitiesEnum = enum(i64) { rsrp = 0, rsrq = 1, both = 2, };
     carrier_freq_r15: root.ARFCN_ValueEUTRA_r9 = 0,
-    allowed_meas_bandwidth_r15: root.AllowedMeasBandwidth = @as(root.AllowedMeasBandwidth, .mbw6),
+    allowed_meas_bandwidth_r15: root.AllowedMeasBandwidth = .mbw6,
     validity_area_r15: ?root.CellList_r15 = null,
     meas_cell_list_r15: ?root.CellList_r15 = null,
     report_quantities: MeasIdleCarrierEUTRA_r15.ReportQuantitiesEnum = .rsrp,
@@ -158,15 +158,12 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasIdleCarrierEUTRA_r15 {
         v.unknown_extension_payloads = alloc_count;
         @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
-        var _i: usize = 0;
-        while (_i < ext_count) : (_i += 1) {
-            ext_present[_i] = try b.decodeBoolean();
-        }
-        _i = 0;
-        while (_i < ext_count) : (_i += 1) {
-            if (!ext_present[_i]) continue;
+        defer b.allocator.free(ext_present);
+        for (ext_present) |*present| { present.* = try b.decodeBoolean(); }
+        for (ext_present, 0..) |present, ext_i| {
+            if (!present) continue;
             const data = try b.decodeOctetString(0, -1);
-            v.unknown_extension_payloads[_i] = data;
+            v.unknown_extension_payloads[ext_i] = data;
         }
         const ext_end = b.bitLen();
         v.unknown_extension_raw = try b.bitStringFromRange(ext_start, ext_end);

@@ -106,9 +106,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Cause {
         },
         3 => {
             b.setPath("Cause.choice-Extension");
-            var _val: []root.Cause_ExtensionIE = undefined;
-            _val = try runtime.decodeList(b, root.Cause_ExtensionIE, 0, -1, false, internal.decode_Cause_ExtensionIE);
-            return .{ .choice_extension = _val };
+            return .{ .choice_extension = try runtime.decodeList(b, root.Cause_ExtensionIE, 0, -1, false, internal.decode_Cause_ExtensionIE) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

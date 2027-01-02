@@ -54,14 +54,10 @@ pub const BHChannels_Modified_ItemIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const BHChannels_Modified_ItemIEsValue) runtime.Error!void {
     b.setPath("BHChannels_Modified_ItemIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .bh_channels_modified_item => 0,
-    };
-    try b.encodeEnumerated(idx, 1);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .bh_channels_modified_item => |payload| {
+            try b.encodeEnumerated(0, 1);
             try internal.encode_BHChannels_Modified_Item(b, payload);
         },
     }

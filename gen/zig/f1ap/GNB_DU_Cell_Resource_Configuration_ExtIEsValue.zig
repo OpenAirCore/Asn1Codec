@@ -57,26 +57,22 @@ pub const GNB_DU_Cell_Resource_Configuration_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const GNB_DU_Cell_Resource_Configuration_ExtIEsValue) runtime.Error!void {
     b.setPath("GNB_DU_Cell_Resource_Configuration_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .rb_set_configuration => 0,
-        .frequency_domain_hsna_configuration_list => 1,
-        .child_iab_nodes_na_resource_list => 2,
-        .parent_iab_nodes_na_resource_configuration_list => 3,
-    };
-    try b.encodeEnumerated(idx, 4);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .rb_set_configuration => |payload| {
+            try b.encodeEnumerated(0, 4);
             try internal.encode_RBSetConfiguration(b, payload);
         },
         .frequency_domain_hsna_configuration_list => |payload| {
+            try b.encodeEnumerated(1, 4);
             try internal.encode_Frequency_Domain_HSNA_Configuration_List(b, &payload);
         },
         .child_iab_nodes_na_resource_list => |payload| {
+            try b.encodeEnumerated(2, 4);
             try internal.encode_Child_IAB_Nodes_NA_Resource_List(b, &payload);
         },
         .parent_iab_nodes_na_resource_configuration_list => |payload| {
+            try b.encodeEnumerated(3, 4);
             try internal.encode_Parent_IAB_Nodes_NA_Resource_Configuration_List(b, &payload);
         },
     }

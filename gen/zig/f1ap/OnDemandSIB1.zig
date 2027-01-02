@@ -96,9 +96,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!OnDemandSIB1 {
         },
         2 => {
             b.setPath("OnDemandSIB1.choice-extension");
-            var _val: []root.OnDemandSIB1_ExtIEs = undefined;
-            _val = try runtime.decodeList(b, root.OnDemandSIB1_ExtIEs, 0, -1, false, internal.decode_OnDemandSIB1_ExtIEs);
-            return .{ .choice_extension = _val };
+            return .{ .choice_extension = try runtime.decodeList(b, root.OnDemandSIB1_ExtIEs, 0, -1, false, internal.decode_OnDemandSIB1_ExtIEs) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

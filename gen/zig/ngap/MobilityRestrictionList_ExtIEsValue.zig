@@ -57,26 +57,22 @@ pub const MobilityRestrictionList_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const MobilityRestrictionList_ExtIEsValue) runtime.Error!void {
     b.setPath("MobilityRestrictionList_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .plmn_identity => 0,
-        .cn_type_restrictions_for_serving => 1,
-        .cn_type_restrictions_for_equivalent => 2,
-        .npn_mobility_information => 3,
-    };
-    try b.encodeEnumerated(idx, 4);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .plmn_identity => |payload| {
+            try b.encodeEnumerated(0, 4);
             try internal.encode_PLMNIdentity(b, &payload);
         },
         .cn_type_restrictions_for_serving => |payload| {
+            try b.encodeEnumerated(1, 4);
             try internal.encode_CNTypeRestrictionsForServing(b, &payload);
         },
         .cn_type_restrictions_for_equivalent => |payload| {
+            try b.encodeEnumerated(2, 4);
             try internal.encode_CNTypeRestrictionsForEquivalent(b, &payload);
         },
         .npn_mobility_information => |payload| {
+            try b.encodeEnumerated(3, 4);
             try internal.encode_NPN_MobilityInformation(b, payload);
         },
     }

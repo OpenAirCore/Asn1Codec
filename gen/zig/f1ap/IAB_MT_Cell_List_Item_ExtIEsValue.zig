@@ -57,26 +57,22 @@ pub const IAB_MT_Cell_List_Item_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const IAB_MT_Cell_List_Item_ExtIEsValue) runtime.Error!void {
     b.setPath("IAB_MT_Cell_List_Item_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .du_rx_mt_rx_extend => 0,
-        .du_tx_mt_tx_extend => 1,
-        .du_rx_mt_tx_extend => 2,
-        .du_tx_mt_rx_extend => 3,
-    };
-    try b.encodeEnumerated(idx, 4);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .du_rx_mt_rx_extend => |payload| {
+            try b.encodeEnumerated(0, 4);
             try internal.encode_DU_RX_MT_RX_Extend(b, &payload);
         },
         .du_tx_mt_tx_extend => |payload| {
+            try b.encodeEnumerated(1, 4);
             try internal.encode_DU_TX_MT_TX_Extend(b, &payload);
         },
         .du_rx_mt_tx_extend => |payload| {
+            try b.encodeEnumerated(2, 4);
             try internal.encode_DU_RX_MT_TX_Extend(b, &payload);
         },
         .du_tx_mt_rx_extend => |payload| {
+            try b.encodeEnumerated(3, 4);
             try internal.encode_DU_TX_MT_RX_Extend(b, &payload);
         },
     }

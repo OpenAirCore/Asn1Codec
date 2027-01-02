@@ -108,34 +108,35 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformationBlockType22_NB
     if (has_extensions) {
         var ext_count: usize = 3;
         if (v.unknown_extension_payloads.len > ext_count) ext_count = v.unknown_extension_payloads.len;
-        const ext_payloads = b.allocator.alloc(?[]u8, ext_count) catch return b.fail(error.OutOfMemory);
+        const ext_payloads = b.allocator.alloc(?[]const u8, ext_count) catch return b.fail(error.OutOfMemory);
         defer b.allocator.free(ext_payloads);
         const ext_owned = b.allocator.alloc(bool, ext_count) catch return b.fail(error.OutOfMemory);
         defer b.allocator.free(ext_owned);
         @memset(ext_payloads, null);
         @memset(ext_owned, false);
         defer {
-            var _k: usize = 0;
-            while (_k < ext_count) : (_k += 1) {
-                if (ext_owned[_k]) { if (ext_payloads[_k]) |data| b.allocator.free(data); }
+            for (0..ext_count) |k| {
+                if (ext_owned[k]) { if (ext_payloads[k]) |data| b.allocator.free(data); }
             }
         }
-        var _u: usize = 0; while (_u < @min(v.unknown_extension_payloads.len, ext_count)) : (_u += 1) {
-            if (v.unknown_extension_payloads[_u]) |data| ext_payloads[_u] = data;
+        for (0..@min(v.unknown_extension_payloads.len, ext_count)) |u| {
+            if (v.unknown_extension_payloads[u]) |data| ext_payloads[u] = data;
         }
         if (v.mixed_operation_mode_config_r15 != null or v.ul_config_list_r15 != null) {
             var group_payload_0_storage = b.newChild();
             defer group_payload_0_storage.deinit();
             const group_payload_0 = &group_payload_0_storage;
-            try group_payload_0.encodeBoolean(v.mixed_operation_mode_config_r15 != null);
-            try group_payload_0.encodeBoolean(v.ul_config_list_r15 != null);
-            if (v.mixed_operation_mode_config_r15 != null) {
+            const p_0 = v.mixed_operation_mode_config_r15 != null;
+            try group_payload_0.encodeBoolean(p_0);
+            const p_1 = v.ul_config_list_r15 != null;
+            try group_payload_0.encodeBoolean(p_1);
+            if (p_0) {
                 group_payload_0.setPath("SystemInformationBlockType22_NB_r14.mixedOperationModeConfig-r15");
                 if (v.mixed_operation_mode_config_r15) |*val| {
                     try internal.encode_SystemInformationBlockType22_NB_r14_MixedOperationModeConfig_r15(group_payload_0, &val.*);
                 }
             }
-            if (v.ul_config_list_r15 != null) {
+            if (p_1) {
                 group_payload_0.setPath("SystemInformationBlockType22_NB_r14.ul-ConfigList-r15");
                 if (v.ul_config_list_r15) |*val| {
                     try internal.encode_UL_ConfigCommonListTDD_NB_r15(group_payload_0, &val.*);
@@ -144,18 +145,19 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformationBlockType22_NB
             const _group_bytes = group_payload_0.bytes();
             if (ext_owned[0]) { if (ext_payloads[0]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[0] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[0] = &.{0};
             } else {
-                ext_payloads[0] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[0] = group_payload_0.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[0] = true;
             }
-            ext_owned[0] = true;
         }
         if (v.coverage_based_paging_config_r17 != null) {
             var group_payload_1_storage = b.newChild();
             defer group_payload_1_storage.deinit();
             const group_payload_1 = &group_payload_1_storage;
-            try group_payload_1.encodeBoolean(v.coverage_based_paging_config_r17 != null);
-            if (v.coverage_based_paging_config_r17 != null) {
+            const p_0 = v.coverage_based_paging_config_r17 != null;
+            try group_payload_1.encodeBoolean(p_0);
+            if (p_0) {
                 group_payload_1.setPath("SystemInformationBlockType22_NB_r14.coverageBasedPagingConfig-r17");
                 if (v.coverage_based_paging_config_r17) |*val| {
                     try internal.encode_CoverageBasedPagingConfig_NB_r17(group_payload_1, &val.*);
@@ -164,18 +166,19 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformationBlockType22_NB
             const _group_bytes = group_payload_1.bytes();
             if (ext_owned[1]) { if (ext_payloads[1]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[1] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[1] = &.{0};
             } else {
-                ext_payloads[1] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[1] = group_payload_1.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[1] = true;
             }
-            ext_owned[1] = true;
         }
         if (v.cb_msg3_probability_anchor_list_nb_r19 != null) {
             var group_payload_2_storage = b.newChild();
             defer group_payload_2_storage.deinit();
             const group_payload_2 = &group_payload_2_storage;
-            try group_payload_2.encodeBoolean(v.cb_msg3_probability_anchor_list_nb_r19 != null);
-            if (v.cb_msg3_probability_anchor_list_nb_r19 != null) {
+            const p_0 = v.cb_msg3_probability_anchor_list_nb_r19 != null;
+            try group_payload_2.encodeBoolean(p_0);
+            if (p_0) {
                 group_payload_2.setPath("SystemInformationBlockType22_NB_r14.cb-Msg3-ProbabilityAnchorList-NB-r19");
                 if (v.cb_msg3_probability_anchor_list_nb_r19) |*val| {
                     try internal.encode_CB_Msg3_ProbabilityAnchorList_NB_r19(group_payload_2, &val.*);
@@ -184,18 +187,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformationBlockType22_NB
             const _group_bytes = group_payload_2.bytes();
             if (ext_owned[2]) { if (ext_payloads[2]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[2] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[2] = &.{0};
             } else {
-                ext_payloads[2] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[2] = group_payload_2.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[2] = true;
             }
-            ext_owned[2] = true;
         }
         try b.encodeExtensionBitmapLength(@intCast(ext_count));
-        var _p: usize = 0; while (_p < ext_count) : (_p += 1) {
-            try b.encodeBoolean(ext_payloads[_p] != null);
+        for (ext_payloads) |payload| {
+            try b.encodeBoolean(payload != null);
         }
-        _p = 0; while (_p < ext_count) : (_p += 1) {
-            if (ext_payloads[_p]) |data| { try b.encodeOctetString(data, 0, -1); }
+        for (ext_payloads) |payload| {
+            if (payload) |data| { try b.encodeOctetString(data, 0, -1); }
         }
     }
 }
@@ -256,17 +259,14 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SystemInformationBlockType2
         v.unknown_extension_payloads = alloc_count;
         @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
-        var _i: usize = 0;
-        while (_i < ext_count) : (_i += 1) {
-            ext_present[_i] = try b.decodeBoolean();
-        }
-        _i = 0;
-        while (_i < ext_count) : (_i += 1) {
-            if (!ext_present[_i]) continue;
+        defer b.allocator.free(ext_present);
+        for (ext_present) |*present| { present.* = try b.decodeBoolean(); }
+        for (ext_present, 0..) |present, ext_i| {
+            if (!present) continue;
             const data = try b.decodeOctetString(0, -1);
             var payload_storage = b.child(data);
             const payload = &payload_storage;
-            switch (_i) {
+            switch (ext_i) {
                 0 => {
                     const p_0 = try payload.decodeBoolean();
                     const p_1 = try payload.decodeBoolean();
@@ -301,7 +301,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SystemInformationBlockType2
                         v.cb_msg3_probability_anchor_list_nb_r19 = null;
                     }
                 },
-                else => { v.unknown_extension_payloads[_i] = data; },
+                else => { v.unknown_extension_payloads[ext_i] = data; },
             }
         }
     }

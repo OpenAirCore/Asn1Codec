@@ -58,30 +58,26 @@ pub const Neighbour_Cell_Information_ItemExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const Neighbour_Cell_Information_ItemExtIEsValue) runtime.Error!void {
     b.setPath("Neighbour_Cell_Information_ItemExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .ssb_resource_config => 0,
-        .nzp_csi_rs_resources_config => 1,
-        .srs_resource_configuration => 2,
-        .tdd_ul_dl_config_common_nr => 3,
-        .nr_carrier_list => 4,
-    };
-    try b.encodeEnumerated(idx, 5);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .ssb_resource_config => |payload| {
+            try b.encodeEnumerated(0, 5);
             try internal.encode_SSB_resource_config(b, &payload);
         },
         .nzp_csi_rs_resources_config => |payload| {
+            try b.encodeEnumerated(1, 5);
             try internal.encode_NZP_CSI_RS_Resources_Config(b, payload);
         },
         .srs_resource_configuration => |payload| {
+            try b.encodeEnumerated(2, 5);
             try internal.encode_SRS_Resource_Configuration(b, payload);
         },
         .tdd_ul_dl_config_common_nr => |payload| {
+            try b.encodeEnumerated(3, 5);
             try internal.encode_TDD_UL_DLConfigCommonNR(b, &payload);
         },
         .nr_carrier_list => |payload| {
+            try b.encodeEnumerated(4, 5);
             try internal.encode_NRCarrierList(b, &payload);
         },
     }

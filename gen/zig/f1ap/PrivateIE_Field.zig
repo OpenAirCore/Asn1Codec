@@ -8,7 +8,7 @@ const internal = @import("_internal.zig");
 // PrivateIE_Field is a SEQUENCE type
 pub const PrivateIE_Field = struct {
     id: root.PrivateIE_ID = .{ .none = {} },
-    criticality: root.Criticality = @as(root.Criticality, .reject),
+    criticality: root.Criticality = .reject,
     value: runtime.UnsupportedValue = runtime.UnsupportedValue{},
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.

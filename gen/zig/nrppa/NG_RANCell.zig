@@ -95,9 +95,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NG_RANCell {
         },
         2 => {
             b.setPath("NG_RANCell.choice-Extension");
-            var _val: []root.NG_RANCell_ExtensionIE = undefined;
-            _val = try runtime.decodeList(b, root.NG_RANCell_ExtensionIE, 0, -1, false, internal.decode_NG_RANCell_ExtensionIE);
-            return .{ .choice_extension = _val };
+            return .{ .choice_extension = try runtime.decodeList(b, root.NG_RANCell_ExtensionIE, 0, -1, false, internal.decode_NG_RANCell_ExtensionIE) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

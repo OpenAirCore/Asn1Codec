@@ -61,42 +61,38 @@ pub const GNBCUConfigurationUpdateAcknowledgeIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const GNBCUConfigurationUpdateAcknowledgeIEsValue) runtime.Error!void {
     b.setPath("GNBCUConfigurationUpdateAcknowledgeIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .transaction_id => 0,
-        .cells_failed_to_be_activated_list => 1,
-        .criticality_diagnostics => 2,
-        .gnb_cu_tnl_association_setup_list => 3,
-        .gnb_cu_tnl_association_failed_to_setup_list => 4,
-        .dedicated_si_delivery_needed_ue_list => 5,
-        .transport_layer_address_info => 6,
-        .cells_with_ss_bs_activated_list => 7,
-    };
-    try b.encodeEnumerated(idx, 8);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .transaction_id => |payload| {
+            try b.encodeEnumerated(0, 8);
             try internal.encode_TransactionID(b, &payload);
         },
         .cells_failed_to_be_activated_list => |payload| {
+            try b.encodeEnumerated(1, 8);
             try internal.encode_Cells_Failed_to_be_Activated_List(b, &payload);
         },
         .criticality_diagnostics => |payload| {
+            try b.encodeEnumerated(2, 8);
             try internal.encode_CriticalityDiagnostics(b, payload);
         },
         .gnb_cu_tnl_association_setup_list => |payload| {
+            try b.encodeEnumerated(3, 8);
             try internal.encode_GNB_CU_TNL_Association_Setup_List(b, &payload);
         },
         .gnb_cu_tnl_association_failed_to_setup_list => |payload| {
+            try b.encodeEnumerated(4, 8);
             try internal.encode_GNB_CU_TNL_Association_Failed_To_Setup_List(b, &payload);
         },
         .dedicated_si_delivery_needed_ue_list => |payload| {
+            try b.encodeEnumerated(5, 8);
             try internal.encode_Dedicated_SIDelivery_NeededUE_List(b, &payload);
         },
         .transport_layer_address_info => |payload| {
+            try b.encodeEnumerated(6, 8);
             try internal.encode_Transport_Layer_Address_Info(b, payload);
         },
         .cells_with_ss_bs_activated_list => |payload| {
+            try b.encodeEnumerated(7, 8);
             try internal.encode_Cells_With_SSBs_Activated_List(b, &payload);
         },
     }

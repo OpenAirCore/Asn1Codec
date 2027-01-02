@@ -13,7 +13,7 @@ pub const InterFreqCarrierFreqInfo = struct {
     nrof_ss_blocks_to_average: ?i64 = null,
     abs_thresh_ss_blocks_consolidation: ?root.ThresholdNR = null,
     smtc: ?root.SSB_MTC = null,
-    ssb_subcarrier_spacing: root.SubcarrierSpacing = @as(root.SubcarrierSpacing, .k_hz15),
+    ssb_subcarrier_spacing: root.SubcarrierSpacing = .k_hz15,
     ssb_to_measure: ?root.SSB_ToMeasure = null,
     derive_ssb_index_from_cell: bool = false,
     ss_rssi_measurement: ?root.SS_RSSI_Measurement = null,
@@ -28,7 +28,7 @@ pub const InterFreqCarrierFreqInfo = struct {
     thresh_x_q: ?root.InterFreqCarrierFreqInfo_ThreshX_Q = null,
     cell_reselection_priority: ?root.CellReselectionPriority = null,
     cell_reselection_sub_priority: ?root.CellReselectionSubPriority = null,
-    q_offset_freq: root.Q_OffsetRange = @as(root.Q_OffsetRange, .db0),
+    q_offset_freq: root.Q_OffsetRange = .db0,
     inter_freq_neigh_cell_list: ?root.InterFreqNeighCellList = null,
     inter_freq_excluded_cell_list: ?root.InterFreqExcludedCellList = null,
     unknown_extension_payloads: []?[]u8 = &.{},
@@ -95,7 +95,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InterFreqCarrierFreqInfo) runti
     try b.encodeBoolean(v.thresh_x_q != null);
     try b.encodeBoolean(v.cell_reselection_priority != null);
     try b.encodeBoolean(v.cell_reselection_sub_priority != null);
-    try b.encodeBoolean(v.q_offset_freq != @as(root.Q_OffsetRange, .db0));
+    try b.encodeBoolean(v.q_offset_freq != .db0);
     try b.encodeBoolean(v.inter_freq_neigh_cell_list != null);
     try b.encodeBoolean(v.inter_freq_excluded_cell_list != null);
     b.setPath("InterFreqCarrierFreqInfo.dl-CarrierFreq");
@@ -196,7 +196,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InterFreqCarrierFreqInfo) runti
             try internal.encode_CellReselectionSubPriority(b, &val.*);
         }
     }
-    if (v.q_offset_freq != @as(root.Q_OffsetRange, .db0)) {
+    if (v.q_offset_freq != .db0) {
         b.setPath("InterFreqCarrierFreqInfo.q-OffsetFreq");
         try internal.encode_Q_OffsetRange(b, &v.q_offset_freq);
     }
@@ -357,7 +357,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!InterFreqCarrierFreqInfo {
         b.setPath("InterFreqCarrierFreqInfo.q-OffsetFreq");
         v.q_offset_freq = try internal.decode_Q_OffsetRange(b);
     } else {
-        v.q_offset_freq = @as(root.Q_OffsetRange, .db0);
+        v.q_offset_freq = .db0;
     }
     if (_p_22) {
         b.setPath("InterFreqCarrierFreqInfo.interFreqNeighCellList");
@@ -384,15 +384,12 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!InterFreqCarrierFreqInfo {
         v.unknown_extension_payloads = alloc_count;
         @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
-        var _i: usize = 0;
-        while (_i < ext_count) : (_i += 1) {
-            ext_present[_i] = try b.decodeBoolean();
-        }
-        _i = 0;
-        while (_i < ext_count) : (_i += 1) {
-            if (!ext_present[_i]) continue;
+        defer b.allocator.free(ext_present);
+        for (ext_present) |*present| { present.* = try b.decodeBoolean(); }
+        for (ext_present, 0..) |present, ext_i| {
+            if (!present) continue;
             const data = try b.decodeOctetString(0, -1);
-            v.unknown_extension_payloads[_i] = data;
+            v.unknown_extension_payloads[ext_i] = data;
         }
         const ext_end = b.bitLen();
         v.unknown_extension_raw = try b.bitStringFromRange(ext_start, ext_end);

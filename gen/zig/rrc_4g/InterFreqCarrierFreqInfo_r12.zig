@@ -15,11 +15,11 @@ pub const InterFreqCarrierFreqInfo_r12 = struct {
     t_reselection_eutra_sf_r12: ?root.SpeedStateScaleFactors = null,
     thresh_x_high_r12: root.ReselectionThreshold = 0,
     thresh_x_low_r12: root.ReselectionThreshold = 0,
-    allowed_meas_bandwidth_r12: root.AllowedMeasBandwidth = @as(root.AllowedMeasBandwidth, .mbw6),
+    allowed_meas_bandwidth_r12: root.AllowedMeasBandwidth = .mbw6,
     presence_antenna_port1_r12: root.PresenceAntennaPort1 = false,
     cell_reselection_priority_r12: ?root.CellReselectionPriority = null,
     neigh_cell_config_r12: root.NeighCellConfig = .{},
-    q_offset_freq_r12: root.Q_OffsetRange = @as(root.Q_OffsetRange, .db0),
+    q_offset_freq_r12: root.Q_OffsetRange = .db0,
     inter_freq_neigh_cell_list_r12: ?root.InterFreqNeighCellList = null,
     inter_freq_excluded_cell_list_r12: ?root.InterFreqExcludedCellList = null,
     q_qual_min_r12: ?root.Q_QualMin_r9 = null,
@@ -81,7 +81,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InterFreqCarrierFreqInfo_r12) r
     try b.encodeBoolean(v.p_max_r12 != null);
     try b.encodeBoolean(v.t_reselection_eutra_sf_r12 != null);
     try b.encodeBoolean(v.cell_reselection_priority_r12 != null);
-    try b.encodeBoolean(v.q_offset_freq_r12 != @as(root.Q_OffsetRange, .db0));
+    try b.encodeBoolean(v.q_offset_freq_r12 != .db0);
     try b.encodeBoolean(v.inter_freq_neigh_cell_list_r12 != null);
     try b.encodeBoolean(v.inter_freq_excluded_cell_list_r12 != null);
     try b.encodeBoolean(v.q_qual_min_r12 != null);
@@ -124,7 +124,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InterFreqCarrierFreqInfo_r12) r
     }
     b.setPath("InterFreqCarrierFreqInfo_r12.neighCellConfig-r12");
     try internal.encode_NeighCellConfig(b, &v.neigh_cell_config_r12);
-    if (v.q_offset_freq_r12 != @as(root.Q_OffsetRange, .db0)) {
+    if (v.q_offset_freq_r12 != .db0) {
         b.setPath("InterFreqCarrierFreqInfo_r12.q-OffsetFreq-r12");
         try internal.encode_Q_OffsetRange(b, &v.q_offset_freq_r12);
     }
@@ -253,7 +253,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!InterFreqCarrierFreqInfo_r1
         b.setPath("InterFreqCarrierFreqInfo_r12.q-OffsetFreq-r12");
         v.q_offset_freq_r12 = try internal.decode_Q_OffsetRange(b);
     } else {
-        v.q_offset_freq_r12 = @as(root.Q_OffsetRange, .db0);
+        v.q_offset_freq_r12 = .db0;
     }
     if (_p_12) {
         b.setPath("InterFreqCarrierFreqInfo_r12.interFreqNeighCellList-r12");
@@ -316,15 +316,12 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!InterFreqCarrierFreqInfo_r1
         v.unknown_extension_payloads = alloc_count;
         @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
-        var _i: usize = 0;
-        while (_i < ext_count) : (_i += 1) {
-            ext_present[_i] = try b.decodeBoolean();
-        }
-        _i = 0;
-        while (_i < ext_count) : (_i += 1) {
-            if (!ext_present[_i]) continue;
+        defer b.allocator.free(ext_present);
+        for (ext_present) |*present| { present.* = try b.decodeBoolean(); }
+        for (ext_present, 0..) |present, ext_i| {
+            if (!present) continue;
             const data = try b.decodeOctetString(0, -1);
-            v.unknown_extension_payloads[_i] = data;
+            v.unknown_extension_payloads[ext_i] = data;
         }
         const ext_end = b.bitLen();
         v.unknown_extension_raw = try b.bitStringFromRange(ext_start, ext_end);

@@ -7,10 +7,10 @@ const internal = @import("_internal.zig");
 
 // WLAN_OffloadConfig_r12_ThresholdBackhaul_Bandwidth_r12 is a SEQUENCE type
 pub const WLAN_OffloadConfig_r12_ThresholdBackhaul_Bandwidth_r12 = struct {
-    threshold_backhaul_dl_bandwidth_low_r12: root.WLAN_backhaulRate_r12 = @as(root.WLAN_backhaulRate_r12, .r0),
-    threshold_backhaul_dl_bandwidth_high_r12: root.WLAN_backhaulRate_r12 = @as(root.WLAN_backhaulRate_r12, .r0),
-    threshold_backhaul_ul_bandwidth_low_r12: root.WLAN_backhaulRate_r12 = @as(root.WLAN_backhaulRate_r12, .r0),
-    threshold_backhaul_ul_bandwidth_high_r12: root.WLAN_backhaulRate_r12 = @as(root.WLAN_backhaulRate_r12, .r0),
+    threshold_backhaul_dl_bandwidth_low_r12: root.WLAN_backhaulRate_r12 = .r0,
+    threshold_backhaul_dl_bandwidth_high_r12: root.WLAN_backhaulRate_r12 = .r0,
+    threshold_backhaul_ul_bandwidth_low_r12: root.WLAN_backhaulRate_r12 = .r0,
+    threshold_backhaul_ul_bandwidth_high_r12: root.WLAN_backhaulRate_r12 = .r0,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {

@@ -8,7 +8,7 @@ const internal = @import("_internal.zig");
 // E_RABReleaseResponseIEs is an IE type of CLASS S1AP_PROTOCOL_IES
 pub const E_RABReleaseResponseIEs = struct {
     id: root.ProtocolIE_ID = 0,
-    criticality: root.Criticality = @as(root.Criticality, .reject),
+    criticality: root.Criticality = .reject,
     value: root.E_RABReleaseResponseIEsValue = .{ .none = {} },
     unknown_value: ?[]u8 = null,
 

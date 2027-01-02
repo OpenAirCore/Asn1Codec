@@ -57,26 +57,22 @@ pub const SNodeAdditionRequestReject_IEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const SNodeAdditionRequestReject_IEsValue) runtime.Error!void {
     b.setPath("SNodeAdditionRequestReject_IEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .ng_ra_nnode_ue_xn_apid => 0,
-        .cause => 1,
-        .criticality_diagnostics => 2,
-        .global_ng_ran_cell_id => 3,
-    };
-    try b.encodeEnumerated(idx, 4);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .ng_ra_nnode_ue_xn_apid => |payload| {
+            try b.encodeEnumerated(0, 4);
             try internal.encode_NG_RANnodeUEXnAPID(b, &payload);
         },
         .cause => |payload| {
+            try b.encodeEnumerated(1, 4);
             try internal.encode_Cause(b, payload);
         },
         .criticality_diagnostics => |payload| {
+            try b.encodeEnumerated(2, 4);
             try internal.encode_CriticalityDiagnostics(b, payload);
         },
         .global_ng_ran_cell_id => |payload| {
+            try b.encodeEnumerated(3, 4);
             try internal.encode_GlobalNG_RANCell_ID(b, payload);
         },
     }

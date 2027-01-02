@@ -9,7 +9,7 @@ const internal = @import("_internal.zig");
 pub const PCCH_Config_NB_r14 = struct {
     pub const Npdcch_NumRepetitionPaging_r14Enum = enum(i64) { r1 = 0, r2 = 1, r4 = 2, r8 = 3, r16 = 4, r32 = 5, r64 = 6, r128 = 7, r256 = 8, r512 = 9, r1024 = 10, r2048 = 11, spare4 = 12, spare3 = 13, spare2 = 14, spare1 = 15, };
     npdcch_num_repetition_paging_r14: ?PCCH_Config_NB_r14.Npdcch_NumRepetitionPaging_r14Enum = null,
-    paging_weight_r14: root.PagingWeight_NB_r14 = @as(root.PagingWeight_NB_r14, .w1),
+    paging_weight_r14: root.PagingWeight_NB_r14 = .w1,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
@@ -61,7 +61,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PCCH_Config_NB_r14) runtime.Err
     const has_extensions: bool = v.unknown_extension_payloads.len > 0 or v.unknown_extension_raw.bit_len > 0;
     try b.encodeBoolean(has_extensions);
     try b.encodeBoolean(v.npdcch_num_repetition_paging_r14 != null);
-    try b.encodeBoolean(v.paging_weight_r14 != @as(root.PagingWeight_NB_r14, .w1));
+    try b.encodeBoolean(v.paging_weight_r14 != .w1);
     if (v.npdcch_num_repetition_paging_r14 != null) {
         b.setPath("PCCH_Config_NB_r14.npdcch-NumRepetitionPaging-r14");
         if (v.npdcch_num_repetition_paging_r14) |*val| {
@@ -69,7 +69,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PCCH_Config_NB_r14) runtime.Err
             try b.encodeEnumerated(_enum_int_1408, 16);
         }
     }
-    if (v.paging_weight_r14 != @as(root.PagingWeight_NB_r14, .w1)) {
+    if (v.paging_weight_r14 != .w1) {
         b.setPath("PCCH_Config_NB_r14.pagingWeight-r14");
         try internal.encode_PagingWeight_NB_r14(b, &v.paging_weight_r14);
     }
@@ -111,7 +111,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PCCH_Config_NB_r14 {
         b.setPath("PCCH_Config_NB_r14.pagingWeight-r14");
         v.paging_weight_r14 = try internal.decode_PagingWeight_NB_r14(b);
     } else {
-        v.paging_weight_r14 = @as(root.PagingWeight_NB_r14, .w1);
+        v.paging_weight_r14 = .w1;
     }
     v.unknown_extension_payloads = &.{};
     v.unknown_extension_raw = .{};
@@ -126,15 +126,12 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PCCH_Config_NB_r14 {
         v.unknown_extension_payloads = alloc_count;
         @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
-        var _i: usize = 0;
-        while (_i < ext_count) : (_i += 1) {
-            ext_present[_i] = try b.decodeBoolean();
-        }
-        _i = 0;
-        while (_i < ext_count) : (_i += 1) {
-            if (!ext_present[_i]) continue;
+        defer b.allocator.free(ext_present);
+        for (ext_present) |*present| { present.* = try b.decodeBoolean(); }
+        for (ext_present, 0..) |present, ext_i| {
+            if (!present) continue;
             const data = try b.decodeOctetString(0, -1);
-            v.unknown_extension_payloads[_i] = data;
+            v.unknown_extension_payloads[ext_i] = data;
         }
         const ext_end = b.bitLen();
         v.unknown_extension_raw = try b.bitStringFromRange(ext_start, ext_end);

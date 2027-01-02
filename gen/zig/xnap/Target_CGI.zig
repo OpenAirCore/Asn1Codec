@@ -101,9 +101,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Target_CGI {
         },
         2 => {
             b.setPath("Target_CGI.choice-extension");
-            var _val: []root.TargetCGI_ExtIEs = undefined;
-            _val = try runtime.decodeList(b, root.TargetCGI_ExtIEs, 0, -1, false, internal.decode_TargetCGI_ExtIEs);
-            return .{ .choice_extension = _val };
+            return .{ .choice_extension = try runtime.decodeList(b, root.TargetCGI_ExtIEs, 0, -1, false, internal.decode_TargetCGI_ExtIEs) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

@@ -54,14 +54,10 @@ pub const UE_MulticastMRBs_RequiredToBeModified_ItemIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const UE_MulticastMRBs_RequiredToBeModified_ItemIEsValue) runtime.Error!void {
     b.setPath("UE_MulticastMRBs_RequiredToBeModified_ItemIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .ue_multicast_mr_bs_required_to_be_modified_item => 0,
-    };
-    try b.encodeEnumerated(idx, 1);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .ue_multicast_mr_bs_required_to_be_modified_item => |payload| {
+            try b.encodeEnumerated(0, 1);
             try internal.encode_UE_MulticastMRBs_RequiredToBeModified_Item(b, payload);
         },
     }

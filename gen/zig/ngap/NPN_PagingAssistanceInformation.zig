@@ -84,9 +84,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NPN_PagingAssistanceInforma
         },
         1 => {
             b.setPath("NPN_PagingAssistanceInformation.choice-Extensions");
-            var _val: []root.NPN_PagingAssistanceInformation_ExtIEs = undefined;
-            _val = try runtime.decodeList(b, root.NPN_PagingAssistanceInformation_ExtIEs, 0, -1, false, internal.decode_NPN_PagingAssistanceInformation_ExtIEs);
-            return .{ .choice_extensions = _val };
+            return .{ .choice_extensions = try runtime.decodeList(b, root.NPN_PagingAssistanceInformation_ExtIEs, 0, -1, false, internal.decode_NPN_PagingAssistanceInformation_ExtIEs) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

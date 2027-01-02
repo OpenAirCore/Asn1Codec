@@ -127,310 +127,305 @@ pub const ExtensionValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const ExtensionValue) runtime.Error!void {
     b.setPath("ExtensionValue");
-    const idx: i64 = switch (v.*) {
-        .none => 0,
-        .data_forwarding_not_possible => 0,
-        .bearer_type => 1,
-        .ethernet_type => 2,
-        .security_indication => 3,
-        .correlation_id => 4,
-        .transport_information => 5,
-        .count_value_extended => 6,
-        .receive_status_of_ulpdcpsd_us_extended => 7,
-        .coun_tvalue_pdcp_s_nlength18 => 8,
-        .receive_status_of_ulpdcpsd_us_pdcp_s_nlength18 => 9,
-        .bearers_subject_to_dl_discarding_list => 10,
-        .daps_request_info => 11,
-        .transport_layer_address => 12,
-        .packet_loss_rate => 13,
-        .extended_bit_rate => 14,
-        .n_rrestrictionin_ep_sas_secondary_rat => 15,
-        .unlicensed_spectrum_restriction => 16,
-        .cn_type_restrictions => 17,
-        .n_rrestrictionin5_gs => 18,
-        .plm_nidentity => 19,
-        .rat_restrictions => 20,
-        .m3_configuration => 21,
-        .m4_configuration => 22,
-        .m5_configuration => 23,
-        .mdt_location_info => 24,
-        .m6_configuration => 25,
-        .m7_configuration => 26,
-        .bluetooth_measurement_configuration => 27,
-        .wlan_measurement_configuration => 28,
-        .sensor_measurement_configuration => 29,
-        .time_ue_stayed_in_cell_enhanced_granularity => 30,
-        .cause => 31,
-        .last_visited_ps_cell_list => 32,
-        .logged_mdt_trigger => 33,
-        .m4_report_amount_mdt => 34,
-        .m5_report_amount_mdt => 35,
-        .m6_report_amount_mdt => 36,
-        .m7_report_amount_mdt => 37,
-        .mdtplmn_list => 38,
-        .pro_se_u_eto_network_relaying => 39,
-        .request_type_additional_info => 40,
-        .nb_io_t_rlf_report_container => 41,
-        .time_synchronisation_info => 42,
-        .muting_pattern_information => 43,
-        .x2_tnl_configuration_info => 44,
-        .synchronisation_information => 45,
-        .requested_tnl_info => 46,
-        .mobility_information => 47,
-        .ue_history_information_from_the_ue => 48,
-        .im_svoice_ep_sfallbackfrom5_g => 49,
-        .additional_rrm_priority_index => 50,
-        .contextat_source => 51,
-        .intersystem_measurement_configuration => 52,
-        .source_node_id => 53,
-        .emergency_indicator => 54,
-        .enb_ue_s1_ap_id => 55,
-        .global_ran_node_id => 56,
-        .direct_forwarding_path_availability => 57,
-        .time_based_handover_information => 58,
-        .gummei_type => 59,
-        .rat_type => 60,
-        .muting_availability_indication => 61,
-        .daps_response_info_list => 62,
-        .racs_indication => 63,
-        .e_rab_security_result_list => 64,
-        .mdt_configuration => 65,
-        .ue_app_layer_meas_config => 66,
-        .mdt_configuration_nr => 67,
-        .uri_address => 68,
-        .service_type => 69,
-        .ps_cell_information => 70,
-        .lte_ntn_tai_information => 71,
-        .enbx2_ext_tl_as => 72,
-        .enb_indirect_x2_transport_layer_addresses => 73,
-    };
-    if (v.* == .none) {
-        try b.encodeEnumerated(0, 74);
-        return;
-    }
-    try b.encodeEnumerated(idx, 74);
     switch (v.*) {
-        .none => {},
+        .none => {
+            try b.encodeEnumerated(0, 74);
+            return;
+        },
         .data_forwarding_not_possible => |payload| {
+            try b.encodeEnumerated(0, 74);
             try internal.encode_Data_Forwarding_Not_Possible(b, payload);
         },
         .bearer_type => |payload| {
+            try b.encodeEnumerated(1, 74);
             try internal.encode_BearerType(b, payload);
         },
         .ethernet_type => |payload| {
+            try b.encodeEnumerated(2, 74);
             try internal.encode_Ethernet_Type(b, payload);
         },
         .security_indication => |payload| {
+            try b.encodeEnumerated(3, 74);
             try internal.encode_SecurityIndication(b, payload);
         },
         .correlation_id => |payload| {
+            try b.encodeEnumerated(4, 74);
             try internal.encode_Correlation_ID(b, payload);
         },
         .transport_information => |payload| {
+            try b.encodeEnumerated(5, 74);
             try internal.encode_TransportInformation(b, payload);
         },
         .count_value_extended => |payload| {
+            try b.encodeEnumerated(6, 74);
             try internal.encode_COUNTValueExtended(b, payload);
         },
         .receive_status_of_ulpdcpsd_us_extended => |payload| {
+            try b.encodeEnumerated(7, 74);
             try internal.encode_ReceiveStatusOfULPDCPSDUsExtended(b, payload);
         },
         .coun_tvalue_pdcp_s_nlength18 => |payload| {
+            try b.encodeEnumerated(8, 74);
             try internal.encode_COUNTvaluePDCP_SNlength18(b, payload);
         },
         .receive_status_of_ulpdcpsd_us_pdcp_s_nlength18 => |payload| {
+            try b.encodeEnumerated(9, 74);
             try internal.encode_ReceiveStatusOfULPDCPSDUsPDCP_SNlength18(b, payload);
         },
         .bearers_subject_to_dl_discarding_list => |payload| {
+            try b.encodeEnumerated(10, 74);
             try internal.encode_Bearers_SubjectToDLDiscardingList(b, payload);
         },
         .daps_request_info => |payload| {
+            try b.encodeEnumerated(11, 74);
             try internal.encode_DAPSRequestInfo(b, payload);
         },
         .transport_layer_address => |payload| {
+            try b.encodeEnumerated(12, 74);
             try internal.encode_TransportLayerAddress(b, payload);
         },
         .packet_loss_rate => |payload| {
+            try b.encodeEnumerated(13, 74);
             try internal.encode_Packet_LossRate(b, payload);
         },
         .extended_bit_rate => |payload| {
+            try b.encodeEnumerated(14, 74);
             try internal.encode_ExtendedBitRate(b, payload);
         },
         .n_rrestrictionin_ep_sas_secondary_rat => |payload| {
+            try b.encodeEnumerated(15, 74);
             try internal.encode_NRrestrictioninEPSasSecondaryRAT(b, payload);
         },
         .unlicensed_spectrum_restriction => |payload| {
+            try b.encodeEnumerated(16, 74);
             try internal.encode_UnlicensedSpectrumRestriction(b, payload);
         },
         .cn_type_restrictions => |payload| {
+            try b.encodeEnumerated(17, 74);
             try internal.encode_CNTypeRestrictions(b, payload);
         },
         .n_rrestrictionin5_gs => |payload| {
+            try b.encodeEnumerated(18, 74);
             try internal.encode_NRrestrictionin5GS(b, payload);
         },
         .plm_nidentity => |payload| {
+            try b.encodeEnumerated(19, 74);
             try internal.encode_PLMNidentity(b, payload);
         },
         .rat_restrictions => |payload| {
+            try b.encodeEnumerated(20, 74);
             try internal.encode_RAT_Restrictions(b, payload);
         },
         .m3_configuration => |payload| {
+            try b.encodeEnumerated(21, 74);
             try internal.encode_M3Configuration(b, payload);
         },
         .m4_configuration => |payload| {
+            try b.encodeEnumerated(22, 74);
             try internal.encode_M4Configuration(b, payload);
         },
         .m5_configuration => |payload| {
+            try b.encodeEnumerated(23, 74);
             try internal.encode_M5Configuration(b, payload);
         },
         .mdt_location_info => |payload| {
+            try b.encodeEnumerated(24, 74);
             try internal.encode_MDT_Location_Info(b, payload);
         },
         .m6_configuration => |payload| {
+            try b.encodeEnumerated(25, 74);
             try internal.encode_M6Configuration(b, payload);
         },
         .m7_configuration => |payload| {
+            try b.encodeEnumerated(26, 74);
             try internal.encode_M7Configuration(b, payload);
         },
         .bluetooth_measurement_configuration => |payload| {
+            try b.encodeEnumerated(27, 74);
             try internal.encode_BluetoothMeasurementConfiguration(b, payload);
         },
         .wlan_measurement_configuration => |payload| {
+            try b.encodeEnumerated(28, 74);
             try internal.encode_WLANMeasurementConfiguration(b, payload);
         },
         .sensor_measurement_configuration => |payload| {
+            try b.encodeEnumerated(29, 74);
             try internal.encode_SensorMeasurementConfiguration(b, payload);
         },
         .time_ue_stayed_in_cell_enhanced_granularity => |payload| {
+            try b.encodeEnumerated(30, 74);
             try internal.encode_Time_UE_StayedInCell_EnhancedGranularity(b, payload);
         },
         .cause => |payload| {
+            try b.encodeEnumerated(31, 74);
             try internal.encode_Cause(b, payload);
         },
         .last_visited_ps_cell_list => |payload| {
+            try b.encodeEnumerated(32, 74);
             try internal.encode_LastVisitedPSCellList(b, payload);
         },
         .logged_mdt_trigger => |payload| {
+            try b.encodeEnumerated(33, 74);
             try internal.encode_LoggedMDTTrigger(b, payload);
         },
         .m4_report_amount_mdt => |payload| {
+            try b.encodeEnumerated(34, 74);
             try internal.encode_M4ReportAmountMDT(b, payload);
         },
         .m5_report_amount_mdt => |payload| {
+            try b.encodeEnumerated(35, 74);
             try internal.encode_M5ReportAmountMDT(b, payload);
         },
         .m6_report_amount_mdt => |payload| {
+            try b.encodeEnumerated(36, 74);
             try internal.encode_M6ReportAmountMDT(b, payload);
         },
         .m7_report_amount_mdt => |payload| {
+            try b.encodeEnumerated(37, 74);
             try internal.encode_M7ReportAmountMDT(b, payload);
         },
         .mdtplmn_list => |payload| {
+            try b.encodeEnumerated(38, 74);
             try internal.encode_MDTPLMNList(b, payload);
         },
         .pro_se_u_eto_network_relaying => |payload| {
+            try b.encodeEnumerated(39, 74);
             try internal.encode_ProSeUEtoNetworkRelaying(b, payload);
         },
         .request_type_additional_info => |payload| {
+            try b.encodeEnumerated(40, 74);
             try internal.encode_RequestTypeAdditionalInfo(b, payload);
         },
         .nb_io_t_rlf_report_container => |payload| {
+            try b.encodeEnumerated(41, 74);
             try internal.encode_NB_IoT_RLF_Report_Container(b, payload);
         },
         .time_synchronisation_info => |payload| {
+            try b.encodeEnumerated(42, 74);
             try internal.encode_TimeSynchronisationInfo(b, payload);
         },
         .muting_pattern_information => |payload| {
+            try b.encodeEnumerated(43, 74);
             try internal.encode_MutingPatternInformation(b, payload);
         },
         .x2_tnl_configuration_info => |payload| {
+            try b.encodeEnumerated(44, 74);
             try internal.encode_X2TNLConfigurationInfo(b, payload);
         },
         .synchronisation_information => |payload| {
+            try b.encodeEnumerated(45, 74);
             try internal.encode_SynchronisationInformation(b, payload);
         },
         .requested_tnl_info => |payload| {
+            try b.encodeEnumerated(46, 74);
             try internal.encode_RequestedTNLInfo(b, payload);
         },
         .mobility_information => |payload| {
+            try b.encodeEnumerated(47, 74);
             try internal.encode_MobilityInformation(b, payload);
         },
         .ue_history_information_from_the_ue => |payload| {
+            try b.encodeEnumerated(48, 74);
             try internal.encode_UE_HistoryInformationFromTheUE(b, payload);
         },
         .im_svoice_ep_sfallbackfrom5_g => |payload| {
+            try b.encodeEnumerated(49, 74);
             try internal.encode_IMSvoiceEPSfallbackfrom5G(b, payload);
         },
         .additional_rrm_priority_index => |payload| {
+            try b.encodeEnumerated(50, 74);
             try internal.encode_AdditionalRRMPriorityIndex(b, payload);
         },
         .contextat_source => |payload| {
+            try b.encodeEnumerated(51, 74);
             try internal.encode_ContextatSource(b, payload);
         },
         .intersystem_measurement_configuration => |payload| {
+            try b.encodeEnumerated(52, 74);
             try internal.encode_IntersystemMeasurementConfiguration(b, payload);
         },
         .source_node_id => |payload| {
+            try b.encodeEnumerated(53, 74);
             try internal.encode_SourceNodeID(b, payload);
         },
         .emergency_indicator => |payload| {
+            try b.encodeEnumerated(54, 74);
             try internal.encode_EmergencyIndicator(b, payload);
         },
         .enb_ue_s1_ap_id => |payload| {
+            try b.encodeEnumerated(55, 74);
             try internal.encode_ENB_UE_S1AP_ID(b, payload);
         },
         .global_ran_node_id => |payload| {
+            try b.encodeEnumerated(56, 74);
             try internal.encode_Global_RAN_NODE_ID(b, payload);
         },
         .direct_forwarding_path_availability => |payload| {
+            try b.encodeEnumerated(57, 74);
             try internal.encode_Direct_Forwarding_Path_Availability(b, payload);
         },
         .time_based_handover_information => |payload| {
+            try b.encodeEnumerated(58, 74);
             try internal.encode_TimeBasedHandoverInformation(b, payload);
         },
         .gummei_type => |payload| {
+            try b.encodeEnumerated(59, 74);
             try internal.encode_GUMMEIType(b, payload);
         },
         .rat_type => |payload| {
+            try b.encodeEnumerated(60, 74);
             try internal.encode_RAT_Type(b, payload);
         },
         .muting_availability_indication => |payload| {
+            try b.encodeEnumerated(61, 74);
             try internal.encode_MutingAvailabilityIndication(b, payload);
         },
         .daps_response_info_list => |payload| {
+            try b.encodeEnumerated(62, 74);
             try internal.encode_DAPSResponseInfoList(b, payload);
         },
         .racs_indication => |payload| {
+            try b.encodeEnumerated(63, 74);
             try internal.encode_RACSIndication(b, payload);
         },
         .e_rab_security_result_list => |payload| {
+            try b.encodeEnumerated(64, 74);
             try internal.encode_E_RABSecurityResultList(b, payload);
         },
         .mdt_configuration => |payload| {
+            try b.encodeEnumerated(65, 74);
             try internal.encode_MDT_Configuration(b, payload);
         },
         .ue_app_layer_meas_config => |payload| {
+            try b.encodeEnumerated(66, 74);
             try internal.encode_UEAppLayerMeasConfig(b, payload);
         },
         .mdt_configuration_nr => |payload| {
+            try b.encodeEnumerated(67, 74);
             try internal.encode_MDT_ConfigurationNR(b, payload);
         },
         .uri_address => |payload| {
+            try b.encodeEnumerated(68, 74);
             try internal.encode_URI_Address(b, payload);
         },
         .service_type => |payload| {
+            try b.encodeEnumerated(69, 74);
             try internal.encode_ServiceType(b, payload);
         },
         .ps_cell_information => |payload| {
+            try b.encodeEnumerated(70, 74);
             try internal.encode_PSCellInformation(b, payload);
         },
         .lte_ntn_tai_information => |payload| {
+            try b.encodeEnumerated(71, 74);
             try internal.encode_LTE_NTN_TAI_Information(b, payload);
         },
         .enbx2_ext_tl_as => |payload| {
+            try b.encodeEnumerated(72, 74);
             try internal.encode_ENBX2ExtTLAs(b, payload);
         },
         .enb_indirect_x2_transport_layer_addresses => |payload| {
+            try b.encodeEnumerated(73, 74);
             try internal.encode_ENBIndirectX2TransportLayerAddresses(b, payload);
         },
     }

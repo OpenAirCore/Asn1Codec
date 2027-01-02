@@ -55,18 +55,14 @@ pub const DUCUTAInformationTransferIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const DUCUTAInformationTransferIEsValue) runtime.Error!void {
     b.setPath("DUCUTAInformationTransferIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .transaction_id => 0,
-        .d_uto_cuta_information_list => 1,
-    };
-    try b.encodeEnumerated(idx, 2);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .transaction_id => |payload| {
+            try b.encodeEnumerated(0, 2);
             try internal.encode_TransactionID(b, &payload);
         },
         .d_uto_cuta_information_list => |payload| {
+            try b.encodeEnumerated(1, 2);
             try internal.encode_DUtoCUTAInformation_List(b, &payload);
         },
     }

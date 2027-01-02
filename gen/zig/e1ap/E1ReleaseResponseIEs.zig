@@ -8,7 +8,7 @@ const internal = @import("_internal.zig");
 // E1ReleaseResponseIEs is an IE type of CLASS E1AP_PROTOCOL_IES
 pub const E1ReleaseResponseIEs = struct {
     id: root.ProtocolIE_ID = 0,
-    criticality: root.Criticality = @as(root.Criticality, .reject),
+    criticality: root.Criticality = .reject,
     value: root.E1ReleaseResponseIEsValue = .{ .none = {} },
     unknown_value: ?[]u8 = null,
 

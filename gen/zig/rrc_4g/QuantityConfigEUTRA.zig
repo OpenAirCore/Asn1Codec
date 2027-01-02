@@ -7,8 +7,8 @@ const internal = @import("_internal.zig");
 
 // QuantityConfigEUTRA is a SEQUENCE type
 pub const QuantityConfigEUTRA = struct {
-    filter_coefficient_rsrp: root.FilterCoefficient = @as(root.FilterCoefficient, .fc4),
-    filter_coefficient_rsrq: root.FilterCoefficient = @as(root.FilterCoefficient, .fc4),
+    filter_coefficient_rsrp: root.FilterCoefficient = .fc4,
+    filter_coefficient_rsrq: root.FilterCoefficient = .fc4,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -54,13 +54,13 @@ pub const QuantityConfigEUTRA = struct {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const QuantityConfigEUTRA) runtime.Error!void {
     b.setPath("QuantityConfigEUTRA");
-    try b.encodeBoolean(v.filter_coefficient_rsrp != @as(root.FilterCoefficient, .fc4));
-    try b.encodeBoolean(v.filter_coefficient_rsrq != @as(root.FilterCoefficient, .fc4));
-    if (v.filter_coefficient_rsrp != @as(root.FilterCoefficient, .fc4)) {
+    try b.encodeBoolean(v.filter_coefficient_rsrp != .fc4);
+    try b.encodeBoolean(v.filter_coefficient_rsrq != .fc4);
+    if (v.filter_coefficient_rsrp != .fc4) {
         b.setPath("QuantityConfigEUTRA.filterCoefficientRSRP");
         try internal.encode_FilterCoefficient(b, &v.filter_coefficient_rsrp);
     }
-    if (v.filter_coefficient_rsrq != @as(root.FilterCoefficient, .fc4)) {
+    if (v.filter_coefficient_rsrq != .fc4) {
         b.setPath("QuantityConfigEUTRA.filterCoefficientRSRQ");
         try internal.encode_FilterCoefficient(b, &v.filter_coefficient_rsrq);
     }
@@ -77,13 +77,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!QuantityConfigEUTRA {
         b.setPath("QuantityConfigEUTRA.filterCoefficientRSRP");
         v.filter_coefficient_rsrp = try internal.decode_FilterCoefficient(b);
     } else {
-        v.filter_coefficient_rsrp = @as(root.FilterCoefficient, .fc4);
+        v.filter_coefficient_rsrp = .fc4;
     }
     if (_p_1) {
         b.setPath("QuantityConfigEUTRA.filterCoefficientRSRQ");
         v.filter_coefficient_rsrq = try internal.decode_FilterCoefficient(b);
     } else {
-        v.filter_coefficient_rsrq = @as(root.FilterCoefficient, .fc4);
+        v.filter_coefficient_rsrq = .fc4;
     }
     return v;
 }

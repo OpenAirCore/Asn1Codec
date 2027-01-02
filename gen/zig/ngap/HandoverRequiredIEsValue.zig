@@ -61,42 +61,38 @@ pub const HandoverRequiredIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const HandoverRequiredIEsValue) runtime.Error!void {
     b.setPath("HandoverRequiredIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .amf_ue_ngap_id => 0,
-        .ran_ue_ngap_id => 1,
-        .handover_type => 2,
-        .cause => 3,
-        .target_id => 4,
-        .direct_forwarding_path_availability => 5,
-        .pdu_session_resource_list_ho_rqd => 6,
-        .source_to_target_transparent_container => 7,
-    };
-    try b.encodeEnumerated(idx, 8);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .amf_ue_ngap_id => |payload| {
+            try b.encodeEnumerated(0, 8);
             try internal.encode_AMF_UE_NGAP_ID(b, &payload);
         },
         .ran_ue_ngap_id => |payload| {
+            try b.encodeEnumerated(1, 8);
             try internal.encode_RAN_UE_NGAP_ID(b, &payload);
         },
         .handover_type => |payload| {
+            try b.encodeEnumerated(2, 8);
             try internal.encode_HandoverType(b, &payload);
         },
         .cause => |payload| {
+            try b.encodeEnumerated(3, 8);
             try internal.encode_Cause(b, payload);
         },
         .target_id => |payload| {
+            try b.encodeEnumerated(4, 8);
             try internal.encode_TargetID(b, payload);
         },
         .direct_forwarding_path_availability => |payload| {
+            try b.encodeEnumerated(5, 8);
             try internal.encode_DirectForwardingPathAvailability(b, &payload);
         },
         .pdu_session_resource_list_ho_rqd => |payload| {
+            try b.encodeEnumerated(6, 8);
             try internal.encode_PDUSessionResourceListHORqd(b, &payload);
         },
         .source_to_target_transparent_container => |payload| {
+            try b.encodeEnumerated(7, 8);
             try internal.encode_SourceToTarget_TransparentContainer(b, &payload);
         },
     }

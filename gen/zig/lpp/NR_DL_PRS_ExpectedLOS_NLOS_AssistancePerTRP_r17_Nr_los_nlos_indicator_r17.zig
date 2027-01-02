@@ -87,9 +87,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NR_DL_PRS_ExpectedLOS_NLOS_
         },
         1 => {
             b.setPath("NR_DL_PRS_ExpectedLOS_NLOS_AssistancePerTRP_r17_Nr_los_nlos_indicator_r17.perResource-r17");
-            var _val: []root.NR_DL_PRS_ExpectedLOS_NLOS_AssistancePerResource_r17 = undefined;
-            _val = try runtime.decodeList(b, root.NR_DL_PRS_ExpectedLOS_NLOS_AssistancePerResource_r17, 1, 2, false, internal.decode_NR_DL_PRS_ExpectedLOS_NLOS_AssistancePerResource_r17);
-            return .{ .per_resource_r17 = _val };
+            return .{ .per_resource_r17 = try runtime.decodeList(b, root.NR_DL_PRS_ExpectedLOS_NLOS_AssistancePerResource_r17, 1, 2, false, internal.decode_NR_DL_PRS_ExpectedLOS_NLOS_AssistancePerResource_r17) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

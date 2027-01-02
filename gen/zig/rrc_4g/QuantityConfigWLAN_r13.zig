@@ -9,7 +9,7 @@ const internal = @import("_internal.zig");
 pub const QuantityConfigWLAN_r13 = struct {
     pub const MeasQuantityWLAN_r13Enum = enum(i64) { rssi_wlan = 0, };
     meas_quantity_wlan_r13: QuantityConfigWLAN_r13.MeasQuantityWLAN_r13Enum = .rssi_wlan,
-    filter_coefficient_r13: root.FilterCoefficient = @as(root.FilterCoefficient, .fc4),
+    filter_coefficient_r13: root.FilterCoefficient = .fc4,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -55,11 +55,11 @@ pub const QuantityConfigWLAN_r13 = struct {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const QuantityConfigWLAN_r13) runtime.Error!void {
     b.setPath("QuantityConfigWLAN_r13");
-    try b.encodeBoolean(v.filter_coefficient_r13 != @as(root.FilterCoefficient, .fc4));
+    try b.encodeBoolean(v.filter_coefficient_r13 != .fc4);
     b.setPath("QuantityConfigWLAN_r13.measQuantityWLAN-r13");
     const _enum_int_598: i64 = @intFromEnum(v.meas_quantity_wlan_r13);
     try b.encodeEnumerated(_enum_int_598, 1);
-    if (v.filter_coefficient_r13 != @as(root.FilterCoefficient, .fc4)) {
+    if (v.filter_coefficient_r13 != .fc4) {
         b.setPath("QuantityConfigWLAN_r13.filterCoefficient-r13");
         try internal.encode_FilterCoefficient(b, &v.filter_coefficient_r13);
     }
@@ -77,7 +77,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!QuantityConfigWLAN_r13 {
         b.setPath("QuantityConfigWLAN_r13.filterCoefficient-r13");
         v.filter_coefficient_r13 = try internal.decode_FilterCoefficient(b);
     } else {
-        v.filter_coefficient_r13 = @as(root.FilterCoefficient, .fc4);
+        v.filter_coefficient_r13 = .fc4;
     }
     return v;
 }

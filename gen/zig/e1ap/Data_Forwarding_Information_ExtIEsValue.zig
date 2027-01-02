@@ -55,18 +55,14 @@ pub const Data_Forwarding_Information_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const Data_Forwarding_Information_ExtIEsValue) runtime.Error!void {
     b.setPath("Data_Forwarding_Information_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .data_forwardingto_ng_ran_qo_s_flow_information_list => 0,
-        .pdu_setbased_handling_indicator => 1,
-    };
-    try b.encodeEnumerated(idx, 2);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .data_forwardingto_ng_ran_qo_s_flow_information_list => |payload| {
+            try b.encodeEnumerated(0, 2);
             try internal.encode_DataForwardingtoNG_RANQoSFlowInformationList(b, &payload);
         },
         .pdu_setbased_handling_indicator => |payload| {
+            try b.encodeEnumerated(1, 2);
             try internal.encode_PDUSetbasedHandlingIndicator(b, &payload);
         },
     }

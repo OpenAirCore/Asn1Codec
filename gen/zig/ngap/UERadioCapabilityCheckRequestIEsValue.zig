@@ -57,26 +57,22 @@ pub const UERadioCapabilityCheckRequestIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const UERadioCapabilityCheckRequestIEsValue) runtime.Error!void {
     b.setPath("UERadioCapabilityCheckRequestIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .amf_ue_ngap_id => 0,
-        .ran_ue_ngap_id => 1,
-        .ue_radio_capability => 2,
-        .ue_radio_capability_id => 3,
-    };
-    try b.encodeEnumerated(idx, 4);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .amf_ue_ngap_id => |payload| {
+            try b.encodeEnumerated(0, 4);
             try internal.encode_AMF_UE_NGAP_ID(b, &payload);
         },
         .ran_ue_ngap_id => |payload| {
+            try b.encodeEnumerated(1, 4);
             try internal.encode_RAN_UE_NGAP_ID(b, &payload);
         },
         .ue_radio_capability => |payload| {
+            try b.encodeEnumerated(2, 4);
             try internal.encode_UERadioCapability(b, &payload);
         },
         .ue_radio_capability_id => |payload| {
+            try b.encodeEnumerated(3, 4);
             try internal.encode_UERadioCapabilityID(b, &payload);
         },
     }

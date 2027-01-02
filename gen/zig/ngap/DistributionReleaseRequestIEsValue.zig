@@ -57,23 +57,18 @@ pub const DistributionReleaseRequestIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const DistributionReleaseRequestIEsValue) runtime.Error!void {
     b.setPath("DistributionReleaseRequestIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .mbs_session_id => 0,
-        .mbs_area_session_id => 1,
-        .mbs_distribution_release_request_transfer => 2,
-        .cause => 3,
-    };
-    try b.encodeEnumerated(idx, 4);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .mbs_session_id => |payload| {
+            try b.encodeEnumerated(0, 4);
             try internal.encode_MBS_SessionID(b, payload);
         },
         .mbs_area_session_id => |payload| {
+            try b.encodeEnumerated(1, 4);
             try internal.encode_MBS_AreaSessionID(b, &payload);
         },
         .mbs_distribution_release_request_transfer => |payload| {
+            try b.encodeEnumerated(2, 4);
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
@@ -81,6 +76,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DistributionReleaseRequestIEsVa
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
         .cause => |payload| {
+            try b.encodeEnumerated(3, 4);
             try internal.encode_Cause(b, payload);
         },
     }

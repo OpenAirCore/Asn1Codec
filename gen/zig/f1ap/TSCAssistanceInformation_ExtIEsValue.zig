@@ -56,22 +56,18 @@ pub const TSCAssistanceInformation_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const TSCAssistanceInformation_ExtIEsValue) runtime.Error!void {
     b.setPath("TSCAssistanceInformation_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .survival_time => 0,
-        .ra_nfeedbacktype => 1,
-        .n6_jitter_information => 2,
-    };
-    try b.encodeEnumerated(idx, 3);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .survival_time => |payload| {
+            try b.encodeEnumerated(0, 3);
             try internal.encode_SurvivalTime(b, &payload);
         },
         .ra_nfeedbacktype => |payload| {
+            try b.encodeEnumerated(1, 3);
             try internal.encode_RANfeedbacktype(b, payload);
         },
         .n6_jitter_information => |payload| {
+            try b.encodeEnumerated(2, 3);
             try internal.encode_N6JitterInformation(b, payload);
         },
     }

@@ -56,22 +56,18 @@ pub const AlternativeQoSParaSetItem_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const AlternativeQoSParaSetItem_ExtIEsValue) runtime.Error!void {
     b.setPath("AlternativeQoSParaSetItem_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .maximum_data_burst_volume => 0,
-        .extended_packet_delay_budget => 1,
-        .packet_error_rate => 2,
-    };
-    try b.encodeEnumerated(idx, 3);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .maximum_data_burst_volume => |payload| {
+            try b.encodeEnumerated(0, 3);
             try internal.encode_MaximumDataBurstVolume(b, &payload);
         },
         .extended_packet_delay_budget => |payload| {
+            try b.encodeEnumerated(1, 3);
             try internal.encode_ExtendedPacketDelayBudget(b, &payload);
         },
         .packet_error_rate => |payload| {
+            try b.encodeEnumerated(2, 3);
             try internal.encode_PacketErrorRate(b, payload);
         },
     }

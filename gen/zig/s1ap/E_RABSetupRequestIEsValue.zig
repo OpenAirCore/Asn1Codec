@@ -57,26 +57,22 @@ pub const E_RABSetupRequestIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const E_RABSetupRequestIEsValue) runtime.Error!void {
     b.setPath("E_RABSetupRequestIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .mme_ue_s1_ap_id => 0,
-        .enb_ue_s1_ap_id => 1,
-        .ue_aggregate_maximum_bitrate => 2,
-        .e_rab_to_be_setup_list_bearer_su_req => 3,
-    };
-    try b.encodeEnumerated(idx, 4);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .mme_ue_s1_ap_id => |payload| {
+            try b.encodeEnumerated(0, 4);
             try internal.encode_MME_UE_S1AP_ID(b, &payload);
         },
         .enb_ue_s1_ap_id => |payload| {
+            try b.encodeEnumerated(1, 4);
             try internal.encode_ENB_UE_S1AP_ID(b, &payload);
         },
         .ue_aggregate_maximum_bitrate => |payload| {
+            try b.encodeEnumerated(2, 4);
             try internal.encode_UEAggregateMaximumBitrate(b, payload);
         },
         .e_rab_to_be_setup_list_bearer_su_req => |payload| {
+            try b.encodeEnumerated(3, 4);
             try internal.encode_E_RABToBeSetupListBearerSUReq(b, &payload);
         },
     }

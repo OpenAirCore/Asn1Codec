@@ -58,30 +58,26 @@ pub const TrpMeasuredResultsValue_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const TrpMeasuredResultsValue_ExtIEsValue) runtime.Error!void {
     b.setPath("TrpMeasuredResultsValue_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .zo_a => 0,
-        .multiple_ul_ao_a => 1,
-        .ul_srs_rsrpp => 2,
-        .ul_rscp_meas => 3,
-        .ul_srs_tdct => 4,
-    };
-    try b.encodeEnumerated(idx, 5);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .zo_a => |payload| {
+            try b.encodeEnumerated(0, 5);
             try internal.encode_ZoA(b, payload);
         },
         .multiple_ul_ao_a => |payload| {
+            try b.encodeEnumerated(1, 5);
             try internal.encode_MultipleULAoA(b, payload);
         },
         .ul_srs_rsrpp => |payload| {
+            try b.encodeEnumerated(2, 5);
             try internal.encode_UL_SRS_RSRPP(b, payload);
         },
         .ul_rscp_meas => |payload| {
+            try b.encodeEnumerated(3, 5);
             try internal.encode_UL_RSCPMeas(b, payload);
         },
         .ul_srs_tdct => |payload| {
+            try b.encodeEnumerated(4, 5);
             try internal.encode_UL_SRS_TDCT(b, payload);
         },
     }

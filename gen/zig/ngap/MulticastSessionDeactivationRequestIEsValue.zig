@@ -55,18 +55,14 @@ pub const MulticastSessionDeactivationRequestIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const MulticastSessionDeactivationRequestIEsValue) runtime.Error!void {
     b.setPath("MulticastSessionDeactivationRequestIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .mbs_session_id => 0,
-        .multicast_session_deactivation_request_transfer => 1,
-    };
-    try b.encodeEnumerated(idx, 2);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .mbs_session_id => |payload| {
+            try b.encodeEnumerated(0, 2);
             try internal.encode_MBS_SessionID(b, payload);
         },
         .multicast_session_deactivation_request_transfer => |payload| {
+            try b.encodeEnumerated(1, 2);
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;

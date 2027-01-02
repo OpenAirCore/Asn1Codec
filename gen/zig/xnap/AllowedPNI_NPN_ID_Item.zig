@@ -8,7 +8,7 @@ const internal = @import("_internal.zig");
 // AllowedPNI_NPN_ID_Item is a SEQUENCE type
 pub const AllowedPNI_NPN_ID_Item = struct {
     plmn_id: root.PLMN_Identity = &.{},
-    pni_npn_restricted_information: root.PNI_NPN_Restricted_Information = @as(root.PNI_NPN_Restricted_Information, .restriced),
+    pni_npn_restricted_information: root.PNI_NPN_Restricted_Information = .restriced,
     allowed_cag_id_list_per_plmn: root.AllowedCAG_ID_List_perPLMN = &.{},
     ie_extensions: ?[]root.AllowedPNI_NPN_ID_Item_ExtIEs = null,
     unknown_extension_payloads: []?[]u8 = &.{},
@@ -126,15 +126,12 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AllowedPNI_NPN_ID_Item {
         v.unknown_extension_payloads = alloc_count;
         @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
-        var _i: usize = 0;
-        while (_i < ext_count) : (_i += 1) {
-            ext_present[_i] = try b.decodeBoolean();
-        }
-        _i = 0;
-        while (_i < ext_count) : (_i += 1) {
-            if (!ext_present[_i]) continue;
+        defer b.allocator.free(ext_present);
+        for (ext_present) |*present| { present.* = try b.decodeBoolean(); }
+        for (ext_present, 0..) |present, ext_i| {
+            if (!present) continue;
             const data = try b.decodeOctetString(0, -1);
-            v.unknown_extension_payloads[_i] = data;
+            v.unknown_extension_payloads[ext_i] = data;
         }
         const ext_end = b.bitLen();
         v.unknown_extension_raw = try b.bitStringFromRange(ext_start, ext_end);

@@ -72,86 +72,82 @@ pub const DownlinkNASTransport_IEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const DownlinkNASTransport_IEsValue) runtime.Error!void {
     b.setPath("DownlinkNASTransport_IEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .mme_ue_s1_ap_id => 0,
-        .enb_ue_s1_ap_id => 1,
-        .nas_pdu => 2,
-        .handover_restriction_list => 3,
-        .subscriber_profile_i_dfor_rfp => 4,
-        .srvcc_operation_possible => 5,
-        .ue_radio_capability => 6,
-        .dlnaspdu_delivery_ack_request => 7,
-        .enhanced_coverage_restricted => 8,
-        .nrue_security_capabilities => 9,
-        .ce_mode_b_restricted => 10,
-        .ue_capability_info_request => 11,
-        .end_indication => 12,
-        .pending_data_indication => 13,
-        .subscription_based_ue_differentiation_info => 14,
-        .additional_rrm_priority_index => 15,
-        .ue_radio_capability_id => 16,
-        .masked_imeisv => 17,
-        .coarse_ue_location => 18,
-    };
-    try b.encodeEnumerated(idx, 19);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .mme_ue_s1_ap_id => |payload| {
+            try b.encodeEnumerated(0, 19);
             try internal.encode_MME_UE_S1AP_ID(b, &payload);
         },
         .enb_ue_s1_ap_id => |payload| {
+            try b.encodeEnumerated(1, 19);
             try internal.encode_ENB_UE_S1AP_ID(b, &payload);
         },
         .nas_pdu => |payload| {
+            try b.encodeEnumerated(2, 19);
             try internal.encode_NAS_PDU(b, &payload);
         },
         .handover_restriction_list => |payload| {
+            try b.encodeEnumerated(3, 19);
             try internal.encode_HandoverRestrictionList(b, payload);
         },
         .subscriber_profile_i_dfor_rfp => |payload| {
+            try b.encodeEnumerated(4, 19);
             try internal.encode_SubscriberProfileIDforRFP(b, &payload);
         },
         .srvcc_operation_possible => |payload| {
+            try b.encodeEnumerated(5, 19);
             try internal.encode_SRVCCOperationPossible(b, &payload);
         },
         .ue_radio_capability => |payload| {
+            try b.encodeEnumerated(6, 19);
             try internal.encode_UERadioCapability(b, &payload);
         },
         .dlnaspdu_delivery_ack_request => |payload| {
+            try b.encodeEnumerated(7, 19);
             try internal.encode_DLNASPDUDeliveryAckRequest(b, &payload);
         },
         .enhanced_coverage_restricted => |payload| {
+            try b.encodeEnumerated(8, 19);
             try internal.encode_EnhancedCoverageRestricted(b, &payload);
         },
         .nrue_security_capabilities => |payload| {
+            try b.encodeEnumerated(9, 19);
             try internal.encode_NRUESecurityCapabilities(b, payload);
         },
         .ce_mode_b_restricted => |payload| {
+            try b.encodeEnumerated(10, 19);
             try internal.encode_CE_ModeBRestricted(b, &payload);
         },
         .ue_capability_info_request => |payload| {
+            try b.encodeEnumerated(11, 19);
             try internal.encode_UECapabilityInfoRequest(b, &payload);
         },
         .end_indication => |payload| {
+            try b.encodeEnumerated(12, 19);
             try internal.encode_EndIndication(b, &payload);
         },
         .pending_data_indication => |payload| {
+            try b.encodeEnumerated(13, 19);
             try internal.encode_PendingDataIndication(b, &payload);
         },
         .subscription_based_ue_differentiation_info => |payload| {
+            try b.encodeEnumerated(14, 19);
             try internal.encode_Subscription_Based_UE_DifferentiationInfo(b, payload);
         },
         .additional_rrm_priority_index => |payload| {
+            try b.encodeEnumerated(15, 19);
             try internal.encode_AdditionalRRMPriorityIndex(b, &payload);
         },
         .ue_radio_capability_id => |payload| {
+            try b.encodeEnumerated(16, 19);
             try internal.encode_UERadioCapabilityID(b, &payload);
         },
         .masked_imeisv => |payload| {
+            try b.encodeEnumerated(17, 19);
             try internal.encode_Masked_IMEISV(b, &payload);
         },
         .coarse_ue_location => |payload| {
+            try b.encodeEnumerated(18, 19);
             try internal.encode_CoarseUELocation(b, &payload);
         },
     }

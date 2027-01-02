@@ -58,30 +58,26 @@ pub const DRBsToBeSetupList_SetupResponse_SNterminated_Item_ExtIEsValue = union(
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const DRBsToBeSetupList_SetupResponse_SNterminated_Item_ExtIEsValue) runtime.Error!void {
     b.setPath("DRBsToBeSetupList_SetupResponse_SNterminated_Item_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .additional_pdcp_duplication_tnl_list => 0,
-        .rlc_duplication_information => 1,
-        .ecn_markingor_congestion_information_reporting_status => 2,
-        .ps_ibased_sd_udiscard_ul => 3,
-        .ps_ibased_sd_udiscard_dl => 4,
-    };
-    try b.encodeEnumerated(idx, 5);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .additional_pdcp_duplication_tnl_list => |payload| {
+            try b.encodeEnumerated(0, 5);
             try internal.encode_Additional_PDCP_Duplication_TNL_List(b, &payload);
         },
         .rlc_duplication_information => |payload| {
+            try b.encodeEnumerated(1, 5);
             try internal.encode_RLCDuplicationInformation(b, payload);
         },
         .ecn_markingor_congestion_information_reporting_status => |payload| {
+            try b.encodeEnumerated(2, 5);
             try internal.encode_ECNMarkingorCongestionInformationReportingStatus(b, &payload);
         },
         .ps_ibased_sd_udiscard_ul => |payload| {
+            try b.encodeEnumerated(3, 5);
             try internal.encode_PSIbasedSDUdiscardUL(b, &payload);
         },
         .ps_ibased_sd_udiscard_dl => |payload| {
+            try b.encodeEnumerated(4, 5);
             try internal.encode_PSIbasedSDUdiscardDL(b, &payload);
         },
     }

@@ -58,30 +58,26 @@ pub const PDUSessionResourceModificationInfo_SNterminated_ExtIEsValue = union(en
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PDUSessionResourceModificationInfo_SNterminated_ExtIEsValue) runtime.Error!void {
     b.setPath("PDUSessionResourceModificationInfo_SNterminated_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .pdu_session_common_network_instance => 0,
-        .default_drb_allowed => 1,
-        .non_gbr_resources_offered => 2,
-        .up_transport_layer_information => 3,
-        .security_indication => 4,
-    };
-    try b.encodeEnumerated(idx, 5);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .pdu_session_common_network_instance => |payload| {
+            try b.encodeEnumerated(0, 5);
             try internal.encode_PDUSessionCommonNetworkInstance(b, &payload);
         },
         .default_drb_allowed => |payload| {
+            try b.encodeEnumerated(1, 5);
             try internal.encode_DefaultDRB_Allowed(b, &payload);
         },
         .non_gbr_resources_offered => |payload| {
+            try b.encodeEnumerated(2, 5);
             try internal.encode_NonGBRResources_Offered(b, &payload);
         },
         .up_transport_layer_information => |payload| {
+            try b.encodeEnumerated(3, 5);
             try internal.encode_UPTransportLayerInformation(b, payload);
         },
         .security_indication => |payload| {
+            try b.encodeEnumerated(4, 5);
             try internal.encode_SecurityIndication(b, payload);
         },
     }

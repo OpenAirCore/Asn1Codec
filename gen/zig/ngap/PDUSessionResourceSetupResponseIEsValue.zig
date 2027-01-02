@@ -59,34 +59,30 @@ pub const PDUSessionResourceSetupResponseIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PDUSessionResourceSetupResponseIEsValue) runtime.Error!void {
     b.setPath("PDUSessionResourceSetupResponseIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .amf_ue_ngap_id => 0,
-        .ran_ue_ngap_id => 1,
-        .pdu_session_resource_setup_list_su_res => 2,
-        .pdu_session_resource_failed_to_setup_list_su_res => 3,
-        .criticality_diagnostics => 4,
-        .user_location_information => 5,
-    };
-    try b.encodeEnumerated(idx, 6);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .amf_ue_ngap_id => |payload| {
+            try b.encodeEnumerated(0, 6);
             try internal.encode_AMF_UE_NGAP_ID(b, &payload);
         },
         .ran_ue_ngap_id => |payload| {
+            try b.encodeEnumerated(1, 6);
             try internal.encode_RAN_UE_NGAP_ID(b, &payload);
         },
         .pdu_session_resource_setup_list_su_res => |payload| {
+            try b.encodeEnumerated(2, 6);
             try internal.encode_PDUSessionResourceSetupListSURes(b, &payload);
         },
         .pdu_session_resource_failed_to_setup_list_su_res => |payload| {
+            try b.encodeEnumerated(3, 6);
             try internal.encode_PDUSessionResourceFailedToSetupListSURes(b, &payload);
         },
         .criticality_diagnostics => |payload| {
+            try b.encodeEnumerated(4, 6);
             try internal.encode_CriticalityDiagnostics(b, payload);
         },
         .user_location_information => |payload| {
+            try b.encodeEnumerated(5, 6);
             try internal.encode_UserLocationInformation(b, payload);
         },
     }

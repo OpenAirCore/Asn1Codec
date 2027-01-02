@@ -61,42 +61,38 @@ pub const HandoverCommandIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const HandoverCommandIEsValue) runtime.Error!void {
     b.setPath("HandoverCommandIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .mme_ue_s1_ap_id => 0,
-        .enb_ue_s1_ap_id => 1,
-        .handover_type => 2,
-        .nas_security_parametersfrom_e_utran => 3,
-        .e_rab_subjectto_data_forwarding_list => 4,
-        .e_rab_list => 5,
-        .target_to_source_transparent_container => 6,
-        .criticality_diagnostics => 7,
-    };
-    try b.encodeEnumerated(idx, 8);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .mme_ue_s1_ap_id => |payload| {
+            try b.encodeEnumerated(0, 8);
             try internal.encode_MME_UE_S1AP_ID(b, &payload);
         },
         .enb_ue_s1_ap_id => |payload| {
+            try b.encodeEnumerated(1, 8);
             try internal.encode_ENB_UE_S1AP_ID(b, &payload);
         },
         .handover_type => |payload| {
+            try b.encodeEnumerated(2, 8);
             try internal.encode_HandoverType(b, &payload);
         },
         .nas_security_parametersfrom_e_utran => |payload| {
+            try b.encodeEnumerated(3, 8);
             try internal.encode_NASSecurityParametersfromE_UTRAN(b, &payload);
         },
         .e_rab_subjectto_data_forwarding_list => |payload| {
+            try b.encodeEnumerated(4, 8);
             try internal.encode_E_RABSubjecttoDataForwardingList(b, &payload);
         },
         .e_rab_list => |payload| {
+            try b.encodeEnumerated(5, 8);
             try internal.encode_E_RABList(b, &payload);
         },
         .target_to_source_transparent_container => |payload| {
+            try b.encodeEnumerated(6, 8);
             try internal.encode_Target_ToSource_TransparentContainer(b, &payload);
         },
         .criticality_diagnostics => |payload| {
+            try b.encodeEnumerated(7, 8);
             try internal.encode_CriticalityDiagnostics(b, payload);
         },
     }

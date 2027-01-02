@@ -85,9 +85,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CSI_RS_ConfigZP_ApList_r14 
         },
         1 => {
             b.setPath("CSI_RS_ConfigZP_ApList_r14.setup");
-            var _val: []root.CSI_RS_ConfigZP_r11 = undefined;
-            _val = try runtime.decodeList(b, root.CSI_RS_ConfigZP_r11, 1, 4, false, internal.decode_CSI_RS_ConfigZP_r11);
-            return .{ .setup = _val };
+            return .{ .setup = try runtime.decodeList(b, root.CSI_RS_ConfigZP_r11, 1, 4, false, internal.decode_CSI_RS_ConfigZP_r11) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

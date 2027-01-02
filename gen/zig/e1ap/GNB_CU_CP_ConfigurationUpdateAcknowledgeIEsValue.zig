@@ -58,30 +58,26 @@ pub const GNB_CU_CP_ConfigurationUpdateAcknowledgeIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const GNB_CU_CP_ConfigurationUpdateAcknowledgeIEsValue) runtime.Error!void {
     b.setPath("GNB_CU_CP_ConfigurationUpdateAcknowledgeIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .transaction_id => 0,
-        .criticality_diagnostics => 1,
-        .gnb_cu_cp_tnla_setup_list => 2,
-        .gnb_cu_cp_tnla_failed_to_setup_list => 3,
-        .transport_layer_address_info => 4,
-    };
-    try b.encodeEnumerated(idx, 5);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .transaction_id => |payload| {
+            try b.encodeEnumerated(0, 5);
             try internal.encode_TransactionID(b, &payload);
         },
         .criticality_diagnostics => |payload| {
+            try b.encodeEnumerated(1, 5);
             try internal.encode_CriticalityDiagnostics(b, payload);
         },
         .gnb_cu_cp_tnla_setup_list => |payload| {
+            try b.encodeEnumerated(2, 5);
             try internal.encode_GNB_CU_CP_TNLA_Setup_List(b, &payload);
         },
         .gnb_cu_cp_tnla_failed_to_setup_list => |payload| {
+            try b.encodeEnumerated(3, 5);
             try internal.encode_GNB_CU_CP_TNLA_Failed_To_Setup_List(b, &payload);
         },
         .transport_layer_address_info => |payload| {
+            try b.encodeEnumerated(4, 5);
             try internal.encode_Transport_Layer_Address_Info(b, payload);
         },
     }

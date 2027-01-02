@@ -8,7 +8,7 @@ const internal = @import("_internal.zig");
 // Served_Cell_Information_ExtIEs is an IE type of CLASS F1AP_PROTOCOL_EXTENSION
 pub const Served_Cell_Information_ExtIEs = struct {
     id: root.ProtocolExtensionID = 0,
-    criticality: root.Criticality = @as(root.Criticality, .reject),
+    criticality: root.Criticality = .reject,
     extension: root.Served_Cell_Information_ExtIEsValue = .{ .none = {} },
     unknown_value: ?[]u8 = null,
 

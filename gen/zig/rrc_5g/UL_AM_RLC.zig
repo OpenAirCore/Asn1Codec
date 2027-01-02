@@ -9,9 +9,9 @@ const internal = @import("_internal.zig");
 pub const UL_AM_RLC = struct {
     pub const MaxRetxThresholdEnum = enum(i64) { t1 = 0, t2 = 1, t3 = 2, t4 = 3, t6 = 4, t8 = 5, t16 = 6, t32 = 7, };
     sn_field_length: ?root.SN_FieldLengthAM = null,
-    t_poll_retransmit: root.T_PollRetransmit = @as(root.T_PollRetransmit, .ms5),
-    poll_pdu: root.PollPDU = @as(root.PollPDU, .p4),
-    poll_byte: root.PollByte = @as(root.PollByte, .kb1),
+    t_poll_retransmit: root.T_PollRetransmit = .ms5,
+    poll_pdu: root.PollPDU = .p4,
+    poll_byte: root.PollByte = .kb1,
     max_retx_threshold: UL_AM_RLC.MaxRetxThresholdEnum = .t1,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.

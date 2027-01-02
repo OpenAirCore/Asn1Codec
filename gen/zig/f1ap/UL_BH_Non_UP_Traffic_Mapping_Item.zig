@@ -7,7 +7,7 @@ const internal = @import("_internal.zig");
 
 // UL_BH_Non_UP_Traffic_Mapping_Item is a SEQUENCE type
 pub const UL_BH_Non_UP_Traffic_Mapping_Item = struct {
-    non_up_traffic_type: root.NonUPTrafficType = @as(root.NonUPTrafficType, .ue_associated),
+    non_up_traffic_type: root.NonUPTrafficType = .ue_associated,
     bh_info: root.BHInfo = .{},
     ie_extensions: ?[]root.UL_BH_Non_UP_Traffic_Mapping_ItemExtIEs = null,
 

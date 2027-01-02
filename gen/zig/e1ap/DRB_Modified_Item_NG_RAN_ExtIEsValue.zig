@@ -55,18 +55,14 @@ pub const DRB_Modified_Item_NG_RAN_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const DRB_Modified_Item_NG_RAN_ExtIEsValue) runtime.Error!void {
     b.setPath("DRB_Modified_Item_NG_RAN_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .early_forwarding_count_info => 0,
-        .qo_s_flow_list => 1,
-    };
-    try b.encodeEnumerated(idx, 2);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .early_forwarding_count_info => |payload| {
+            try b.encodeEnumerated(0, 2);
             try internal.encode_EarlyForwardingCOUNTInfo(b, payload);
         },
         .qo_s_flow_list => |payload| {
+            try b.encodeEnumerated(1, 2);
             try internal.encode_QoS_Flow_List(b, &payload);
         },
     }

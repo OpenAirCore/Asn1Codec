@@ -115,9 +115,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UserLocationInformation {
         },
         3 => {
             b.setPath("UserLocationInformation.choice-Extensions");
-            var _val: []root.UserLocationInformation_ExtIEs = undefined;
-            _val = try runtime.decodeList(b, root.UserLocationInformation_ExtIEs, 0, -1, false, internal.decode_UserLocationInformation_ExtIEs);
-            return .{ .choice_extensions = _val };
+            return .{ .choice_extensions = try runtime.decodeList(b, root.UserLocationInformation_ExtIEs, 0, -1, false, internal.decode_UserLocationInformation_ExtIEs) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

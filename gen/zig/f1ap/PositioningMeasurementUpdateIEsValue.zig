@@ -60,38 +60,34 @@ pub const PositioningMeasurementUpdateIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PositioningMeasurementUpdateIEsValue) runtime.Error!void {
     b.setPath("PositioningMeasurementUpdateIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .transaction_id => 0,
-        .lmf_measurement_id => 1,
-        .ran_measurement_id => 2,
-        .srs_configuration => 3,
-        .trp_measurement_update_list => 4,
-        .measurement_characteristics_request_indicator => 5,
-        .measurement_time_occasion => 6,
-    };
-    try b.encodeEnumerated(idx, 7);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .transaction_id => |payload| {
+            try b.encodeEnumerated(0, 7);
             try internal.encode_TransactionID(b, &payload);
         },
         .lmf_measurement_id => |payload| {
+            try b.encodeEnumerated(1, 7);
             try internal.encode_LMF_MeasurementID(b, &payload);
         },
         .ran_measurement_id => |payload| {
+            try b.encodeEnumerated(2, 7);
             try internal.encode_RAN_MeasurementID(b, &payload);
         },
         .srs_configuration => |payload| {
+            try b.encodeEnumerated(3, 7);
             try internal.encode_SRSConfiguration(b, payload);
         },
         .trp_measurement_update_list => |payload| {
+            try b.encodeEnumerated(4, 7);
             try internal.encode_TRP_MeasurementUpdateList(b, &payload);
         },
         .measurement_characteristics_request_indicator => |payload| {
+            try b.encodeEnumerated(5, 7);
             try internal.encode_MeasurementCharacteristicsRequestIndicator(b, &payload);
         },
         .measurement_time_occasion => |payload| {
+            try b.encodeEnumerated(6, 7);
             try internal.encode_MeasurementTimeOccasion(b, &payload);
         },
     }

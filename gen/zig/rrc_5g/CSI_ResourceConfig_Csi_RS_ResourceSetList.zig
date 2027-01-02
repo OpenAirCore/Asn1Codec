@@ -87,9 +87,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CSI_ResourceConfig_Csi_RS_R
         },
         1 => {
             b.setPath("CSI_ResourceConfig_Csi_RS_ResourceSetList.csi-IM-ResourceSetList");
-            var _val: []root.CSI_IM_ResourceSetId = undefined;
-            _val = try runtime.decodeList(b, root.CSI_IM_ResourceSetId, 1, 16, false, internal.decode_CSI_IM_ResourceSetId);
-            return .{ .csi_im_resource_set_list = _val };
+            return .{ .csi_im_resource_set_list = try runtime.decodeList(b, root.CSI_IM_ResourceSetId, 1, 16, false, internal.decode_CSI_IM_ResourceSetId) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

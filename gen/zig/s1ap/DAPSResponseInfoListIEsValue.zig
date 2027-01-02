@@ -54,14 +54,10 @@ pub const DAPSResponseInfoListIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const DAPSResponseInfoListIEsValue) runtime.Error!void {
     b.setPath("DAPSResponseInfoListIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .daps_response_info_item => 0,
-    };
-    try b.encodeEnumerated(idx, 1);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .daps_response_info_item => |payload| {
+            try b.encodeEnumerated(0, 1);
             try internal.encode_DAPSResponseInfoItem(b, payload);
         },
     }

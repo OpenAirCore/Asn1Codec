@@ -56,22 +56,18 @@ pub const OTDOACell_Information_Item_ExtensionIEValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const OTDOACell_Information_Item_ExtensionIEValue) runtime.Error!void {
     b.setPath("OTDOACell_Information_Item_ExtensionIEValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .tdd_config_eutra_item => 0,
-        .cgi_nr => 1,
-        .sfn_initialisation_time_eutra => 2,
-    };
-    try b.encodeEnumerated(idx, 3);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .tdd_config_eutra_item => |payload| {
+            try b.encodeEnumerated(0, 3);
             try internal.encode_TDD_Config_EUTRA_Item(b, payload);
         },
         .cgi_nr => |payload| {
+            try b.encodeEnumerated(1, 3);
             try internal.encode_CGI_NR(b, payload);
         },
         .sfn_initialisation_time_eutra => |payload| {
+            try b.encodeEnumerated(2, 3);
             try internal.encode_SFNInitialisationTime_EUTRA(b, &payload);
         },
     }

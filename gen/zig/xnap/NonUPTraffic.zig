@@ -95,9 +95,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NonUPTraffic {
         },
         2 => {
             b.setPath("NonUPTraffic.choice-extension");
-            var _val: []root.NonUPTraffic_ExtIEs = undefined;
-            _val = try runtime.decodeList(b, root.NonUPTraffic_ExtIEs, 0, -1, false, internal.decode_NonUPTraffic_ExtIEs);
-            return .{ .choice_extension = _val };
+            return .{ .choice_extension = try runtime.decodeList(b, root.NonUPTraffic_ExtIEs, 0, -1, false, internal.decode_NonUPTraffic_ExtIEs) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

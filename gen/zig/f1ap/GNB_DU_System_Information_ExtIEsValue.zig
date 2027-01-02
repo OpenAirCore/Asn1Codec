@@ -64,54 +64,50 @@ pub const GNB_DU_System_Information_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const GNB_DU_System_Information_ExtIEsValue) runtime.Error!void {
     b.setPath("GNB_DU_System_Information_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .sib12_message => 0,
-        .sib13_message => 1,
-        .sib14_message => 2,
-        .sib10_message => 3,
-        .sib17_message => 4,
-        .sib20_message => 5,
-        .sib15_message => 6,
-        .sib24_message => 7,
-        .sib22_message => 8,
-        .sib23_message => 9,
-        .sib17bis_message => 10,
-    };
-    try b.encodeEnumerated(idx, 11);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .sib12_message => |payload| {
+            try b.encodeEnumerated(0, 11);
             try internal.encode_SIB12_message(b, &payload);
         },
         .sib13_message => |payload| {
+            try b.encodeEnumerated(1, 11);
             try internal.encode_SIB13_message(b, &payload);
         },
         .sib14_message => |payload| {
+            try b.encodeEnumerated(2, 11);
             try internal.encode_SIB14_message(b, &payload);
         },
         .sib10_message => |payload| {
+            try b.encodeEnumerated(3, 11);
             try internal.encode_SIB10_message(b, &payload);
         },
         .sib17_message => |payload| {
+            try b.encodeEnumerated(4, 11);
             try internal.encode_SIB17_message(b, &payload);
         },
         .sib20_message => |payload| {
+            try b.encodeEnumerated(5, 11);
             try internal.encode_SIB20_message(b, &payload);
         },
         .sib15_message => |payload| {
+            try b.encodeEnumerated(6, 11);
             try internal.encode_SIB15_message(b, &payload);
         },
         .sib24_message => |payload| {
+            try b.encodeEnumerated(7, 11);
             try internal.encode_SIB24_message(b, &payload);
         },
         .sib22_message => |payload| {
+            try b.encodeEnumerated(8, 11);
             try internal.encode_SIB22_message(b, &payload);
         },
         .sib23_message => |payload| {
+            try b.encodeEnumerated(9, 11);
             try internal.encode_SIB23_message(b, &payload);
         },
         .sib17bis_message => |payload| {
+            try b.encodeEnumerated(10, 11);
             try internal.encode_SIB17bis_message(b, &payload);
         },
     }

@@ -95,9 +95,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CellIDListForRestart {
         },
         2 => {
             b.setPath("CellIDListForRestart.choice-Extensions");
-            var _val: []root.CellIDListForRestart_ExtIEs = undefined;
-            _val = try runtime.decodeList(b, root.CellIDListForRestart_ExtIEs, 0, -1, false, internal.decode_CellIDListForRestart_ExtIEs);
-            return .{ .choice_extensions = _val };
+            return .{ .choice_extensions = try runtime.decodeList(b, root.CellIDListForRestart_ExtIEs, 0, -1, false, internal.decode_CellIDListForRestart_ExtIEs) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

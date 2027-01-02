@@ -84,9 +84,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UERANPagingIdentity {
         },
         1 => {
             b.setPath("UERANPagingIdentity.choice-extension");
-            var _val: []root.UERANPagingIdentity_ExtIEs = undefined;
-            _val = try runtime.decodeList(b, root.UERANPagingIdentity_ExtIEs, 0, -1, false, internal.decode_UERANPagingIdentity_ExtIEs);
-            return .{ .choice_extension = _val };
+            return .{ .choice_extension = try runtime.decodeList(b, root.UERANPagingIdentity_ExtIEs, 0, -1, false, internal.decode_UERANPagingIdentity_ExtIEs) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

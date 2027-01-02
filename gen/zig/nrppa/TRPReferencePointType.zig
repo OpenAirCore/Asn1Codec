@@ -101,9 +101,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!TRPReferencePointType {
         },
         2 => {
             b.setPath("TRPReferencePointType.choice-extension");
-            var _val: []root.TRPReferencePointType_ExtIEs = undefined;
-            _val = try runtime.decodeList(b, root.TRPReferencePointType_ExtIEs, 0, -1, false, internal.decode_TRPReferencePointType_ExtIEs);
-            return .{ .choice_extension = _val };
+            return .{ .choice_extension = try runtime.decodeList(b, root.TRPReferencePointType_ExtIEs, 0, -1, false, internal.decode_TRPReferencePointType_ExtIEs) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

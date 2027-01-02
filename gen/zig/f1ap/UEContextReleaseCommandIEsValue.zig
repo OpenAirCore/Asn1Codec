@@ -65,58 +65,54 @@ pub const UEContextReleaseCommandIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const UEContextReleaseCommandIEsValue) runtime.Error!void {
     b.setPath("UEContextReleaseCommandIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .gnb_cu_ue_f1_ap_id => 0,
-        .gnb_du_ue_f1_ap_id => 1,
-        .cause => 2,
-        .rrc_container => 3,
-        .srbid => 4,
-        .execute_duplication => 5,
-        .rrc_delivery_status_request => 6,
-        .target_cell_list => 7,
-        .pos_context_rev_indication => 8,
-        .cg_sdt_kept_indicator => 9,
-        .ltm_cells_to_be_released_list => 10,
-        .dllbt_failure_information_request => 11,
-    };
-    try b.encodeEnumerated(idx, 12);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .gnb_cu_ue_f1_ap_id => |payload| {
+            try b.encodeEnumerated(0, 12);
             try internal.encode_GNB_CU_UE_F1AP_ID(b, &payload);
         },
         .gnb_du_ue_f1_ap_id => |payload| {
+            try b.encodeEnumerated(1, 12);
             try internal.encode_GNB_DU_UE_F1AP_ID(b, &payload);
         },
         .cause => |payload| {
+            try b.encodeEnumerated(2, 12);
             try internal.encode_Cause(b, payload);
         },
         .rrc_container => |payload| {
+            try b.encodeEnumerated(3, 12);
             try internal.encode_RRCContainer(b, &payload);
         },
         .srbid => |payload| {
+            try b.encodeEnumerated(4, 12);
             try internal.encode_SRBID(b, &payload);
         },
         .execute_duplication => |payload| {
+            try b.encodeEnumerated(5, 12);
             try internal.encode_ExecuteDuplication(b, &payload);
         },
         .rrc_delivery_status_request => |payload| {
+            try b.encodeEnumerated(6, 12);
             try internal.encode_RRCDeliveryStatusRequest(b, &payload);
         },
         .target_cell_list => |payload| {
+            try b.encodeEnumerated(7, 12);
             try internal.encode_TargetCellList(b, &payload);
         },
         .pos_context_rev_indication => |payload| {
+            try b.encodeEnumerated(8, 12);
             try internal.encode_PosContextRevIndication(b, &payload);
         },
         .cg_sdt_kept_indicator => |payload| {
+            try b.encodeEnumerated(9, 12);
             try internal.encode_CG_SDTKeptIndicator(b, &payload);
         },
         .ltm_cells_to_be_released_list => |payload| {
+            try b.encodeEnumerated(10, 12);
             try internal.encode_LTMCells_ToBeReleased_List(b, &payload);
         },
         .dllbt_failure_information_request => |payload| {
+            try b.encodeEnumerated(11, 12);
             try internal.encode_DLLBTFailureInformationRequest(b, &payload);
         },
     }

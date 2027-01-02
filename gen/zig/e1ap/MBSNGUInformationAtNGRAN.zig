@@ -87,9 +87,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MBSNGUInformationAtNGRAN {
         },
         1 => {
             b.setPath("MBSNGUInformationAtNGRAN.choice-extension");
-            var _val: []root.MBSNGUInformationAtNGRAN_ExtIEs = undefined;
-            _val = try runtime.decodeList(b, root.MBSNGUInformationAtNGRAN_ExtIEs, 0, -1, false, internal.decode_MBSNGUInformationAtNGRAN_ExtIEs);
-            return .{ .choice_extension = _val };
+            return .{ .choice_extension = try runtime.decodeList(b, root.MBSNGUInformationAtNGRAN_ExtIEs, 0, -1, false, internal.decode_MBSNGUInformationAtNGRAN_ExtIEs) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

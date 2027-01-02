@@ -54,14 +54,10 @@ pub const ServedCellsToActivate_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const ServedCellsToActivate_ExtIEsValue) runtime.Error!void {
     b.setPath("ServedCellsToActivate_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .to_be_activated_nr_cells_and_ss_bs_list => 0,
-    };
-    try b.encodeEnumerated(idx, 1);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .to_be_activated_nr_cells_and_ss_bs_list => |payload| {
+            try b.encodeEnumerated(0, 1);
             try internal.encode_ToBeActivatedNRCellsAndSSBsList(b, &payload);
         },
     }

@@ -244,51 +244,54 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasAndMobParametersCommon) run
     if (has_extensions) {
         var ext_count: usize = 7;
         if (v.unknown_extension_payloads.len > ext_count) ext_count = v.unknown_extension_payloads.len;
-        const ext_payloads = b.allocator.alloc(?[]u8, ext_count) catch return b.fail(error.OutOfMemory);
+        const ext_payloads = b.allocator.alloc(?[]const u8, ext_count) catch return b.fail(error.OutOfMemory);
         defer b.allocator.free(ext_payloads);
         const ext_owned = b.allocator.alloc(bool, ext_count) catch return b.fail(error.OutOfMemory);
         defer b.allocator.free(ext_owned);
         @memset(ext_payloads, null);
         @memset(ext_owned, false);
         defer {
-            var _k: usize = 0;
-            while (_k < ext_count) : (_k += 1) {
-                if (ext_owned[_k]) { if (ext_payloads[_k]) |data| b.allocator.free(data); }
+            for (0..ext_count) |k| {
+                if (ext_owned[k]) { if (ext_payloads[k]) |data| b.allocator.free(data); }
             }
         }
-        var _u: usize = 0; while (_u < @min(v.unknown_extension_payloads.len, ext_count)) : (_u += 1) {
-            if (v.unknown_extension_payloads[_u]) |data| ext_payloads[_u] = data;
+        for (0..@min(v.unknown_extension_payloads.len, ext_count)) |u| {
+            if (v.unknown_extension_payloads[u]) |data| ext_payloads[u] = data;
         }
         if (v.event_b_meas_and_report != null or v.handover_fdd_tdd != null or v.eutra_cgi_reporting != null or v.nr_cgi_reporting != null) {
             var group_payload_0_storage = b.newChild();
             defer group_payload_0_storage.deinit();
             const group_payload_0 = &group_payload_0_storage;
-            try group_payload_0.encodeBoolean(v.event_b_meas_and_report != null);
-            try group_payload_0.encodeBoolean(v.handover_fdd_tdd != null);
-            try group_payload_0.encodeBoolean(v.eutra_cgi_reporting != null);
-            try group_payload_0.encodeBoolean(v.nr_cgi_reporting != null);
-            if (v.event_b_meas_and_report != null) {
+            const p_0 = v.event_b_meas_and_report != null;
+            try group_payload_0.encodeBoolean(p_0);
+            const p_1 = v.handover_fdd_tdd != null;
+            try group_payload_0.encodeBoolean(p_1);
+            const p_2 = v.eutra_cgi_reporting != null;
+            try group_payload_0.encodeBoolean(p_2);
+            const p_3 = v.nr_cgi_reporting != null;
+            try group_payload_0.encodeBoolean(p_3);
+            if (p_0) {
                 group_payload_0.setPath("MeasAndMobParametersCommon.eventB-MeasAndReport");
                 if (v.event_b_meas_and_report) |*val| {
                     const _enum_int_1042: i64 = @intFromEnum(val.*);
                     try group_payload_0.encodeEnumerated(_enum_int_1042, 1);
                 }
             }
-            if (v.handover_fdd_tdd != null) {
+            if (p_1) {
                 group_payload_0.setPath("MeasAndMobParametersCommon.handoverFDD-TDD");
                 if (v.handover_fdd_tdd) |*val| {
                     const _enum_int_1043: i64 = @intFromEnum(val.*);
                     try group_payload_0.encodeEnumerated(_enum_int_1043, 1);
                 }
             }
-            if (v.eutra_cgi_reporting != null) {
+            if (p_2) {
                 group_payload_0.setPath("MeasAndMobParametersCommon.eutra-CGI-Reporting");
                 if (v.eutra_cgi_reporting) |*val| {
                     const _enum_int_1044: i64 = @intFromEnum(val.*);
                     try group_payload_0.encodeEnumerated(_enum_int_1044, 1);
                 }
             }
-            if (v.nr_cgi_reporting != null) {
+            if (p_3) {
                 group_payload_0.setPath("MeasAndMobParametersCommon.nr-CGI-Reporting");
                 if (v.nr_cgi_reporting) |*val| {
                     const _enum_int_1045: i64 = @intFromEnum(val.*);
@@ -298,42 +301,46 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasAndMobParametersCommon) run
             const _group_bytes = group_payload_0.bytes();
             if (ext_owned[0]) { if (ext_payloads[0]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[0] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[0] = &.{0};
             } else {
-                ext_payloads[0] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[0] = group_payload_0.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[0] = true;
             }
-            ext_owned[0] = true;
         }
         if (v.independent_gap_config != null or v.periodic_eutra_meas_and_report != null or v.handover_fr1_fr2 != null or v.max_number_csi_rs_rrm_rs_sinr != null) {
             var group_payload_1_storage = b.newChild();
             defer group_payload_1_storage.deinit();
             const group_payload_1 = &group_payload_1_storage;
-            try group_payload_1.encodeBoolean(v.independent_gap_config != null);
-            try group_payload_1.encodeBoolean(v.periodic_eutra_meas_and_report != null);
-            try group_payload_1.encodeBoolean(v.handover_fr1_fr2 != null);
-            try group_payload_1.encodeBoolean(v.max_number_csi_rs_rrm_rs_sinr != null);
-            if (v.independent_gap_config != null) {
+            const p_0 = v.independent_gap_config != null;
+            try group_payload_1.encodeBoolean(p_0);
+            const p_1 = v.periodic_eutra_meas_and_report != null;
+            try group_payload_1.encodeBoolean(p_1);
+            const p_2 = v.handover_fr1_fr2 != null;
+            try group_payload_1.encodeBoolean(p_2);
+            const p_3 = v.max_number_csi_rs_rrm_rs_sinr != null;
+            try group_payload_1.encodeBoolean(p_3);
+            if (p_0) {
                 group_payload_1.setPath("MeasAndMobParametersCommon.independentGapConfig");
                 if (v.independent_gap_config) |*val| {
                     const _enum_int_1046: i64 = @intFromEnum(val.*);
                     try group_payload_1.encodeEnumerated(_enum_int_1046, 1);
                 }
             }
-            if (v.periodic_eutra_meas_and_report != null) {
+            if (p_1) {
                 group_payload_1.setPath("MeasAndMobParametersCommon.periodicEUTRA-MeasAndReport");
                 if (v.periodic_eutra_meas_and_report) |*val| {
                     const _enum_int_1047: i64 = @intFromEnum(val.*);
                     try group_payload_1.encodeEnumerated(_enum_int_1047, 1);
                 }
             }
-            if (v.handover_fr1_fr2 != null) {
+            if (p_2) {
                 group_payload_1.setPath("MeasAndMobParametersCommon.handoverFR1-FR2");
                 if (v.handover_fr1_fr2) |*val| {
                     const _enum_int_1048: i64 = @intFromEnum(val.*);
                     try group_payload_1.encodeEnumerated(_enum_int_1048, 1);
                 }
             }
-            if (v.max_number_csi_rs_rrm_rs_sinr != null) {
+            if (p_3) {
                 group_payload_1.setPath("MeasAndMobParametersCommon.maxNumberCSI-RS-RRM-RS-SINR");
                 if (v.max_number_csi_rs_rrm_rs_sinr) |*val| {
                     const _enum_int_1049: i64 = @intFromEnum(val.*);
@@ -343,18 +350,19 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasAndMobParametersCommon) run
             const _group_bytes = group_payload_1.bytes();
             if (ext_owned[1]) { if (ext_payloads[1]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[1] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[1] = &.{0};
             } else {
-                ext_payloads[1] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[1] = group_payload_1.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[1] = true;
             }
-            ext_owned[1] = true;
         }
         if (v.nr_cgi_reporting_endc != null) {
             var group_payload_2_storage = b.newChild();
             defer group_payload_2_storage.deinit();
             const group_payload_2 = &group_payload_2_storage;
-            try group_payload_2.encodeBoolean(v.nr_cgi_reporting_endc != null);
-            if (v.nr_cgi_reporting_endc != null) {
+            const p_0 = v.nr_cgi_reporting_endc != null;
+            try group_payload_2.encodeBoolean(p_0);
+            if (p_0) {
                 group_payload_2.setPath("MeasAndMobParametersCommon.nr-CGI-Reporting-ENDC");
                 if (v.nr_cgi_reporting_endc) |*val| {
                     const _enum_int_1050: i64 = @intFromEnum(val.*);
@@ -364,42 +372,46 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasAndMobParametersCommon) run
             const _group_bytes = group_payload_2.bytes();
             if (ext_owned[2]) { if (ext_payloads[2]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[2] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[2] = &.{0};
             } else {
-                ext_payloads[2] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[2] = group_payload_2.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[2] = true;
             }
-            ext_owned[2] = true;
         }
         if (v.eutra_cgi_reporting_nedc != null or v.eutra_cgi_reporting_nrdc != null or v.nr_cgi_reporting_nedc != null or v.nr_cgi_reporting_nrdc != null) {
             var group_payload_3_storage = b.newChild();
             defer group_payload_3_storage.deinit();
             const group_payload_3 = &group_payload_3_storage;
-            try group_payload_3.encodeBoolean(v.eutra_cgi_reporting_nedc != null);
-            try group_payload_3.encodeBoolean(v.eutra_cgi_reporting_nrdc != null);
-            try group_payload_3.encodeBoolean(v.nr_cgi_reporting_nedc != null);
-            try group_payload_3.encodeBoolean(v.nr_cgi_reporting_nrdc != null);
-            if (v.eutra_cgi_reporting_nedc != null) {
+            const p_0 = v.eutra_cgi_reporting_nedc != null;
+            try group_payload_3.encodeBoolean(p_0);
+            const p_1 = v.eutra_cgi_reporting_nrdc != null;
+            try group_payload_3.encodeBoolean(p_1);
+            const p_2 = v.nr_cgi_reporting_nedc != null;
+            try group_payload_3.encodeBoolean(p_2);
+            const p_3 = v.nr_cgi_reporting_nrdc != null;
+            try group_payload_3.encodeBoolean(p_3);
+            if (p_0) {
                 group_payload_3.setPath("MeasAndMobParametersCommon.eutra-CGI-Reporting-NEDC");
                 if (v.eutra_cgi_reporting_nedc) |*val| {
                     const _enum_int_1051: i64 = @intFromEnum(val.*);
                     try group_payload_3.encodeEnumerated(_enum_int_1051, 1);
                 }
             }
-            if (v.eutra_cgi_reporting_nrdc != null) {
+            if (p_1) {
                 group_payload_3.setPath("MeasAndMobParametersCommon.eutra-CGI-Reporting-NRDC");
                 if (v.eutra_cgi_reporting_nrdc) |*val| {
                     const _enum_int_1052: i64 = @intFromEnum(val.*);
                     try group_payload_3.encodeEnumerated(_enum_int_1052, 1);
                 }
             }
-            if (v.nr_cgi_reporting_nedc != null) {
+            if (p_2) {
                 group_payload_3.setPath("MeasAndMobParametersCommon.nr-CGI-Reporting-NEDC");
                 if (v.nr_cgi_reporting_nedc) |*val| {
                     const _enum_int_1053: i64 = @intFromEnum(val.*);
                     try group_payload_3.encodeEnumerated(_enum_int_1053, 1);
                 }
             }
-            if (v.nr_cgi_reporting_nrdc != null) {
+            if (p_3) {
                 group_payload_3.setPath("MeasAndMobParametersCommon.nr-CGI-Reporting-NRDC");
                 if (v.nr_cgi_reporting_nrdc) |*val| {
                     const _enum_int_1054: i64 = @intFromEnum(val.*);
@@ -409,152 +421,170 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasAndMobParametersCommon) run
             const _group_bytes = group_payload_3.bytes();
             if (ext_owned[3]) { if (ext_payloads[3]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[3] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[3] = &.{0};
             } else {
-                ext_payloads[3] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[3] = group_payload_3.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[3] = true;
             }
-            ext_owned[3] = true;
         }
         if (v.report_add_neigh_meas_for_periodic_r16 != null or v.cond_handover_parameters_common_r16 != null or v.nr_need_for_gap_reporting_r16 != null or v.supported_gap_pattern_n_ronly_r16 != null or v.supported_gap_pattern_n_ronly_nedc_r16 != null or v.max_number_cli_rssi_r16 != null or v.max_number_cli_srs_rsrp_r16 != null or v.max_number_per_slot_cli_srs_rsrp_r16 != null or v.mfbi_iab_r16 != null or v.dummy != null or v.nr_cgi_reporting_npn_r16 != null or v.idle_inactive_eutra_meas_report_r16 != null or v.idle_inactive_validity_area_r16 != null or v.eutra_autonomous_gaps_r16 != null or v.eutra_autonomous_gaps_nedc_r16 != null or v.eutra_autonomous_gaps_nrdc_r16 != null or v.pcell_t312_r16 != null or v.supported_gap_pattern_r16 != null) {
             var group_payload_4_storage = b.newChild();
             defer group_payload_4_storage.deinit();
             const group_payload_4 = &group_payload_4_storage;
-            try group_payload_4.encodeBoolean(v.report_add_neigh_meas_for_periodic_r16 != null);
-            try group_payload_4.encodeBoolean(v.cond_handover_parameters_common_r16 != null);
-            try group_payload_4.encodeBoolean(v.nr_need_for_gap_reporting_r16 != null);
-            try group_payload_4.encodeBoolean(v.supported_gap_pattern_n_ronly_r16 != null);
-            try group_payload_4.encodeBoolean(v.supported_gap_pattern_n_ronly_nedc_r16 != null);
-            try group_payload_4.encodeBoolean(v.max_number_cli_rssi_r16 != null);
-            try group_payload_4.encodeBoolean(v.max_number_cli_srs_rsrp_r16 != null);
-            try group_payload_4.encodeBoolean(v.max_number_per_slot_cli_srs_rsrp_r16 != null);
-            try group_payload_4.encodeBoolean(v.mfbi_iab_r16 != null);
-            try group_payload_4.encodeBoolean(v.dummy != null);
-            try group_payload_4.encodeBoolean(v.nr_cgi_reporting_npn_r16 != null);
-            try group_payload_4.encodeBoolean(v.idle_inactive_eutra_meas_report_r16 != null);
-            try group_payload_4.encodeBoolean(v.idle_inactive_validity_area_r16 != null);
-            try group_payload_4.encodeBoolean(v.eutra_autonomous_gaps_r16 != null);
-            try group_payload_4.encodeBoolean(v.eutra_autonomous_gaps_nedc_r16 != null);
-            try group_payload_4.encodeBoolean(v.eutra_autonomous_gaps_nrdc_r16 != null);
-            try group_payload_4.encodeBoolean(v.pcell_t312_r16 != null);
-            try group_payload_4.encodeBoolean(v.supported_gap_pattern_r16 != null);
-            if (v.report_add_neigh_meas_for_periodic_r16 != null) {
+            const p_0 = v.report_add_neigh_meas_for_periodic_r16 != null;
+            try group_payload_4.encodeBoolean(p_0);
+            const p_1 = v.cond_handover_parameters_common_r16 != null;
+            try group_payload_4.encodeBoolean(p_1);
+            const p_2 = v.nr_need_for_gap_reporting_r16 != null;
+            try group_payload_4.encodeBoolean(p_2);
+            const p_3 = v.supported_gap_pattern_n_ronly_r16 != null;
+            try group_payload_4.encodeBoolean(p_3);
+            const p_4 = v.supported_gap_pattern_n_ronly_nedc_r16 != null;
+            try group_payload_4.encodeBoolean(p_4);
+            const p_5 = v.max_number_cli_rssi_r16 != null;
+            try group_payload_4.encodeBoolean(p_5);
+            const p_6 = v.max_number_cli_srs_rsrp_r16 != null;
+            try group_payload_4.encodeBoolean(p_6);
+            const p_7 = v.max_number_per_slot_cli_srs_rsrp_r16 != null;
+            try group_payload_4.encodeBoolean(p_7);
+            const p_8 = v.mfbi_iab_r16 != null;
+            try group_payload_4.encodeBoolean(p_8);
+            const p_9 = v.dummy != null;
+            try group_payload_4.encodeBoolean(p_9);
+            const p_10 = v.nr_cgi_reporting_npn_r16 != null;
+            try group_payload_4.encodeBoolean(p_10);
+            const p_11 = v.idle_inactive_eutra_meas_report_r16 != null;
+            try group_payload_4.encodeBoolean(p_11);
+            const p_12 = v.idle_inactive_validity_area_r16 != null;
+            try group_payload_4.encodeBoolean(p_12);
+            const p_13 = v.eutra_autonomous_gaps_r16 != null;
+            try group_payload_4.encodeBoolean(p_13);
+            const p_14 = v.eutra_autonomous_gaps_nedc_r16 != null;
+            try group_payload_4.encodeBoolean(p_14);
+            const p_15 = v.eutra_autonomous_gaps_nrdc_r16 != null;
+            try group_payload_4.encodeBoolean(p_15);
+            const p_16 = v.pcell_t312_r16 != null;
+            try group_payload_4.encodeBoolean(p_16);
+            const p_17 = v.supported_gap_pattern_r16 != null;
+            try group_payload_4.encodeBoolean(p_17);
+            if (p_0) {
                 group_payload_4.setPath("MeasAndMobParametersCommon.reportAddNeighMeasForPeriodic-r16");
                 if (v.report_add_neigh_meas_for_periodic_r16) |*val| {
                     const _enum_int_1055: i64 = @intFromEnum(val.*);
                     try group_payload_4.encodeEnumerated(_enum_int_1055, 1);
                 }
             }
-            if (v.cond_handover_parameters_common_r16 != null) {
+            if (p_1) {
                 group_payload_4.setPath("MeasAndMobParametersCommon.condHandoverParametersCommon-r16");
                 if (v.cond_handover_parameters_common_r16) |*val| {
                     try internal.encode_MeasAndMobParametersCommon_CondHandoverParametersCommon_r16(group_payload_4, &val.*);
                 }
             }
-            if (v.nr_need_for_gap_reporting_r16 != null) {
+            if (p_2) {
                 group_payload_4.setPath("MeasAndMobParametersCommon.nr-NeedForGap-Reporting-r16");
                 if (v.nr_need_for_gap_reporting_r16) |*val| {
                     const _enum_int_1056: i64 = @intFromEnum(val.*);
                     try group_payload_4.encodeEnumerated(_enum_int_1056, 1);
                 }
             }
-            if (v.supported_gap_pattern_n_ronly_r16 != null) {
+            if (p_3) {
                 group_payload_4.setPath("MeasAndMobParametersCommon.supportedGapPattern-NRonly-r16");
                 if (v.supported_gap_pattern_n_ronly_r16) |*val| {
                     try group_payload_4.encodeBitString((val.*).data, 10, 10, 10);
                 }
             }
-            if (v.supported_gap_pattern_n_ronly_nedc_r16 != null) {
+            if (p_4) {
                 group_payload_4.setPath("MeasAndMobParametersCommon.supportedGapPattern-NRonly-NEDC-r16");
                 if (v.supported_gap_pattern_n_ronly_nedc_r16) |*val| {
                     const _enum_int_1057: i64 = @intFromEnum(val.*);
                     try group_payload_4.encodeEnumerated(_enum_int_1057, 1);
                 }
             }
-            if (v.max_number_cli_rssi_r16 != null) {
+            if (p_5) {
                 group_payload_4.setPath("MeasAndMobParametersCommon.maxNumberCLI-RSSI-r16");
                 if (v.max_number_cli_rssi_r16) |*val| {
                     const _enum_int_1058: i64 = @intFromEnum(val.*);
                     try group_payload_4.encodeEnumerated(_enum_int_1058, 4);
                 }
             }
-            if (v.max_number_cli_srs_rsrp_r16 != null) {
+            if (p_6) {
                 group_payload_4.setPath("MeasAndMobParametersCommon.maxNumberCLI-SRS-RSRP-r16");
                 if (v.max_number_cli_srs_rsrp_r16) |*val| {
                     const _enum_int_1059: i64 = @intFromEnum(val.*);
                     try group_payload_4.encodeEnumerated(_enum_int_1059, 4);
                 }
             }
-            if (v.max_number_per_slot_cli_srs_rsrp_r16 != null) {
+            if (p_7) {
                 group_payload_4.setPath("MeasAndMobParametersCommon.maxNumberPerSlotCLI-SRS-RSRP-r16");
                 if (v.max_number_per_slot_cli_srs_rsrp_r16) |*val| {
                     const _enum_int_1060: i64 = @intFromEnum(val.*);
                     try group_payload_4.encodeEnumerated(_enum_int_1060, 3);
                 }
             }
-            if (v.mfbi_iab_r16 != null) {
+            if (p_8) {
                 group_payload_4.setPath("MeasAndMobParametersCommon.mfbi-IAB-r16");
                 if (v.mfbi_iab_r16) |*val| {
                     const _enum_int_1061: i64 = @intFromEnum(val.*);
                     try group_payload_4.encodeEnumerated(_enum_int_1061, 1);
                 }
             }
-            if (v.dummy != null) {
+            if (p_9) {
                 group_payload_4.setPath("MeasAndMobParametersCommon.dummy");
                 if (v.dummy) |*val| {
                     const _enum_int_1062: i64 = @intFromEnum(val.*);
                     try group_payload_4.encodeEnumerated(_enum_int_1062, 1);
                 }
             }
-            if (v.nr_cgi_reporting_npn_r16 != null) {
+            if (p_10) {
                 group_payload_4.setPath("MeasAndMobParametersCommon.nr-CGI-Reporting-NPN-r16");
                 if (v.nr_cgi_reporting_npn_r16) |*val| {
                     const _enum_int_1063: i64 = @intFromEnum(val.*);
                     try group_payload_4.encodeEnumerated(_enum_int_1063, 1);
                 }
             }
-            if (v.idle_inactive_eutra_meas_report_r16 != null) {
+            if (p_11) {
                 group_payload_4.setPath("MeasAndMobParametersCommon.idleInactiveEUTRA-MeasReport-r16");
                 if (v.idle_inactive_eutra_meas_report_r16) |*val| {
                     const _enum_int_1064: i64 = @intFromEnum(val.*);
                     try group_payload_4.encodeEnumerated(_enum_int_1064, 1);
                 }
             }
-            if (v.idle_inactive_validity_area_r16 != null) {
+            if (p_12) {
                 group_payload_4.setPath("MeasAndMobParametersCommon.idleInactive-ValidityArea-r16");
                 if (v.idle_inactive_validity_area_r16) |*val| {
                     const _enum_int_1065: i64 = @intFromEnum(val.*);
                     try group_payload_4.encodeEnumerated(_enum_int_1065, 1);
                 }
             }
-            if (v.eutra_autonomous_gaps_r16 != null) {
+            if (p_13) {
                 group_payload_4.setPath("MeasAndMobParametersCommon.eutra-AutonomousGaps-r16");
                 if (v.eutra_autonomous_gaps_r16) |*val| {
                     const _enum_int_1066: i64 = @intFromEnum(val.*);
                     try group_payload_4.encodeEnumerated(_enum_int_1066, 1);
                 }
             }
-            if (v.eutra_autonomous_gaps_nedc_r16 != null) {
+            if (p_14) {
                 group_payload_4.setPath("MeasAndMobParametersCommon.eutra-AutonomousGaps-NEDC-r16");
                 if (v.eutra_autonomous_gaps_nedc_r16) |*val| {
                     const _enum_int_1067: i64 = @intFromEnum(val.*);
                     try group_payload_4.encodeEnumerated(_enum_int_1067, 1);
                 }
             }
-            if (v.eutra_autonomous_gaps_nrdc_r16 != null) {
+            if (p_15) {
                 group_payload_4.setPath("MeasAndMobParametersCommon.eutra-AutonomousGaps-NRDC-r16");
                 if (v.eutra_autonomous_gaps_nrdc_r16) |*val| {
                     const _enum_int_1068: i64 = @intFromEnum(val.*);
                     try group_payload_4.encodeEnumerated(_enum_int_1068, 1);
                 }
             }
-            if (v.pcell_t312_r16 != null) {
+            if (p_16) {
                 group_payload_4.setPath("MeasAndMobParametersCommon.pcellT312-r16");
                 if (v.pcell_t312_r16) |*val| {
                     const _enum_int_1069: i64 = @intFromEnum(val.*);
                     try group_payload_4.encodeEnumerated(_enum_int_1069, 1);
                 }
             }
-            if (v.supported_gap_pattern_r16 != null) {
+            if (p_17) {
                 group_payload_4.setPath("MeasAndMobParametersCommon.supportedGapPattern-r16");
                 if (v.supported_gap_pattern_r16) |*val| {
                     try group_payload_4.encodeBitString((val.*).data, 2, 2, 2);
@@ -563,159 +593,178 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasAndMobParametersCommon) run
             const _group_bytes = group_payload_4.bytes();
             if (ext_owned[4]) { if (ext_payloads[4]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[4] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[4] = &.{0};
             } else {
-                ext_payloads[4] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[4] = group_payload_4.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[4] = true;
             }
-            ext_owned[4] = true;
         }
         if (v.concurrent_meas_gap_r17 != null or v.nr_need_for_gap_ncsg_reporting_r17 != null or v.eutra_need_for_gap_ncsg_reporting_r17 != null or v.ncsg_meas_gap_per_fr_r17 != null or v.ncsg_meas_gap_patterns_r17 != null or v.ncsg_meas_gap_nr_patterns_r17 != null or v.preconfigured_ue_autonomous_meas_gap_r17 != null or v.preconfigured_nw_controlled_meas_gap_r17 != null or v.handover_fr1_fr2_2_r17 != null or v.handover_fr2_1_fr2_2_r17 != null or v.independent_gap_config_prs_r17 != null or v.rrm_relaxation_rrc_connected_red_cap_r17 != null or v.parallel_measurement_gap_r17 != null or v.cond_handover_with_scg_nrdc_r17 != null or v.gnb_id_length_reporting_r17 != null or v.gnb_id_length_reporting_endc_r17 != null or v.gnb_id_length_reporting_nedc_r17 != null or v.gnb_id_length_reporting_nrdc_r17 != null or v.gnb_id_length_reporting_npn_r17 != null) {
             var group_payload_5_storage = b.newChild();
             defer group_payload_5_storage.deinit();
             const group_payload_5 = &group_payload_5_storage;
-            try group_payload_5.encodeBoolean(v.concurrent_meas_gap_r17 != null);
-            try group_payload_5.encodeBoolean(v.nr_need_for_gap_ncsg_reporting_r17 != null);
-            try group_payload_5.encodeBoolean(v.eutra_need_for_gap_ncsg_reporting_r17 != null);
-            try group_payload_5.encodeBoolean(v.ncsg_meas_gap_per_fr_r17 != null);
-            try group_payload_5.encodeBoolean(v.ncsg_meas_gap_patterns_r17 != null);
-            try group_payload_5.encodeBoolean(v.ncsg_meas_gap_nr_patterns_r17 != null);
-            try group_payload_5.encodeBoolean(v.preconfigured_ue_autonomous_meas_gap_r17 != null);
-            try group_payload_5.encodeBoolean(v.preconfigured_nw_controlled_meas_gap_r17 != null);
-            try group_payload_5.encodeBoolean(v.handover_fr1_fr2_2_r17 != null);
-            try group_payload_5.encodeBoolean(v.handover_fr2_1_fr2_2_r17 != null);
-            try group_payload_5.encodeBoolean(v.independent_gap_config_prs_r17 != null);
-            try group_payload_5.encodeBoolean(v.rrm_relaxation_rrc_connected_red_cap_r17 != null);
-            try group_payload_5.encodeBoolean(v.parallel_measurement_gap_r17 != null);
-            try group_payload_5.encodeBoolean(v.cond_handover_with_scg_nrdc_r17 != null);
-            try group_payload_5.encodeBoolean(v.gnb_id_length_reporting_r17 != null);
-            try group_payload_5.encodeBoolean(v.gnb_id_length_reporting_endc_r17 != null);
-            try group_payload_5.encodeBoolean(v.gnb_id_length_reporting_nedc_r17 != null);
-            try group_payload_5.encodeBoolean(v.gnb_id_length_reporting_nrdc_r17 != null);
-            try group_payload_5.encodeBoolean(v.gnb_id_length_reporting_npn_r17 != null);
-            if (v.concurrent_meas_gap_r17 != null) {
+            const p_0 = v.concurrent_meas_gap_r17 != null;
+            try group_payload_5.encodeBoolean(p_0);
+            const p_1 = v.nr_need_for_gap_ncsg_reporting_r17 != null;
+            try group_payload_5.encodeBoolean(p_1);
+            const p_2 = v.eutra_need_for_gap_ncsg_reporting_r17 != null;
+            try group_payload_5.encodeBoolean(p_2);
+            const p_3 = v.ncsg_meas_gap_per_fr_r17 != null;
+            try group_payload_5.encodeBoolean(p_3);
+            const p_4 = v.ncsg_meas_gap_patterns_r17 != null;
+            try group_payload_5.encodeBoolean(p_4);
+            const p_5 = v.ncsg_meas_gap_nr_patterns_r17 != null;
+            try group_payload_5.encodeBoolean(p_5);
+            const p_6 = v.preconfigured_ue_autonomous_meas_gap_r17 != null;
+            try group_payload_5.encodeBoolean(p_6);
+            const p_7 = v.preconfigured_nw_controlled_meas_gap_r17 != null;
+            try group_payload_5.encodeBoolean(p_7);
+            const p_8 = v.handover_fr1_fr2_2_r17 != null;
+            try group_payload_5.encodeBoolean(p_8);
+            const p_9 = v.handover_fr2_1_fr2_2_r17 != null;
+            try group_payload_5.encodeBoolean(p_9);
+            const p_10 = v.independent_gap_config_prs_r17 != null;
+            try group_payload_5.encodeBoolean(p_10);
+            const p_11 = v.rrm_relaxation_rrc_connected_red_cap_r17 != null;
+            try group_payload_5.encodeBoolean(p_11);
+            const p_12 = v.parallel_measurement_gap_r17 != null;
+            try group_payload_5.encodeBoolean(p_12);
+            const p_13 = v.cond_handover_with_scg_nrdc_r17 != null;
+            try group_payload_5.encodeBoolean(p_13);
+            const p_14 = v.gnb_id_length_reporting_r17 != null;
+            try group_payload_5.encodeBoolean(p_14);
+            const p_15 = v.gnb_id_length_reporting_endc_r17 != null;
+            try group_payload_5.encodeBoolean(p_15);
+            const p_16 = v.gnb_id_length_reporting_nedc_r17 != null;
+            try group_payload_5.encodeBoolean(p_16);
+            const p_17 = v.gnb_id_length_reporting_nrdc_r17 != null;
+            try group_payload_5.encodeBoolean(p_17);
+            const p_18 = v.gnb_id_length_reporting_npn_r17 != null;
+            try group_payload_5.encodeBoolean(p_18);
+            if (p_0) {
                 group_payload_5.setPath("MeasAndMobParametersCommon.concurrentMeasGap-r17");
                 if (v.concurrent_meas_gap_r17) |*val| {
                     try internal.encode_MeasAndMobParametersCommon_ConcurrentMeasGap_r17(group_payload_5, &val.*);
                 }
             }
-            if (v.nr_need_for_gap_ncsg_reporting_r17 != null) {
+            if (p_1) {
                 group_payload_5.setPath("MeasAndMobParametersCommon.nr-NeedForGapNCSG-Reporting-r17");
                 if (v.nr_need_for_gap_ncsg_reporting_r17) |*val| {
                     const _enum_int_1070: i64 = @intFromEnum(val.*);
                     try group_payload_5.encodeEnumerated(_enum_int_1070, 1);
                 }
             }
-            if (v.eutra_need_for_gap_ncsg_reporting_r17 != null) {
+            if (p_2) {
                 group_payload_5.setPath("MeasAndMobParametersCommon.eutra-NeedForGapNCSG-Reporting-r17");
                 if (v.eutra_need_for_gap_ncsg_reporting_r17) |*val| {
                     const _enum_int_1071: i64 = @intFromEnum(val.*);
                     try group_payload_5.encodeEnumerated(_enum_int_1071, 1);
                 }
             }
-            if (v.ncsg_meas_gap_per_fr_r17 != null) {
+            if (p_3) {
                 group_payload_5.setPath("MeasAndMobParametersCommon.ncsg-MeasGapPerFR-r17");
                 if (v.ncsg_meas_gap_per_fr_r17) |*val| {
                     const _enum_int_1072: i64 = @intFromEnum(val.*);
                     try group_payload_5.encodeEnumerated(_enum_int_1072, 1);
                 }
             }
-            if (v.ncsg_meas_gap_patterns_r17 != null) {
+            if (p_4) {
                 group_payload_5.setPath("MeasAndMobParametersCommon.ncsg-MeasGapPatterns-r17");
                 if (v.ncsg_meas_gap_patterns_r17) |*val| {
                     try group_payload_5.encodeBitString((val.*).data, 24, 24, 24);
                 }
             }
-            if (v.ncsg_meas_gap_nr_patterns_r17 != null) {
+            if (p_5) {
                 group_payload_5.setPath("MeasAndMobParametersCommon.ncsg-MeasGapNR-Patterns-r17");
                 if (v.ncsg_meas_gap_nr_patterns_r17) |*val| {
                     try group_payload_5.encodeBitString((val.*).data, 24, 24, 24);
                 }
             }
-            if (v.preconfigured_ue_autonomous_meas_gap_r17 != null) {
+            if (p_6) {
                 group_payload_5.setPath("MeasAndMobParametersCommon.preconfiguredUE-AutonomousMeasGap-r17");
                 if (v.preconfigured_ue_autonomous_meas_gap_r17) |*val| {
                     const _enum_int_1073: i64 = @intFromEnum(val.*);
                     try group_payload_5.encodeEnumerated(_enum_int_1073, 1);
                 }
             }
-            if (v.preconfigured_nw_controlled_meas_gap_r17 != null) {
+            if (p_7) {
                 group_payload_5.setPath("MeasAndMobParametersCommon.preconfiguredNW-ControlledMeasGap-r17");
                 if (v.preconfigured_nw_controlled_meas_gap_r17) |*val| {
                     const _enum_int_1074: i64 = @intFromEnum(val.*);
                     try group_payload_5.encodeEnumerated(_enum_int_1074, 1);
                 }
             }
-            if (v.handover_fr1_fr2_2_r17 != null) {
+            if (p_8) {
                 group_payload_5.setPath("MeasAndMobParametersCommon.handoverFR1-FR2-2-r17");
                 if (v.handover_fr1_fr2_2_r17) |*val| {
                     const _enum_int_1075: i64 = @intFromEnum(val.*);
                     try group_payload_5.encodeEnumerated(_enum_int_1075, 1);
                 }
             }
-            if (v.handover_fr2_1_fr2_2_r17 != null) {
+            if (p_9) {
                 group_payload_5.setPath("MeasAndMobParametersCommon.handoverFR2-1-FR2-2-r17");
                 if (v.handover_fr2_1_fr2_2_r17) |*val| {
                     const _enum_int_1076: i64 = @intFromEnum(val.*);
                     try group_payload_5.encodeEnumerated(_enum_int_1076, 1);
                 }
             }
-            if (v.independent_gap_config_prs_r17 != null) {
+            if (p_10) {
                 group_payload_5.setPath("MeasAndMobParametersCommon.independentGapConfigPRS-r17");
                 if (v.independent_gap_config_prs_r17) |*val| {
                     const _enum_int_1077: i64 = @intFromEnum(val.*);
                     try group_payload_5.encodeEnumerated(_enum_int_1077, 1);
                 }
             }
-            if (v.rrm_relaxation_rrc_connected_red_cap_r17 != null) {
+            if (p_11) {
                 group_payload_5.setPath("MeasAndMobParametersCommon.rrm-RelaxationRRC-ConnectedRedCap-r17");
                 if (v.rrm_relaxation_rrc_connected_red_cap_r17) |*val| {
                     const _enum_int_1078: i64 = @intFromEnum(val.*);
                     try group_payload_5.encodeEnumerated(_enum_int_1078, 1);
                 }
             }
-            if (v.parallel_measurement_gap_r17 != null) {
+            if (p_12) {
                 group_payload_5.setPath("MeasAndMobParametersCommon.parallelMeasurementGap-r17");
                 if (v.parallel_measurement_gap_r17) |*val| {
                     const _enum_int_1079: i64 = @intFromEnum(val.*);
                     try group_payload_5.encodeEnumerated(_enum_int_1079, 1);
                 }
             }
-            if (v.cond_handover_with_scg_nrdc_r17 != null) {
+            if (p_13) {
                 group_payload_5.setPath("MeasAndMobParametersCommon.condHandoverWithSCG-NRDC-r17");
                 if (v.cond_handover_with_scg_nrdc_r17) |*val| {
                     const _enum_int_1080: i64 = @intFromEnum(val.*);
                     try group_payload_5.encodeEnumerated(_enum_int_1080, 1);
                 }
             }
-            if (v.gnb_id_length_reporting_r17 != null) {
+            if (p_14) {
                 group_payload_5.setPath("MeasAndMobParametersCommon.gNB-ID-LengthReporting-r17");
                 if (v.gnb_id_length_reporting_r17) |*val| {
                     const _enum_int_1081: i64 = @intFromEnum(val.*);
                     try group_payload_5.encodeEnumerated(_enum_int_1081, 1);
                 }
             }
-            if (v.gnb_id_length_reporting_endc_r17 != null) {
+            if (p_15) {
                 group_payload_5.setPath("MeasAndMobParametersCommon.gNB-ID-LengthReporting-ENDC-r17");
                 if (v.gnb_id_length_reporting_endc_r17) |*val| {
                     const _enum_int_1082: i64 = @intFromEnum(val.*);
                     try group_payload_5.encodeEnumerated(_enum_int_1082, 1);
                 }
             }
-            if (v.gnb_id_length_reporting_nedc_r17 != null) {
+            if (p_16) {
                 group_payload_5.setPath("MeasAndMobParametersCommon.gNB-ID-LengthReporting-NEDC-r17");
                 if (v.gnb_id_length_reporting_nedc_r17) |*val| {
                     const _enum_int_1083: i64 = @intFromEnum(val.*);
                     try group_payload_5.encodeEnumerated(_enum_int_1083, 1);
                 }
             }
-            if (v.gnb_id_length_reporting_nrdc_r17 != null) {
+            if (p_17) {
                 group_payload_5.setPath("MeasAndMobParametersCommon.gNB-ID-LengthReporting-NRDC-r17");
                 if (v.gnb_id_length_reporting_nrdc_r17) |*val| {
                     const _enum_int_1084: i64 = @intFromEnum(val.*);
                     try group_payload_5.encodeEnumerated(_enum_int_1084, 1);
                 }
             }
-            if (v.gnb_id_length_reporting_npn_r17 != null) {
+            if (p_18) {
                 group_payload_5.setPath("MeasAndMobParametersCommon.gNB-ID-LengthReporting-NPN-r17");
                 if (v.gnb_id_length_reporting_npn_r17) |*val| {
                     const _enum_int_1085: i64 = @intFromEnum(val.*);
@@ -725,42 +774,46 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasAndMobParametersCommon) run
             const _group_bytes = group_payload_5.bytes();
             if (ext_owned[5]) { if (ext_payloads[5]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[5] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[5] = &.{0};
             } else {
-                ext_payloads[5] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[5] = group_payload_5.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[5] = true;
             }
-            ext_owned[5] = true;
         }
         if (v.parallel_smtc_r17 != null or v.concurrent_meas_gap_eutra_r17 != null or v.service_link_prop_delay_diff_reporting_r17 != null or v.ncsg_symbol_level_schedule_restriction_inter_r17 != null) {
             var group_payload_6_storage = b.newChild();
             defer group_payload_6_storage.deinit();
             const group_payload_6 = &group_payload_6_storage;
-            try group_payload_6.encodeBoolean(v.parallel_smtc_r17 != null);
-            try group_payload_6.encodeBoolean(v.concurrent_meas_gap_eutra_r17 != null);
-            try group_payload_6.encodeBoolean(v.service_link_prop_delay_diff_reporting_r17 != null);
-            try group_payload_6.encodeBoolean(v.ncsg_symbol_level_schedule_restriction_inter_r17 != null);
-            if (v.parallel_smtc_r17 != null) {
+            const p_0 = v.parallel_smtc_r17 != null;
+            try group_payload_6.encodeBoolean(p_0);
+            const p_1 = v.concurrent_meas_gap_eutra_r17 != null;
+            try group_payload_6.encodeBoolean(p_1);
+            const p_2 = v.service_link_prop_delay_diff_reporting_r17 != null;
+            try group_payload_6.encodeBoolean(p_2);
+            const p_3 = v.ncsg_symbol_level_schedule_restriction_inter_r17 != null;
+            try group_payload_6.encodeBoolean(p_3);
+            if (p_0) {
                 group_payload_6.setPath("MeasAndMobParametersCommon.parallelSMTC-r17");
                 if (v.parallel_smtc_r17) |*val| {
                     const _enum_int_1086: i64 = @intFromEnum(val.*);
                     try group_payload_6.encodeEnumerated(_enum_int_1086, 1);
                 }
             }
-            if (v.concurrent_meas_gap_eutra_r17 != null) {
+            if (p_1) {
                 group_payload_6.setPath("MeasAndMobParametersCommon.concurrentMeasGapEUTRA-r17");
                 if (v.concurrent_meas_gap_eutra_r17) |*val| {
                     const _enum_int_1087: i64 = @intFromEnum(val.*);
                     try group_payload_6.encodeEnumerated(_enum_int_1087, 1);
                 }
             }
-            if (v.service_link_prop_delay_diff_reporting_r17 != null) {
+            if (p_2) {
                 group_payload_6.setPath("MeasAndMobParametersCommon.serviceLinkPropDelayDiffReporting-r17");
                 if (v.service_link_prop_delay_diff_reporting_r17) |*val| {
                     const _enum_int_1088: i64 = @intFromEnum(val.*);
                     try group_payload_6.encodeEnumerated(_enum_int_1088, 1);
                 }
             }
-            if (v.ncsg_symbol_level_schedule_restriction_inter_r17 != null) {
+            if (p_3) {
                 group_payload_6.setPath("MeasAndMobParametersCommon.ncsg-SymbolLevelScheduleRestrictionInter-r17");
                 if (v.ncsg_symbol_level_schedule_restriction_inter_r17) |*val| {
                     const _enum_int_1089: i64 = @intFromEnum(val.*);
@@ -770,18 +823,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasAndMobParametersCommon) run
             const _group_bytes = group_payload_6.bytes();
             if (ext_owned[6]) { if (ext_payloads[6]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[6] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[6] = &.{0};
             } else {
-                ext_payloads[6] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[6] = group_payload_6.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[6] = true;
             }
-            ext_owned[6] = true;
         }
         try b.encodeExtensionBitmapLength(@intCast(ext_count));
-        var _p: usize = 0; while (_p < ext_count) : (_p += 1) {
-            try b.encodeBoolean(ext_payloads[_p] != null);
+        for (ext_payloads) |payload| {
+            try b.encodeBoolean(payload != null);
         }
-        _p = 0; while (_p < ext_count) : (_p += 1) {
-            if (ext_payloads[_p]) |data| { try b.encodeOctetString(data, 0, -1); }
+        for (ext_payloads) |payload| {
+            if (payload) |data| { try b.encodeOctetString(data, 0, -1); }
         }
     }
 }
@@ -878,17 +931,14 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasAndMobParametersCommon 
         v.unknown_extension_payloads = alloc_count;
         @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
-        var _i: usize = 0;
-        while (_i < ext_count) : (_i += 1) {
-            ext_present[_i] = try b.decodeBoolean();
-        }
-        _i = 0;
-        while (_i < ext_count) : (_i += 1) {
-            if (!ext_present[_i]) continue;
+        defer b.allocator.free(ext_present);
+        for (ext_present) |*present| { present.* = try b.decodeBoolean(); }
+        for (ext_present, 0..) |present, ext_i| {
+            if (!present) continue;
             const data = try b.decodeOctetString(0, -1);
             var payload_storage = b.child(data);
             const payload = &payload_storage;
-            switch (_i) {
+            switch (ext_i) {
                 0 => {
                     const p_0 = try payload.decodeBoolean();
                     const p_1 = try payload.decodeBoolean();
@@ -1281,7 +1331,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasAndMobParametersCommon 
                         v.ncsg_symbol_level_schedule_restriction_inter_r17 = null;
                     }
                 },
-                else => { v.unknown_extension_payloads[_i] = data; },
+                else => { v.unknown_extension_payloads[ext_i] = data; },
             }
         }
     }

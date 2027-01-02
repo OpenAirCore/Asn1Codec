@@ -60,38 +60,34 @@ pub const SourceNGRANNode_ToTargetNGRANNode_TransparentContainer_ExtIEsValue = u
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const SourceNGRANNode_ToTargetNGRANNode_TransparentContainer_ExtIEsValue) runtime.Error!void {
     b.setPath("SourceNGRANNode_ToTargetNGRANNode_TransparentContainer_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .sg_nb_ue_x2_ap_id => 0,
-        .ue_history_information_from_the_ue => 1,
-        .source_node_id => 2,
-        .ran_ue_ngap_id => 3,
-        .mbs_active_session_information_sourceto_target_list => 4,
-        .qmc_config_info => 5,
-        .ngapie_support_information_request_list => 6,
-    };
-    try b.encodeEnumerated(idx, 7);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .sg_nb_ue_x2_ap_id => |payload| {
+            try b.encodeEnumerated(0, 7);
             try internal.encode_SgNB_UE_X2AP_ID(b, &payload);
         },
         .ue_history_information_from_the_ue => |payload| {
+            try b.encodeEnumerated(1, 7);
             try internal.encode_UEHistoryInformationFromTheUE(b, payload);
         },
         .source_node_id => |payload| {
+            try b.encodeEnumerated(2, 7);
             try internal.encode_SourceNodeID(b, payload);
         },
         .ran_ue_ngap_id => |payload| {
+            try b.encodeEnumerated(3, 7);
             try internal.encode_RAN_UE_NGAP_ID(b, &payload);
         },
         .mbs_active_session_information_sourceto_target_list => |payload| {
+            try b.encodeEnumerated(4, 7);
             try internal.encode_MBS_ActiveSessionInformation_SourcetoTargetList(b, &payload);
         },
         .qmc_config_info => |payload| {
+            try b.encodeEnumerated(5, 7);
             try internal.encode_QMCConfigInfo(b, payload);
         },
         .ngapie_support_information_request_list => |payload| {
+            try b.encodeEnumerated(6, 7);
             try internal.encode_NGAPIESupportInformationRequestList(b, &payload);
         },
     }

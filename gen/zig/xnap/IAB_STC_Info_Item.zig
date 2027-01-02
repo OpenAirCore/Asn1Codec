@@ -8,8 +8,8 @@ const internal = @import("_internal.zig");
 // IAB_STC_Info_Item is a SEQUENCE type
 pub const IAB_STC_Info_Item = struct {
     ssb_freq_info: root.SSB_freqInfo = 0,
-    ssb_subcarrier_spacing: root.SSB_subcarrierSpacing = @as(root.SSB_subcarrierSpacing, .k_hz15),
-    ssb_transmission_periodicity: root.SSB_transmissionPeriodicity = @as(root.SSB_transmissionPeriodicity, .sf10),
+    ssb_subcarrier_spacing: root.SSB_subcarrierSpacing = .k_hz15,
+    ssb_transmission_periodicity: root.SSB_transmissionPeriodicity = .sf10,
     ssb_transmission_timing_offset: root.SSB_transmissionTimingOffset = 0,
     ssb_transmission_bitmap: root.SSB_transmissionBitmap = .{ .none = {} },
     ie_extensions: ?[]root.IAB_STC_Info_Item_ExtIEs = null,
@@ -136,15 +136,12 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!IAB_STC_Info_Item {
         v.unknown_extension_payloads = alloc_count;
         @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
-        var _i: usize = 0;
-        while (_i < ext_count) : (_i += 1) {
-            ext_present[_i] = try b.decodeBoolean();
-        }
-        _i = 0;
-        while (_i < ext_count) : (_i += 1) {
-            if (!ext_present[_i]) continue;
+        defer b.allocator.free(ext_present);
+        for (ext_present) |*present| { present.* = try b.decodeBoolean(); }
+        for (ext_present, 0..) |present, ext_i| {
+            if (!present) continue;
             const data = try b.decodeOctetString(0, -1);
-            v.unknown_extension_payloads[_i] = data;
+            v.unknown_extension_payloads[ext_i] = data;
         }
         const ext_end = b.bitLen();
         v.unknown_extension_raw = try b.bitStringFromRange(ext_start, ext_end);

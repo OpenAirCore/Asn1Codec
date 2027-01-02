@@ -69,74 +69,70 @@ pub const PathSwitchRequestIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PathSwitchRequestIEsValue) runtime.Error!void {
     b.setPath("PathSwitchRequestIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .enb_ue_s1_ap_id => 0,
-        .e_rab_to_be_switched_dl_list => 1,
-        .mme_ue_s1_ap_id => 2,
-        .eutran_cgi => 3,
-        .tai => 4,
-        .ue_security_capabilities => 5,
-        .csg_id => 6,
-        .cell_access_mode => 7,
-        .gummei => 8,
-        .csg_membership_status => 9,
-        .tunnel_information => 10,
-        .lhn_id => 11,
-        .rrc_establishment_cause => 12,
-        .nrue_security_capabilities => 13,
-        .ps_cell_information => 14,
-        .lte_ntn_tai_information => 15,
-    };
-    try b.encodeEnumerated(idx, 16);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .enb_ue_s1_ap_id => |payload| {
+            try b.encodeEnumerated(0, 16);
             try internal.encode_ENB_UE_S1AP_ID(b, &payload);
         },
         .e_rab_to_be_switched_dl_list => |payload| {
+            try b.encodeEnumerated(1, 16);
             try internal.encode_E_RABToBeSwitchedDLList(b, &payload);
         },
         .mme_ue_s1_ap_id => |payload| {
+            try b.encodeEnumerated(2, 16);
             try internal.encode_MME_UE_S1AP_ID(b, &payload);
         },
         .eutran_cgi => |payload| {
+            try b.encodeEnumerated(3, 16);
             try internal.encode_EUTRAN_CGI(b, payload);
         },
         .tai => |payload| {
+            try b.encodeEnumerated(4, 16);
             try internal.encode_TAI(b, payload);
         },
         .ue_security_capabilities => |payload| {
+            try b.encodeEnumerated(5, 16);
             try internal.encode_UESecurityCapabilities(b, payload);
         },
         .csg_id => |payload| {
+            try b.encodeEnumerated(6, 16);
             try internal.encode_CSG_Id(b, &payload);
         },
         .cell_access_mode => |payload| {
+            try b.encodeEnumerated(7, 16);
             try internal.encode_CellAccessMode(b, &payload);
         },
         .gummei => |payload| {
+            try b.encodeEnumerated(8, 16);
             try internal.encode_GUMMEI(b, payload);
         },
         .csg_membership_status => |payload| {
+            try b.encodeEnumerated(9, 16);
             try internal.encode_CSGMembershipStatus(b, &payload);
         },
         .tunnel_information => |payload| {
+            try b.encodeEnumerated(10, 16);
             try internal.encode_TunnelInformation(b, payload);
         },
         .lhn_id => |payload| {
+            try b.encodeEnumerated(11, 16);
             try internal.encode_LHN_ID(b, &payload);
         },
         .rrc_establishment_cause => |payload| {
+            try b.encodeEnumerated(12, 16);
             try internal.encode_RRC_Establishment_Cause(b, &payload);
         },
         .nrue_security_capabilities => |payload| {
+            try b.encodeEnumerated(13, 16);
             try internal.encode_NRUESecurityCapabilities(b, payload);
         },
         .ps_cell_information => |payload| {
+            try b.encodeEnumerated(14, 16);
             try internal.encode_PSCellInformation(b, payload);
         },
         .lte_ntn_tai_information => |payload| {
+            try b.encodeEnumerated(15, 16);
             try internal.encode_LTE_NTN_TAI_Information(b, payload);
         },
     }

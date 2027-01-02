@@ -56,22 +56,18 @@ pub const PositioningDataCollectionReport_IEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PositioningDataCollectionReport_IEsValue) runtime.Error!void {
     b.setPath("PositioningDataCollectionReport_IEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .measurement_id => 0,
-        .positioning_data_information => 1,
-        .positioning_data_unavailable => 2,
-    };
-    try b.encodeEnumerated(idx, 3);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .measurement_id => |payload| {
+            try b.encodeEnumerated(0, 3);
             try internal.encode_Measurement_ID(b, &payload);
         },
         .positioning_data_information => |payload| {
+            try b.encodeEnumerated(1, 3);
             try internal.encode_PositioningDataInformation(b, payload);
         },
         .positioning_data_unavailable => |payload| {
+            try b.encodeEnumerated(2, 3);
             try internal.encode_PositioningDataUnavailable(b, &payload);
         },
     }

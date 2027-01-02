@@ -59,34 +59,30 @@ pub const ScgFailureInformationReport_IEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const ScgFailureInformationReport_IEsValue) runtime.Error!void {
     b.setPath("ScgFailureInformationReport_IEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .ng_ra_nnode_ue_xn_apid => 0,
-        .global_ng_ran_cell_id => 1,
-        .scg_failure_report_container => 2,
-        .sn_mobility_information => 3,
-        .cpac_configuration => 4,
-        .time_scg_failure => 5,
-    };
-    try b.encodeEnumerated(idx, 6);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .ng_ra_nnode_ue_xn_apid => |payload| {
+            try b.encodeEnumerated(0, 6);
             try internal.encode_NG_RANnodeUEXnAPID(b, &payload);
         },
         .global_ng_ran_cell_id => |payload| {
+            try b.encodeEnumerated(1, 6);
             try internal.encode_GlobalNG_RANCell_ID(b, payload);
         },
         .scg_failure_report_container => |payload| {
+            try b.encodeEnumerated(2, 6);
             try internal.encode_SCGFailureReportContainer(b, &payload);
         },
         .sn_mobility_information => |payload| {
+            try b.encodeEnumerated(3, 6);
             try internal.encode_SNMobilityInformation(b, &payload);
         },
         .cpac_configuration => |payload| {
+            try b.encodeEnumerated(4, 6);
             try internal.encode_CPACConfiguration(b, payload);
         },
         .time_scg_failure => |payload| {
+            try b.encodeEnumerated(5, 6);
             try internal.encode_TimeSCG_Failure(b, &payload);
         },
     }

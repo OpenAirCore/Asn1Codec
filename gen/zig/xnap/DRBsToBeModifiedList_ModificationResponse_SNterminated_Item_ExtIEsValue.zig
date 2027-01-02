@@ -61,42 +61,38 @@ pub const DRBsToBeModifiedList_ModificationResponse_SNterminated_Item_ExtIEsValu
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const DRBsToBeModifiedList_ModificationResponse_SNterminated_Item_ExtIEsValue) runtime.Error!void {
     b.setPath("DRBsToBeModifiedList_ModificationResponse_SNterminated_Item_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .additional_pdcp_duplication_tnl_list => 0,
-        .rlc_duplication_information => 1,
-        .up_transport_parameters => 2,
-        .pdcp_duplication_configuration => 3,
-        .duplication_activation => 4,
-        .ecn_markingor_congestion_information_reporting_status => 5,
-        .ps_ibased_sd_udiscard_ul => 6,
-        .ps_ibased_sd_udiscard_dl => 7,
-    };
-    try b.encodeEnumerated(idx, 8);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .additional_pdcp_duplication_tnl_list => |payload| {
+            try b.encodeEnumerated(0, 8);
             try internal.encode_Additional_PDCP_Duplication_TNL_List(b, &payload);
         },
         .rlc_duplication_information => |payload| {
+            try b.encodeEnumerated(1, 8);
             try internal.encode_RLCDuplicationInformation(b, payload);
         },
         .up_transport_parameters => |payload| {
+            try b.encodeEnumerated(2, 8);
             try internal.encode_UPTransportParameters(b, &payload);
         },
         .pdcp_duplication_configuration => |payload| {
+            try b.encodeEnumerated(3, 8);
             try internal.encode_PDCPDuplicationConfiguration(b, &payload);
         },
         .duplication_activation => |payload| {
+            try b.encodeEnumerated(4, 8);
             try internal.encode_DuplicationActivation(b, &payload);
         },
         .ecn_markingor_congestion_information_reporting_status => |payload| {
+            try b.encodeEnumerated(5, 8);
             try internal.encode_ECNMarkingorCongestionInformationReportingStatus(b, &payload);
         },
         .ps_ibased_sd_udiscard_ul => |payload| {
+            try b.encodeEnumerated(6, 8);
             try internal.encode_PSIbasedSDUdiscardUL(b, &payload);
         },
         .ps_ibased_sd_udiscard_dl => |payload| {
+            try b.encodeEnumerated(7, 8);
             try internal.encode_PSIbasedSDUdiscardDL(b, &payload);
         },
     }

@@ -55,18 +55,14 @@ pub const GNB_RxTxTimeDiff_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const GNB_RxTxTimeDiff_ExtIEsValue) runtime.Error!void {
     b.setPath("GNB_RxTxTimeDiff_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .extended_additional_path_list => 0,
-        .trpteg_information => 1,
-    };
-    try b.encodeEnumerated(idx, 2);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .extended_additional_path_list => |payload| {
+            try b.encodeEnumerated(0, 2);
             try internal.encode_ExtendedAdditionalPathList(b, &payload);
         },
         .trpteg_information => |payload| {
+            try b.encodeEnumerated(1, 2);
             try internal.encode_TRPTEGInformation(b, payload);
         },
     }

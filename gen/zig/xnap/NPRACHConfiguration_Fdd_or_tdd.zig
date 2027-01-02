@@ -101,9 +101,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NPRACHConfiguration_Fdd_or_
         },
         2 => {
             b.setPath("NPRACHConfiguration_Fdd_or_tdd.choice-extension");
-            var _val: []root.FDD_or_TDD_in_NPRACHConfiguration_Choice_ExtIEs = undefined;
-            _val = try runtime.decodeList(b, root.FDD_or_TDD_in_NPRACHConfiguration_Choice_ExtIEs, 0, -1, false, internal.decode_FDD_or_TDD_in_NPRACHConfiguration_Choice_ExtIEs);
-            return .{ .choice_extension = _val };
+            return .{ .choice_extension = try runtime.decodeList(b, root.FDD_or_TDD_in_NPRACHConfiguration_Choice_ExtIEs, 0, -1, false, internal.decode_FDD_or_TDD_in_NPRACHConfiguration_Choice_ExtIEs) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

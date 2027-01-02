@@ -95,9 +95,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ClockAccuracy {
         },
         2 => {
             b.setPath("ClockAccuracy.choice-Extensions");
-            var _val: []root.ClockAccuracy_ExtIEs = undefined;
-            _val = try runtime.decodeList(b, root.ClockAccuracy_ExtIEs, 0, -1, false, internal.decode_ClockAccuracy_ExtIEs);
-            return .{ .choice_extensions = _val };
+            return .{ .choice_extensions = try runtime.decodeList(b, root.ClockAccuracy_ExtIEs, 0, -1, false, internal.decode_ClockAccuracy_ExtIEs) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

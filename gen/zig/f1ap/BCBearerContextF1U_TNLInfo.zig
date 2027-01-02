@@ -98,9 +98,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BCBearerContextF1U_TNLInfo 
         },
         2 => {
             b.setPath("BCBearerContextF1U_TNLInfo.choice-extension");
-            var _val: []root.BCBearerContextF1U_TNLInfo_ExtIEs = undefined;
-            _val = try runtime.decodeList(b, root.BCBearerContextF1U_TNLInfo_ExtIEs, 0, -1, false, internal.decode_BCBearerContextF1U_TNLInfo_ExtIEs);
-            return .{ .choice_extension = _val };
+            return .{ .choice_extension = try runtime.decodeList(b, root.BCBearerContextF1U_TNLInfo_ExtIEs, 0, -1, false, internal.decode_BCBearerContextF1U_TNLInfo_ExtIEs) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

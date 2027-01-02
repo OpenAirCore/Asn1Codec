@@ -12,7 +12,7 @@ pub const CondTriggerConfig_r16_CondEventId_CondEventD1_r17 = struct {
     reference_location1_r17: root.ReferenceLocation_r17 = &.{},
     reference_location2_r17: root.ReferenceLocation_r17 = &.{},
     hysteresis_location_r17: root.HysteresisLocation_r17 = 0,
-    time_to_trigger_r17: root.TimeToTrigger = @as(root.TimeToTrigger, .ms0),
+    time_to_trigger_r17: root.TimeToTrigger = .ms0,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {

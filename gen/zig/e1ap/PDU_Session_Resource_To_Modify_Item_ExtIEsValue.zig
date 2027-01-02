@@ -61,42 +61,38 @@ pub const PDU_Session_Resource_To_Modify_Item_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PDU_Session_Resource_To_Modify_Item_ExtIEsValue) runtime.Error!void {
     b.setPath("PDU_Session_Resource_To_Modify_Item_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .snssai => 0,
-        .common_network_instance => 1,
-        .up_tnl_information => 2,
-        .data_forwardingto_e_utran_information_list => 3,
-        .security_indication => 4,
-        .data_forwarding_information => 5,
-        .user_plane_failure_indication => 6,
-        .special_triggering_purpose => 7,
-    };
-    try b.encodeEnumerated(idx, 8);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .snssai => |payload| {
+            try b.encodeEnumerated(0, 8);
             try internal.encode_SNSSAI(b, payload);
         },
         .common_network_instance => |payload| {
+            try b.encodeEnumerated(1, 8);
             try internal.encode_CommonNetworkInstance(b, &payload);
         },
         .up_tnl_information => |payload| {
+            try b.encodeEnumerated(2, 8);
             try internal.encode_UP_TNL_Information(b, payload);
         },
         .data_forwardingto_e_utran_information_list => |payload| {
+            try b.encodeEnumerated(3, 8);
             try internal.encode_DataForwardingtoE_UTRANInformationList(b, &payload);
         },
         .security_indication => |payload| {
+            try b.encodeEnumerated(4, 8);
             try internal.encode_SecurityIndication(b, payload);
         },
         .data_forwarding_information => |payload| {
+            try b.encodeEnumerated(5, 8);
             try internal.encode_Data_Forwarding_Information(b, payload);
         },
         .user_plane_failure_indication => |payload| {
+            try b.encodeEnumerated(6, 8);
             try internal.encode_UserPlaneFailureIndication(b, payload);
         },
         .special_triggering_purpose => |payload| {
+            try b.encodeEnumerated(7, 8);
             try internal.encode_SpecialTriggeringPurpose(b, &payload);
         },
     }

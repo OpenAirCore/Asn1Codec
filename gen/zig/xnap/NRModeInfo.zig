@@ -101,9 +101,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NRModeInfo {
         },
         2 => {
             b.setPath("NRModeInfo.choice-extension");
-            var _val: []root.NRModeInfo_ExtIEs = undefined;
-            _val = try runtime.decodeList(b, root.NRModeInfo_ExtIEs, 0, -1, false, internal.decode_NRModeInfo_ExtIEs);
-            return .{ .choice_extension = _val };
+            return .{ .choice_extension = try runtime.decodeList(b, root.NRModeInfo_ExtIEs, 0, -1, false, internal.decode_NRModeInfo_ExtIEs) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

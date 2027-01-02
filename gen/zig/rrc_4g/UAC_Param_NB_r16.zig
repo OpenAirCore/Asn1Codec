@@ -87,9 +87,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UAC_Param_NB_r16 {
         },
         1 => {
             b.setPath("UAC_Param_NB_r16.uac-BarringPerPLMN-List");
-            var _val: []root.UAC_Barring_NB_r16 = undefined;
-            _val = try runtime.decodeList(b, root.UAC_Barring_NB_r16, 1, 6, false, internal.decode_UAC_Barring_NB_r16);
-            return .{ .uac_barring_per_plmn_list = _val };
+            return .{ .uac_barring_per_plmn_list = try runtime.decodeList(b, root.UAC_Barring_NB_r16, 1, 6, false, internal.decode_UAC_Barring_NB_r16) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

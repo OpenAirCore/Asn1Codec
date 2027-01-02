@@ -8,7 +8,7 @@ const internal = @import("_internal.zig");
 // GuardbandTDD_NB_r15 is a SEQUENCE type
 pub const GuardbandTDD_NB_r15 = struct {
     pub const Eutra_Bandwitdh_r15Enum = enum(i64) { bw5or10 = 0, bw15or20 = 1, };
-    raster_offset_r15: root.ChannelRasterOffset_NB_r13 = @as(root.ChannelRasterOffset_NB_r13, .khz_7dot5),
+    raster_offset_r15: root.ChannelRasterOffset_NB_r13 = .khz_7dot5,
     sib_guardband_info_r15: root.GuardbandTDD_NB_r15_Sib_GuardbandInfo_r15 = .{ .none = {} },
     eutra_bandwitdh_r15: GuardbandTDD_NB_r15.Eutra_Bandwitdh_r15Enum = .bw5or10,
 

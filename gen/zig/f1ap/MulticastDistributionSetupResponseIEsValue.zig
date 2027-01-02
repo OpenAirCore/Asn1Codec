@@ -60,38 +60,34 @@ pub const MulticastDistributionSetupResponseIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const MulticastDistributionSetupResponseIEsValue) runtime.Error!void {
     b.setPath("MulticastDistributionSetupResponseIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .gnb_cu_mbs_f1_ap_id => 0,
-        .gnb_du_mbs_f1_ap_id => 1,
-        .mbs_multicast_f1_u_context_descriptor => 2,
-        .multicast_f1_u_context_setup_list => 3,
-        .multicast_f1_u_context_failed_to_be_setup_list => 4,
-        .criticality_diagnostics => 5,
-        .multicast_f1_u_context_reference_cu => 6,
-    };
-    try b.encodeEnumerated(idx, 7);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .gnb_cu_mbs_f1_ap_id => |payload| {
+            try b.encodeEnumerated(0, 7);
             try internal.encode_GNB_CU_MBS_F1AP_ID(b, &payload);
         },
         .gnb_du_mbs_f1_ap_id => |payload| {
+            try b.encodeEnumerated(1, 7);
             try internal.encode_GNB_DU_MBS_F1AP_ID(b, &payload);
         },
         .mbs_multicast_f1_u_context_descriptor => |payload| {
+            try b.encodeEnumerated(2, 7);
             try internal.encode_MBSMulticastF1UContextDescriptor(b, payload);
         },
         .multicast_f1_u_context_setup_list => |payload| {
+            try b.encodeEnumerated(3, 7);
             try internal.encode_MulticastF1UContext_Setup_List(b, &payload);
         },
         .multicast_f1_u_context_failed_to_be_setup_list => |payload| {
+            try b.encodeEnumerated(4, 7);
             try internal.encode_MulticastF1UContext_FailedToBeSetup_List(b, &payload);
         },
         .criticality_diagnostics => |payload| {
+            try b.encodeEnumerated(5, 7);
             try internal.encode_CriticalityDiagnostics(b, payload);
         },
         .multicast_f1_u_context_reference_cu => |payload| {
+            try b.encodeEnumerated(6, 7);
             try internal.encode_MulticastF1UContextReferenceCU(b, &payload);
         },
     }

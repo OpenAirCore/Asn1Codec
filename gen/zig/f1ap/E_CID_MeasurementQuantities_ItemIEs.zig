@@ -8,7 +8,7 @@ const internal = @import("_internal.zig");
 // E_CID_MeasurementQuantities_ItemIEs is an IE type of CLASS F1AP_PROTOCOL_IES
 pub const E_CID_MeasurementQuantities_ItemIEs = struct {
     id: root.ProtocolIE_ID = 0,
-    criticality: root.Criticality = @as(root.Criticality, .reject),
+    criticality: root.Criticality = .reject,
     value: root.E_CID_MeasurementQuantities_ItemIEsValue = .{ .none = {} },
     unknown_value: ?[]u8 = null,
 

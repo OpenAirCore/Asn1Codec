@@ -54,14 +54,10 @@ pub const PosSRSResource_Item_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PosSRSResource_Item_ExtIEsValue) runtime.Error!void {
     b.setPath("PosSRSResource_Item_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .tx_hopping_configuration => 0,
-    };
-    try b.encodeEnumerated(idx, 1);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .tx_hopping_configuration => |payload| {
+            try b.encodeEnumerated(0, 1);
             try internal.encode_TxHoppingConfiguration(b, payload);
         },
     }

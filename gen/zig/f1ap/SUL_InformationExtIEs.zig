@@ -8,7 +8,7 @@ const internal = @import("_internal.zig");
 // SUL_InformationExtIEs is an IE type of CLASS F1AP_PROTOCOL_EXTENSION
 pub const SUL_InformationExtIEs = struct {
     id: root.ProtocolExtensionID = 0,
-    criticality: root.Criticality = @as(root.Criticality, .reject),
+    criticality: root.Criticality = .reject,
     extension: root.SUL_InformationExtIEsValue = .{ .none = {} },
     unknown_value: ?[]u8 = null,
 

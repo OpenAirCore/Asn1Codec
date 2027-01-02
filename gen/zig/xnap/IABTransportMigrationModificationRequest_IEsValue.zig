@@ -60,38 +60,34 @@ pub const IABTransportMigrationModificationRequest_IEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const IABTransportMigrationModificationRequest_IEsValue) runtime.Error!void {
     b.setPath("IABTransportMigrationModificationRequest_IEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .ng_ra_nnode_ue_xn_apid => 0,
-        .traffic_required_to_be_modified_list => 1,
-        .traffic_to_be_release_information => 2,
-        .iab_tnl_address_response => 3,
-        .iabtnl_address_to_be_released_list => 4,
-        .iab_authorization_status => 5,
-        .mobile_iab_authorization_status => 6,
-    };
-    try b.encodeEnumerated(idx, 7);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .ng_ra_nnode_ue_xn_apid => |payload| {
+            try b.encodeEnumerated(0, 7);
             try internal.encode_NG_RANnodeUEXnAPID(b, &payload);
         },
         .traffic_required_to_be_modified_list => |payload| {
+            try b.encodeEnumerated(1, 7);
             try internal.encode_TrafficRequiredToBeModifiedList(b, &payload);
         },
         .traffic_to_be_release_information => |payload| {
+            try b.encodeEnumerated(2, 7);
             try internal.encode_TrafficToBeReleaseInformation(b, payload);
         },
         .iab_tnl_address_response => |payload| {
+            try b.encodeEnumerated(3, 7);
             try internal.encode_IAB_TNL_Address_Response(b, payload);
         },
         .iabtnl_address_to_be_released_list => |payload| {
+            try b.encodeEnumerated(4, 7);
             try internal.encode_IABTNLAddressToBeReleasedList(b, &payload);
         },
         .iab_authorization_status => |payload| {
+            try b.encodeEnumerated(5, 7);
             try internal.encode_IABAuthorizationStatus(b, &payload);
         },
         .mobile_iab_authorization_status => |payload| {
+            try b.encodeEnumerated(6, 7);
             try internal.encode_MobileIAB_AuthorizationStatus(b, &payload);
         },
     }

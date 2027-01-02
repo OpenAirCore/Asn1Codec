@@ -8,7 +8,7 @@ const internal = @import("_internal.zig");
 // TrpMeasurementResultItem_ExtIEs is an IE type of CLASS NRPPA_PROTOCOL_EXTENSION
 pub const TrpMeasurementResultItem_ExtIEs = struct {
     id: root.ProtocolIE_ID = 0,
-    criticality: root.Criticality = @as(root.Criticality, .reject),
+    criticality: root.Criticality = .reject,
     extension: root.TrpMeasurementResultItem_ExtIEsValue = .{ .none = {} },
     unknown_value: ?[]u8 = null,
 

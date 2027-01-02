@@ -55,18 +55,14 @@ pub const ULUPTNLInformation_ToBeSetup_ItemExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const ULUPTNLInformation_ToBeSetup_ItemExtIEsValue) runtime.Error!void {
     b.setPath("ULUPTNLInformation_ToBeSetup_ItemExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .bh_info => 0,
-        .uu_rlc_channel_id => 1,
-    };
-    try b.encodeEnumerated(idx, 2);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .bh_info => |payload| {
+            try b.encodeEnumerated(0, 2);
             try internal.encode_BHInfo(b, payload);
         },
         .uu_rlc_channel_id => |payload| {
+            try b.encodeEnumerated(1, 2);
             try internal.encode_UuRLCChannelID(b, &payload);
         },
     }

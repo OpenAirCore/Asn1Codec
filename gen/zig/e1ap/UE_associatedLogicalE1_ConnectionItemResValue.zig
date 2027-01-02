@@ -54,14 +54,10 @@ pub const UE_associatedLogicalE1_ConnectionItemResValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const UE_associatedLogicalE1_ConnectionItemResValue) runtime.Error!void {
     b.setPath("UE_associatedLogicalE1_ConnectionItemResValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .ue_associated_logical_e1_connection_item => 0,
-    };
-    try b.encodeEnumerated(idx, 1);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .ue_associated_logical_e1_connection_item => |payload| {
+            try b.encodeEnumerated(0, 1);
             try internal.encode_UE_associatedLogicalE1_ConnectionItem(b, payload);
         },
     }

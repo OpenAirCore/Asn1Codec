@@ -101,9 +101,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PathlossReferenceSignal {
         },
         2 => {
             b.setPath("PathlossReferenceSignal.choice-extension");
-            var _val: []root.PathlossReferenceSignal_ExtIEs = undefined;
-            _val = try runtime.decodeList(b, root.PathlossReferenceSignal_ExtIEs, 0, -1, false, internal.decode_PathlossReferenceSignal_ExtIEs);
-            return .{ .choice_extension = _val };
+            return .{ .choice_extension = try runtime.decodeList(b, root.PathlossReferenceSignal_ExtIEs, 0, -1, false, internal.decode_PathlossReferenceSignal_ExtIEs) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

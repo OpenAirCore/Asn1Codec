@@ -55,18 +55,14 @@ pub const NG_eNB_RadioResourceStatus_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const NG_eNB_RadioResourceStatus_ExtIEsValue) runtime.Error!void {
     b.setPath("NG_eNB_RadioResourceStatus_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .dl_scheduling_pdcch_cce_usage => 0,
-        .ul_scheduling_pdcch_cce_usage => 1,
-    };
-    try b.encodeEnumerated(idx, 2);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .dl_scheduling_pdcch_cce_usage => |payload| {
+            try b.encodeEnumerated(0, 2);
             try internal.encode_DL_scheduling_PDCCH_CCE_usage(b, &payload);
         },
         .ul_scheduling_pdcch_cce_usage => |payload| {
+            try b.encodeEnumerated(1, 2);
             try internal.encode_UL_scheduling_PDCCH_CCE_usage(b, &payload);
         },
     }

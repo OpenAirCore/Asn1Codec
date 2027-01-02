@@ -84,9 +84,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CP_TNL_Information {
         },
         1 => {
             b.setPath("CP_TNL_Information.choice-extension");
-            var _val: []root.CP_TNL_Information_ExtIEs = undefined;
-            _val = try runtime.decodeList(b, root.CP_TNL_Information_ExtIEs, 0, -1, false, internal.decode_CP_TNL_Information_ExtIEs);
-            return .{ .choice_extension = _val };
+            return .{ .choice_extension = try runtime.decodeList(b, root.CP_TNL_Information_ExtIEs, 0, -1, false, internal.decode_CP_TNL_Information_ExtIEs) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

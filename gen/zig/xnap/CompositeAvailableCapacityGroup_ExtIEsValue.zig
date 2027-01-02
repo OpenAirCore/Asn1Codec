@@ -54,14 +54,10 @@ pub const CompositeAvailableCapacityGroup_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const CompositeAvailableCapacityGroup_ExtIEsValue) runtime.Error!void {
     b.setPath("CompositeAvailableCapacityGroup_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .composite_available_capacity => 0,
-    };
-    try b.encodeEnumerated(idx, 1);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .composite_available_capacity => |payload| {
+            try b.encodeEnumerated(0, 1);
             try internal.encode_CompositeAvailableCapacity(b, payload);
         },
     }

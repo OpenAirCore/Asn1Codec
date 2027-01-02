@@ -56,22 +56,18 @@ pub const PDUSessionsToBeModified_SNModRequest_Item_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PDUSessionsToBeModified_SNModRequest_Item_ExtIEsValue) runtime.Error!void {
     b.setPath("PDUSessionsToBeModified_SNModRequest_Item_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .s_nssai => 0,
-        .expected_ue_activity_behaviour => 1,
-        .user_plane_failure_indication => 2,
-    };
-    try b.encodeEnumerated(idx, 3);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .s_nssai => |payload| {
+            try b.encodeEnumerated(0, 3);
             try internal.encode_S_NSSAI(b, payload);
         },
         .expected_ue_activity_behaviour => |payload| {
+            try b.encodeEnumerated(1, 3);
             try internal.encode_ExpectedUEActivityBehaviour(b, payload);
         },
         .user_plane_failure_indication => |payload| {
+            try b.encodeEnumerated(2, 3);
             try internal.encode_UserPlaneFailureIndication(b, payload);
         },
     }

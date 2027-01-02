@@ -60,38 +60,34 @@ pub const RANConfigurationUpdateIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const RANConfigurationUpdateIEsValue) runtime.Error!void {
     b.setPath("RANConfigurationUpdateIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .ran_node_name => 0,
-        .supported_ta_list => 1,
-        .paging_drx => 2,
-        .global_ran_node_id => 3,
-        .ngran_tnl_association_to_remove_list => 4,
-        .nb_io_t_default_paging_drx => 5,
-        .extended_ran_node_name => 6,
-    };
-    try b.encodeEnumerated(idx, 7);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .ran_node_name => |payload| {
+            try b.encodeEnumerated(0, 7);
             try internal.encode_RANNodeName(b, payload);
         },
         .supported_ta_list => |payload| {
+            try b.encodeEnumerated(1, 7);
             try internal.encode_SupportedTAList(b, &payload);
         },
         .paging_drx => |payload| {
+            try b.encodeEnumerated(2, 7);
             try internal.encode_PagingDRX(b, &payload);
         },
         .global_ran_node_id => |payload| {
+            try b.encodeEnumerated(3, 7);
             try internal.encode_GlobalRANNodeID(b, payload);
         },
         .ngran_tnl_association_to_remove_list => |payload| {
+            try b.encodeEnumerated(4, 7);
             try internal.encode_NGRAN_TNLAssociationToRemoveList(b, &payload);
         },
         .nb_io_t_default_paging_drx => |payload| {
+            try b.encodeEnumerated(5, 7);
             try internal.encode_NB_IoT_DefaultPagingDRX(b, &payload);
         },
         .extended_ran_node_name => |payload| {
+            try b.encodeEnumerated(6, 7);
             try internal.encode_Extended_RANNodeName(b, payload);
         },
     }

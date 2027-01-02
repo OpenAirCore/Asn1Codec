@@ -56,22 +56,18 @@ pub const MMEConfigurationUpdateFailureIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const MMEConfigurationUpdateFailureIEsValue) runtime.Error!void {
     b.setPath("MMEConfigurationUpdateFailureIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .cause => 0,
-        .time_to_wait => 1,
-        .criticality_diagnostics => 2,
-    };
-    try b.encodeEnumerated(idx, 3);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .cause => |payload| {
+            try b.encodeEnumerated(0, 3);
             try internal.encode_Cause(b, payload);
         },
         .time_to_wait => |payload| {
+            try b.encodeEnumerated(1, 3);
             try internal.encode_TimeToWait(b, &payload);
         },
         .criticality_diagnostics => |payload| {
+            try b.encodeEnumerated(2, 3);
             try internal.encode_CriticalityDiagnostics(b, payload);
         },
     }

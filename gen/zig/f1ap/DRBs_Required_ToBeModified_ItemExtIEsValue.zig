@@ -55,18 +55,14 @@ pub const DRBs_Required_ToBeModified_ItemExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const DRBs_Required_ToBeModified_ItemExtIEsValue) runtime.Error!void {
     b.setPath("DRBs_Required_ToBeModified_ItemExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .rlc_status => 0,
-        .additional_pdcp_duplication_tnl_list => 1,
-    };
-    try b.encodeEnumerated(idx, 2);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .rlc_status => |payload| {
+            try b.encodeEnumerated(0, 2);
             try internal.encode_RLC_Status(b, payload);
         },
         .additional_pdcp_duplication_tnl_list => |payload| {
+            try b.encodeEnumerated(1, 2);
             try internal.encode_AdditionalPDCPDuplicationTNL_List(b, &payload);
         },
     }

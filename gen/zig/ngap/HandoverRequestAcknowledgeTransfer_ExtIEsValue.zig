@@ -60,38 +60,34 @@ pub const HandoverRequestAcknowledgeTransfer_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const HandoverRequestAcknowledgeTransfer_ExtIEsValue) runtime.Error!void {
     b.setPath("HandoverRequestAcknowledgeTransfer_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .additional_dluptnl_information_for_ho_list => 0,
-        .up_transport_layer_information => 1,
-        .up_transport_layer_information_list => 2,
-        .data_forwarding_response_erab_list => 3,
-        .redundant_pdu_session_information => 4,
-        .global_ran_node_id => 5,
-        .mbs_support_indicator => 6,
-    };
-    try b.encodeEnumerated(idx, 7);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .additional_dluptnl_information_for_ho_list => |payload| {
+            try b.encodeEnumerated(0, 7);
             try internal.encode_AdditionalDLUPTNLInformationForHOList(b, &payload);
         },
         .up_transport_layer_information => |payload| {
+            try b.encodeEnumerated(1, 7);
             try internal.encode_UPTransportLayerInformation(b, payload);
         },
         .up_transport_layer_information_list => |payload| {
+            try b.encodeEnumerated(2, 7);
             try internal.encode_UPTransportLayerInformationList(b, &payload);
         },
         .data_forwarding_response_erab_list => |payload| {
+            try b.encodeEnumerated(3, 7);
             try internal.encode_DataForwardingResponseERABList(b, &payload);
         },
         .redundant_pdu_session_information => |payload| {
+            try b.encodeEnumerated(4, 7);
             try internal.encode_RedundantPDUSessionInformation(b, payload);
         },
         .global_ran_node_id => |payload| {
+            try b.encodeEnumerated(5, 7);
             try internal.encode_GlobalRANNodeID(b, payload);
         },
         .mbs_support_indicator => |payload| {
+            try b.encodeEnumerated(6, 7);
             try internal.encode_MBS_SupportIndicator(b, &payload);
         },
     }

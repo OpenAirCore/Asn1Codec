@@ -80,15 +80,11 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UCI_OnPUSCH_DCI_0_2_r16_Bet
     switch (idx) {
         0 => {
             b.setPath("UCI_OnPUSCH_DCI_0_2_r16_BetaOffsetsDCI_0_2_r16_DynamicDCI_0_2_r16.oneBit-r16");
-            var _val: []root.BetaOffsets = undefined;
-            _val = try runtime.decodeList(b, root.BetaOffsets, 2, 2, false, internal.decode_BetaOffsets);
-            return .{ .one_bit_r16 = _val };
+            return .{ .one_bit_r16 = try runtime.decodeList(b, root.BetaOffsets, 2, 2, false, internal.decode_BetaOffsets) };
         },
         1 => {
             b.setPath("UCI_OnPUSCH_DCI_0_2_r16_BetaOffsetsDCI_0_2_r16_DynamicDCI_0_2_r16.twoBits-r16");
-            var _val: []root.BetaOffsets = undefined;
-            _val = try runtime.decodeList(b, root.BetaOffsets, 4, 4, false, internal.decode_BetaOffsets);
-            return .{ .two_bits_r16 = _val };
+            return .{ .two_bits_r16 = try runtime.decodeList(b, root.BetaOffsets, 4, 4, false, internal.decode_BetaOffsets) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

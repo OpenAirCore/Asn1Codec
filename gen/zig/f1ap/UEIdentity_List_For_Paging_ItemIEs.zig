@@ -8,7 +8,7 @@ const internal = @import("_internal.zig");
 // UEIdentity_List_For_Paging_ItemIEs is an IE type of CLASS F1AP_PROTOCOL_IES
 pub const UEIdentity_List_For_Paging_ItemIEs = struct {
     id: root.ProtocolIE_ID = 0,
-    criticality: root.Criticality = @as(root.Criticality, .reject),
+    criticality: root.Criticality = .reject,
     value: root.UEIdentity_List_For_Paging_ItemIEsValue = .{ .none = {} },
     unknown_value: ?[]u8 = null,
 

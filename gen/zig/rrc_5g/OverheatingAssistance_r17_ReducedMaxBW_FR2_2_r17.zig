@@ -7,8 +7,8 @@ const internal = @import("_internal.zig");
 
 // OverheatingAssistance_r17_ReducedMaxBW_FR2_2_r17 is a SEQUENCE type
 pub const OverheatingAssistance_r17_ReducedMaxBW_FR2_2_r17 = struct {
-    reduced_bw_fr2_2_dl_r17: root.ReducedAggregatedBandwidth_r17 = @as(root.ReducedAggregatedBandwidth_r17, .mhz0),
-    reduced_bw_fr2_2_ul_r17: root.ReducedAggregatedBandwidth_r17 = @as(root.ReducedAggregatedBandwidth_r17, .mhz0),
+    reduced_bw_fr2_2_dl_r17: root.ReducedAggregatedBandwidth_r17 = .mhz0,
+    reduced_bw_fr2_2_ul_r17: root.ReducedAggregatedBandwidth_r17 = .mhz0,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {

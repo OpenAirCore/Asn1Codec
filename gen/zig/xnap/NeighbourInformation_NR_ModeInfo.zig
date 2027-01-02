@@ -101,9 +101,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NeighbourInformation_NR_Mod
         },
         2 => {
             b.setPath("NeighbourInformation_NR_ModeInfo.choice-extension");
-            var _val: []root.NeighbourInformation_NR_ModeInfo_ExtIEs = undefined;
-            _val = try runtime.decodeList(b, root.NeighbourInformation_NR_ModeInfo_ExtIEs, 0, -1, false, internal.decode_NeighbourInformation_NR_ModeInfo_ExtIEs);
-            return .{ .choice_extension = _val };
+            return .{ .choice_extension = try runtime.decodeList(b, root.NeighbourInformation_NR_ModeInfo_ExtIEs, 0, -1, false, internal.decode_NeighbourInformation_NR_ModeInfo_ExtIEs) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

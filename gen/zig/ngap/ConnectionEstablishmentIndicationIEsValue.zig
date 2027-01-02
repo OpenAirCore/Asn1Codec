@@ -66,62 +66,58 @@ pub const ConnectionEstablishmentIndicationIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const ConnectionEstablishmentIndicationIEsValue) runtime.Error!void {
     b.setPath("ConnectionEstablishmentIndicationIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .amf_ue_ngap_id => 0,
-        .ran_ue_ngap_id => 1,
-        .ue_radio_capability => 2,
-        .end_indication => 3,
-        .s_nssai => 4,
-        .allowed_nssai => 5,
-        .ue_differentiation_info => 6,
-        .dl_cp_security_information => 7,
-        .nb_io_t_ue_priority => 8,
-        .enhanced_coverage_restriction => 9,
-        .c_emode_brestricted => 10,
-        .ue_radio_capability_id => 11,
-        .masked_imeisv => 12,
-    };
-    try b.encodeEnumerated(idx, 13);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .amf_ue_ngap_id => |payload| {
+            try b.encodeEnumerated(0, 13);
             try internal.encode_AMF_UE_NGAP_ID(b, &payload);
         },
         .ran_ue_ngap_id => |payload| {
+            try b.encodeEnumerated(1, 13);
             try internal.encode_RAN_UE_NGAP_ID(b, &payload);
         },
         .ue_radio_capability => |payload| {
+            try b.encodeEnumerated(2, 13);
             try internal.encode_UERadioCapability(b, &payload);
         },
         .end_indication => |payload| {
+            try b.encodeEnumerated(3, 13);
             try internal.encode_EndIndication(b, &payload);
         },
         .s_nssai => |payload| {
+            try b.encodeEnumerated(4, 13);
             try internal.encode_S_NSSAI(b, payload);
         },
         .allowed_nssai => |payload| {
+            try b.encodeEnumerated(5, 13);
             try internal.encode_AllowedNSSAI(b, &payload);
         },
         .ue_differentiation_info => |payload| {
+            try b.encodeEnumerated(6, 13);
             try internal.encode_UE_DifferentiationInfo(b, payload);
         },
         .dl_cp_security_information => |payload| {
+            try b.encodeEnumerated(7, 13);
             try internal.encode_DL_CP_SecurityInformation(b, payload);
         },
         .nb_io_t_ue_priority => |payload| {
+            try b.encodeEnumerated(8, 13);
             try internal.encode_NB_IoT_UEPriority(b, &payload);
         },
         .enhanced_coverage_restriction => |payload| {
+            try b.encodeEnumerated(9, 13);
             try internal.encode_Enhanced_CoverageRestriction(b, &payload);
         },
         .c_emode_brestricted => |payload| {
+            try b.encodeEnumerated(10, 13);
             try internal.encode_CEmodeBrestricted(b, &payload);
         },
         .ue_radio_capability_id => |payload| {
+            try b.encodeEnumerated(11, 13);
             try internal.encode_UERadioCapabilityID(b, &payload);
         },
         .masked_imeisv => |payload| {
+            try b.encodeEnumerated(12, 13);
             try internal.encode_MaskedIMEISV(b, &payload);
         },
     }

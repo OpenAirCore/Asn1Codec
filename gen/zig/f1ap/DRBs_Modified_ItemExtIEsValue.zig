@@ -58,30 +58,26 @@ pub const DRBs_Modified_ItemExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const DRBs_Modified_ItemExtIEsValue) runtime.Error!void {
     b.setPath("DRBs_Modified_ItemExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .rlc_status => 0,
-        .additional_pdcp_duplication_tnl_list => 1,
-        .qo_s_para_set_index => 2,
-        .tsc_traffic_characteristics_feedback => 3,
-        .ecn_markingor_congestion_information_reporting_status => 4,
-    };
-    try b.encodeEnumerated(idx, 5);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .rlc_status => |payload| {
+            try b.encodeEnumerated(0, 5);
             try internal.encode_RLC_Status(b, payload);
         },
         .additional_pdcp_duplication_tnl_list => |payload| {
+            try b.encodeEnumerated(1, 5);
             try internal.encode_AdditionalPDCPDuplicationTNL_List(b, &payload);
         },
         .qo_s_para_set_index => |payload| {
+            try b.encodeEnumerated(2, 5);
             try internal.encode_QoSParaSetIndex(b, &payload);
         },
         .tsc_traffic_characteristics_feedback => |payload| {
+            try b.encodeEnumerated(3, 5);
             try internal.encode_TSCTrafficCharacteristicsFeedback(b, payload);
         },
         .ecn_markingor_congestion_information_reporting_status => |payload| {
+            try b.encodeEnumerated(4, 5);
             try internal.encode_ECNMarkingorCongestionInformationReportingStatus(b, &payload);
         },
     }

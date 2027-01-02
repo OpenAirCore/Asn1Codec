@@ -62,46 +62,42 @@ pub const UplinkNASTransport_IEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const UplinkNASTransport_IEsValue) runtime.Error!void {
     b.setPath("UplinkNASTransport_IEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .mme_ue_s1_ap_id => 0,
-        .enb_ue_s1_ap_id => 1,
-        .nas_pdu => 2,
-        .eutran_cgi => 3,
-        .tai => 4,
-        .transport_layer_address => 5,
-        .lhn_id => 6,
-        .ps_cell_information => 7,
-        .lte_ntn_tai_information => 8,
-    };
-    try b.encodeEnumerated(idx, 9);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .mme_ue_s1_ap_id => |payload| {
+            try b.encodeEnumerated(0, 9);
             try internal.encode_MME_UE_S1AP_ID(b, &payload);
         },
         .enb_ue_s1_ap_id => |payload| {
+            try b.encodeEnumerated(1, 9);
             try internal.encode_ENB_UE_S1AP_ID(b, &payload);
         },
         .nas_pdu => |payload| {
+            try b.encodeEnumerated(2, 9);
             try internal.encode_NAS_PDU(b, &payload);
         },
         .eutran_cgi => |payload| {
+            try b.encodeEnumerated(3, 9);
             try internal.encode_EUTRAN_CGI(b, payload);
         },
         .tai => |payload| {
+            try b.encodeEnumerated(4, 9);
             try internal.encode_TAI(b, payload);
         },
         .transport_layer_address => |payload| {
+            try b.encodeEnumerated(5, 9);
             try internal.encode_TransportLayerAddress(b, &payload);
         },
         .lhn_id => |payload| {
+            try b.encodeEnumerated(6, 9);
             try internal.encode_LHN_ID(b, &payload);
         },
         .ps_cell_information => |payload| {
+            try b.encodeEnumerated(7, 9);
             try internal.encode_PSCellInformation(b, payload);
         },
         .lte_ntn_tai_information => |payload| {
+            try b.encodeEnumerated(8, 9);
             try internal.encode_LTE_NTN_TAI_Information(b, payload);
         },
     }

@@ -59,34 +59,30 @@ pub const DataCollectionRequest_IEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const DataCollectionRequest_IEsValue) runtime.Error!void {
     b.setPath("DataCollectionRequest_IEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .transaction_id => 0,
-        .measurement_id => 1,
-        .registration_request_for_data_collection => 2,
-        .report_characteristics_for_data_collection => 3,
-        .reporting_periodicity_for_data_collection => 4,
-        .ue_performance_collection_configuration => 5,
-    };
-    try b.encodeEnumerated(idx, 6);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .transaction_id => |payload| {
+            try b.encodeEnumerated(0, 6);
             try internal.encode_TransactionID(b, &payload);
         },
         .measurement_id => |payload| {
+            try b.encodeEnumerated(1, 6);
             try internal.encode_Measurement_ID(b, &payload);
         },
         .registration_request_for_data_collection => |payload| {
+            try b.encodeEnumerated(2, 6);
             try internal.encode_RegistrationRequestForDataCollection(b, &payload);
         },
         .report_characteristics_for_data_collection => |payload| {
+            try b.encodeEnumerated(3, 6);
             try internal.encode_ReportCharacteristicsForDataCollection(b, &payload);
         },
         .reporting_periodicity_for_data_collection => |payload| {
+            try b.encodeEnumerated(4, 6);
             try internal.encode_ReportingPeriodicityForDataCollection(b, &payload);
         },
         .ue_performance_collection_configuration => |payload| {
+            try b.encodeEnumerated(5, 6);
             try internal.encode_UEPerformanceCollectionConfiguration(b, payload);
         },
     }

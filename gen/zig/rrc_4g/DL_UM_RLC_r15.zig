@@ -7,8 +7,8 @@ const internal = @import("_internal.zig");
 
 // DL_UM_RLC_r15 is a SEQUENCE type
 pub const DL_UM_RLC_r15 = struct {
-    sn_field_length_r15: root.SN_FieldLength_r15 = @as(root.SN_FieldLength_r15, .size5),
-    t_reordering_r15: root.T_Reordering = @as(root.T_Reordering, .ms0),
+    sn_field_length_r15: root.SN_FieldLength_r15 = .size5,
+    t_reordering_r15: root.T_Reordering = .ms0,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {

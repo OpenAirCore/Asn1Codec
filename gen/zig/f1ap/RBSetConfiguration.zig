@@ -7,8 +7,8 @@ const internal = @import("_internal.zig");
 
 // RBSetConfiguration is a SEQUENCE type
 pub const RBSetConfiguration = struct {
-    subcarrier_spacing: root.SubcarrierSpacing = @as(root.SubcarrierSpacing, .k_hz15),
-    rb_set_size: root.RBSetSize = @as(root.RBSetSize, .rb2),
+    subcarrier_spacing: root.SubcarrierSpacing = .k_hz15,
+    rb_set_size: root.RBSetSize = .rb2,
     n_umber_r_bsets: i64 = 0,
     ie_extensions: ?[]root.RBSetConfiguration_ExtIEs = null,
 

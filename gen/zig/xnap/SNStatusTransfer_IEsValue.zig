@@ -57,26 +57,22 @@ pub const SNStatusTransfer_IEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const SNStatusTransfer_IEsValue) runtime.Error!void {
     b.setPath("SNStatusTransfer_IEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .ng_ra_nnode_ue_xn_apid => 0,
-        .dr_bs_subject_to_status_transfer_list => 1,
-        .cho_configuration => 2,
-        .mobility_information => 3,
-    };
-    try b.encodeEnumerated(idx, 4);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .ng_ra_nnode_ue_xn_apid => |payload| {
+            try b.encodeEnumerated(0, 4);
             try internal.encode_NG_RANnodeUEXnAPID(b, &payload);
         },
         .dr_bs_subject_to_status_transfer_list => |payload| {
+            try b.encodeEnumerated(1, 4);
             try internal.encode_DRBsSubjectToStatusTransfer_List(b, &payload);
         },
         .cho_configuration => |payload| {
+            try b.encodeEnumerated(2, 4);
             try internal.encode_CHOConfiguration(b, payload);
         },
         .mobility_information => |payload| {
+            try b.encodeEnumerated(3, 4);
             try internal.encode_MobilityInformation(b, &payload);
         },
     }

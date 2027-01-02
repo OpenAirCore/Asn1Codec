@@ -84,9 +84,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEHistoryInformationFromThe
         },
         1 => {
             b.setPath("UEHistoryInformationFromTheUE.choice-Extensions");
-            var _val: []root.UEHistoryInformationFromTheUE_ExtIEs = undefined;
-            _val = try runtime.decodeList(b, root.UEHistoryInformationFromTheUE_ExtIEs, 0, -1, false, internal.decode_UEHistoryInformationFromTheUE_ExtIEs);
-            return .{ .choice_extensions = _val };
+            return .{ .choice_extensions = try runtime.decodeList(b, root.UEHistoryInformationFromTheUE_ExtIEs, 0, -1, false, internal.decode_UEHistoryInformationFromTheUE_ExtIEs) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

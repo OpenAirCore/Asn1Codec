@@ -8,7 +8,7 @@ const internal = @import("_internal.zig");
 // E_UTRA_NR_CellResourceCoordinationResponse_IEs is an IE type of CLASS XNAP_PROTOCOL_IES
 pub const E_UTRA_NR_CellResourceCoordinationResponse_IEs = struct {
     id: root.ProtocolIE_ID = 0,
-    criticality: root.Criticality = @as(root.Criticality, .reject),
+    criticality: root.Criticality = .reject,
     value: root.E_UTRA_NR_CellResourceCoordinationResponse_IEsValue = .{ .none = {} },
     unknown_value: ?[]u8 = null,
 

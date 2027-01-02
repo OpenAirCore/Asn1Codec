@@ -77,106 +77,102 @@ pub const InitialUEMessage_IEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const InitialUEMessage_IEsValue) runtime.Error!void {
     b.setPath("InitialUEMessage_IEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .enb_ue_s1_ap_id => 0,
-        .nas_pdu => 1,
-        .tai => 2,
-        .eutran_cgi => 3,
-        .rrc_establishment_cause => 4,
-        .s_tmsi => 5,
-        .csg_id => 6,
-        .gummei => 7,
-        .cell_access_mode => 8,
-        .transport_layer_address => 9,
-        .relay_node_indicator => 10,
-        .gummei_type => 11,
-        .tunnel_information => 12,
-        .lhn_id => 13,
-        .mme_group_id => 14,
-        .ue_usage_type => 15,
-        .ce_mode_b_support_indicator => 16,
-        .dcn_id => 17,
-        .coverage_level => 18,
-        .ue_application_layer_measurement_capability => 19,
-        .edt_session => 20,
-        .iab_node_indication => 21,
-        .lte_ntn_tai_information => 22,
-        .coarse_ue_location_requested => 23,
-    };
-    try b.encodeEnumerated(idx, 24);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .enb_ue_s1_ap_id => |payload| {
+            try b.encodeEnumerated(0, 24);
             try internal.encode_ENB_UE_S1AP_ID(b, &payload);
         },
         .nas_pdu => |payload| {
+            try b.encodeEnumerated(1, 24);
             try internal.encode_NAS_PDU(b, &payload);
         },
         .tai => |payload| {
+            try b.encodeEnumerated(2, 24);
             try internal.encode_TAI(b, payload);
         },
         .eutran_cgi => |payload| {
+            try b.encodeEnumerated(3, 24);
             try internal.encode_EUTRAN_CGI(b, payload);
         },
         .rrc_establishment_cause => |payload| {
+            try b.encodeEnumerated(4, 24);
             try internal.encode_RRC_Establishment_Cause(b, &payload);
         },
         .s_tmsi => |payload| {
+            try b.encodeEnumerated(5, 24);
             try internal.encode_S_TMSI(b, payload);
         },
         .csg_id => |payload| {
+            try b.encodeEnumerated(6, 24);
             try internal.encode_CSG_Id(b, &payload);
         },
         .gummei => |payload| {
+            try b.encodeEnumerated(7, 24);
             try internal.encode_GUMMEI(b, payload);
         },
         .cell_access_mode => |payload| {
+            try b.encodeEnumerated(8, 24);
             try internal.encode_CellAccessMode(b, &payload);
         },
         .transport_layer_address => |payload| {
+            try b.encodeEnumerated(9, 24);
             try internal.encode_TransportLayerAddress(b, &payload);
         },
         .relay_node_indicator => |payload| {
+            try b.encodeEnumerated(10, 24);
             try internal.encode_RelayNode_Indicator(b, &payload);
         },
         .gummei_type => |payload| {
+            try b.encodeEnumerated(11, 24);
             try internal.encode_GUMMEIType(b, &payload);
         },
         .tunnel_information => |payload| {
+            try b.encodeEnumerated(12, 24);
             try internal.encode_TunnelInformation(b, payload);
         },
         .lhn_id => |payload| {
+            try b.encodeEnumerated(13, 24);
             try internal.encode_LHN_ID(b, &payload);
         },
         .mme_group_id => |payload| {
+            try b.encodeEnumerated(14, 24);
             try internal.encode_MME_Group_ID(b, &payload);
         },
         .ue_usage_type => |payload| {
+            try b.encodeEnumerated(15, 24);
             try internal.encode_UE_Usage_Type(b, &payload);
         },
         .ce_mode_b_support_indicator => |payload| {
+            try b.encodeEnumerated(16, 24);
             try internal.encode_CE_mode_B_SupportIndicator(b, &payload);
         },
         .dcn_id => |payload| {
+            try b.encodeEnumerated(17, 24);
             try internal.encode_DCN_ID(b, &payload);
         },
         .coverage_level => |payload| {
+            try b.encodeEnumerated(18, 24);
             try internal.encode_Coverage_Level(b, &payload);
         },
         .ue_application_layer_measurement_capability => |payload| {
+            try b.encodeEnumerated(19, 24);
             try internal.encode_UE_Application_Layer_Measurement_Capability(b, &payload);
         },
         .edt_session => |payload| {
+            try b.encodeEnumerated(20, 24);
             try internal.encode_EDT_Session(b, &payload);
         },
         .iab_node_indication => |payload| {
+            try b.encodeEnumerated(21, 24);
             try internal.encode_IAB_Node_Indication(b, &payload);
         },
         .lte_ntn_tai_information => |payload| {
+            try b.encodeEnumerated(22, 24);
             try internal.encode_LTE_NTN_TAI_Information(b, payload);
         },
         .coarse_ue_location_requested => |payload| {
+            try b.encodeEnumerated(23, 24);
             try internal.encode_CoarseUELocationRequested(b, &payload);
         },
     }

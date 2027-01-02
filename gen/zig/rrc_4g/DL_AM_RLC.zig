@@ -7,8 +7,8 @@ const internal = @import("_internal.zig");
 
 // DL_AM_RLC is a SEQUENCE type
 pub const DL_AM_RLC = struct {
-    t_reordering: root.T_Reordering = @as(root.T_Reordering, .ms0),
-    t_status_prohibit: root.T_StatusProhibit = @as(root.T_StatusProhibit, .ms0),
+    t_reordering: root.T_Reordering = .ms0,
+    t_status_prohibit: root.T_StatusProhibit = .ms0,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {

@@ -59,34 +59,30 @@ pub const UECapabilityInfoIndicationIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const UECapabilityInfoIndicationIEsValue) runtime.Error!void {
     b.setPath("UECapabilityInfoIndicationIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .mme_ue_s1_ap_id => 0,
-        .enb_ue_s1_ap_id => 1,
-        .ue_radio_capability => 2,
-        .ue_radio_capability_for_paging => 3,
-        .ue_application_layer_measurement_capability => 4,
-        .lte_m_indication => 5,
-    };
-    try b.encodeEnumerated(idx, 6);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .mme_ue_s1_ap_id => |payload| {
+            try b.encodeEnumerated(0, 6);
             try internal.encode_MME_UE_S1AP_ID(b, &payload);
         },
         .enb_ue_s1_ap_id => |payload| {
+            try b.encodeEnumerated(1, 6);
             try internal.encode_ENB_UE_S1AP_ID(b, &payload);
         },
         .ue_radio_capability => |payload| {
+            try b.encodeEnumerated(2, 6);
             try internal.encode_UERadioCapability(b, &payload);
         },
         .ue_radio_capability_for_paging => |payload| {
+            try b.encodeEnumerated(3, 6);
             try internal.encode_UERadioCapabilityForPaging(b, &payload);
         },
         .ue_application_layer_measurement_capability => |payload| {
+            try b.encodeEnumerated(4, 6);
             try internal.encode_UE_Application_Layer_Measurement_Capability(b, &payload);
         },
         .lte_m_indication => |payload| {
+            try b.encodeEnumerated(5, 6);
             try internal.encode_LTE_M_Indication(b, &payload);
         },
     }

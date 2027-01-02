@@ -54,14 +54,10 @@ pub const Dedicated_SIDelivery_NeededUE_ItemIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const Dedicated_SIDelivery_NeededUE_ItemIEsValue) runtime.Error!void {
     b.setPath("Dedicated_SIDelivery_NeededUE_ItemIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .dedicated_si_delivery_needed_ue_item => 0,
-    };
-    try b.encodeEnumerated(idx, 1);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .dedicated_si_delivery_needed_ue_item => |payload| {
+            try b.encodeEnumerated(0, 1);
             try internal.encode_Dedicated_SIDelivery_NeededUE_Item(b, payload);
         },
     }

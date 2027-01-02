@@ -101,9 +101,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!InitiatingNodeType_Resource
         },
         2 => {
             b.setPath("InitiatingNodeType_ResourceCoordRequest.choice-extension");
-            var _val: []root.InitiatingNodeType_ResourceCoordRequest_ExtIEs = undefined;
-            _val = try runtime.decodeList(b, root.InitiatingNodeType_ResourceCoordRequest_ExtIEs, 0, -1, false, internal.decode_InitiatingNodeType_ResourceCoordRequest_ExtIEs);
-            return .{ .choice_extension = _val };
+            return .{ .choice_extension = try runtime.decodeList(b, root.InitiatingNodeType_ResourceCoordRequest_ExtIEs, 0, -1, false, internal.decode_InitiatingNodeType_ResourceCoordRequest_ExtIEs) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

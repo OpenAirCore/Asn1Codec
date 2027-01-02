@@ -10,7 +10,7 @@ pub const SRS_ConfigAp_r13 = struct {
     pub const Srs_BandwidthAp_r13Enum = enum(i64) { bw0 = 0, bw1 = 1, bw2 = 2, bw3 = 3, };
     pub const CyclicShiftAp_r13Enum = enum(i64) { cs0 = 0, cs1 = 1, cs2 = 2, cs3 = 3, cs4 = 4, cs5 = 5, cs6 = 6, cs7 = 7, cs8 = 8, cs9 = 9, cs10 = 10, cs11 = 11, };
     pub const TransmissionCombNum_r13Enum = enum(i64) { n2 = 0, n4 = 1, };
-    srs_antenna_port_ap_r13: root.SRS_AntennaPort = @as(root.SRS_AntennaPort, .an1),
+    srs_antenna_port_ap_r13: root.SRS_AntennaPort = .an1,
     srs_bandwidth_ap_r13: SRS_ConfigAp_r13.Srs_BandwidthAp_r13Enum = .bw0,
     freq_domain_position_ap_r13: i64 = 0,
     transmission_comb_ap_r13: i64 = 0,

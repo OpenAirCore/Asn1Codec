@@ -8,7 +8,7 @@ const internal = @import("_internal.zig");
 // CP_TNL_Information_ExtIEs is an IE type of CLASS E1AP_PROTOCOL_IES
 pub const CP_TNL_Information_ExtIEs = struct {
     id: root.ProtocolIE_ID = 0,
-    criticality: root.Criticality = @as(root.Criticality, .reject),
+    criticality: root.Criticality = .reject,
     value: root.CP_TNL_Information_ExtIEsValue = .{ .none = {} },
     unknown_value: ?[]u8 = null,
 

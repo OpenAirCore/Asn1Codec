@@ -82,130 +82,125 @@ pub const SuccessfulOutcomeValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const SuccessfulOutcomeValue) runtime.Error!void {
     b.setPath("SuccessfulOutcomeValue");
-    const idx: i64 = switch (v.*) {
-        .none => 0,
-        .amf_configuration_update_acknowledge => 0,
-        .broadcast_session_modification_response => 1,
-        .broadcast_session_release_response => 2,
-        .broadcast_session_setup_response => 3,
-        .distribution_setup_response => 4,
-        .distribution_release_response => 5,
-        .handover_cancel_acknowledge => 6,
-        .handover_command => 7,
-        .handover_request_acknowledge => 8,
-        .initial_context_setup_response => 9,
-        .multicast_session_activation_response => 10,
-        .multicast_session_deactivation_response => 11,
-        .multicast_session_update_response => 12,
-        .ng_reset_acknowledge => 13,
-        .ng_setup_response => 14,
-        .path_switch_request_acknowledge => 15,
-        .pdu_session_resource_modify_response => 16,
-        .pdu_session_resource_modify_confirm => 17,
-        .pdu_session_resource_release_response => 18,
-        .pdu_session_resource_setup_response => 19,
-        .pws_cancel_response => 20,
-        .ran_configuration_update_acknowledge => 21,
-        .ue_context_modification_response => 22,
-        .ue_context_release_complete => 23,
-        .ue_context_resume_response => 24,
-        .ue_context_suspend_response => 25,
-        .ue_radio_capability_check_response => 26,
-        .ue_radio_capability_id_mapping_response => 27,
-        .write_replace_warning_response => 28,
-    };
-    if (v.* == .none) {
-        try b.encodeEnumerated(0, 29);
-        return;
-    }
-    try b.encodeEnumerated(idx, 29);
     switch (v.*) {
-        .none => {},
+        .none => {
+            try b.encodeEnumerated(0, 29);
+            return;
+        },
         .amf_configuration_update_acknowledge => |payload| {
+            try b.encodeEnumerated(0, 29);
             try internal.encode_AMFConfigurationUpdateAcknowledge(b, payload);
         },
         .broadcast_session_modification_response => |payload| {
+            try b.encodeEnumerated(1, 29);
             try internal.encode_BroadcastSessionModificationResponse(b, payload);
         },
         .broadcast_session_release_response => |payload| {
+            try b.encodeEnumerated(2, 29);
             try internal.encode_BroadcastSessionReleaseResponse(b, payload);
         },
         .broadcast_session_setup_response => |payload| {
+            try b.encodeEnumerated(3, 29);
             try internal.encode_BroadcastSessionSetupResponse(b, payload);
         },
         .distribution_setup_response => |payload| {
+            try b.encodeEnumerated(4, 29);
             try internal.encode_DistributionSetupResponse(b, payload);
         },
         .distribution_release_response => |payload| {
+            try b.encodeEnumerated(5, 29);
             try internal.encode_DistributionReleaseResponse(b, payload);
         },
         .handover_cancel_acknowledge => |payload| {
+            try b.encodeEnumerated(6, 29);
             try internal.encode_HandoverCancelAcknowledge(b, payload);
         },
         .handover_command => |payload| {
+            try b.encodeEnumerated(7, 29);
             try internal.encode_HandoverCommand(b, payload);
         },
         .handover_request_acknowledge => |payload| {
+            try b.encodeEnumerated(8, 29);
             try internal.encode_HandoverRequestAcknowledge(b, payload);
         },
         .initial_context_setup_response => |payload| {
+            try b.encodeEnumerated(9, 29);
             try internal.encode_InitialContextSetupResponse(b, payload);
         },
         .multicast_session_activation_response => |payload| {
+            try b.encodeEnumerated(10, 29);
             try internal.encode_MulticastSessionActivationResponse(b, payload);
         },
         .multicast_session_deactivation_response => |payload| {
+            try b.encodeEnumerated(11, 29);
             try internal.encode_MulticastSessionDeactivationResponse(b, payload);
         },
         .multicast_session_update_response => |payload| {
+            try b.encodeEnumerated(12, 29);
             try internal.encode_MulticastSessionUpdateResponse(b, payload);
         },
         .ng_reset_acknowledge => |payload| {
+            try b.encodeEnumerated(13, 29);
             try internal.encode_NGResetAcknowledge(b, payload);
         },
         .ng_setup_response => |payload| {
+            try b.encodeEnumerated(14, 29);
             try internal.encode_NGSetupResponse(b, payload);
         },
         .path_switch_request_acknowledge => |payload| {
+            try b.encodeEnumerated(15, 29);
             try internal.encode_PathSwitchRequestAcknowledge(b, payload);
         },
         .pdu_session_resource_modify_response => |payload| {
+            try b.encodeEnumerated(16, 29);
             try internal.encode_PDUSessionResourceModifyResponse(b, payload);
         },
         .pdu_session_resource_modify_confirm => |payload| {
+            try b.encodeEnumerated(17, 29);
             try internal.encode_PDUSessionResourceModifyConfirm(b, payload);
         },
         .pdu_session_resource_release_response => |payload| {
+            try b.encodeEnumerated(18, 29);
             try internal.encode_PDUSessionResourceReleaseResponse(b, payload);
         },
         .pdu_session_resource_setup_response => |payload| {
+            try b.encodeEnumerated(19, 29);
             try internal.encode_PDUSessionResourceSetupResponse(b, payload);
         },
         .pws_cancel_response => |payload| {
+            try b.encodeEnumerated(20, 29);
             try internal.encode_PWSCancelResponse(b, payload);
         },
         .ran_configuration_update_acknowledge => |payload| {
+            try b.encodeEnumerated(21, 29);
             try internal.encode_RANConfigurationUpdateAcknowledge(b, payload);
         },
         .ue_context_modification_response => |payload| {
+            try b.encodeEnumerated(22, 29);
             try internal.encode_UEContextModificationResponse(b, payload);
         },
         .ue_context_release_complete => |payload| {
+            try b.encodeEnumerated(23, 29);
             try internal.encode_UEContextReleaseComplete(b, payload);
         },
         .ue_context_resume_response => |payload| {
+            try b.encodeEnumerated(24, 29);
             try internal.encode_UEContextResumeResponse(b, payload);
         },
         .ue_context_suspend_response => |payload| {
+            try b.encodeEnumerated(25, 29);
             try internal.encode_UEContextSuspendResponse(b, payload);
         },
         .ue_radio_capability_check_response => |payload| {
+            try b.encodeEnumerated(26, 29);
             try internal.encode_UERadioCapabilityCheckResponse(b, payload);
         },
         .ue_radio_capability_id_mapping_response => |payload| {
+            try b.encodeEnumerated(27, 29);
             try internal.encode_UERadioCapabilityIDMappingResponse(b, payload);
         },
         .write_replace_warning_response => |payload| {
+            try b.encodeEnumerated(28, 29);
             try internal.encode_WriteReplaceWarningResponse(b, payload);
         },
     }

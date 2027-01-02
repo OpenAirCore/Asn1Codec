@@ -57,26 +57,22 @@ pub const ActivityNotification_IEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const ActivityNotification_IEsValue) runtime.Error!void {
     b.setPath("ActivityNotification_IEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .ng_ra_nnode_ue_xn_apid => 0,
-        .user_plane_traffic_activity_report => 1,
-        .pdu_session_resources_activity_notify_list => 2,
-        .ran_paging_failure => 3,
-    };
-    try b.encodeEnumerated(idx, 4);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .ng_ra_nnode_ue_xn_apid => |payload| {
+            try b.encodeEnumerated(0, 4);
             try internal.encode_NG_RANnodeUEXnAPID(b, &payload);
         },
         .user_plane_traffic_activity_report => |payload| {
+            try b.encodeEnumerated(1, 4);
             try internal.encode_UserPlaneTrafficActivityReport(b, &payload);
         },
         .pdu_session_resources_activity_notify_list => |payload| {
+            try b.encodeEnumerated(2, 4);
             try internal.encode_PDUSessionResourcesActivityNotifyList(b, &payload);
         },
         .ran_paging_failure => |payload| {
+            try b.encodeEnumerated(3, 4);
             try internal.encode_RANPagingFailure(b, &payload);
         },
     }

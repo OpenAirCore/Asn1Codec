@@ -56,22 +56,18 @@ pub const EUTRAN_BearerContextSetupRequestValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const EUTRAN_BearerContextSetupRequestValue) runtime.Error!void {
     b.setPath("EUTRAN_BearerContextSetupRequestValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .drb_to_setup_list_eutran => 0,
-        .subscriber_profile_i_dfor_rfp => 1,
-        .additional_rrm_priority_index => 2,
-    };
-    try b.encodeEnumerated(idx, 3);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .drb_to_setup_list_eutran => |payload| {
+            try b.encodeEnumerated(0, 3);
             try internal.encode_DRB_To_Setup_List_EUTRAN(b, &payload);
         },
         .subscriber_profile_i_dfor_rfp => |payload| {
+            try b.encodeEnumerated(1, 3);
             try internal.encode_SubscriberProfileIDforRFP(b, &payload);
         },
         .additional_rrm_priority_index => |payload| {
+            try b.encodeEnumerated(2, 3);
             try internal.encode_AdditionalRRMPriorityIndex(b, &payload);
         },
     }

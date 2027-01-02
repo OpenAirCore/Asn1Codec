@@ -113,9 +113,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PathAdditionInformation {
         },
         3 => {
             b.setPath("PathAdditionInformation.choice-extension");
-            var _val: []root.PathAdditionInformation_ExtIEs = undefined;
-            _val = try runtime.decodeList(b, root.PathAdditionInformation_ExtIEs, 0, -1, false, internal.decode_PathAdditionInformation_ExtIEs);
-            return .{ .choice_extension = _val };
+            return .{ .choice_extension = try runtime.decodeList(b, root.PathAdditionInformation_ExtIEs, 0, -1, false, internal.decode_PathAdditionInformation_ExtIEs) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

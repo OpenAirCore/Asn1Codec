@@ -7,7 +7,7 @@ const internal = @import("_internal.zig");
 
 // E_CID_MeasurementQuantities_Item is a SEQUENCE type
 pub const E_CID_MeasurementQuantities_Item = struct {
-    e_ci_dmeasurement_quantities_value: root.E_CID_MeasurementQuantitiesValue = @as(root.E_CID_MeasurementQuantitiesValue, .default),
+    e_ci_dmeasurement_quantities_value: root.E_CID_MeasurementQuantitiesValue = .default,
     ie_extensions: ?[]root.E_CID_MeasurementQuantitiesValue_ExtIEs = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.

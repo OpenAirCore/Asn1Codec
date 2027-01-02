@@ -55,18 +55,14 @@ pub const ReferenceTimeInformationReportIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const ReferenceTimeInformationReportIEsValue) runtime.Error!void {
     b.setPath("ReferenceTimeInformationReportIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .transaction_id => 0,
-        .time_reference_information => 1,
-    };
-    try b.encodeEnumerated(idx, 2);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .transaction_id => |payload| {
+            try b.encodeEnumerated(0, 2);
             try internal.encode_TransactionID(b, &payload);
         },
         .time_reference_information => |payload| {
+            try b.encodeEnumerated(1, 2);
             try internal.encode_TimeReferenceInformation(b, payload);
         },
     }

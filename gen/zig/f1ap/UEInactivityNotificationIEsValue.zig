@@ -57,26 +57,22 @@ pub const UEInactivityNotificationIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const UEInactivityNotificationIEsValue) runtime.Error!void {
     b.setPath("UEInactivityNotificationIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .gnb_cu_ue_f1_ap_id => 0,
-        .gnb_du_ue_f1_ap_id => 1,
-        .drb_activity_list => 2,
-        .sdt_termination_request => 3,
-    };
-    try b.encodeEnumerated(idx, 4);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .gnb_cu_ue_f1_ap_id => |payload| {
+            try b.encodeEnumerated(0, 4);
             try internal.encode_GNB_CU_UE_F1AP_ID(b, &payload);
         },
         .gnb_du_ue_f1_ap_id => |payload| {
+            try b.encodeEnumerated(1, 4);
             try internal.encode_GNB_DU_UE_F1AP_ID(b, &payload);
         },
         .drb_activity_list => |payload| {
+            try b.encodeEnumerated(2, 4);
             try internal.encode_DRB_Activity_List(b, &payload);
         },
         .sdt_termination_request => |payload| {
+            try b.encodeEnumerated(3, 4);
             try internal.encode_SDT_Termination_Request(b, &payload);
         },
     }

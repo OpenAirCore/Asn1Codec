@@ -122,9 +122,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SliceAvailabilityList {
         },
         2 => {
             b.setPath("SliceAvailabilityList.choice-extension");
-            var _val: []root.SliceAvailabilityList_ExtIEs = undefined;
-            _val = try runtime.decodeList(b, root.SliceAvailabilityList_ExtIEs, 0, -1, false, internal.decode_SliceAvailabilityList_ExtIEs);
-            return .{ .choice_extension = _val };
+            return .{ .choice_extension = try runtime.decodeList(b, root.SliceAvailabilityList_ExtIEs, 0, -1, false, internal.decode_SliceAvailabilityList_ExtIEs) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

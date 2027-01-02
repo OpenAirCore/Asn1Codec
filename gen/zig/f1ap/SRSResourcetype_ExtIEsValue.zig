@@ -54,14 +54,10 @@ pub const SRSResourcetype_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const SRSResourcetype_ExtIEsValue) runtime.Error!void {
     b.setPath("SRSResourcetype_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .srs_port_index => 0,
-    };
-    try b.encodeEnumerated(idx, 1);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .srs_port_index => |payload| {
+            try b.encodeEnumerated(0, 1);
             try internal.encode_SRSPortIndex(b, &payload);
         },
     }

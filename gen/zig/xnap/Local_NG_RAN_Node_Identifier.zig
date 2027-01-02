@@ -101,9 +101,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Local_NG_RAN_Node_Identifie
         },
         2 => {
             b.setPath("Local_NG_RAN_Node_Identifier.choice-extension");
-            var _val: []root.Local_NG_RAN_Node_Identifier_ExtIEs = undefined;
-            _val = try runtime.decodeList(b, root.Local_NG_RAN_Node_Identifier_ExtIEs, 0, -1, false, internal.decode_Local_NG_RAN_Node_Identifier_ExtIEs);
-            return .{ .choice_extension = _val };
+            return .{ .choice_extension = try runtime.decodeList(b, root.Local_NG_RAN_Node_Identifier_ExtIEs, 0, -1, false, internal.decode_Local_NG_RAN_Node_Identifier_ExtIEs) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

@@ -55,18 +55,14 @@ pub const E_CIDMeasurementFailureIndication_IEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const E_CIDMeasurementFailureIndication_IEsValue) runtime.Error!void {
     b.setPath("E_CIDMeasurementFailureIndication_IEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .ue_measurement_id => 0,
-        .cause => 1,
-    };
-    try b.encodeEnumerated(idx, 2);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .ue_measurement_id => |payload| {
+            try b.encodeEnumerated(0, 2);
             try internal.encode_UE_Measurement_ID(b, &payload);
         },
         .cause => |payload| {
+            try b.encodeEnumerated(1, 2);
             try internal.encode_Cause(b, payload);
         },
     }

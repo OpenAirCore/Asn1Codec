@@ -55,18 +55,14 @@ pub const PDUSessionResourceModifyItemModReq_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PDUSessionResourceModifyItemModReq_ExtIEsValue) runtime.Error!void {
     b.setPath("PDUSessionResourceModifyItemModReq_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .s_nssai => 0,
-        .expected_ue_activity_behaviour => 1,
-    };
-    try b.encodeEnumerated(idx, 2);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .s_nssai => |payload| {
+            try b.encodeEnumerated(0, 2);
             try internal.encode_S_NSSAI(b, payload);
         },
         .expected_ue_activity_behaviour => |payload| {
+            try b.encodeEnumerated(1, 2);
             try internal.encode_ExpectedUEActivityBehaviour(b, payload);
         },
     }

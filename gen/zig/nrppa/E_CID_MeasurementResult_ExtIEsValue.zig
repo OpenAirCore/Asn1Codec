@@ -56,22 +56,18 @@ pub const E_CID_MeasurementResult_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const E_CID_MeasurementResult_ExtIEsValue) runtime.Error!void {
     b.setPath("E_CID_MeasurementResult_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .geographical_coordinates => 0,
-        .mobile_trp_location_information => 1,
-        .measured_results_associated_info_list => 2,
-    };
-    try b.encodeEnumerated(idx, 3);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .geographical_coordinates => |payload| {
+            try b.encodeEnumerated(0, 3);
             try internal.encode_GeographicalCoordinates(b, payload);
         },
         .mobile_trp_location_information => |payload| {
+            try b.encodeEnumerated(1, 3);
             try internal.encode_Mobile_TRP_LocationInformation(b, payload);
         },
         .measured_results_associated_info_list => |payload| {
+            try b.encodeEnumerated(2, 3);
             try internal.encode_MeasuredResultsAssociatedInfoList(b, &payload);
         },
     }

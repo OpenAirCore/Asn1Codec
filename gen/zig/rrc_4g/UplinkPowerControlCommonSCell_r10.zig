@@ -8,7 +8,7 @@ const internal = @import("_internal.zig");
 // UplinkPowerControlCommonSCell_r10 is a SEQUENCE type
 pub const UplinkPowerControlCommonSCell_r10 = struct {
     p0_nominal_pusch_r10: i64 = 0,
-    alpha_r10: root.Alpha_r12 = @as(root.Alpha_r12, .al0),
+    alpha_r10: root.Alpha_r12 = .al0,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {

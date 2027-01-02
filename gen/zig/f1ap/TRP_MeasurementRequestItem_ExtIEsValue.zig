@@ -57,26 +57,22 @@ pub const TRP_MeasurementRequestItem_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const TRP_MeasurementRequestItem_ExtIEsValue) runtime.Error!void {
     b.setPath("TRP_MeasurementRequestItem_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .nrcgi => 0,
-        .ao_a_assistance_info => 1,
-        .number_of_trp_rx_teg => 2,
-        .number_of_trp_rx_tx_teg => 3,
-    };
-    try b.encodeEnumerated(idx, 4);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .nrcgi => |payload| {
+            try b.encodeEnumerated(0, 4);
             try internal.encode_NRCGI(b, payload);
         },
         .ao_a_assistance_info => |payload| {
+            try b.encodeEnumerated(1, 4);
             try internal.encode_AoA_AssistanceInfo(b, payload);
         },
         .number_of_trp_rx_teg => |payload| {
+            try b.encodeEnumerated(2, 4);
             try internal.encode_NumberOfTRPRxTEG(b, &payload);
         },
         .number_of_trp_rx_tx_teg => |payload| {
+            try b.encodeEnumerated(3, 4);
             try internal.encode_NumberOfTRPRxTxTEG(b, &payload);
         },
     }

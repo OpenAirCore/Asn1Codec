@@ -59,34 +59,30 @@ pub const UEInformationTransferIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const UEInformationTransferIEsValue) runtime.Error!void {
     b.setPath("UEInformationTransferIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .s_tmsi => 0,
-        .e_rab_level_qo_s_parameters => 1,
-        .ue_radio_capability => 2,
-        .subscription_based_ue_differentiation_info => 3,
-        .pending_data_indication => 4,
-        .masked_imeisv => 5,
-    };
-    try b.encodeEnumerated(idx, 6);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .s_tmsi => |payload| {
+            try b.encodeEnumerated(0, 6);
             try internal.encode_S_TMSI(b, payload);
         },
         .e_rab_level_qo_s_parameters => |payload| {
+            try b.encodeEnumerated(1, 6);
             try internal.encode_E_RABLevelQoSParameters(b, payload);
         },
         .ue_radio_capability => |payload| {
+            try b.encodeEnumerated(2, 6);
             try internal.encode_UERadioCapability(b, &payload);
         },
         .subscription_based_ue_differentiation_info => |payload| {
+            try b.encodeEnumerated(3, 6);
             try internal.encode_Subscription_Based_UE_DifferentiationInfo(b, payload);
         },
         .pending_data_indication => |payload| {
+            try b.encodeEnumerated(4, 6);
             try internal.encode_PendingDataIndication(b, &payload);
         },
         .masked_imeisv => |payload| {
+            try b.encodeEnumerated(5, 6);
             try internal.encode_Masked_IMEISV(b, &payload);
         },
     }

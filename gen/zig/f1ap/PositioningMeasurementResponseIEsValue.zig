@@ -58,30 +58,26 @@ pub const PositioningMeasurementResponseIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PositioningMeasurementResponseIEsValue) runtime.Error!void {
     b.setPath("PositioningMeasurementResponseIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .transaction_id => 0,
-        .lmf_measurement_id => 1,
-        .ran_measurement_id => 2,
-        .pos_measurement_result_list => 3,
-        .criticality_diagnostics => 4,
-    };
-    try b.encodeEnumerated(idx, 5);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .transaction_id => |payload| {
+            try b.encodeEnumerated(0, 5);
             try internal.encode_TransactionID(b, &payload);
         },
         .lmf_measurement_id => |payload| {
+            try b.encodeEnumerated(1, 5);
             try internal.encode_LMF_MeasurementID(b, &payload);
         },
         .ran_measurement_id => |payload| {
+            try b.encodeEnumerated(2, 5);
             try internal.encode_RAN_MeasurementID(b, &payload);
         },
         .pos_measurement_result_list => |payload| {
+            try b.encodeEnumerated(3, 5);
             try internal.encode_PosMeasurementResultList(b, &payload);
         },
         .criticality_diagnostics => |payload| {
+            try b.encodeEnumerated(4, 5);
             try internal.encode_CriticalityDiagnostics(b, payload);
         },
     }

@@ -54,14 +54,10 @@ pub const PDCMeasurementQuantities_ItemIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PDCMeasurementQuantities_ItemIEsValue) runtime.Error!void {
     b.setPath("PDCMeasurementQuantities_ItemIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .pdc_measurement_quantities_item => 0,
-    };
-    try b.encodeEnumerated(idx, 1);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .pdc_measurement_quantities_item => |payload| {
+            try b.encodeEnumerated(0, 1);
             try internal.encode_PDCMeasurementQuantities_Item(b, payload);
         },
     }

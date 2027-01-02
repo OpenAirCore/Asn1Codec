@@ -54,14 +54,10 @@ pub const RRCReestab_Initiated_Reporting_wo_UERLFReport_ExtIEsValue = union(enum
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const RRCReestab_Initiated_Reporting_wo_UERLFReport_ExtIEsValue) runtime.Error!void {
     b.setPath("RRCReestab_Initiated_Reporting_wo_UERLFReport_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .rrc_conn_reestab_indicator => 0,
-    };
-    try b.encodeEnumerated(idx, 1);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .rrc_conn_reestab_indicator => |payload| {
+            try b.encodeEnumerated(0, 1);
             try internal.encode_RRCConnReestab_Indicator(b, &payload);
         },
     }

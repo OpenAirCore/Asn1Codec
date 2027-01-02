@@ -57,26 +57,22 @@ pub const WriteReplaceWarningResponseIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const WriteReplaceWarningResponseIEsValue) runtime.Error!void {
     b.setPath("WriteReplaceWarningResponseIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .transaction_id => 0,
-        .cells_broadcast_completed_list => 1,
-        .criticality_diagnostics => 2,
-        .dedicated_si_delivery_needed_ue_list => 3,
-    };
-    try b.encodeEnumerated(idx, 4);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .transaction_id => |payload| {
+            try b.encodeEnumerated(0, 4);
             try internal.encode_TransactionID(b, &payload);
         },
         .cells_broadcast_completed_list => |payload| {
+            try b.encodeEnumerated(1, 4);
             try internal.encode_Cells_Broadcast_Completed_List(b, &payload);
         },
         .criticality_diagnostics => |payload| {
+            try b.encodeEnumerated(2, 4);
             try internal.encode_CriticalityDiagnostics(b, payload);
         },
         .dedicated_si_delivery_needed_ue_list => |payload| {
+            try b.encodeEnumerated(3, 4);
             try internal.encode_Dedicated_SIDelivery_NeededUE_List(b, &payload);
         },
     }

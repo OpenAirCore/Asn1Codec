@@ -57,26 +57,22 @@ pub const ConfigurationUpdate_gNBValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const ConfigurationUpdate_gNBValue) runtime.Error!void {
     b.setPath("ConfigurationUpdate_gNBValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .served_cells_to_update_nr => 0,
-        .cell_assistance_info_nr => 1,
-        .cell_assistance_info_eutra => 2,
-        .served_cell_specific_info_req_nr => 3,
-    };
-    try b.encodeEnumerated(idx, 4);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .served_cells_to_update_nr => |payload| {
+            try b.encodeEnumerated(0, 4);
             try internal.encode_ServedCellsToUpdate_NR(b, payload);
         },
         .cell_assistance_info_nr => |payload| {
+            try b.encodeEnumerated(1, 4);
             try internal.encode_CellAssistanceInfo_NR(b, payload);
         },
         .cell_assistance_info_eutra => |payload| {
+            try b.encodeEnumerated(2, 4);
             try internal.encode_CellAssistanceInfo_EUTRA(b, payload);
         },
         .served_cell_specific_info_req_nr => |payload| {
+            try b.encodeEnumerated(3, 4);
             try internal.encode_ServedCellSpecificInfoReq_NR(b, &payload);
         },
     }

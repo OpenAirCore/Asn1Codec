@@ -54,14 +54,10 @@ pub const SLDRBs_FailedToBeSetupMod_ItemIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const SLDRBs_FailedToBeSetupMod_ItemIEsValue) runtime.Error!void {
     b.setPath("SLDRBs_FailedToBeSetupMod_ItemIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .sldr_bs_failed_to_be_setup_mod_item => 0,
-    };
-    try b.encodeEnumerated(idx, 1);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .sldr_bs_failed_to_be_setup_mod_item => |payload| {
+            try b.encodeEnumerated(0, 1);
             try internal.encode_SLDRBs_FailedToBeSetupMod_Item(b, payload);
         },
     }

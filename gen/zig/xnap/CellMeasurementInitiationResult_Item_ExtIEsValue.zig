@@ -54,14 +54,10 @@ pub const CellMeasurementInitiationResult_Item_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const CellMeasurementInitiationResult_Item_ExtIEsValue) runtime.Error!void {
     b.setPath("CellMeasurementInitiationResult_Item_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .slice_measurement_initiation_result => 0,
-    };
-    try b.encodeEnumerated(idx, 1);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .slice_measurement_initiation_result => |payload| {
+            try b.encodeEnumerated(0, 1);
             try internal.encode_SliceMeasurementInitiationResult(b, payload);
         },
     }

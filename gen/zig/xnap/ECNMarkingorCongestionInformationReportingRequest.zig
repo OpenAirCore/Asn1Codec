@@ -106,9 +106,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ECNMarkingorCongestionInfor
         },
         3 => {
             b.setPath("ECNMarkingorCongestionInformationReportingRequest.choice-Extensions");
-            var _val: []root.ECNMarkingorCongestionInformationReportingRequest_ExtIEs = undefined;
-            _val = try runtime.decodeList(b, root.ECNMarkingorCongestionInformationReportingRequest_ExtIEs, 0, -1, false, internal.decode_ECNMarkingorCongestionInformationReportingRequest_ExtIEs);
-            return .{ .choice_extensions = _val };
+            return .{ .choice_extensions = try runtime.decodeList(b, root.ECNMarkingorCongestionInformationReportingRequest_ExtIEs, 0, -1, false, internal.decode_ECNMarkingorCongestionInformationReportingRequest_ExtIEs) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

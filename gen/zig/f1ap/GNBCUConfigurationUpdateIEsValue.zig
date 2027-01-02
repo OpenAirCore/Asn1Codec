@@ -73,90 +73,86 @@ pub const GNBCUConfigurationUpdateIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const GNBCUConfigurationUpdateIEsValue) runtime.Error!void {
     b.setPath("GNBCUConfigurationUpdateIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .transaction_id => 0,
-        .cells_to_be_activated_list => 1,
-        .cells_to_be_deactivated_list => 2,
-        .gnb_cu_tnl_association_to_add_list => 3,
-        .gnb_cu_tnl_association_to_remove_list => 4,
-        .gnb_cu_tnl_association_to_update_list => 5,
-        .cells_to_be_barred_list => 6,
-        .protected_eutra_resources_list => 7,
-        .neighbour_cell_information_list => 8,
-        .transport_layer_address_info => 9,
-        .ul_bh_non_up_traffic_mapping => 10,
-        .bap_address => 11,
-        .cco_assistance_information => 12,
-        .cells_for_son_list => 13,
-        .gnb_cu_name => 14,
-        .extended_gnb_cu_name => 15,
-        .cells_allowed_to_be_deactivated_list => 16,
-        .on_demand_sib1_cell => 17,
-        .predicted_cco_assistance_information => 18,
-        .neighbour_future_coverage_modification_notification => 19,
-    };
-    try b.encodeEnumerated(idx, 20);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .transaction_id => |payload| {
+            try b.encodeEnumerated(0, 20);
             try internal.encode_TransactionID(b, &payload);
         },
         .cells_to_be_activated_list => |payload| {
+            try b.encodeEnumerated(1, 20);
             try internal.encode_Cells_to_be_Activated_List(b, &payload);
         },
         .cells_to_be_deactivated_list => |payload| {
+            try b.encodeEnumerated(2, 20);
             try internal.encode_Cells_to_be_Deactivated_List(b, &payload);
         },
         .gnb_cu_tnl_association_to_add_list => |payload| {
+            try b.encodeEnumerated(3, 20);
             try internal.encode_GNB_CU_TNL_Association_To_Add_List(b, &payload);
         },
         .gnb_cu_tnl_association_to_remove_list => |payload| {
+            try b.encodeEnumerated(4, 20);
             try internal.encode_GNB_CU_TNL_Association_To_Remove_List(b, &payload);
         },
         .gnb_cu_tnl_association_to_update_list => |payload| {
+            try b.encodeEnumerated(5, 20);
             try internal.encode_GNB_CU_TNL_Association_To_Update_List(b, &payload);
         },
         .cells_to_be_barred_list => |payload| {
+            try b.encodeEnumerated(6, 20);
             try internal.encode_Cells_to_be_Barred_List(b, &payload);
         },
         .protected_eutra_resources_list => |payload| {
+            try b.encodeEnumerated(7, 20);
             try internal.encode_Protected_EUTRA_Resources_List(b, &payload);
         },
         .neighbour_cell_information_list => |payload| {
+            try b.encodeEnumerated(8, 20);
             try internal.encode_Neighbour_Cell_Information_List(b, &payload);
         },
         .transport_layer_address_info => |payload| {
+            try b.encodeEnumerated(9, 20);
             try internal.encode_Transport_Layer_Address_Info(b, payload);
         },
         .ul_bh_non_up_traffic_mapping => |payload| {
+            try b.encodeEnumerated(10, 20);
             try internal.encode_UL_BH_Non_UP_Traffic_Mapping(b, payload);
         },
         .bap_address => |payload| {
+            try b.encodeEnumerated(11, 20);
             try internal.encode_BAPAddress(b, &payload);
         },
         .cco_assistance_information => |payload| {
+            try b.encodeEnumerated(12, 20);
             try internal.encode_CCO_Assistance_Information(b, payload);
         },
         .cells_for_son_list => |payload| {
+            try b.encodeEnumerated(13, 20);
             try internal.encode_CellsForSON_List(b, &payload);
         },
         .gnb_cu_name => |payload| {
+            try b.encodeEnumerated(14, 20);
             try internal.encode_GNB_CU_Name(b, payload);
         },
         .extended_gnb_cu_name => |payload| {
+            try b.encodeEnumerated(15, 20);
             try internal.encode_Extended_GNB_CU_Name(b, payload);
         },
         .cells_allowed_to_be_deactivated_list => |payload| {
+            try b.encodeEnumerated(16, 20);
             try internal.encode_Cells_Allowed_to_be_Deactivated_List(b, &payload);
         },
         .on_demand_sib1_cell => |payload| {
+            try b.encodeEnumerated(17, 20);
             try internal.encode_OnDemand_SIB1_Cell(b, payload);
         },
         .predicted_cco_assistance_information => |payload| {
+            try b.encodeEnumerated(18, 20);
             try internal.encode_Predicted_CCO_Assistance_Information(b, payload);
         },
         .neighbour_future_coverage_modification_notification => |payload| {
+            try b.encodeEnumerated(19, 20);
             try internal.encode_Neighbour_Future_Coverage_Modification_Notification(b, payload);
         },
     }

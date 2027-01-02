@@ -7,7 +7,7 @@ const internal = @import("_internal.zig");
 
 // BandClassPriority1XRTT is a SEQUENCE type
 pub const BandClassPriority1XRTT = struct {
-    band_class: root.BandclassCDMA2000 = @as(root.BandclassCDMA2000, .bc0),
+    band_class: root.BandclassCDMA2000 = .bc0,
     cell_reselection_priority: root.CellReselectionPriority = 0,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.

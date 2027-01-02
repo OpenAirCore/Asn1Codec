@@ -54,14 +54,10 @@ pub const PosSItype_ItemExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PosSItype_ItemExtIEsValue) runtime.Error!void {
     b.setPath("PosSItype_ItemExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .delivery_status_req => 0,
-    };
-    try b.encodeEnumerated(idx, 1);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .delivery_status_req => |payload| {
+            try b.encodeEnumerated(0, 1);
             try internal.encode_DeliveryStatusReq(b, &payload);
         },
     }

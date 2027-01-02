@@ -54,14 +54,10 @@ pub const TAIItemIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const TAIItemIEsValue) runtime.Error!void {
     b.setPath("TAIItemIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .tai_item => 0,
-    };
-    try b.encodeEnumerated(idx, 1);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .tai_item => |payload| {
+            try b.encodeEnumerated(0, 1);
             try internal.encode_TAIItem(b, payload);
         },
     }

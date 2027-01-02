@@ -8,7 +8,7 @@ const internal = @import("_internal.zig");
 // NRFreqInfoExtIEs is an IE type of CLASS F1AP_PROTOCOL_EXTENSION
 pub const NRFreqInfoExtIEs = struct {
     id: root.ProtocolExtensionID = 0,
-    criticality: root.Criticality = @as(root.Criticality, .reject),
+    criticality: root.Criticality = .reject,
     extension: root.NRFreqInfoExtIEsValue = .{ .none = {} },
     unknown_value: ?[]u8 = null,
 

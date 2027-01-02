@@ -11,7 +11,7 @@ pub const CB_Msg3_PUSCH_Config_r19 = struct {
     prb_allocation_info_set_r19: []runtime.BitString = &.{},
     mcs_r19: runtime.BitString = .{},
     num_repetitions_r19: runtime.BitString = .{},
-    alpha_r19: root.Alpha_r12 = @as(root.Alpha_r12, .al0),
+    alpha_r19: root.Alpha_r12 = .al0,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {

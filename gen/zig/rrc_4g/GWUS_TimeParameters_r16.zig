@@ -14,7 +14,7 @@ pub const GWUS_TimeParameters_r16 = struct {
     pub const NumDRX_CyclesRelaxed_r16Enum = enum(i64) { n1 = 0, n2 = 1, n4 = 2, n8 = 3, };
     pub const PowerBoost_r16Enum = enum(i64) { db0 = 0, db1dot8 = 1, db3 = 2, db4dot8 = 3, };
     max_duration_factor_r16: GWUS_TimeParameters_r16.MaxDurationFactor_r16Enum = .one32th,
-    num_p_os_r16: GWUS_TimeParameters_r16.NumPOs_r16Enum = @as(GWUS_TimeParameters_r16.NumPOs_r16Enum, .n1),
+    num_p_os_r16: GWUS_TimeParameters_r16.NumPOs_r16Enum = .n1,
     time_offset_drx_r16: GWUS_TimeParameters_r16.TimeOffsetDRX_r16Enum = .ms40,
     time_offset_e_drx_short_r16: GWUS_TimeParameters_r16.TimeOffset_eDRX_Short_r16Enum = .ms40,
     time_offset_e_drx_long_r16: ?GWUS_TimeParameters_r16.TimeOffset_eDRX_Long_r16Enum = null,
@@ -70,14 +70,14 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GWUS_TimeParameters_r16) runtim
     b.setPath("GWUS_TimeParameters_r16");
     const has_extensions: bool = v.unknown_extension_payloads.len > 0 or v.unknown_extension_raw.bit_len > 0;
     try b.encodeBoolean(has_extensions);
-    try b.encodeBoolean(v.num_p_os_r16 != @as(GWUS_TimeParameters_r16.NumPOs_r16Enum, .n1));
+    try b.encodeBoolean(v.num_p_os_r16 != .n1);
     try b.encodeBoolean(v.time_offset_e_drx_long_r16 != null);
     try b.encodeBoolean(v.num_drx_cycles_relaxed_r16 != null);
     try b.encodeBoolean(v.power_boost_r16 != null);
     b.setPath("GWUS_TimeParameters_r16.maxDurationFactor-r16");
     const _enum_int_338: i64 = @intFromEnum(v.max_duration_factor_r16);
     try b.encodeEnumerated(_enum_int_338, 4);
-    if (v.num_p_os_r16 != @as(GWUS_TimeParameters_r16.NumPOs_r16Enum, .n1)) {
+    if (v.num_p_os_r16 != .n1) {
         b.setPath("GWUS_TimeParameters_r16.numPOs-r16");
         const _enum_int_339: i64 = @intFromEnum(v.num_p_os_r16);
         try b.encodeEnumerated(_enum_int_339, 4);
@@ -145,7 +145,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GWUS_TimeParameters_r16 {
         b.setPath("GWUS_TimeParameters_r16.numPOs-r16");
         v.num_p_os_r16 = @enumFromInt(try b.decodeEnumerated(4));
     } else {
-        v.num_p_os_r16 = @as(GWUS_TimeParameters_r16.NumPOs_r16Enum, .n1);
+        v.num_p_os_r16 = .n1;
     }
     b.setPath("GWUS_TimeParameters_r16.timeOffsetDRX-r16");
     v.time_offset_drx_r16 = @enumFromInt(try b.decodeEnumerated(4));
@@ -182,15 +182,12 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GWUS_TimeParameters_r16 {
         v.unknown_extension_payloads = alloc_count;
         @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
-        var _i: usize = 0;
-        while (_i < ext_count) : (_i += 1) {
-            ext_present[_i] = try b.decodeBoolean();
-        }
-        _i = 0;
-        while (_i < ext_count) : (_i += 1) {
-            if (!ext_present[_i]) continue;
+        defer b.allocator.free(ext_present);
+        for (ext_present) |*present| { present.* = try b.decodeBoolean(); }
+        for (ext_present, 0..) |present, ext_i| {
+            if (!present) continue;
             const data = try b.decodeOctetString(0, -1);
-            v.unknown_extension_payloads[_i] = data;
+            v.unknown_extension_payloads[ext_i] = data;
         }
         const ext_end = b.bitLen();
         v.unknown_extension_raw = try b.bitStringFromRange(ext_start, ext_end);

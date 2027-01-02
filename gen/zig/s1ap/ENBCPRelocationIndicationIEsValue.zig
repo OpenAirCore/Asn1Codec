@@ -59,34 +59,30 @@ pub const ENBCPRelocationIndicationIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const ENBCPRelocationIndicationIEsValue) runtime.Error!void {
     b.setPath("ENBCPRelocationIndicationIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .enb_ue_s1_ap_id => 0,
-        .s_tmsi => 1,
-        .eutran_cgi => 2,
-        .tai => 3,
-        .ul_cp_security_information => 4,
-        .lte_ntn_tai_information => 5,
-    };
-    try b.encodeEnumerated(idx, 6);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .enb_ue_s1_ap_id => |payload| {
+            try b.encodeEnumerated(0, 6);
             try internal.encode_ENB_UE_S1AP_ID(b, &payload);
         },
         .s_tmsi => |payload| {
+            try b.encodeEnumerated(1, 6);
             try internal.encode_S_TMSI(b, payload);
         },
         .eutran_cgi => |payload| {
+            try b.encodeEnumerated(2, 6);
             try internal.encode_EUTRAN_CGI(b, payload);
         },
         .tai => |payload| {
+            try b.encodeEnumerated(3, 6);
             try internal.encode_TAI(b, payload);
         },
         .ul_cp_security_information => |payload| {
+            try b.encodeEnumerated(4, 6);
             try internal.encode_UL_CP_SecurityInformation(b, payload);
         },
         .lte_ntn_tai_information => |payload| {
+            try b.encodeEnumerated(5, 6);
             try internal.encode_LTE_NTN_TAI_Information(b, payload);
         },
     }

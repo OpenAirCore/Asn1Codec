@@ -62,46 +62,42 @@ pub const SNodeModificationConfirm_IEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const SNodeModificationConfirm_IEsValue) runtime.Error!void {
     b.setPath("SNodeModificationConfirm_IEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .ng_ra_nnode_ue_xn_apid => 0,
-        .pdu_session_admitted_mod_sn_mod_confirm => 1,
-        .pdu_session_released_sn_mod_confirm => 2,
-        .octet_string => 3,
-        .drb_list => 4,
-        .criticality_diagnostics => 5,
-        .mr_dc_resource_coordination_info => 6,
-        .qmc_coordination_response => 7,
-        .ltmps_cell_information_update_confirm => 8,
-    };
-    try b.encodeEnumerated(idx, 9);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .ng_ra_nnode_ue_xn_apid => |payload| {
+            try b.encodeEnumerated(0, 9);
             try internal.encode_NG_RANnodeUEXnAPID(b, &payload);
         },
         .pdu_session_admitted_mod_sn_mod_confirm => |payload| {
+            try b.encodeEnumerated(1, 9);
             try internal.encode_PDUSessionAdmittedModSNModConfirm(b, &payload);
         },
         .pdu_session_released_sn_mod_confirm => |payload| {
+            try b.encodeEnumerated(2, 9);
             try internal.encode_PDUSessionReleasedSNModConfirm(b, payload);
         },
         .octet_string => |payload| {
+            try b.encodeEnumerated(3, 9);
             try b.encodeOctetString(payload, 0, -1);
         },
         .drb_list => |payload| {
+            try b.encodeEnumerated(4, 9);
             try internal.encode_DRB_List(b, &payload);
         },
         .criticality_diagnostics => |payload| {
+            try b.encodeEnumerated(5, 9);
             try internal.encode_CriticalityDiagnostics(b, payload);
         },
         .mr_dc_resource_coordination_info => |payload| {
+            try b.encodeEnumerated(6, 9);
             try internal.encode_MR_DC_ResourceCoordinationInfo(b, payload);
         },
         .qmc_coordination_response => |payload| {
+            try b.encodeEnumerated(7, 9);
             try internal.encode_QMCCoordinationResponse(b, payload);
         },
         .ltmps_cell_information_update_confirm => |payload| {
+            try b.encodeEnumerated(8, 9);
             try internal.encode_LTMPSCellInformation_UpdateConfirm(b, payload);
         },
     }

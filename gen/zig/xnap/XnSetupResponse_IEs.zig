@@ -8,7 +8,7 @@ const internal = @import("_internal.zig");
 // XnSetupResponse_IEs is an IE type of CLASS XNAP_PROTOCOL_IES
 pub const XnSetupResponse_IEs = struct {
     id: root.ProtocolIE_ID = 0,
-    criticality: root.Criticality = @as(root.Criticality, .reject),
+    criticality: root.Criticality = .reject,
     value: root.XnSetupResponse_IEsValue = .{ .none = {} },
     unknown_value: ?[]u8 = null,
 

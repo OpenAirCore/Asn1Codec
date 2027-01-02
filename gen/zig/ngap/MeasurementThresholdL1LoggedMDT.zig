@@ -95,9 +95,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasurementThresholdL1Logge
         },
         2 => {
             b.setPath("MeasurementThresholdL1LoggedMDT.choice-Extensions");
-            var _val: []root.MeasurementThresholdL1LoggedMDT_ExtIEs = undefined;
-            _val = try runtime.decodeList(b, root.MeasurementThresholdL1LoggedMDT_ExtIEs, 0, -1, false, internal.decode_MeasurementThresholdL1LoggedMDT_ExtIEs);
-            return .{ .choice_extensions = _val };
+            return .{ .choice_extensions = try runtime.decodeList(b, root.MeasurementThresholdL1LoggedMDT_ExtIEs, 0, -1, false, internal.decode_MeasurementThresholdL1LoggedMDT_ExtIEs) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

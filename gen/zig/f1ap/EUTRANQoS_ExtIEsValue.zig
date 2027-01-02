@@ -54,14 +54,10 @@ pub const EUTRANQoS_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const EUTRANQoS_ExtIEsValue) runtime.Error!void {
     b.setPath("EUTRANQoS_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .transport_layer_address => 0,
-    };
-    try b.encodeEnumerated(idx, 1);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .transport_layer_address => |payload| {
+            try b.encodeEnumerated(0, 1);
             try internal.encode_TransportLayerAddress(b, &payload);
         },
     }

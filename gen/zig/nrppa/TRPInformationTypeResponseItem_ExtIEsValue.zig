@@ -59,34 +59,30 @@ pub const TRPInformationTypeResponseItem_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const TRPInformationTypeResponseItem_ExtIEsValue) runtime.Error!void {
     b.setPath("TRPInformationTypeResponseItem_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .trp_type => 0,
-        .on_demand_prs_info => 1,
-        .trp_tx_teg_association => 2,
-        .trp_beam_antenna_information => 3,
-        .mobile_trp_location_information => 4,
-        .common_ta_parameters => 5,
-    };
-    try b.encodeEnumerated(idx, 6);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .trp_type => |payload| {
+            try b.encodeEnumerated(0, 6);
             try internal.encode_TRPType(b, &payload);
         },
         .on_demand_prs_info => |payload| {
+            try b.encodeEnumerated(1, 6);
             try internal.encode_OnDemandPRS_Info(b, payload);
         },
         .trp_tx_teg_association => |payload| {
+            try b.encodeEnumerated(2, 6);
             try internal.encode_TRPTxTEGAssociation(b, &payload);
         },
         .trp_beam_antenna_information => |payload| {
+            try b.encodeEnumerated(3, 6);
             try internal.encode_TRPBeamAntennaInformation(b, payload);
         },
         .mobile_trp_location_information => |payload| {
+            try b.encodeEnumerated(4, 6);
             try internal.encode_Mobile_TRP_LocationInformation(b, payload);
         },
         .common_ta_parameters => |payload| {
+            try b.encodeEnumerated(5, 6);
             try internal.encode_CommonTAParameters(b, payload);
         },
     }

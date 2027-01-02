@@ -60,38 +60,34 @@ pub const Cells_to_be_Activated_List_ItemExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const Cells_to_be_Activated_List_ItemExtIEsValue) runtime.Error!void {
     b.setPath("Cells_to_be_Activated_List_ItemExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .gnb_cu_system_information => 0,
-        .available_plmn_list => 1,
-        .extended_available_plmn_list => 2,
-        .iab_info_iab_donor_cu => 3,
-        .available_snpn_id_list => 4,
-        .mbs_broadcast_neighbour_cell_list => 5,
-        .ss_bs_to_be_activated_list => 6,
-    };
-    try b.encodeEnumerated(idx, 7);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .gnb_cu_system_information => |payload| {
+            try b.encodeEnumerated(0, 7);
             try internal.encode_GNB_CUSystemInformation(b, payload);
         },
         .available_plmn_list => |payload| {
+            try b.encodeEnumerated(1, 7);
             try internal.encode_AvailablePLMNList(b, &payload);
         },
         .extended_available_plmn_list => |payload| {
+            try b.encodeEnumerated(2, 7);
             try internal.encode_ExtendedAvailablePLMN_List(b, &payload);
         },
         .iab_info_iab_donor_cu => |payload| {
+            try b.encodeEnumerated(3, 7);
             try internal.encode_IAB_Info_IAB_donor_CU(b, payload);
         },
         .available_snpn_id_list => |payload| {
+            try b.encodeEnumerated(4, 7);
             try internal.encode_AvailableSNPN_ID_List(b, &payload);
         },
         .mbs_broadcast_neighbour_cell_list => |payload| {
+            try b.encodeEnumerated(5, 7);
             try internal.encode_MBS_Broadcast_NeighbourCellList(b, &payload);
         },
         .ss_bs_to_be_activated_list => |payload| {
+            try b.encodeEnumerated(6, 7);
             try internal.encode_SSBs_toBeActivated_List(b, &payload);
         },
     }

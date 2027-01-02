@@ -60,38 +60,34 @@ pub const PositioningInformationRequest_IEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PositioningInformationRequest_IEsValue) runtime.Error!void {
     b.setPath("PositioningInformationRequest_IEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .requested_srs_transmission_characteristics => 0,
-        .ue_reporting_information => 1,
-        .ue_teg_info_request => 2,
-        .ue_teg_reporting_periodicity => 3,
-        .time_window_information_srs_list => 4,
-        .requested_srs_preconfiguration_characteristics_list => 5,
-        .remote_ue_indication_request => 6,
-    };
-    try b.encodeEnumerated(idx, 7);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .requested_srs_transmission_characteristics => |payload| {
+            try b.encodeEnumerated(0, 7);
             try internal.encode_RequestedSRSTransmissionCharacteristics(b, payload);
         },
         .ue_reporting_information => |payload| {
+            try b.encodeEnumerated(1, 7);
             try internal.encode_UEReportingInformation(b, payload);
         },
         .ue_teg_info_request => |payload| {
+            try b.encodeEnumerated(2, 7);
             try internal.encode_UE_TEG_Info_Request(b, &payload);
         },
         .ue_teg_reporting_periodicity => |payload| {
+            try b.encodeEnumerated(3, 7);
             try internal.encode_UE_TEG_ReportingPeriodicity(b, &payload);
         },
         .time_window_information_srs_list => |payload| {
+            try b.encodeEnumerated(4, 7);
             try internal.encode_TimeWindowInformation_SRS_List(b, &payload);
         },
         .requested_srs_preconfiguration_characteristics_list => |payload| {
+            try b.encodeEnumerated(5, 7);
             try internal.encode_RequestedSRSPreconfigurationCharacteristics_List(b, &payload);
         },
         .remote_ue_indication_request => |payload| {
+            try b.encodeEnumerated(6, 7);
             try internal.encode_Remote_UE_Indication_Request(b, &payload);
         },
     }

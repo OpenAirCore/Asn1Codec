@@ -54,14 +54,10 @@ pub const MDTMode_ExtensionIEValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const MDTMode_ExtensionIEValue) runtime.Error!void {
     b.setPath("MDTMode_ExtensionIEValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .logged_mbsfnmdt => 0,
-    };
-    try b.encodeEnumerated(idx, 1);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .logged_mbsfnmdt => |payload| {
+            try b.encodeEnumerated(0, 1);
             try internal.encode_LoggedMBSFNMDT(b, payload);
         },
     }

@@ -55,18 +55,14 @@ pub const EUTRAN_BearerContextModificationRequiredValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const EUTRAN_BearerContextModificationRequiredValue) runtime.Error!void {
     b.setPath("EUTRAN_BearerContextModificationRequiredValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .drb_required_to_modify_list_eutran => 0,
-        .drb_required_to_remove_list_eutran => 1,
-    };
-    try b.encodeEnumerated(idx, 2);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .drb_required_to_modify_list_eutran => |payload| {
+            try b.encodeEnumerated(0, 2);
             try internal.encode_DRB_Required_To_Modify_List_EUTRAN(b, &payload);
         },
         .drb_required_to_remove_list_eutran => |payload| {
+            try b.encodeEnumerated(1, 2);
             try internal.encode_DRB_Required_To_Remove_List_EUTRAN(b, &payload);
         },
     }

@@ -122,20 +122,19 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformationBlockType3) ru
     if (has_extensions) {
         var ext_count: usize = 12;
         if (v.unknown_extension_payloads.len > ext_count) ext_count = v.unknown_extension_payloads.len;
-        const ext_payloads = b.allocator.alloc(?[]u8, ext_count) catch return b.fail(error.OutOfMemory);
+        const ext_payloads = b.allocator.alloc(?[]const u8, ext_count) catch return b.fail(error.OutOfMemory);
         defer b.allocator.free(ext_payloads);
         const ext_owned = b.allocator.alloc(bool, ext_count) catch return b.fail(error.OutOfMemory);
         defer b.allocator.free(ext_owned);
         @memset(ext_payloads, null);
         @memset(ext_owned, false);
         defer {
-            var _k: usize = 0;
-            while (_k < ext_count) : (_k += 1) {
-                if (ext_owned[_k]) { if (ext_payloads[_k]) |data| b.allocator.free(data); }
+            for (0..ext_count) |k| {
+                if (ext_owned[k]) { if (ext_payloads[k]) |data| b.allocator.free(data); }
             }
         }
-        var _u: usize = 0; while (_u < @min(v.unknown_extension_payloads.len, ext_count)) : (_u += 1) {
-            if (v.unknown_extension_payloads[_u]) |data| ext_payloads[_u] = data;
+        for (0..@min(v.unknown_extension_payloads.len, ext_count)) |u| {
+            if (v.unknown_extension_payloads[u]) |data| ext_payloads[u] = data;
         }
         if ((v.late_non_critical_extension != null or v.late_non_critical_extension_raw != null)) {
             var group_payload_0_storage = b.newChild();
@@ -152,39 +151,43 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformationBlockType3) ru
             const _group_bytes = group_payload_0.bytes();
             if (ext_owned[0]) { if (ext_payloads[0]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[0] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[0] = &.{0};
             } else {
-                ext_payloads[0] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[0] = group_payload_0.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[0] = true;
             }
-            ext_owned[0] = true;
         }
         if (v.s_intra_search_v920 != null or v.s_non_intra_search_v920 != null or v.q_qual_min_r9 != null or v.thresh_serving_low_q_r9 != null) {
             var group_payload_1_storage = b.newChild();
             defer group_payload_1_storage.deinit();
             const group_payload_1 = &group_payload_1_storage;
-            try group_payload_1.encodeBoolean(v.s_intra_search_v920 != null);
-            try group_payload_1.encodeBoolean(v.s_non_intra_search_v920 != null);
-            try group_payload_1.encodeBoolean(v.q_qual_min_r9 != null);
-            try group_payload_1.encodeBoolean(v.thresh_serving_low_q_r9 != null);
-            if (v.s_intra_search_v920 != null) {
+            const p_0 = v.s_intra_search_v920 != null;
+            try group_payload_1.encodeBoolean(p_0);
+            const p_1 = v.s_non_intra_search_v920 != null;
+            try group_payload_1.encodeBoolean(p_1);
+            const p_2 = v.q_qual_min_r9 != null;
+            try group_payload_1.encodeBoolean(p_2);
+            const p_3 = v.thresh_serving_low_q_r9 != null;
+            try group_payload_1.encodeBoolean(p_3);
+            if (p_0) {
                 group_payload_1.setPath("SystemInformationBlockType3.s-IntraSearch-v920");
                 if (v.s_intra_search_v920) |*val| {
                     try internal.encode_SystemInformationBlockType3_S_IntraSearch_v920(group_payload_1, &val.*);
                 }
             }
-            if (v.s_non_intra_search_v920 != null) {
+            if (p_1) {
                 group_payload_1.setPath("SystemInformationBlockType3.s-NonIntraSearch-v920");
                 if (v.s_non_intra_search_v920) |*val| {
                     try internal.encode_SystemInformationBlockType3_S_NonIntraSearch_v920(group_payload_1, &val.*);
                 }
             }
-            if (v.q_qual_min_r9 != null) {
+            if (p_2) {
                 group_payload_1.setPath("SystemInformationBlockType3.q-QualMin-r9");
                 if (v.q_qual_min_r9) |*val| {
                     try internal.encode_Q_QualMin_r9(group_payload_1, &val.*);
                 }
             }
-            if (v.thresh_serving_low_q_r9 != null) {
+            if (p_3) {
                 group_payload_1.setPath("SystemInformationBlockType3.threshServingLowQ-r9");
                 if (v.thresh_serving_low_q_r9) |*val| {
                     try internal.encode_ReselectionThresholdQ_r9(group_payload_1, &val.*);
@@ -193,18 +196,19 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformationBlockType3) ru
             const _group_bytes = group_payload_1.bytes();
             if (ext_owned[1]) { if (ext_payloads[1]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[1] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[1] = &.{0};
             } else {
-                ext_payloads[1] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[1] = group_payload_1.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[1] = true;
             }
-            ext_owned[1] = true;
         }
         if (v.q_qual_min_wb_r11 != null) {
             var group_payload_2_storage = b.newChild();
             defer group_payload_2_storage.deinit();
             const group_payload_2 = &group_payload_2_storage;
-            try group_payload_2.encodeBoolean(v.q_qual_min_wb_r11 != null);
-            if (v.q_qual_min_wb_r11 != null) {
+            const p_0 = v.q_qual_min_wb_r11 != null;
+            try group_payload_2.encodeBoolean(p_0);
+            if (p_0) {
                 group_payload_2.setPath("SystemInformationBlockType3.q-QualMinWB-r11");
                 if (v.q_qual_min_wb_r11) |*val| {
                     try internal.encode_Q_QualMin_r9(group_payload_2, &val.*);
@@ -213,18 +217,19 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformationBlockType3) ru
             const _group_bytes = group_payload_2.bytes();
             if (ext_owned[2]) { if (ext_payloads[2]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[2] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[2] = &.{0};
             } else {
-                ext_payloads[2] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[2] = group_payload_2.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[2] = true;
             }
-            ext_owned[2] = true;
         }
         if (v.q_qual_min_rsrq_on_all_symbols_r12 != null) {
             var group_payload_3_storage = b.newChild();
             defer group_payload_3_storage.deinit();
             const group_payload_3 = &group_payload_3_storage;
-            try group_payload_3.encodeBoolean(v.q_qual_min_rsrq_on_all_symbols_r12 != null);
-            if (v.q_qual_min_rsrq_on_all_symbols_r12 != null) {
+            const p_0 = v.q_qual_min_rsrq_on_all_symbols_r12 != null;
+            try group_payload_3.encodeBoolean(p_0);
+            if (p_0) {
                 group_payload_3.setPath("SystemInformationBlockType3.q-QualMinRSRQ-OnAllSymbols-r12");
                 if (v.q_qual_min_rsrq_on_all_symbols_r12) |*val| {
                     try internal.encode_Q_QualMin_r9(group_payload_3, &val.*);
@@ -233,39 +238,43 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformationBlockType3) ru
             const _group_bytes = group_payload_3.bytes();
             if (ext_owned[3]) { if (ext_payloads[3]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[3] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[3] = &.{0};
             } else {
-                ext_payloads[3] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[3] = group_payload_3.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[3] = true;
             }
-            ext_owned[3] = true;
         }
         if (v.cell_reselection_serving_freq_info_v1310 != null or v.redistribution_serving_info_r13 != null or v.cell_selection_info_ce_r13 != null or v.t_reselection_eutra_ce_r13 != null) {
             var group_payload_4_storage = b.newChild();
             defer group_payload_4_storage.deinit();
             const group_payload_4 = &group_payload_4_storage;
-            try group_payload_4.encodeBoolean(v.cell_reselection_serving_freq_info_v1310 != null);
-            try group_payload_4.encodeBoolean(v.redistribution_serving_info_r13 != null);
-            try group_payload_4.encodeBoolean(v.cell_selection_info_ce_r13 != null);
-            try group_payload_4.encodeBoolean(v.t_reselection_eutra_ce_r13 != null);
-            if (v.cell_reselection_serving_freq_info_v1310 != null) {
+            const p_0 = v.cell_reselection_serving_freq_info_v1310 != null;
+            try group_payload_4.encodeBoolean(p_0);
+            const p_1 = v.redistribution_serving_info_r13 != null;
+            try group_payload_4.encodeBoolean(p_1);
+            const p_2 = v.cell_selection_info_ce_r13 != null;
+            try group_payload_4.encodeBoolean(p_2);
+            const p_3 = v.t_reselection_eutra_ce_r13 != null;
+            try group_payload_4.encodeBoolean(p_3);
+            if (p_0) {
                 group_payload_4.setPath("SystemInformationBlockType3.cellReselectionServingFreqInfo-v1310");
                 if (v.cell_reselection_serving_freq_info_v1310) |*val| {
                     try internal.encode_CellReselectionServingFreqInfo_v1310(group_payload_4, &val.*);
                 }
             }
-            if (v.redistribution_serving_info_r13 != null) {
+            if (p_1) {
                 group_payload_4.setPath("SystemInformationBlockType3.redistributionServingInfo-r13");
                 if (v.redistribution_serving_info_r13) |*val| {
                     try internal.encode_RedistributionServingInfo_r13(group_payload_4, &val.*);
                 }
             }
-            if (v.cell_selection_info_ce_r13 != null) {
+            if (p_2) {
                 group_payload_4.setPath("SystemInformationBlockType3.cellSelectionInfoCE-r13");
                 if (v.cell_selection_info_ce_r13) |*val| {
                     try internal.encode_CellSelectionInfoCE_r13(group_payload_4, &val.*);
                 }
             }
-            if (v.t_reselection_eutra_ce_r13 != null) {
+            if (p_3) {
                 group_payload_4.setPath("SystemInformationBlockType3.t-ReselectionEUTRA-CE-r13");
                 if (v.t_reselection_eutra_ce_r13) |*val| {
                     try internal.encode_T_ReselectionEUTRA_CE_r13(group_payload_4, &val.*);
@@ -274,18 +283,19 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformationBlockType3) ru
             const _group_bytes = group_payload_4.bytes();
             if (ext_owned[4]) { if (ext_payloads[4]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[4] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[4] = &.{0};
             } else {
-                ext_payloads[4] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[4] = group_payload_4.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[4] = true;
             }
-            ext_owned[4] = true;
         }
         if (v.cell_selection_info_ce1_r13 != null) {
             var group_payload_5_storage = b.newChild();
             defer group_payload_5_storage.deinit();
             const group_payload_5 = &group_payload_5_storage;
-            try group_payload_5.encodeBoolean(v.cell_selection_info_ce1_r13 != null);
-            if (v.cell_selection_info_ce1_r13 != null) {
+            const p_0 = v.cell_selection_info_ce1_r13 != null;
+            try group_payload_5.encodeBoolean(p_0);
+            if (p_0) {
                 group_payload_5.setPath("SystemInformationBlockType3.cellSelectionInfoCE1-r13");
                 if (v.cell_selection_info_ce1_r13) |*val| {
                     try internal.encode_CellSelectionInfoCE1_r13(group_payload_5, &val.*);
@@ -294,18 +304,19 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformationBlockType3) ru
             const _group_bytes = group_payload_5.bytes();
             if (ext_owned[5]) { if (ext_payloads[5]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[5] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[5] = &.{0};
             } else {
-                ext_payloads[5] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[5] = group_payload_5.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[5] = true;
             }
-            ext_owned[5] = true;
         }
         if (v.cell_selection_info_ce1_v1360 != null) {
             var group_payload_6_storage = b.newChild();
             defer group_payload_6_storage.deinit();
             const group_payload_6 = &group_payload_6_storage;
-            try group_payload_6.encodeBoolean(v.cell_selection_info_ce1_v1360 != null);
-            if (v.cell_selection_info_ce1_v1360 != null) {
+            const p_0 = v.cell_selection_info_ce1_v1360 != null;
+            try group_payload_6.encodeBoolean(p_0);
+            if (p_0) {
                 group_payload_6.setPath("SystemInformationBlockType3.cellSelectionInfoCE1-v1360");
                 if (v.cell_selection_info_ce1_v1360) |*val| {
                     try internal.encode_CellSelectionInfoCE1_v1360(group_payload_6, &val.*);
@@ -314,18 +325,19 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformationBlockType3) ru
             const _group_bytes = group_payload_6.bytes();
             if (ext_owned[6]) { if (ext_payloads[6]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[6] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[6] = &.{0};
             } else {
-                ext_payloads[6] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[6] = group_payload_6.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[6] = true;
             }
-            ext_owned[6] = true;
         }
         if (v.cell_reselection_info_common_v1460 != null) {
             var group_payload_7_storage = b.newChild();
             defer group_payload_7_storage.deinit();
             const group_payload_7 = &group_payload_7_storage;
-            try group_payload_7.encodeBoolean(v.cell_reselection_info_common_v1460 != null);
-            if (v.cell_reselection_info_common_v1460 != null) {
+            const p_0 = v.cell_reselection_info_common_v1460 != null;
+            try group_payload_7.encodeBoolean(p_0);
+            if (p_0) {
                 group_payload_7.setPath("SystemInformationBlockType3.cellReselectionInfoCommon-v1460");
                 if (v.cell_reselection_info_common_v1460) |*val| {
                     try internal.encode_CellReselectionInfoCommon_v1460(group_payload_7, &val.*);
@@ -334,32 +346,35 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformationBlockType3) ru
             const _group_bytes = group_payload_7.bytes();
             if (ext_owned[7]) { if (ext_payloads[7]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[7] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[7] = &.{0};
             } else {
-                ext_payloads[7] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[7] = group_payload_7.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[7] = true;
             }
-            ext_owned[7] = true;
         }
         if (v.cell_reselection_info_hsdn_r15 != null or v.cell_selection_info_ce_v1530 != null or v.crs_intf_mitig_neigh_cells_ce_r15 != null) {
             var group_payload_8_storage = b.newChild();
             defer group_payload_8_storage.deinit();
             const group_payload_8 = &group_payload_8_storage;
-            try group_payload_8.encodeBoolean(v.cell_reselection_info_hsdn_r15 != null);
-            try group_payload_8.encodeBoolean(v.cell_selection_info_ce_v1530 != null);
-            try group_payload_8.encodeBoolean(v.crs_intf_mitig_neigh_cells_ce_r15 != null);
-            if (v.cell_reselection_info_hsdn_r15 != null) {
+            const p_0 = v.cell_reselection_info_hsdn_r15 != null;
+            try group_payload_8.encodeBoolean(p_0);
+            const p_1 = v.cell_selection_info_ce_v1530 != null;
+            try group_payload_8.encodeBoolean(p_1);
+            const p_2 = v.crs_intf_mitig_neigh_cells_ce_r15 != null;
+            try group_payload_8.encodeBoolean(p_2);
+            if (p_0) {
                 group_payload_8.setPath("SystemInformationBlockType3.cellReselectionInfoHSDN-r15");
                 if (v.cell_reselection_info_hsdn_r15) |*val| {
                     try internal.encode_CellReselectionInfoHSDN_r15(group_payload_8, &val.*);
                 }
             }
-            if (v.cell_selection_info_ce_v1530 != null) {
+            if (p_1) {
                 group_payload_8.setPath("SystemInformationBlockType3.cellSelectionInfoCE-v1530");
                 if (v.cell_selection_info_ce_v1530) |*val| {
                     try internal.encode_CellSelectionInfoCE_v1530(group_payload_8, &val.*);
                 }
             }
-            if (v.crs_intf_mitig_neigh_cells_ce_r15 != null) {
+            if (p_2) {
                 group_payload_8.setPath("SystemInformationBlockType3.crs-IntfMitigNeighCellsCE-r15");
                 if (v.crs_intf_mitig_neigh_cells_ce_r15) |*val| {
                     const _enum_int_238: i64 = @intFromEnum(val.*);
@@ -369,18 +384,19 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformationBlockType3) ru
             const _group_bytes = group_payload_8.bytes();
             if (ext_owned[8]) { if (ext_payloads[8]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[8] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[8] = &.{0};
             } else {
-                ext_payloads[8] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[8] = group_payload_8.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[8] = true;
             }
-            ext_owned[8] = true;
         }
         if (v.cell_reselection_serving_freq_info_v1610 != null) {
             var group_payload_9_storage = b.newChild();
             defer group_payload_9_storage.deinit();
             const group_payload_9 = &group_payload_9_storage;
-            try group_payload_9.encodeBoolean(v.cell_reselection_serving_freq_info_v1610 != null);
-            if (v.cell_reselection_serving_freq_info_v1610 != null) {
+            const p_0 = v.cell_reselection_serving_freq_info_v1610 != null;
+            try group_payload_9.encodeBoolean(p_0);
+            if (p_0) {
                 group_payload_9.setPath("SystemInformationBlockType3.cellReselectionServingFreqInfo-v1610");
                 if (v.cell_reselection_serving_freq_info_v1610) |*val| {
                     try internal.encode_CellReselectionServingFreqInfo_v1610(group_payload_9, &val.*);
@@ -389,18 +405,19 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformationBlockType3) ru
             const _group_bytes = group_payload_9.bytes();
             if (ext_owned[9]) { if (ext_payloads[9]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[9] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[9] = &.{0};
             } else {
-                ext_payloads[9] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[9] = group_payload_9.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[9] = true;
             }
-            ext_owned[9] = true;
         }
         if (v.t_service_r17 != null) {
             var group_payload_10_storage = b.newChild();
             defer group_payload_10_storage.deinit();
             const group_payload_10 = &group_payload_10_storage;
-            try group_payload_10.encodeBoolean(v.t_service_r17 != null);
-            if (v.t_service_r17 != null) {
+            const p_0 = v.t_service_r17 != null;
+            try group_payload_10.encodeBoolean(p_0);
+            if (p_0) {
                 group_payload_10.setPath("SystemInformationBlockType3.t-Service-r17");
                 if (v.t_service_r17) |*val| {
                     try internal.encode_TimeOffsetUTC_r17(group_payload_10, &val.*);
@@ -409,32 +426,35 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformationBlockType3) ru
             const _group_bytes = group_payload_10.bytes();
             if (ext_owned[10]) { if (ext_payloads[10]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[10] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[10] = &.{0};
             } else {
-                ext_payloads[10] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[10] = group_payload_10.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[10] = true;
             }
-            ext_owned[10] = true;
         }
         if (v.satellite_assistance_info_list_r18 != null or v.freq_band_info_aerial_r18 != null or v.multi_band_info_list_aerial_r18 != null) {
             var group_payload_11_storage = b.newChild();
             defer group_payload_11_storage.deinit();
             const group_payload_11 = &group_payload_11_storage;
-            try group_payload_11.encodeBoolean(v.satellite_assistance_info_list_r18 != null);
-            try group_payload_11.encodeBoolean(v.freq_band_info_aerial_r18 != null);
-            try group_payload_11.encodeBoolean(v.multi_band_info_list_aerial_r18 != null);
-            if (v.satellite_assistance_info_list_r18 != null) {
+            const p_0 = v.satellite_assistance_info_list_r18 != null;
+            try group_payload_11.encodeBoolean(p_0);
+            const p_1 = v.freq_band_info_aerial_r18 != null;
+            try group_payload_11.encodeBoolean(p_1);
+            const p_2 = v.multi_band_info_list_aerial_r18 != null;
+            try group_payload_11.encodeBoolean(p_2);
+            if (p_0) {
                 group_payload_11.setPath("SystemInformationBlockType3.satelliteAssistanceInfoList-r18");
                 if (v.satellite_assistance_info_list_r18) |*val| {
                     try runtime.encodeList(group_payload_11, root.SatelliteId_r18, val.*, 1, 4, false, internal.encode_SatelliteId_r18);
                 }
             }
-            if (v.freq_band_info_aerial_r18 != null) {
+            if (p_1) {
                 group_payload_11.setPath("SystemInformationBlockType3.freqBandInfoAerial-r18");
                 if (v.freq_band_info_aerial_r18) |*val| {
                     try internal.encode_NS_PmaxListAerial_r18(group_payload_11, &val.*);
                 }
             }
-            if (v.multi_band_info_list_aerial_r18 != null) {
+            if (p_2) {
                 group_payload_11.setPath("SystemInformationBlockType3.multiBandInfoListAerial-r18");
                 if (v.multi_band_info_list_aerial_r18) |*val| {
                     try internal.encode_MultiBandInfoListAerial_r18(group_payload_11, &val.*);
@@ -443,18 +463,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformationBlockType3) ru
             const _group_bytes = group_payload_11.bytes();
             if (ext_owned[11]) { if (ext_payloads[11]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[11] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[11] = &.{0};
             } else {
-                ext_payloads[11] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[11] = group_payload_11.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[11] = true;
             }
-            ext_owned[11] = true;
         }
         try b.encodeExtensionBitmapLength(@intCast(ext_count));
-        var _p: usize = 0; while (_p < ext_count) : (_p += 1) {
-            try b.encodeBoolean(ext_payloads[_p] != null);
+        for (ext_payloads) |payload| {
+            try b.encodeBoolean(payload != null);
         }
-        _p = 0; while (_p < ext_count) : (_p += 1) {
-            if (ext_payloads[_p]) |data| { try b.encodeOctetString(data, 0, -1); }
+        for (ext_payloads) |payload| {
+            if (payload) |data| { try b.encodeOctetString(data, 0, -1); }
         }
     }
 }
@@ -506,17 +526,14 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SystemInformationBlockType3
         v.unknown_extension_payloads = alloc_count;
         @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
-        var _i: usize = 0;
-        while (_i < ext_count) : (_i += 1) {
-            ext_present[_i] = try b.decodeBoolean();
-        }
-        _i = 0;
-        while (_i < ext_count) : (_i += 1) {
-            if (!ext_present[_i]) continue;
+        defer b.allocator.free(ext_present);
+        for (ext_present) |*present| { present.* = try b.decodeBoolean(); }
+        for (ext_present, 0..) |present, ext_i| {
+            if (!present) continue;
             const data = try b.decodeOctetString(0, -1);
             var payload_storage = b.child(data);
             const payload = &payload_storage;
-            switch (_i) {
+            switch (ext_i) {
                 0 => {
                     payload.setPath("SystemInformationBlockType3.lateNonCriticalExtension");
                     payload.setPath("SystemInformationBlockType3.lateNonCriticalExtension");
@@ -695,7 +712,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SystemInformationBlockType3
                         v.multi_band_info_list_aerial_r18 = null;
                     }
                 },
-                else => { v.unknown_extension_payloads[_i] = data; },
+                else => { v.unknown_extension_payloads[ext_i] = data; },
             }
         }
     }

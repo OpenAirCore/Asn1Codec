@@ -74,94 +74,90 @@ pub const Served_Cell_Information_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const Served_Cell_Information_ExtIEsValue) runtime.Error!void {
     b.setPath("Served_Cell_Information_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .ranac => 0,
-        .extended_served_plm_ns_list => 1,
-        .cell_direction => 2,
-        .bplmn_id_info_list => 3,
-        .cell_type => 4,
-        .configured_tac_indication => 5,
-        .aggressorg_nb_set_id => 6,
-        .victimg_nb_set_id => 7,
-        .iab_info_iab_du => 8,
-        .ssb_positions_in_burst => 9,
-        .nrprach_config => 10,
-        .sfn_offset => 11,
-        .npn_broadcast_information => 12,
-        .supported_mbs_fsa_id_list => 13,
-        .redcap_bcast_information => 14,
-        .e_redcap_bcast_information => 15,
-        .xr_bcast_information => 16,
-        .barring_exemptionfor_emer_call_info => 17,
-        .nzp_csi_rs_resources_config => 18,
-        .srs_resource_configuration => 19,
-        .on_demand_sib1 => 20,
-    };
-    try b.encodeEnumerated(idx, 21);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .ranac => |payload| {
+            try b.encodeEnumerated(0, 21);
             try internal.encode_RANAC(b, &payload);
         },
         .extended_served_plm_ns_list => |payload| {
+            try b.encodeEnumerated(1, 21);
             try internal.encode_ExtendedServedPLMNs_List(b, &payload);
         },
         .cell_direction => |payload| {
+            try b.encodeEnumerated(2, 21);
             try internal.encode_Cell_Direction(b, &payload);
         },
         .bplmn_id_info_list => |payload| {
+            try b.encodeEnumerated(3, 21);
             try internal.encode_BPLMN_ID_Info_List(b, &payload);
         },
         .cell_type => |payload| {
+            try b.encodeEnumerated(4, 21);
             try internal.encode_CellType(b, payload);
         },
         .configured_tac_indication => |payload| {
+            try b.encodeEnumerated(5, 21);
             try internal.encode_ConfiguredTACIndication(b, &payload);
         },
         .aggressorg_nb_set_id => |payload| {
+            try b.encodeEnumerated(6, 21);
             try internal.encode_AggressorgNBSetID(b, payload);
         },
         .victimg_nb_set_id => |payload| {
+            try b.encodeEnumerated(7, 21);
             try internal.encode_VictimgNBSetID(b, payload);
         },
         .iab_info_iab_du => |payload| {
+            try b.encodeEnumerated(8, 21);
             try internal.encode_IAB_Info_IAB_DU(b, payload);
         },
         .ssb_positions_in_burst => |payload| {
+            try b.encodeEnumerated(9, 21);
             try internal.encode_SSB_PositionsInBurst(b, payload);
         },
         .nrprach_config => |payload| {
+            try b.encodeEnumerated(10, 21);
             try internal.encode_NRPRACHConfig(b, payload);
         },
         .sfn_offset => |payload| {
+            try b.encodeEnumerated(11, 21);
             try internal.encode_SFN_Offset(b, payload);
         },
         .npn_broadcast_information => |payload| {
+            try b.encodeEnumerated(12, 21);
             try internal.encode_NPNBroadcastInformation(b, payload);
         },
         .supported_mbs_fsa_id_list => |payload| {
+            try b.encodeEnumerated(13, 21);
             try internal.encode_Supported_MBS_FSA_ID_List(b, &payload);
         },
         .redcap_bcast_information => |payload| {
+            try b.encodeEnumerated(14, 21);
             try internal.encode_Redcap_Bcast_Information(b, &payload);
         },
         .e_redcap_bcast_information => |payload| {
+            try b.encodeEnumerated(15, 21);
             try internal.encode_ERedcap_Bcast_Information(b, &payload);
         },
         .xr_bcast_information => |payload| {
+            try b.encodeEnumerated(16, 21);
             try internal.encode_XR_Bcast_Information(b, &payload);
         },
         .barring_exemptionfor_emer_call_info => |payload| {
+            try b.encodeEnumerated(17, 21);
             try internal.encode_BarringExemptionforEmerCallInfo(b, &payload);
         },
         .nzp_csi_rs_resources_config => |payload| {
+            try b.encodeEnumerated(18, 21);
             try internal.encode_NZP_CSI_RS_Resources_Config(b, payload);
         },
         .srs_resource_configuration => |payload| {
+            try b.encodeEnumerated(19, 21);
             try internal.encode_SRS_Resource_Configuration(b, payload);
         },
         .on_demand_sib1 => |payload| {
+            try b.encodeEnumerated(20, 21);
             try internal.encode_OnDemandSIB1(b, payload);
         },
     }

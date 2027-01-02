@@ -54,14 +54,10 @@ pub const UERLFReportContainer_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const UERLFReportContainer_ExtIEsValue) runtime.Error!void {
     b.setPath("UERLFReportContainer_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .uerlf_report_container_lte_extension => 0,
-    };
-    try b.encodeEnumerated(idx, 1);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .uerlf_report_container_lte_extension => |payload| {
+            try b.encodeEnumerated(0, 1);
             try internal.encode_UERLFReportContainerLTEExtension(b, payload);
         },
     }

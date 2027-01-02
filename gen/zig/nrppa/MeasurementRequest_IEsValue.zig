@@ -69,74 +69,70 @@ pub const MeasurementRequest_IEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasurementRequest_IEsValue) runtime.Error!void {
     b.setPath("MeasurementRequest_IEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .measurement_id => 0,
-        .trp_measurement_request_list => 1,
-        .report_characteristics => 2,
-        .measurement_periodicity => 3,
-        .trp_measurement_quantities => 4,
-        .relative_time1900 => 5,
-        .srs_configuration => 6,
-        .measurement_beam_info_request => 7,
-        .system_frame_number => 8,
-        .slot_number => 9,
-        .measurement_periodicity_extended => 10,
-        .response_time => 11,
-        .measurement_characteristics_request_indicator => 12,
-        .measurement_time_occasion => 13,
-        .measurement_amount => 14,
-        .time_window_information_measurement_list => 15,
-    };
-    try b.encodeEnumerated(idx, 16);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .measurement_id => |payload| {
+            try b.encodeEnumerated(0, 16);
             try internal.encode_Measurement_ID(b, &payload);
         },
         .trp_measurement_request_list => |payload| {
+            try b.encodeEnumerated(1, 16);
             try internal.encode_TRP_MeasurementRequestList(b, &payload);
         },
         .report_characteristics => |payload| {
+            try b.encodeEnumerated(2, 16);
             try internal.encode_ReportCharacteristics(b, &payload);
         },
         .measurement_periodicity => |payload| {
+            try b.encodeEnumerated(3, 16);
             try internal.encode_MeasurementPeriodicity(b, &payload);
         },
         .trp_measurement_quantities => |payload| {
+            try b.encodeEnumerated(4, 16);
             try internal.encode_TRPMeasurementQuantities(b, &payload);
         },
         .relative_time1900 => |payload| {
+            try b.encodeEnumerated(5, 16);
             try internal.encode_RelativeTime1900(b, &payload);
         },
         .srs_configuration => |payload| {
+            try b.encodeEnumerated(6, 16);
             try internal.encode_SRSConfiguration(b, payload);
         },
         .measurement_beam_info_request => |payload| {
+            try b.encodeEnumerated(7, 16);
             try internal.encode_MeasurementBeamInfoRequest(b, &payload);
         },
         .system_frame_number => |payload| {
+            try b.encodeEnumerated(8, 16);
             try internal.encode_SystemFrameNumber(b, &payload);
         },
         .slot_number => |payload| {
+            try b.encodeEnumerated(9, 16);
             try internal.encode_SlotNumber(b, &payload);
         },
         .measurement_periodicity_extended => |payload| {
+            try b.encodeEnumerated(10, 16);
             try internal.encode_MeasurementPeriodicityExtended(b, &payload);
         },
         .response_time => |payload| {
+            try b.encodeEnumerated(11, 16);
             try internal.encode_ResponseTime(b, payload);
         },
         .measurement_characteristics_request_indicator => |payload| {
+            try b.encodeEnumerated(12, 16);
             try internal.encode_MeasurementCharacteristicsRequestIndicator(b, &payload);
         },
         .measurement_time_occasion => |payload| {
+            try b.encodeEnumerated(13, 16);
             try internal.encode_MeasurementTimeOccasion(b, &payload);
         },
         .measurement_amount => |payload| {
+            try b.encodeEnumerated(14, 16);
             try internal.encode_MeasurementAmount(b, &payload);
         },
         .time_window_information_measurement_list => |payload| {
+            try b.encodeEnumerated(15, 16);
             try internal.encode_TimeWindowInformation_Measurement_List(b, &payload);
         },
     }

@@ -9,7 +9,7 @@ const internal = @import("_internal.zig");
 pub const CondReconfigurationTriggerEUTRA_r16_CondEventId_r16_CondEventA4_r18 = struct {
     a4_threshold_r18: root.ThresholdEUTRA = .{ .none = {} },
     hysteresis_r18: root.Hysteresis = 0,
-    time_to_trigger_r18: root.TimeToTrigger = @as(root.TimeToTrigger, .ms0),
+    time_to_trigger_r18: root.TimeToTrigger = .ms0,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {

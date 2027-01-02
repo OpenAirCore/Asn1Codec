@@ -55,18 +55,14 @@ pub const NRModeInfoFDD_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const NRModeInfoFDD_ExtIEsValue) runtime.Error!void {
     b.setPath("NRModeInfoFDD_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .nr_carrier_list => 0,
-        .gnb_du_cell_resource_configuration => 1,
-    };
-    try b.encodeEnumerated(idx, 2);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .nr_carrier_list => |payload| {
+            try b.encodeEnumerated(0, 2);
             try internal.encode_NRCarrierList(b, &payload);
         },
         .gnb_du_cell_resource_configuration => |payload| {
+            try b.encodeEnumerated(1, 2);
             try internal.encode_GNB_DU_Cell_Resource_Configuration(b, payload);
         },
     }

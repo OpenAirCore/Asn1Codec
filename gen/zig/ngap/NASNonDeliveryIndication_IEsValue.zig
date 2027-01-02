@@ -57,26 +57,22 @@ pub const NASNonDeliveryIndication_IEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const NASNonDeliveryIndication_IEsValue) runtime.Error!void {
     b.setPath("NASNonDeliveryIndication_IEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .amf_ue_ngap_id => 0,
-        .ran_ue_ngap_id => 1,
-        .nas_pdu => 2,
-        .cause => 3,
-    };
-    try b.encodeEnumerated(idx, 4);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .amf_ue_ngap_id => |payload| {
+            try b.encodeEnumerated(0, 4);
             try internal.encode_AMF_UE_NGAP_ID(b, &payload);
         },
         .ran_ue_ngap_id => |payload| {
+            try b.encodeEnumerated(1, 4);
             try internal.encode_RAN_UE_NGAP_ID(b, &payload);
         },
         .nas_pdu => |payload| {
+            try b.encodeEnumerated(2, 4);
             try internal.encode_NAS_PDU(b, &payload);
         },
         .cause => |payload| {
+            try b.encodeEnumerated(3, 4);
             try internal.encode_Cause(b, payload);
         },
     }

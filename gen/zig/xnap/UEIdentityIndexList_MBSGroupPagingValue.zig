@@ -84,9 +84,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEIdentityIndexList_MBSGrou
         },
         1 => {
             b.setPath("UEIdentityIndexList_MBSGroupPagingValue.choice-extension");
-            var _val: []root.UEIdentityIndexValueMBSGroupPaging_ExtIEs = undefined;
-            _val = try runtime.decodeList(b, root.UEIdentityIndexValueMBSGroupPaging_ExtIEs, 0, -1, false, internal.decode_UEIdentityIndexValueMBSGroupPaging_ExtIEs);
-            return .{ .choice_extension = _val };
+            return .{ .choice_extension = try runtime.decodeList(b, root.UEIdentityIndexValueMBSGroupPaging_ExtIEs, 0, -1, false, internal.decode_UEIdentityIndexValueMBSGroupPaging_ExtIEs) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

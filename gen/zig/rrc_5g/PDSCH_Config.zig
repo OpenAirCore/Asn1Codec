@@ -353,197 +353,220 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDSCH_Config) runtime.Error!voi
     if (has_extensions) {
         var ext_count: usize = 3;
         if (v.unknown_extension_payloads.len > ext_count) ext_count = v.unknown_extension_payloads.len;
-        const ext_payloads = b.allocator.alloc(?[]u8, ext_count) catch return b.fail(error.OutOfMemory);
+        const ext_payloads = b.allocator.alloc(?[]const u8, ext_count) catch return b.fail(error.OutOfMemory);
         defer b.allocator.free(ext_payloads);
         const ext_owned = b.allocator.alloc(bool, ext_count) catch return b.fail(error.OutOfMemory);
         defer b.allocator.free(ext_owned);
         @memset(ext_payloads, null);
         @memset(ext_owned, false);
         defer {
-            var _k: usize = 0;
-            while (_k < ext_count) : (_k += 1) {
-                if (ext_owned[_k]) { if (ext_payloads[_k]) |data| b.allocator.free(data); }
+            for (0..ext_count) |k| {
+                if (ext_owned[k]) { if (ext_payloads[k]) |data| b.allocator.free(data); }
             }
         }
-        var _u: usize = 0; while (_u < @min(v.unknown_extension_payloads.len, ext_count)) : (_u += 1) {
-            if (v.unknown_extension_payloads[_u]) |data| ext_payloads[_u] = data;
+        for (0..@min(v.unknown_extension_payloads.len, ext_count)) |u| {
+            if (v.unknown_extension_payloads[u]) |data| ext_payloads[u] = data;
         }
         if (v.max_mimo_layers_r16 != null or v.minimum_scheduling_offset_k0_r16 != null or v.antenna_ports_field_presence_dci_1_2_r16 != null or v.aperiodic_zp_csi_rs_resource_sets_to_add_mod_list_dci_1_2_r16 != null or v.aperiodic_zp_csi_rs_resource_sets_to_release_list_dci_1_2_r16 != null or v.dmrs_downlink_for_pdsch_mapping_type_a_dci_1_2_r16 != null or v.dmrs_downlink_for_pdsch_mapping_type_b_dci_1_2_r16 != null or v.dmrs_sequence_initialization_dci_1_2_r16 != null or v.harq_process_number_size_dci_1_2_r16 != null or v.mcs_table_dci_1_2_r16 != null or v.number_of_bits_for_rv_dci_1_2_r16 != null or v.pdsch_time_domain_allocation_list_dci_1_2_r16 != null or v.prb_bundling_type_dci_1_2_r16 != null or v.priority_indicator_dci_1_2_r16 != null or v.rate_match_pattern_group1_dci_1_2_r16 != null or v.rate_match_pattern_group2_dci_1_2_r16 != null or v.resource_allocation_type1_granularity_dci_1_2_r16 != null or v.vrb_to_prb_interleaver_dci_1_2_r16 != null or v.reference_of_slivdci_1_2_r16 != null or v.resource_allocation_dci_1_2_r16 != null or v.priority_indicator_dci_1_1_r16 != null or v.data_scrambling_identity_pdsch2_r16 != null or v.pdsch_time_domain_allocation_list_r16 != null or v.repetition_scheme_config_r16 != null) {
             var group_payload_0_storage = b.newChild();
             defer group_payload_0_storage.deinit();
             const group_payload_0 = &group_payload_0_storage;
-            try group_payload_0.encodeBoolean(v.max_mimo_layers_r16 != null);
-            try group_payload_0.encodeBoolean(v.minimum_scheduling_offset_k0_r16 != null);
-            try group_payload_0.encodeBoolean(v.antenna_ports_field_presence_dci_1_2_r16 != null);
-            try group_payload_0.encodeBoolean(v.aperiodic_zp_csi_rs_resource_sets_to_add_mod_list_dci_1_2_r16 != null);
-            try group_payload_0.encodeBoolean(v.aperiodic_zp_csi_rs_resource_sets_to_release_list_dci_1_2_r16 != null);
-            try group_payload_0.encodeBoolean(v.dmrs_downlink_for_pdsch_mapping_type_a_dci_1_2_r16 != null);
-            try group_payload_0.encodeBoolean(v.dmrs_downlink_for_pdsch_mapping_type_b_dci_1_2_r16 != null);
-            try group_payload_0.encodeBoolean(v.dmrs_sequence_initialization_dci_1_2_r16 != null);
-            try group_payload_0.encodeBoolean(v.harq_process_number_size_dci_1_2_r16 != null);
-            try group_payload_0.encodeBoolean(v.mcs_table_dci_1_2_r16 != null);
-            try group_payload_0.encodeBoolean(v.number_of_bits_for_rv_dci_1_2_r16 != null);
-            try group_payload_0.encodeBoolean(v.pdsch_time_domain_allocation_list_dci_1_2_r16 != null);
-            try group_payload_0.encodeBoolean(v.prb_bundling_type_dci_1_2_r16 != null);
-            try group_payload_0.encodeBoolean(v.priority_indicator_dci_1_2_r16 != null);
-            try group_payload_0.encodeBoolean(v.rate_match_pattern_group1_dci_1_2_r16 != null);
-            try group_payload_0.encodeBoolean(v.rate_match_pattern_group2_dci_1_2_r16 != null);
-            try group_payload_0.encodeBoolean(v.resource_allocation_type1_granularity_dci_1_2_r16 != null);
-            try group_payload_0.encodeBoolean(v.vrb_to_prb_interleaver_dci_1_2_r16 != null);
-            try group_payload_0.encodeBoolean(v.reference_of_slivdci_1_2_r16 != null);
-            try group_payload_0.encodeBoolean(v.resource_allocation_dci_1_2_r16 != null);
-            try group_payload_0.encodeBoolean(v.priority_indicator_dci_1_1_r16 != null);
-            try group_payload_0.encodeBoolean(v.data_scrambling_identity_pdsch2_r16 != null);
-            try group_payload_0.encodeBoolean(v.pdsch_time_domain_allocation_list_r16 != null);
-            try group_payload_0.encodeBoolean(v.repetition_scheme_config_r16 != null);
-            if (v.max_mimo_layers_r16 != null) {
+            const p_0 = v.max_mimo_layers_r16 != null;
+            try group_payload_0.encodeBoolean(p_0);
+            const p_1 = v.minimum_scheduling_offset_k0_r16 != null;
+            try group_payload_0.encodeBoolean(p_1);
+            const p_2 = v.antenna_ports_field_presence_dci_1_2_r16 != null;
+            try group_payload_0.encodeBoolean(p_2);
+            const p_3 = v.aperiodic_zp_csi_rs_resource_sets_to_add_mod_list_dci_1_2_r16 != null;
+            try group_payload_0.encodeBoolean(p_3);
+            const p_4 = v.aperiodic_zp_csi_rs_resource_sets_to_release_list_dci_1_2_r16 != null;
+            try group_payload_0.encodeBoolean(p_4);
+            const p_5 = v.dmrs_downlink_for_pdsch_mapping_type_a_dci_1_2_r16 != null;
+            try group_payload_0.encodeBoolean(p_5);
+            const p_6 = v.dmrs_downlink_for_pdsch_mapping_type_b_dci_1_2_r16 != null;
+            try group_payload_0.encodeBoolean(p_6);
+            const p_7 = v.dmrs_sequence_initialization_dci_1_2_r16 != null;
+            try group_payload_0.encodeBoolean(p_7);
+            const p_8 = v.harq_process_number_size_dci_1_2_r16 != null;
+            try group_payload_0.encodeBoolean(p_8);
+            const p_9 = v.mcs_table_dci_1_2_r16 != null;
+            try group_payload_0.encodeBoolean(p_9);
+            const p_10 = v.number_of_bits_for_rv_dci_1_2_r16 != null;
+            try group_payload_0.encodeBoolean(p_10);
+            const p_11 = v.pdsch_time_domain_allocation_list_dci_1_2_r16 != null;
+            try group_payload_0.encodeBoolean(p_11);
+            const p_12 = v.prb_bundling_type_dci_1_2_r16 != null;
+            try group_payload_0.encodeBoolean(p_12);
+            const p_13 = v.priority_indicator_dci_1_2_r16 != null;
+            try group_payload_0.encodeBoolean(p_13);
+            const p_14 = v.rate_match_pattern_group1_dci_1_2_r16 != null;
+            try group_payload_0.encodeBoolean(p_14);
+            const p_15 = v.rate_match_pattern_group2_dci_1_2_r16 != null;
+            try group_payload_0.encodeBoolean(p_15);
+            const p_16 = v.resource_allocation_type1_granularity_dci_1_2_r16 != null;
+            try group_payload_0.encodeBoolean(p_16);
+            const p_17 = v.vrb_to_prb_interleaver_dci_1_2_r16 != null;
+            try group_payload_0.encodeBoolean(p_17);
+            const p_18 = v.reference_of_slivdci_1_2_r16 != null;
+            try group_payload_0.encodeBoolean(p_18);
+            const p_19 = v.resource_allocation_dci_1_2_r16 != null;
+            try group_payload_0.encodeBoolean(p_19);
+            const p_20 = v.priority_indicator_dci_1_1_r16 != null;
+            try group_payload_0.encodeBoolean(p_20);
+            const p_21 = v.data_scrambling_identity_pdsch2_r16 != null;
+            try group_payload_0.encodeBoolean(p_21);
+            const p_22 = v.pdsch_time_domain_allocation_list_r16 != null;
+            try group_payload_0.encodeBoolean(p_22);
+            const p_23 = v.repetition_scheme_config_r16 != null;
+            try group_payload_0.encodeBoolean(p_23);
+            if (p_0) {
                 group_payload_0.setPath("PDSCH_Config.maxMIMO-Layers-r16");
                 if (v.max_mimo_layers_r16) |*val| {
                     try internal.encode_SetupRelease(group_payload_0, &val.*);
                 }
             }
-            if (v.minimum_scheduling_offset_k0_r16 != null) {
+            if (p_1) {
                 group_payload_0.setPath("PDSCH_Config.minimumSchedulingOffsetK0-r16");
                 if (v.minimum_scheduling_offset_k0_r16) |*val| {
                     try internal.encode_SetupRelease(group_payload_0, &val.*);
                 }
             }
-            if (v.antenna_ports_field_presence_dci_1_2_r16 != null) {
+            if (p_2) {
                 group_payload_0.setPath("PDSCH_Config.antennaPortsFieldPresenceDCI-1-2-r16");
                 if (v.antenna_ports_field_presence_dci_1_2_r16) |*val| {
                     const _enum_int_385: i64 = @intFromEnum(val.*);
                     try group_payload_0.encodeEnumerated(_enum_int_385, 1);
                 }
             }
-            if (v.aperiodic_zp_csi_rs_resource_sets_to_add_mod_list_dci_1_2_r16 != null) {
+            if (p_3) {
                 group_payload_0.setPath("PDSCH_Config.aperiodicZP-CSI-RS-ResourceSetsToAddModListDCI-1-2-r16");
                 if (v.aperiodic_zp_csi_rs_resource_sets_to_add_mod_list_dci_1_2_r16) |*val| {
                     try runtime.encodeList(group_payload_0, root.ZP_CSI_RS_ResourceSet, val.*, 1, 16, false, internal.encode_ZP_CSI_RS_ResourceSet);
                 }
             }
-            if (v.aperiodic_zp_csi_rs_resource_sets_to_release_list_dci_1_2_r16 != null) {
+            if (p_4) {
                 group_payload_0.setPath("PDSCH_Config.aperiodicZP-CSI-RS-ResourceSetsToReleaseListDCI-1-2-r16");
                 if (v.aperiodic_zp_csi_rs_resource_sets_to_release_list_dci_1_2_r16) |*val| {
                     try runtime.encodeList(group_payload_0, root.ZP_CSI_RS_ResourceSetId, val.*, 1, 16, false, internal.encode_ZP_CSI_RS_ResourceSetId);
                 }
             }
-            if (v.dmrs_downlink_for_pdsch_mapping_type_a_dci_1_2_r16 != null) {
+            if (p_5) {
                 group_payload_0.setPath("PDSCH_Config.dmrs-DownlinkForPDSCH-MappingTypeA-DCI-1-2-r16");
                 if (v.dmrs_downlink_for_pdsch_mapping_type_a_dci_1_2_r16) |*val| {
                     try internal.encode_SetupRelease(group_payload_0, &val.*);
                 }
             }
-            if (v.dmrs_downlink_for_pdsch_mapping_type_b_dci_1_2_r16 != null) {
+            if (p_6) {
                 group_payload_0.setPath("PDSCH_Config.dmrs-DownlinkForPDSCH-MappingTypeB-DCI-1-2-r16");
                 if (v.dmrs_downlink_for_pdsch_mapping_type_b_dci_1_2_r16) |*val| {
                     try internal.encode_SetupRelease(group_payload_0, &val.*);
                 }
             }
-            if (v.dmrs_sequence_initialization_dci_1_2_r16 != null) {
+            if (p_7) {
                 group_payload_0.setPath("PDSCH_Config.dmrs-SequenceInitializationDCI-1-2-r16");
                 if (v.dmrs_sequence_initialization_dci_1_2_r16) |*val| {
                     const _enum_int_386: i64 = @intFromEnum(val.*);
                     try group_payload_0.encodeEnumerated(_enum_int_386, 1);
                 }
             }
-            if (v.harq_process_number_size_dci_1_2_r16 != null) {
+            if (p_8) {
                 group_payload_0.setPath("PDSCH_Config.harq-ProcessNumberSizeDCI-1-2-r16");
                 if (v.harq_process_number_size_dci_1_2_r16) |*val| {
                     try group_payload_0.encodeConstrainedInt(val.*, 0, 4);
                 }
             }
-            if (v.mcs_table_dci_1_2_r16 != null) {
+            if (p_9) {
                 group_payload_0.setPath("PDSCH_Config.mcs-TableDCI-1-2-r16");
                 if (v.mcs_table_dci_1_2_r16) |*val| {
                     const _enum_int_387: i64 = @intFromEnum(val.*);
                     try group_payload_0.encodeEnumerated(_enum_int_387, 2);
                 }
             }
-            if (v.number_of_bits_for_rv_dci_1_2_r16 != null) {
+            if (p_10) {
                 group_payload_0.setPath("PDSCH_Config.numberOfBitsForRV-DCI-1-2-r16");
                 if (v.number_of_bits_for_rv_dci_1_2_r16) |*val| {
                     try group_payload_0.encodeConstrainedInt(val.*, 0, 2);
                 }
             }
-            if (v.pdsch_time_domain_allocation_list_dci_1_2_r16 != null) {
+            if (p_11) {
                 group_payload_0.setPath("PDSCH_Config.pdsch-TimeDomainAllocationListDCI-1-2-r16");
                 if (v.pdsch_time_domain_allocation_list_dci_1_2_r16) |*val| {
                     try internal.encode_SetupRelease(group_payload_0, &val.*);
                 }
             }
-            if (v.prb_bundling_type_dci_1_2_r16 != null) {
+            if (p_12) {
                 group_payload_0.setPath("PDSCH_Config.prb-BundlingTypeDCI-1-2-r16");
                 if (v.prb_bundling_type_dci_1_2_r16) |*val| {
                     try internal.encode_PDSCH_Config_Prb_BundlingTypeDCI_1_2_r16(group_payload_0, &val.*);
                 }
             }
-            if (v.priority_indicator_dci_1_2_r16 != null) {
+            if (p_13) {
                 group_payload_0.setPath("PDSCH_Config.priorityIndicatorDCI-1-2-r16");
                 if (v.priority_indicator_dci_1_2_r16) |*val| {
                     const _enum_int_388: i64 = @intFromEnum(val.*);
                     try group_payload_0.encodeEnumerated(_enum_int_388, 1);
                 }
             }
-            if (v.rate_match_pattern_group1_dci_1_2_r16 != null) {
+            if (p_14) {
                 group_payload_0.setPath("PDSCH_Config.rateMatchPatternGroup1DCI-1-2-r16");
                 if (v.rate_match_pattern_group1_dci_1_2_r16) |*val| {
                     try internal.encode_RateMatchPatternGroup(group_payload_0, &val.*);
                 }
             }
-            if (v.rate_match_pattern_group2_dci_1_2_r16 != null) {
+            if (p_15) {
                 group_payload_0.setPath("PDSCH_Config.rateMatchPatternGroup2DCI-1-2-r16");
                 if (v.rate_match_pattern_group2_dci_1_2_r16) |*val| {
                     try internal.encode_RateMatchPatternGroup(group_payload_0, &val.*);
                 }
             }
-            if (v.resource_allocation_type1_granularity_dci_1_2_r16 != null) {
+            if (p_16) {
                 group_payload_0.setPath("PDSCH_Config.resourceAllocationType1GranularityDCI-1-2-r16");
                 if (v.resource_allocation_type1_granularity_dci_1_2_r16) |*val| {
                     const _enum_int_389: i64 = @intFromEnum(val.*);
                     try group_payload_0.encodeEnumerated(_enum_int_389, 4);
                 }
             }
-            if (v.vrb_to_prb_interleaver_dci_1_2_r16 != null) {
+            if (p_17) {
                 group_payload_0.setPath("PDSCH_Config.vrb-ToPRB-InterleaverDCI-1-2-r16");
                 if (v.vrb_to_prb_interleaver_dci_1_2_r16) |*val| {
                     const _enum_int_390: i64 = @intFromEnum(val.*);
                     try group_payload_0.encodeEnumerated(_enum_int_390, 2);
                 }
             }
-            if (v.reference_of_slivdci_1_2_r16 != null) {
+            if (p_18) {
                 group_payload_0.setPath("PDSCH_Config.referenceOfSLIVDCI-1-2-r16");
                 if (v.reference_of_slivdci_1_2_r16) |*val| {
                     const _enum_int_391: i64 = @intFromEnum(val.*);
                     try group_payload_0.encodeEnumerated(_enum_int_391, 1);
                 }
             }
-            if (v.resource_allocation_dci_1_2_r16 != null) {
+            if (p_19) {
                 group_payload_0.setPath("PDSCH_Config.resourceAllocationDCI-1-2-r16");
                 if (v.resource_allocation_dci_1_2_r16) |*val| {
                     const _enum_int_392: i64 = @intFromEnum(val.*);
                     try group_payload_0.encodeEnumerated(_enum_int_392, 3);
                 }
             }
-            if (v.priority_indicator_dci_1_1_r16 != null) {
+            if (p_20) {
                 group_payload_0.setPath("PDSCH_Config.priorityIndicatorDCI-1-1-r16");
                 if (v.priority_indicator_dci_1_1_r16) |*val| {
                     const _enum_int_393: i64 = @intFromEnum(val.*);
                     try group_payload_0.encodeEnumerated(_enum_int_393, 1);
                 }
             }
-            if (v.data_scrambling_identity_pdsch2_r16 != null) {
+            if (p_21) {
                 group_payload_0.setPath("PDSCH_Config.dataScramblingIdentityPDSCH2-r16");
                 if (v.data_scrambling_identity_pdsch2_r16) |*val| {
                     try group_payload_0.encodeConstrainedInt(val.*, 0, 1023);
                 }
             }
-            if (v.pdsch_time_domain_allocation_list_r16 != null) {
+            if (p_22) {
                 group_payload_0.setPath("PDSCH_Config.pdsch-TimeDomainAllocationList-r16");
                 if (v.pdsch_time_domain_allocation_list_r16) |*val| {
                     try internal.encode_SetupRelease(group_payload_0, &val.*);
                 }
             }
-            if (v.repetition_scheme_config_r16 != null) {
+            if (p_23) {
                 group_payload_0.setPath("PDSCH_Config.repetitionSchemeConfig-r16");
                 if (v.repetition_scheme_config_r16) |*val| {
                     try internal.encode_SetupRelease(group_payload_0, &val.*);
@@ -552,18 +575,19 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDSCH_Config) runtime.Error!voi
             const _group_bytes = group_payload_0.bytes();
             if (ext_owned[0]) { if (ext_payloads[0]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[0] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[0] = &.{0};
             } else {
-                ext_payloads[0] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[0] = group_payload_0.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[0] = true;
             }
-            ext_owned[0] = true;
         }
         if (v.repetition_scheme_config_v1630 != null) {
             var group_payload_1_storage = b.newChild();
             defer group_payload_1_storage.deinit();
             const group_payload_1 = &group_payload_1_storage;
-            try group_payload_1.encodeBoolean(v.repetition_scheme_config_v1630 != null);
-            if (v.repetition_scheme_config_v1630 != null) {
+            const p_0 = v.repetition_scheme_config_v1630 != null;
+            try group_payload_1.encodeBoolean(p_0);
+            if (p_0) {
                 group_payload_1.setPath("PDSCH_Config.repetitionSchemeConfig-v1630");
                 if (v.repetition_scheme_config_v1630) |*val| {
                     try internal.encode_SetupRelease(group_payload_1, &val.*);
@@ -572,141 +596,158 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDSCH_Config) runtime.Error!voi
             const _group_bytes = group_payload_1.bytes();
             if (ext_owned[1]) { if (ext_payloads[1]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[1] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[1] = &.{0};
             } else {
-                ext_payloads[1] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[1] = group_payload_1.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[1] = true;
             }
-            ext_owned[1] = true;
         }
         if (v.pdsch_harq_ack_one_shot_feedback_dci_1_2_r17 != null or v.pdsch_harq_ack_enh_type3_dci_1_2_r17 != null or v.pdsch_harq_ack_enh_type3_dci_field_1_2_r17 != null or v.pdsch_harq_ack_retx_dci_1_2_r17 != null or v.pucch_s_s_cell_dyn_dci_1_2_r17 != null or v.dl_or_joint_tci_state_list_r17 != null or v.beam_app_time_r17 != null or v.pdsch_time_domain_allocation_list_for_multi_pdsch_r17 != null or v.dmrs_fd_occ_disabled_for_rank1_pdsch_r17 != null or v.minimum_scheduling_offset_k0_r17 != null or v.harq_process_number_size_dci_1_2_v1700 != null or v.harq_process_number_size_dci_1_1_r17 != null or v.mcs_table_r17 != null or v.mcs_table_dci_1_2_r17 != null or v.x_overhead_multicast_r17 != null or v.priority_indicator_dci_4_2_r17 != null or v.size_dci_4_2_r17 != null) {
             var group_payload_2_storage = b.newChild();
             defer group_payload_2_storage.deinit();
             const group_payload_2 = &group_payload_2_storage;
-            try group_payload_2.encodeBoolean(v.pdsch_harq_ack_one_shot_feedback_dci_1_2_r17 != null);
-            try group_payload_2.encodeBoolean(v.pdsch_harq_ack_enh_type3_dci_1_2_r17 != null);
-            try group_payload_2.encodeBoolean(v.pdsch_harq_ack_enh_type3_dci_field_1_2_r17 != null);
-            try group_payload_2.encodeBoolean(v.pdsch_harq_ack_retx_dci_1_2_r17 != null);
-            try group_payload_2.encodeBoolean(v.pucch_s_s_cell_dyn_dci_1_2_r17 != null);
-            try group_payload_2.encodeBoolean(v.dl_or_joint_tci_state_list_r17 != null);
-            try group_payload_2.encodeBoolean(v.beam_app_time_r17 != null);
-            try group_payload_2.encodeBoolean(v.pdsch_time_domain_allocation_list_for_multi_pdsch_r17 != null);
-            try group_payload_2.encodeBoolean(v.dmrs_fd_occ_disabled_for_rank1_pdsch_r17 != null);
-            try group_payload_2.encodeBoolean(v.minimum_scheduling_offset_k0_r17 != null);
-            try group_payload_2.encodeBoolean(v.harq_process_number_size_dci_1_2_v1700 != null);
-            try group_payload_2.encodeBoolean(v.harq_process_number_size_dci_1_1_r17 != null);
-            try group_payload_2.encodeBoolean(v.mcs_table_r17 != null);
-            try group_payload_2.encodeBoolean(v.mcs_table_dci_1_2_r17 != null);
-            try group_payload_2.encodeBoolean(v.x_overhead_multicast_r17 != null);
-            try group_payload_2.encodeBoolean(v.priority_indicator_dci_4_2_r17 != null);
-            try group_payload_2.encodeBoolean(v.size_dci_4_2_r17 != null);
-            if (v.pdsch_harq_ack_one_shot_feedback_dci_1_2_r17 != null) {
+            const p_0 = v.pdsch_harq_ack_one_shot_feedback_dci_1_2_r17 != null;
+            try group_payload_2.encodeBoolean(p_0);
+            const p_1 = v.pdsch_harq_ack_enh_type3_dci_1_2_r17 != null;
+            try group_payload_2.encodeBoolean(p_1);
+            const p_2 = v.pdsch_harq_ack_enh_type3_dci_field_1_2_r17 != null;
+            try group_payload_2.encodeBoolean(p_2);
+            const p_3 = v.pdsch_harq_ack_retx_dci_1_2_r17 != null;
+            try group_payload_2.encodeBoolean(p_3);
+            const p_4 = v.pucch_s_s_cell_dyn_dci_1_2_r17 != null;
+            try group_payload_2.encodeBoolean(p_4);
+            const p_5 = v.dl_or_joint_tci_state_list_r17 != null;
+            try group_payload_2.encodeBoolean(p_5);
+            const p_6 = v.beam_app_time_r17 != null;
+            try group_payload_2.encodeBoolean(p_6);
+            const p_7 = v.pdsch_time_domain_allocation_list_for_multi_pdsch_r17 != null;
+            try group_payload_2.encodeBoolean(p_7);
+            const p_8 = v.dmrs_fd_occ_disabled_for_rank1_pdsch_r17 != null;
+            try group_payload_2.encodeBoolean(p_8);
+            const p_9 = v.minimum_scheduling_offset_k0_r17 != null;
+            try group_payload_2.encodeBoolean(p_9);
+            const p_10 = v.harq_process_number_size_dci_1_2_v1700 != null;
+            try group_payload_2.encodeBoolean(p_10);
+            const p_11 = v.harq_process_number_size_dci_1_1_r17 != null;
+            try group_payload_2.encodeBoolean(p_11);
+            const p_12 = v.mcs_table_r17 != null;
+            try group_payload_2.encodeBoolean(p_12);
+            const p_13 = v.mcs_table_dci_1_2_r17 != null;
+            try group_payload_2.encodeBoolean(p_13);
+            const p_14 = v.x_overhead_multicast_r17 != null;
+            try group_payload_2.encodeBoolean(p_14);
+            const p_15 = v.priority_indicator_dci_4_2_r17 != null;
+            try group_payload_2.encodeBoolean(p_15);
+            const p_16 = v.size_dci_4_2_r17 != null;
+            try group_payload_2.encodeBoolean(p_16);
+            if (p_0) {
                 group_payload_2.setPath("PDSCH_Config.pdsch-HARQ-ACK-OneShotFeedbackDCI-1-2-r17");
                 if (v.pdsch_harq_ack_one_shot_feedback_dci_1_2_r17) |*val| {
                     const _enum_int_394: i64 = @intFromEnum(val.*);
                     try group_payload_2.encodeEnumerated(_enum_int_394, 1);
                 }
             }
-            if (v.pdsch_harq_ack_enh_type3_dci_1_2_r17 != null) {
+            if (p_1) {
                 group_payload_2.setPath("PDSCH_Config.pdsch-HARQ-ACK-EnhType3DCI-1-2-r17");
                 if (v.pdsch_harq_ack_enh_type3_dci_1_2_r17) |*val| {
                     const _enum_int_395: i64 = @intFromEnum(val.*);
                     try group_payload_2.encodeEnumerated(_enum_int_395, 1);
                 }
             }
-            if (v.pdsch_harq_ack_enh_type3_dci_field_1_2_r17 != null) {
+            if (p_2) {
                 group_payload_2.setPath("PDSCH_Config.pdsch-HARQ-ACK-EnhType3DCI-Field-1-2-r17");
                 if (v.pdsch_harq_ack_enh_type3_dci_field_1_2_r17) |*val| {
                     const _enum_int_396: i64 = @intFromEnum(val.*);
                     try group_payload_2.encodeEnumerated(_enum_int_396, 1);
                 }
             }
-            if (v.pdsch_harq_ack_retx_dci_1_2_r17 != null) {
+            if (p_3) {
                 group_payload_2.setPath("PDSCH_Config.pdsch-HARQ-ACK-RetxDCI-1-2-r17");
                 if (v.pdsch_harq_ack_retx_dci_1_2_r17) |*val| {
                     const _enum_int_397: i64 = @intFromEnum(val.*);
                     try group_payload_2.encodeEnumerated(_enum_int_397, 1);
                 }
             }
-            if (v.pucch_s_s_cell_dyn_dci_1_2_r17 != null) {
+            if (p_4) {
                 group_payload_2.setPath("PDSCH_Config.pucch-sSCellDynDCI-1-2-r17");
                 if (v.pucch_s_s_cell_dyn_dci_1_2_r17) |*val| {
                     const _enum_int_398: i64 = @intFromEnum(val.*);
                     try group_payload_2.encodeEnumerated(_enum_int_398, 1);
                 }
             }
-            if (v.dl_or_joint_tci_state_list_r17 != null) {
+            if (p_5) {
                 group_payload_2.setPath("PDSCH_Config.dl-OrJoint-TCIStateList-r17");
                 if (v.dl_or_joint_tci_state_list_r17) |*val| {
                     try internal.encode_PDSCH_Config_Dl_OrJoint_TCIStateList_r17(group_payload_2, &val.*);
                 }
             }
-            if (v.beam_app_time_r17 != null) {
+            if (p_6) {
                 group_payload_2.setPath("PDSCH_Config.beamAppTime-r17");
                 if (v.beam_app_time_r17) |*val| {
                     const _enum_int_399: i64 = @intFromEnum(val.*);
                     try group_payload_2.encodeEnumerated(_enum_int_399, 16);
                 }
             }
-            if (v.pdsch_time_domain_allocation_list_for_multi_pdsch_r17 != null) {
+            if (p_7) {
                 group_payload_2.setPath("PDSCH_Config.pdsch-TimeDomainAllocationListForMultiPDSCH-r17");
                 if (v.pdsch_time_domain_allocation_list_for_multi_pdsch_r17) |*val| {
                     try internal.encode_SetupRelease(group_payload_2, &val.*);
                 }
             }
-            if (v.dmrs_fd_occ_disabled_for_rank1_pdsch_r17 != null) {
+            if (p_8) {
                 group_payload_2.setPath("PDSCH_Config.dmrs-FD-OCC-DisabledForRank1-PDSCH-r17");
                 if (v.dmrs_fd_occ_disabled_for_rank1_pdsch_r17) |*val| {
                     const _enum_int_400: i64 = @intFromEnum(val.*);
                     try group_payload_2.encodeEnumerated(_enum_int_400, 1);
                 }
             }
-            if (v.minimum_scheduling_offset_k0_r17 != null) {
+            if (p_9) {
                 group_payload_2.setPath("PDSCH_Config.minimumSchedulingOffsetK0-r17");
                 if (v.minimum_scheduling_offset_k0_r17) |*val| {
                     try internal.encode_SetupRelease(group_payload_2, &val.*);
                 }
             }
-            if (v.harq_process_number_size_dci_1_2_v1700 != null) {
+            if (p_10) {
                 group_payload_2.setPath("PDSCH_Config.harq-ProcessNumberSizeDCI-1-2-v1700");
                 if (v.harq_process_number_size_dci_1_2_v1700) |*val| {
                     try group_payload_2.encodeConstrainedInt(val.*, 0, 5);
                 }
             }
-            if (v.harq_process_number_size_dci_1_1_r17 != null) {
+            if (p_11) {
                 group_payload_2.setPath("PDSCH_Config.harq-ProcessNumberSizeDCI-1-1-r17");
                 if (v.harq_process_number_size_dci_1_1_r17) |*val| {
                     _ = val;
                 }
             }
-            if (v.mcs_table_r17 != null) {
+            if (p_12) {
                 group_payload_2.setPath("PDSCH_Config.mcs-Table-r17");
                 if (v.mcs_table_r17) |*val| {
                     const _enum_int_401: i64 = @intFromEnum(val.*);
                     try group_payload_2.encodeEnumerated(_enum_int_401, 1);
                 }
             }
-            if (v.mcs_table_dci_1_2_r17 != null) {
+            if (p_13) {
                 group_payload_2.setPath("PDSCH_Config.mcs-TableDCI-1-2-r17");
                 if (v.mcs_table_dci_1_2_r17) |*val| {
                     const _enum_int_402: i64 = @intFromEnum(val.*);
                     try group_payload_2.encodeEnumerated(_enum_int_402, 1);
                 }
             }
-            if (v.x_overhead_multicast_r17 != null) {
+            if (p_14) {
                 group_payload_2.setPath("PDSCH_Config.xOverheadMulticast-r17");
                 if (v.x_overhead_multicast_r17) |*val| {
                     const _enum_int_403: i64 = @intFromEnum(val.*);
                     try group_payload_2.encodeEnumerated(_enum_int_403, 3);
                 }
             }
-            if (v.priority_indicator_dci_4_2_r17 != null) {
+            if (p_15) {
                 group_payload_2.setPath("PDSCH_Config.priorityIndicatorDCI-4-2-r17");
                 if (v.priority_indicator_dci_4_2_r17) |*val| {
                     const _enum_int_404: i64 = @intFromEnum(val.*);
                     try group_payload_2.encodeEnumerated(_enum_int_404, 1);
                 }
             }
-            if (v.size_dci_4_2_r17 != null) {
+            if (p_16) {
                 group_payload_2.setPath("PDSCH_Config.sizeDCI-4-2-r17");
                 if (v.size_dci_4_2_r17) |*val| {
                     try group_payload_2.encodeConstrainedInt(val.*, 20, 140);
@@ -715,18 +756,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDSCH_Config) runtime.Error!voi
             const _group_bytes = group_payload_2.bytes();
             if (ext_owned[2]) { if (ext_payloads[2]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[2] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[2] = &.{0};
             } else {
-                ext_payloads[2] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[2] = group_payload_2.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[2] = true;
             }
-            ext_owned[2] = true;
         }
         try b.encodeExtensionBitmapLength(@intCast(ext_count));
-        var _p: usize = 0; while (_p < ext_count) : (_p += 1) {
-            try b.encodeBoolean(ext_payloads[_p] != null);
+        for (ext_payloads) |payload| {
+            try b.encodeBoolean(payload != null);
         }
-        _p = 0; while (_p < ext_count) : (_p += 1) {
-            if (ext_payloads[_p]) |data| { try b.encodeOctetString(data, 0, -1); }
+        for (ext_payloads) |payload| {
+            if (payload) |data| { try b.encodeOctetString(data, 0, -1); }
         }
     }
 }
@@ -943,17 +984,14 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDSCH_Config {
         v.unknown_extension_payloads = alloc_count;
         @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
-        var _i: usize = 0;
-        while (_i < ext_count) : (_i += 1) {
-            ext_present[_i] = try b.decodeBoolean();
-        }
-        _i = 0;
-        while (_i < ext_count) : (_i += 1) {
-            if (!ext_present[_i]) continue;
+        defer b.allocator.free(ext_present);
+        for (ext_present) |*present| { present.* = try b.decodeBoolean(); }
+        for (ext_present, 0..) |present, ext_i| {
+            if (!present) continue;
             const data = try b.decodeOctetString(0, -1);
             var payload_storage = b.child(data);
             const payload = &payload_storage;
-            switch (_i) {
+            switch (ext_i) {
                 0 => {
                     const p_0 = try payload.decodeBoolean();
                     const p_1 = try payload.decodeBoolean();
@@ -1254,7 +1292,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDSCH_Config {
                         v.size_dci_4_2_r17 = null;
                     }
                 },
-                else => { v.unknown_extension_payloads[_i] = data; },
+                else => { v.unknown_extension_payloads[ext_i] = data; },
             }
         }
     }

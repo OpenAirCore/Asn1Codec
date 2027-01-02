@@ -55,18 +55,14 @@ pub const EarlyStatusTransfer_IEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const EarlyStatusTransfer_IEsValue) runtime.Error!void {
     b.setPath("EarlyStatusTransfer_IEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .ng_ra_nnode_ue_xn_apid => 0,
-        .procedure_stage_choice => 1,
-    };
-    try b.encodeEnumerated(idx, 2);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .ng_ra_nnode_ue_xn_apid => |payload| {
+            try b.encodeEnumerated(0, 2);
             try internal.encode_NG_RANnodeUEXnAPID(b, &payload);
         },
         .procedure_stage_choice => |payload| {
+            try b.encodeEnumerated(1, 2);
             try internal.encode_ProcedureStageChoice(b, payload);
         },
     }

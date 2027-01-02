@@ -129,9 +129,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!TimeWindowDurationSRS {
         },
         2 => {
             b.setPath("TimeWindowDurationSRS.choice-extension");
-            var _val: []root.TimeWindowDurationSRS_ExtIEs = undefined;
-            _val = try runtime.decodeList(b, root.TimeWindowDurationSRS_ExtIEs, 0, -1, false, internal.decode_TimeWindowDurationSRS_ExtIEs);
-            return .{ .choice_extension = _val };
+            return .{ .choice_extension = try runtime.decodeList(b, root.TimeWindowDurationSRS_ExtIEs, 0, -1, false, internal.decode_TimeWindowDurationSRS_ExtIEs) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

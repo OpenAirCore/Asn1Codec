@@ -7,7 +7,7 @@ const root = @import("root.zig");
 // PeriodicalReportingCriteriaExt_r18 is a SEQUENCE type
 pub const PeriodicalReportingCriteriaExt_r18 = struct {
     pub const ReportingAmount_r18Enum = enum(i64) { ra2 = 0, ra4 = 1, ra8 = 2, ra16 = 3, ra32 = 4, ra64 = 5, ra_infinity = 6, };
-    reporting_amount_r18: PeriodicalReportingCriteriaExt_r18.ReportingAmount_r18Enum = @as(PeriodicalReportingCriteriaExt_r18.ReportingAmount_r18Enum, .ra_infinity),
+    reporting_amount_r18: PeriodicalReportingCriteriaExt_r18.ReportingAmount_r18Enum = .ra_infinity,
     reporting_interval_ms_r18: i64 = 0,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
@@ -59,8 +59,8 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PeriodicalReportingCriteriaExt_
     b.setPath("PeriodicalReportingCriteriaExt_r18");
     const has_extensions: bool = v.unknown_extension_payloads.len > 0 or v.unknown_extension_raw.bit_len > 0;
     try b.encodeBoolean(has_extensions);
-    try b.encodeBoolean(v.reporting_amount_r18 != @as(PeriodicalReportingCriteriaExt_r18.ReportingAmount_r18Enum, .ra_infinity));
-    if (v.reporting_amount_r18 != @as(PeriodicalReportingCriteriaExt_r18.ReportingAmount_r18Enum, .ra_infinity)) {
+    try b.encodeBoolean(v.reporting_amount_r18 != .ra_infinity);
+    if (v.reporting_amount_r18 != .ra_infinity) {
         b.setPath("PeriodicalReportingCriteriaExt_r18.reportingAmount-r18");
         const _enum_int_36: i64 = @intFromEnum(v.reporting_amount_r18);
         try b.encodeEnumerated(_enum_int_36, 7);
@@ -98,7 +98,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PeriodicalReportingCriteria
         b.setPath("PeriodicalReportingCriteriaExt_r18.reportingAmount-r18");
         v.reporting_amount_r18 = @enumFromInt(try b.decodeEnumerated(7));
     } else {
-        v.reporting_amount_r18 = @as(PeriodicalReportingCriteriaExt_r18.ReportingAmount_r18Enum, .ra_infinity);
+        v.reporting_amount_r18 = .ra_infinity;
     }
     b.setPath("PeriodicalReportingCriteriaExt_r18.reportingIntervalMs-r18");
     v.reporting_interval_ms_r18 = try b.decodeConstrainedInt(1, 999);
@@ -115,15 +115,12 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PeriodicalReportingCriteria
         v.unknown_extension_payloads = alloc_count;
         @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
-        var _i: usize = 0;
-        while (_i < ext_count) : (_i += 1) {
-            ext_present[_i] = try b.decodeBoolean();
-        }
-        _i = 0;
-        while (_i < ext_count) : (_i += 1) {
-            if (!ext_present[_i]) continue;
+        defer b.allocator.free(ext_present);
+        for (ext_present) |*present| { present.* = try b.decodeBoolean(); }
+        for (ext_present, 0..) |present, ext_i| {
+            if (!present) continue;
             const data = try b.decodeOctetString(0, -1);
-            v.unknown_extension_payloads[_i] = data;
+            v.unknown_extension_payloads[ext_i] = data;
         }
         const ext_end = b.bitLen();
         v.unknown_extension_raw = try b.bitStringFromRange(ext_start, ext_end);

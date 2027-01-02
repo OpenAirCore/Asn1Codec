@@ -63,54 +63,49 @@ pub const UnsuccessfulOutcomeValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const UnsuccessfulOutcomeValue) runtime.Error!void {
     b.setPath("UnsuccessfulOutcomeValue");
-    const idx: i64 = switch (v.*) {
-        .none => 0,
-        .handover_preparation_failure => 0,
-        .handover_failure => 1,
-        .path_switch_request_failure => 2,
-        .initial_context_setup_failure => 3,
-        .s1_setup_failure => 4,
-        .enb_configuration_update_failure => 5,
-        .mme_configuration_update_failure => 6,
-        .ue_context_modification_failure => 7,
-        .ue_context_resume_failure => 8,
-        .s1_removal_failure => 9,
-    };
-    if (v.* == .none) {
-        try b.encodeEnumerated(0, 10);
-        return;
-    }
-    try b.encodeEnumerated(idx, 10);
     switch (v.*) {
-        .none => {},
+        .none => {
+            try b.encodeEnumerated(0, 10);
+            return;
+        },
         .handover_preparation_failure => |payload| {
+            try b.encodeEnumerated(0, 10);
             try internal.encode_HandoverPreparationFailure(b, payload);
         },
         .handover_failure => |payload| {
+            try b.encodeEnumerated(1, 10);
             try internal.encode_HandoverFailure(b, payload);
         },
         .path_switch_request_failure => |payload| {
+            try b.encodeEnumerated(2, 10);
             try internal.encode_PathSwitchRequestFailure(b, payload);
         },
         .initial_context_setup_failure => |payload| {
+            try b.encodeEnumerated(3, 10);
             try internal.encode_InitialContextSetupFailure(b, payload);
         },
         .s1_setup_failure => |payload| {
+            try b.encodeEnumerated(4, 10);
             try internal.encode_S1SetupFailure(b, payload);
         },
         .enb_configuration_update_failure => |payload| {
+            try b.encodeEnumerated(5, 10);
             try internal.encode_ENBConfigurationUpdateFailure(b, payload);
         },
         .mme_configuration_update_failure => |payload| {
+            try b.encodeEnumerated(6, 10);
             try internal.encode_MMEConfigurationUpdateFailure(b, payload);
         },
         .ue_context_modification_failure => |payload| {
+            try b.encodeEnumerated(7, 10);
             try internal.encode_UEContextModificationFailure(b, payload);
         },
         .ue_context_resume_failure => |payload| {
+            try b.encodeEnumerated(8, 10);
             try internal.encode_UEContextResumeFailure(b, payload);
         },
         .s1_removal_failure => |payload| {
+            try b.encodeEnumerated(9, 10);
             try internal.encode_S1RemovalFailure(b, payload);
         },
     }

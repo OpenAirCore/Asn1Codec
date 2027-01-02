@@ -106,9 +106,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!IABTNLAddress {
         },
         3 => {
             b.setPath("IABTNLAddress.choice-extension");
-            var _val: []root.IABTNLAddress_ExtIEs = undefined;
-            _val = try runtime.decodeList(b, root.IABTNLAddress_ExtIEs, 0, -1, false, internal.decode_IABTNLAddress_ExtIEs);
-            return .{ .choice_extension = _val };
+            return .{ .choice_extension = try runtime.decodeList(b, root.IABTNLAddress_ExtIEs, 0, -1, false, internal.decode_IABTNLAddress_ExtIEs) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

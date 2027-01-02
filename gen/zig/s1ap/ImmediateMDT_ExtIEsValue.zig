@@ -62,46 +62,42 @@ pub const ImmediateMDT_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const ImmediateMDT_ExtIEsValue) runtime.Error!void {
     b.setPath("ImmediateMDT_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .m3_configuration => 0,
-        .m4_configuration => 1,
-        .m5_configuration => 2,
-        .mdt_location_info => 3,
-        .m6_configuration => 4,
-        .m7_configuration => 5,
-        .bluetooth_measurement_configuration => 6,
-        .wlan_measurement_configuration => 7,
-        .sensor_measurement_configuration => 8,
-    };
-    try b.encodeEnumerated(idx, 9);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .m3_configuration => |payload| {
+            try b.encodeEnumerated(0, 9);
             try internal.encode_M3Configuration(b, payload);
         },
         .m4_configuration => |payload| {
+            try b.encodeEnumerated(1, 9);
             try internal.encode_M4Configuration(b, payload);
         },
         .m5_configuration => |payload| {
+            try b.encodeEnumerated(2, 9);
             try internal.encode_M5Configuration(b, payload);
         },
         .mdt_location_info => |payload| {
+            try b.encodeEnumerated(3, 9);
             try internal.encode_MDT_Location_Info(b, &payload);
         },
         .m6_configuration => |payload| {
+            try b.encodeEnumerated(4, 9);
             try internal.encode_M6Configuration(b, payload);
         },
         .m7_configuration => |payload| {
+            try b.encodeEnumerated(5, 9);
             try internal.encode_M7Configuration(b, payload);
         },
         .bluetooth_measurement_configuration => |payload| {
+            try b.encodeEnumerated(6, 9);
             try internal.encode_BluetoothMeasurementConfiguration(b, payload);
         },
         .wlan_measurement_configuration => |payload| {
+            try b.encodeEnumerated(7, 9);
             try internal.encode_WLANMeasurementConfiguration(b, payload);
         },
         .sensor_measurement_configuration => |payload| {
+            try b.encodeEnumerated(8, 9);
             try internal.encode_SensorMeasurementConfiguration(b, payload);
         },
     }

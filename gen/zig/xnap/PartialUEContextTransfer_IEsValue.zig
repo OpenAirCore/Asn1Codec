@@ -56,22 +56,18 @@ pub const PartialUEContextTransfer_IEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PartialUEContextTransfer_IEsValue) runtime.Error!void {
     b.setPath("PartialUEContextTransfer_IEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .ng_ra_nnode_ue_xn_apid => 0,
-        .sdt_partial_ue_context_info => 1,
-        .pos_partial_ue_context_info => 2,
-    };
-    try b.encodeEnumerated(idx, 3);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .ng_ra_nnode_ue_xn_apid => |payload| {
+            try b.encodeEnumerated(0, 3);
             try internal.encode_NG_RANnodeUEXnAPID(b, &payload);
         },
         .sdt_partial_ue_context_info => |payload| {
+            try b.encodeEnumerated(1, 3);
             try internal.encode_SDTPartialUEContextInfo(b, payload);
         },
         .pos_partial_ue_context_info => |payload| {
+            try b.encodeEnumerated(2, 3);
             try internal.encode_PosPartialUEContextInfo(b, payload);
         },
     }

@@ -56,22 +56,18 @@ pub const RespondingNodeTypeConfigUpdateAck_ng_eNB_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const RespondingNodeTypeConfigUpdateAck_ng_eNB_ExtIEsValue) runtime.Error!void {
     b.setPath("RespondingNodeTypeConfigUpdateAck_ng_eNB_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .served_cells_e_utra => 0,
-        .partial_list_indicator => 1,
-        .cell_and_capacity_assistance_info_eutra => 2,
-    };
-    try b.encodeEnumerated(idx, 3);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .served_cells_e_utra => |payload| {
+            try b.encodeEnumerated(0, 3);
             try internal.encode_ServedCells_E_UTRA(b, &payload);
         },
         .partial_list_indicator => |payload| {
+            try b.encodeEnumerated(1, 3);
             try internal.encode_PartialListIndicator(b, &payload);
         },
         .cell_and_capacity_assistance_info_eutra => |payload| {
+            try b.encodeEnumerated(2, 3);
             try internal.encode_CellAndCapacityAssistanceInfo_EUTRA(b, payload);
         },
     }

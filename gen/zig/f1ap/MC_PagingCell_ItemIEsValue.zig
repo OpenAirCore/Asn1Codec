@@ -54,14 +54,10 @@ pub const MC_PagingCell_ItemIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const MC_PagingCell_ItemIEsValue) runtime.Error!void {
     b.setPath("MC_PagingCell_ItemIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .mc_paging_cell_item => 0,
-    };
-    try b.encodeEnumerated(idx, 1);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .mc_paging_cell_item => |payload| {
+            try b.encodeEnumerated(0, 1);
             try internal.encode_MC_PagingCell_Item(b, payload);
         },
     }

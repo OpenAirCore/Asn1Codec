@@ -8,9 +8,9 @@ const internal = @import("_internal.zig");
 // CLI_PeriodicalReportConfig_r16 is a SEQUENCE type
 pub const CLI_PeriodicalReportConfig_r16 = struct {
     pub const ReportAmount_r16Enum = enum(i64) { r1 = 0, r2 = 1, r4 = 2, r8 = 3, r16 = 4, r32 = 5, r64 = 6, infinity = 7, };
-    report_interval_r16: root.ReportInterval = @as(root.ReportInterval, .ms120),
+    report_interval_r16: root.ReportInterval = .ms120,
     report_amount_r16: CLI_PeriodicalReportConfig_r16.ReportAmount_r16Enum = .r1,
-    report_quantity_cli_r16: root.MeasReportQuantityCLI_r16 = @as(root.MeasReportQuantityCLI_r16, .srs_rsrp),
+    report_quantity_cli_r16: root.MeasReportQuantityCLI_r16 = .srs_rsrp,
     max_report_cli_r16: i64 = 0,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
@@ -118,15 +118,12 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CLI_PeriodicalReportConfig_
         v.unknown_extension_payloads = alloc_count;
         @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
-        var _i: usize = 0;
-        while (_i < ext_count) : (_i += 1) {
-            ext_present[_i] = try b.decodeBoolean();
-        }
-        _i = 0;
-        while (_i < ext_count) : (_i += 1) {
-            if (!ext_present[_i]) continue;
+        defer b.allocator.free(ext_present);
+        for (ext_present) |*present| { present.* = try b.decodeBoolean(); }
+        for (ext_present, 0..) |present, ext_i| {
+            if (!present) continue;
             const data = try b.decodeOctetString(0, -1);
-            v.unknown_extension_payloads[_i] = data;
+            v.unknown_extension_payloads[ext_i] = data;
         }
         const ext_end = b.bitLen();
         v.unknown_extension_raw = try b.bitStringFromRange(ext_start, ext_end);

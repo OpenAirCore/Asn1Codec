@@ -56,22 +56,18 @@ pub const PWSCancelResponseIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PWSCancelResponseIEsValue) runtime.Error!void {
     b.setPath("PWSCancelResponseIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .transaction_id => 0,
-        .cells_broadcast_cancelled_list => 1,
-        .criticality_diagnostics => 2,
-    };
-    try b.encodeEnumerated(idx, 3);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .transaction_id => |payload| {
+            try b.encodeEnumerated(0, 3);
             try internal.encode_TransactionID(b, &payload);
         },
         .cells_broadcast_cancelled_list => |payload| {
+            try b.encodeEnumerated(1, 3);
             try internal.encode_Cells_Broadcast_Cancelled_List(b, &payload);
         },
         .criticality_diagnostics => |payload| {
+            try b.encodeEnumerated(2, 3);
             try internal.encode_CriticalityDiagnostics(b, payload);
         },
     }

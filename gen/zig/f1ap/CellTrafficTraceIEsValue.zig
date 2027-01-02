@@ -59,34 +59,30 @@ pub const CellTrafficTraceIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const CellTrafficTraceIEsValue) runtime.Error!void {
     b.setPath("CellTrafficTraceIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .gnb_cu_ue_f1_ap_id => 0,
-        .gnb_du_ue_f1_ap_id => 1,
-        .trace_id => 2,
-        .transport_layer_address => 3,
-        .privacy_indicator => 4,
-        .uri_address => 5,
-    };
-    try b.encodeEnumerated(idx, 6);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .gnb_cu_ue_f1_ap_id => |payload| {
+            try b.encodeEnumerated(0, 6);
             try internal.encode_GNB_CU_UE_F1AP_ID(b, &payload);
         },
         .gnb_du_ue_f1_ap_id => |payload| {
+            try b.encodeEnumerated(1, 6);
             try internal.encode_GNB_DU_UE_F1AP_ID(b, &payload);
         },
         .trace_id => |payload| {
+            try b.encodeEnumerated(2, 6);
             try internal.encode_TraceID(b, &payload);
         },
         .transport_layer_address => |payload| {
+            try b.encodeEnumerated(3, 6);
             try internal.encode_TransportLayerAddress(b, &payload);
         },
         .privacy_indicator => |payload| {
+            try b.encodeEnumerated(4, 6);
             try internal.encode_PrivacyIndicator(b, &payload);
         },
         .uri_address => |payload| {
+            try b.encodeEnumerated(5, 6);
             try internal.encode_URI_address(b, payload);
         },
     }

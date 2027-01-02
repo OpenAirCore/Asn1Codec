@@ -55,18 +55,14 @@ pub const IABTNLAddressResponseIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const IABTNLAddressResponseIEsValue) runtime.Error!void {
     b.setPath("IABTNLAddressResponseIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .transaction_id => 0,
-        .iab_allocated_tnl_address_list => 1,
-    };
-    try b.encodeEnumerated(idx, 2);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .transaction_id => |payload| {
+            try b.encodeEnumerated(0, 2);
             try internal.encode_TransactionID(b, &payload);
         },
         .iab_allocated_tnl_address_list => |payload| {
+            try b.encodeEnumerated(1, 2);
             try internal.encode_IAB_Allocated_TNL_Address_List(b, &payload);
         },
     }

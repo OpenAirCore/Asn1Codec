@@ -61,42 +61,38 @@ pub const AMFConfigurationUpdateIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const AMFConfigurationUpdateIEsValue) runtime.Error!void {
     b.setPath("AMFConfigurationUpdateIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .amf_name => 0,
-        .served_guami_list => 1,
-        .relative_amf_capacity => 2,
-        .plmn_support_list => 3,
-        .amf_tnl_association_to_add_list => 4,
-        .amf_tnl_association_to_remove_list => 5,
-        .amf_tnl_association_to_update_list => 6,
-        .extended_amf_name => 7,
-    };
-    try b.encodeEnumerated(idx, 8);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .amf_name => |payload| {
+            try b.encodeEnumerated(0, 8);
             try internal.encode_AMFName(b, payload);
         },
         .served_guami_list => |payload| {
+            try b.encodeEnumerated(1, 8);
             try internal.encode_ServedGUAMIList(b, &payload);
         },
         .relative_amf_capacity => |payload| {
+            try b.encodeEnumerated(2, 8);
             try internal.encode_RelativeAMFCapacity(b, &payload);
         },
         .plmn_support_list => |payload| {
+            try b.encodeEnumerated(3, 8);
             try internal.encode_PLMNSupportList(b, &payload);
         },
         .amf_tnl_association_to_add_list => |payload| {
+            try b.encodeEnumerated(4, 8);
             try internal.encode_AMF_TNLAssociationToAddList(b, &payload);
         },
         .amf_tnl_association_to_remove_list => |payload| {
+            try b.encodeEnumerated(5, 8);
             try internal.encode_AMF_TNLAssociationToRemoveList(b, &payload);
         },
         .amf_tnl_association_to_update_list => |payload| {
+            try b.encodeEnumerated(6, 8);
             try internal.encode_AMF_TNLAssociationToUpdateList(b, &payload);
         },
         .extended_amf_name => |payload| {
+            try b.encodeEnumerated(7, 8);
             try internal.encode_Extended_AMFName(b, payload);
         },
     }

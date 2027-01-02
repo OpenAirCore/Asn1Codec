@@ -54,14 +54,10 @@ pub const Local_NG_RAN_Node_Identifier_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const Local_NG_RAN_Node_Identifier_ExtIEsValue) runtime.Error!void {
     b.setPath("Local_NG_RAN_Node_Identifier_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .full_and_short_i_rnti_profile_list => 0,
-    };
-    try b.encodeEnumerated(idx, 1);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .full_and_short_i_rnti_profile_list => |payload| {
+            try b.encodeEnumerated(0, 1);
             try internal.encode_Full_and_Short_I_RNTI_Profile_List(b, payload);
         },
     }

@@ -54,14 +54,10 @@ pub const SONInformation_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const SONInformation_ExtIEsValue) runtime.Error!void {
     b.setPath("SONInformation_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .son_information_report => 0,
-    };
-    try b.encodeEnumerated(idx, 1);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .son_information_report => |payload| {
+            try b.encodeEnumerated(0, 1);
             try internal.encode_SONInformationReport(b, payload);
         },
     }

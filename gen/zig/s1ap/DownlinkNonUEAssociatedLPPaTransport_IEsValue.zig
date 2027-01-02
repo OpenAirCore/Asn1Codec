@@ -55,18 +55,14 @@ pub const DownlinkNonUEAssociatedLPPaTransport_IEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const DownlinkNonUEAssociatedLPPaTransport_IEsValue) runtime.Error!void {
     b.setPath("DownlinkNonUEAssociatedLPPaTransport_IEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .routing_id => 0,
-        .lp_pa_pdu => 1,
-    };
-    try b.encodeEnumerated(idx, 2);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .routing_id => |payload| {
+            try b.encodeEnumerated(0, 2);
             try internal.encode_Routing_ID(b, &payload);
         },
         .lp_pa_pdu => |payload| {
+            try b.encodeEnumerated(1, 2);
             try internal.encode_LPPa_PDU(b, &payload);
         },
     }

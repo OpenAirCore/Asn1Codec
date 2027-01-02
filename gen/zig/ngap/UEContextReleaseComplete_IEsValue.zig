@@ -60,38 +60,34 @@ pub const UEContextReleaseComplete_IEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const UEContextReleaseComplete_IEsValue) runtime.Error!void {
     b.setPath("UEContextReleaseComplete_IEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .amf_ue_ngap_id => 0,
-        .ran_ue_ngap_id => 1,
-        .user_location_information => 2,
-        .info_on_recommended_cells_and_ran_nodes_for_paging => 3,
-        .pdu_session_resource_list_cxt_rel_cpl => 4,
-        .criticality_diagnostics => 5,
-        .paging_assis_datafor_c_ecapab_ue => 6,
-    };
-    try b.encodeEnumerated(idx, 7);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .amf_ue_ngap_id => |payload| {
+            try b.encodeEnumerated(0, 7);
             try internal.encode_AMF_UE_NGAP_ID(b, &payload);
         },
         .ran_ue_ngap_id => |payload| {
+            try b.encodeEnumerated(1, 7);
             try internal.encode_RAN_UE_NGAP_ID(b, &payload);
         },
         .user_location_information => |payload| {
+            try b.encodeEnumerated(2, 7);
             try internal.encode_UserLocationInformation(b, payload);
         },
         .info_on_recommended_cells_and_ran_nodes_for_paging => |payload| {
+            try b.encodeEnumerated(3, 7);
             try internal.encode_InfoOnRecommendedCellsAndRANNodesForPaging(b, payload);
         },
         .pdu_session_resource_list_cxt_rel_cpl => |payload| {
+            try b.encodeEnumerated(4, 7);
             try internal.encode_PDUSessionResourceListCxtRelCpl(b, &payload);
         },
         .criticality_diagnostics => |payload| {
+            try b.encodeEnumerated(5, 7);
             try internal.encode_CriticalityDiagnostics(b, payload);
         },
         .paging_assis_datafor_c_ecapab_ue => |payload| {
+            try b.encodeEnumerated(6, 7);
             try internal.encode_PagingAssisDataforCEcapabUE(b, payload);
         },
     }

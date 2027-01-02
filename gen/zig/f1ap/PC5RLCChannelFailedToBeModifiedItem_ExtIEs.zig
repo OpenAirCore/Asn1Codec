@@ -8,7 +8,7 @@ const internal = @import("_internal.zig");
 // PC5RLCChannelFailedToBeModifiedItem_ExtIEs is an IE type of CLASS F1AP_PROTOCOL_EXTENSION
 pub const PC5RLCChannelFailedToBeModifiedItem_ExtIEs = struct {
     id: root.ProtocolExtensionID = 0,
-    criticality: root.Criticality = @as(root.Criticality, .reject),
+    criticality: root.Criticality = .reject,
     extension: root.PC5RLCChannelFailedToBeModifiedItem_ExtIEsValue = .{ .none = {} },
     unknown_value: ?[]u8 = null,
 

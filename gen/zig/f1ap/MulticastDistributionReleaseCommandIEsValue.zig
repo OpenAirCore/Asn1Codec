@@ -57,26 +57,22 @@ pub const MulticastDistributionReleaseCommandIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const MulticastDistributionReleaseCommandIEsValue) runtime.Error!void {
     b.setPath("MulticastDistributionReleaseCommandIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .gnb_cu_mbs_f1_ap_id => 0,
-        .gnb_du_mbs_f1_ap_id => 1,
-        .mbs_multicast_f1_u_context_descriptor => 2,
-        .cause => 3,
-    };
-    try b.encodeEnumerated(idx, 4);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .gnb_cu_mbs_f1_ap_id => |payload| {
+            try b.encodeEnumerated(0, 4);
             try internal.encode_GNB_CU_MBS_F1AP_ID(b, &payload);
         },
         .gnb_du_mbs_f1_ap_id => |payload| {
+            try b.encodeEnumerated(1, 4);
             try internal.encode_GNB_DU_MBS_F1AP_ID(b, &payload);
         },
         .mbs_multicast_f1_u_context_descriptor => |payload| {
+            try b.encodeEnumerated(2, 4);
             try internal.encode_MBSMulticastF1UContextDescriptor(b, payload);
         },
         .cause => |payload| {
+            try b.encodeEnumerated(3, 4);
             try internal.encode_Cause(b, payload);
         },
     }

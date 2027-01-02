@@ -71,82 +71,78 @@ pub const ServedCellInformation_NR_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const ServedCellInformation_NR_ExtIEsValue) runtime.Error!void {
     b.setPath("ServedCellInformation_NR_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .bplmn_id_info_nr => 0,
-        .configured_tac_indication => 1,
-        .ssb_positions_in_burst => 2,
-        .nr_cell_prach_config => 3,
-        .npn_broadcast_information => 4,
-        .csi_rs_transmission_indication => 5,
-        .sfn_offset => 6,
-        .supported_mbs_fsa_id_list => 7,
-        .nr_u_channel_info_list => 8,
-        .additional_measurement_timing_configuration_list => 9,
-        .redcap_bcast_information => 10,
-        .e_redcap_bcast_information => 11,
-        .mobile_iab_cell => 12,
-        .xr_bcast_information => 13,
-        .barring_exemptionfor_emer_call_info => 14,
-        .nzp_csi_rs_resources_config => 15,
-        .srs_resource_configuration => 16,
-        .early_rach_resources_requester_id => 17,
-    };
-    try b.encodeEnumerated(idx, 18);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .bplmn_id_info_nr => |payload| {
+            try b.encodeEnumerated(0, 18);
             try internal.encode_BPLMN_ID_Info_NR(b, &payload);
         },
         .configured_tac_indication => |payload| {
+            try b.encodeEnumerated(1, 18);
             try internal.encode_ConfiguredTACIndication(b, &payload);
         },
         .ssb_positions_in_burst => |payload| {
+            try b.encodeEnumerated(2, 18);
             try internal.encode_SSB_PositionsInBurst(b, payload);
         },
         .nr_cell_prach_config => |payload| {
+            try b.encodeEnumerated(3, 18);
             try internal.encode_NRCellPRACHConfig(b, &payload);
         },
         .npn_broadcast_information => |payload| {
+            try b.encodeEnumerated(4, 18);
             try internal.encode_NPN_Broadcast_Information(b, payload);
         },
         .csi_rs_transmission_indication => |payload| {
+            try b.encodeEnumerated(5, 18);
             try internal.encode_CSI_RSTransmissionIndication(b, &payload);
         },
         .sfn_offset => |payload| {
+            try b.encodeEnumerated(6, 18);
             try internal.encode_SFN_Offset(b, payload);
         },
         .supported_mbs_fsa_id_list => |payload| {
+            try b.encodeEnumerated(7, 18);
             try internal.encode_Supported_MBS_FSA_ID_List(b, &payload);
         },
         .nr_u_channel_info_list => |payload| {
+            try b.encodeEnumerated(8, 18);
             try internal.encode_NR_U_ChannelInfo_List(b, &payload);
         },
         .additional_measurement_timing_configuration_list => |payload| {
+            try b.encodeEnumerated(9, 18);
             try internal.encode_Additional_Measurement_Timing_Configuration_List(b, &payload);
         },
         .redcap_bcast_information => |payload| {
+            try b.encodeEnumerated(10, 18);
             try internal.encode_Redcap_Bcast_Information(b, &payload);
         },
         .e_redcap_bcast_information => |payload| {
+            try b.encodeEnumerated(11, 18);
             try internal.encode_ERedcap_Bcast_Information(b, &payload);
         },
         .mobile_iab_cell => |payload| {
+            try b.encodeEnumerated(12, 18);
             try internal.encode_MobileIABCell(b, &payload);
         },
         .xr_bcast_information => |payload| {
+            try b.encodeEnumerated(13, 18);
             try internal.encode_XR_Bcast_Information(b, &payload);
         },
         .barring_exemptionfor_emer_call_info => |payload| {
+            try b.encodeEnumerated(14, 18);
             try internal.encode_BarringExemptionforEmerCallInfo(b, &payload);
         },
         .nzp_csi_rs_resources_config => |payload| {
+            try b.encodeEnumerated(15, 18);
             try internal.encode_NZP_CSI_RS_Resources_Config(b, payload);
         },
         .srs_resource_configuration => |payload| {
+            try b.encodeEnumerated(16, 18);
             try internal.encode_SRS_Resource_Configuration(b, payload);
         },
         .early_rach_resources_requester_id => |payload| {
+            try b.encodeEnumerated(17, 18);
             try internal.encode_EarlyRACHResourcesRequesterID(b, &payload);
         },
     }

@@ -58,30 +58,26 @@ pub const LTMConfigurationUpdate_IEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const LTMConfigurationUpdate_IEsValue) runtime.Error!void {
     b.setPath("LTMConfigurationUpdate_IEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .ng_ra_nnode_ue_xn_apid => 0,
-        .ltm_updates_to_candidate_node_information => 1,
-        .ltm_updates_to_candidate_cell_information_list => 2,
-        .ltmue_security_information => 3,
-        .ltm_updates_to_source_node_information_list => 4,
-    };
-    try b.encodeEnumerated(idx, 5);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .ng_ra_nnode_ue_xn_apid => |payload| {
+            try b.encodeEnumerated(0, 5);
             try internal.encode_NG_RANnodeUEXnAPID(b, &payload);
         },
         .ltm_updates_to_candidate_node_information => |payload| {
+            try b.encodeEnumerated(1, 5);
             try internal.encode_LTMUpdatesToCandidateNodeInformation(b, payload);
         },
         .ltm_updates_to_candidate_cell_information_list => |payload| {
+            try b.encodeEnumerated(2, 5);
             try internal.encode_LTMUpdatesToCandidateCellInformation_List(b, &payload);
         },
         .ltmue_security_information => |payload| {
+            try b.encodeEnumerated(3, 5);
             try internal.encode_LTMUESecurityInformation(b, payload);
         },
         .ltm_updates_to_source_node_information_list => |payload| {
+            try b.encodeEnumerated(4, 5);
             try internal.encode_LTMUpdatesToSourceNodeInformation_List(b, &payload);
         },
     }

@@ -124,41 +124,43 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FeatureSets) runtime.Error!void
     if (has_extensions) {
         var ext_count: usize = 7;
         if (v.unknown_extension_payloads.len > ext_count) ext_count = v.unknown_extension_payloads.len;
-        const ext_payloads = b.allocator.alloc(?[]u8, ext_count) catch return b.fail(error.OutOfMemory);
+        const ext_payloads = b.allocator.alloc(?[]const u8, ext_count) catch return b.fail(error.OutOfMemory);
         defer b.allocator.free(ext_payloads);
         const ext_owned = b.allocator.alloc(bool, ext_count) catch return b.fail(error.OutOfMemory);
         defer b.allocator.free(ext_owned);
         @memset(ext_payloads, null);
         @memset(ext_owned, false);
         defer {
-            var _k: usize = 0;
-            while (_k < ext_count) : (_k += 1) {
-                if (ext_owned[_k]) { if (ext_payloads[_k]) |data| b.allocator.free(data); }
+            for (0..ext_count) |k| {
+                if (ext_owned[k]) { if (ext_payloads[k]) |data| b.allocator.free(data); }
             }
         }
-        var _u: usize = 0; while (_u < @min(v.unknown_extension_payloads.len, ext_count)) : (_u += 1) {
-            if (v.unknown_extension_payloads[_u]) |data| ext_payloads[_u] = data;
+        for (0..@min(v.unknown_extension_payloads.len, ext_count)) |u| {
+            if (v.unknown_extension_payloads[u]) |data| ext_payloads[u] = data;
         }
         if (v.feature_sets_downlink_v1540 != null or v.feature_sets_uplink_v1540 != null or v.feature_sets_uplink_per_cc_v1540 != null) {
             var group_payload_0_storage = b.newChild();
             defer group_payload_0_storage.deinit();
             const group_payload_0 = &group_payload_0_storage;
-            try group_payload_0.encodeBoolean(v.feature_sets_downlink_v1540 != null);
-            try group_payload_0.encodeBoolean(v.feature_sets_uplink_v1540 != null);
-            try group_payload_0.encodeBoolean(v.feature_sets_uplink_per_cc_v1540 != null);
-            if (v.feature_sets_downlink_v1540 != null) {
+            const p_0 = v.feature_sets_downlink_v1540 != null;
+            try group_payload_0.encodeBoolean(p_0);
+            const p_1 = v.feature_sets_uplink_v1540 != null;
+            try group_payload_0.encodeBoolean(p_1);
+            const p_2 = v.feature_sets_uplink_per_cc_v1540 != null;
+            try group_payload_0.encodeBoolean(p_2);
+            if (p_0) {
                 group_payload_0.setPath("FeatureSets.featureSetsDownlink-v1540");
                 if (v.feature_sets_downlink_v1540) |*val| {
                     try runtime.encodeList(group_payload_0, root.FeatureSetDownlink_v1540, val.*, 1, root.maxDownlinkFeatureSets, false, internal.encode_FeatureSetDownlink_v1540);
                 }
             }
-            if (v.feature_sets_uplink_v1540 != null) {
+            if (p_1) {
                 group_payload_0.setPath("FeatureSets.featureSetsUplink-v1540");
                 if (v.feature_sets_uplink_v1540) |*val| {
                     try runtime.encodeList(group_payload_0, root.FeatureSetUplink_v1540, val.*, 1, root.maxUplinkFeatureSets, false, internal.encode_FeatureSetUplink_v1540);
                 }
             }
-            if (v.feature_sets_uplink_per_cc_v1540 != null) {
+            if (p_2) {
                 group_payload_0.setPath("FeatureSets.featureSetsUplinkPerCC-v1540");
                 if (v.feature_sets_uplink_per_cc_v1540) |*val| {
                     try runtime.encodeList(group_payload_0, root.FeatureSetUplinkPerCC_v1540, val.*, 1, 1024, false, internal.encode_FeatureSetUplinkPerCC_v1540);
@@ -167,18 +169,19 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FeatureSets) runtime.Error!void
             const _group_bytes = group_payload_0.bytes();
             if (ext_owned[0]) { if (ext_payloads[0]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[0] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[0] = &.{0};
             } else {
-                ext_payloads[0] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[0] = group_payload_0.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[0] = true;
             }
-            ext_owned[0] = true;
         }
         if (v.feature_sets_downlink_v15a0 != null) {
             var group_payload_1_storage = b.newChild();
             defer group_payload_1_storage.deinit();
             const group_payload_1 = &group_payload_1_storage;
-            try group_payload_1.encodeBoolean(v.feature_sets_downlink_v15a0 != null);
-            if (v.feature_sets_downlink_v15a0 != null) {
+            const p_0 = v.feature_sets_downlink_v15a0 != null;
+            try group_payload_1.encodeBoolean(p_0);
+            if (p_0) {
                 group_payload_1.setPath("FeatureSets.featureSetsDownlink-v15a0");
                 if (v.feature_sets_downlink_v15a0) |*val| {
                     try runtime.encodeList(group_payload_1, root.FeatureSetDownlink_v15a0, val.*, 1, root.maxDownlinkFeatureSets, false, internal.encode_FeatureSetDownlink_v15a0);
@@ -187,32 +190,35 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FeatureSets) runtime.Error!void
             const _group_bytes = group_payload_1.bytes();
             if (ext_owned[1]) { if (ext_payloads[1]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[1] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[1] = &.{0};
             } else {
-                ext_payloads[1] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[1] = group_payload_1.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[1] = true;
             }
-            ext_owned[1] = true;
         }
         if (v.feature_sets_downlink_v1610 != null or v.feature_sets_uplink_v1610 != null or v.feature_set_downlink_per_cc_v1620 != null) {
             var group_payload_2_storage = b.newChild();
             defer group_payload_2_storage.deinit();
             const group_payload_2 = &group_payload_2_storage;
-            try group_payload_2.encodeBoolean(v.feature_sets_downlink_v1610 != null);
-            try group_payload_2.encodeBoolean(v.feature_sets_uplink_v1610 != null);
-            try group_payload_2.encodeBoolean(v.feature_set_downlink_per_cc_v1620 != null);
-            if (v.feature_sets_downlink_v1610 != null) {
+            const p_0 = v.feature_sets_downlink_v1610 != null;
+            try group_payload_2.encodeBoolean(p_0);
+            const p_1 = v.feature_sets_uplink_v1610 != null;
+            try group_payload_2.encodeBoolean(p_1);
+            const p_2 = v.feature_set_downlink_per_cc_v1620 != null;
+            try group_payload_2.encodeBoolean(p_2);
+            if (p_0) {
                 group_payload_2.setPath("FeatureSets.featureSetsDownlink-v1610");
                 if (v.feature_sets_downlink_v1610) |*val| {
                     try runtime.encodeList(group_payload_2, root.FeatureSetDownlink_v1610, val.*, 1, root.maxDownlinkFeatureSets, false, internal.encode_FeatureSetDownlink_v1610);
                 }
             }
-            if (v.feature_sets_uplink_v1610 != null) {
+            if (p_1) {
                 group_payload_2.setPath("FeatureSets.featureSetsUplink-v1610");
                 if (v.feature_sets_uplink_v1610) |*val| {
                     try runtime.encodeList(group_payload_2, root.FeatureSetUplink_v1610, val.*, 1, root.maxUplinkFeatureSets, false, internal.encode_FeatureSetUplink_v1610);
                 }
             }
-            if (v.feature_set_downlink_per_cc_v1620 != null) {
+            if (p_2) {
                 group_payload_2.setPath("FeatureSets.featureSetDownlinkPerCC-v1620");
                 if (v.feature_set_downlink_per_cc_v1620) |*val| {
                     try runtime.encodeList(group_payload_2, root.FeatureSetDownlinkPerCC_v1620, val.*, 1, 1024, false, internal.encode_FeatureSetDownlinkPerCC_v1620);
@@ -221,18 +227,19 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FeatureSets) runtime.Error!void
             const _group_bytes = group_payload_2.bytes();
             if (ext_owned[2]) { if (ext_payloads[2]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[2] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[2] = &.{0};
             } else {
-                ext_payloads[2] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[2] = group_payload_2.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[2] = true;
             }
-            ext_owned[2] = true;
         }
         if (v.feature_sets_uplink_v1630 != null) {
             var group_payload_3_storage = b.newChild();
             defer group_payload_3_storage.deinit();
             const group_payload_3 = &group_payload_3_storage;
-            try group_payload_3.encodeBoolean(v.feature_sets_uplink_v1630 != null);
-            if (v.feature_sets_uplink_v1630 != null) {
+            const p_0 = v.feature_sets_uplink_v1630 != null;
+            try group_payload_3.encodeBoolean(p_0);
+            if (p_0) {
                 group_payload_3.setPath("FeatureSets.featureSetsUplink-v1630");
                 if (v.feature_sets_uplink_v1630) |*val| {
                     try runtime.encodeList(group_payload_3, root.FeatureSetUplink_v1630, val.*, 1, root.maxUplinkFeatureSets, false, internal.encode_FeatureSetUplink_v1630);
@@ -241,18 +248,19 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FeatureSets) runtime.Error!void
             const _group_bytes = group_payload_3.bytes();
             if (ext_owned[3]) { if (ext_payloads[3]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[3] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[3] = &.{0};
             } else {
-                ext_payloads[3] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[3] = group_payload_3.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[3] = true;
             }
-            ext_owned[3] = true;
         }
         if (v.feature_sets_uplink_v1640 != null) {
             var group_payload_4_storage = b.newChild();
             defer group_payload_4_storage.deinit();
             const group_payload_4 = &group_payload_4_storage;
-            try group_payload_4.encodeBoolean(v.feature_sets_uplink_v1640 != null);
-            if (v.feature_sets_uplink_v1640 != null) {
+            const p_0 = v.feature_sets_uplink_v1640 != null;
+            try group_payload_4.encodeBoolean(p_0);
+            if (p_0) {
                 group_payload_4.setPath("FeatureSets.featureSetsUplink-v1640");
                 if (v.feature_sets_uplink_v1640) |*val| {
                     try runtime.encodeList(group_payload_4, root.FeatureSetUplink_v1640, val.*, 1, root.maxUplinkFeatureSets, false, internal.encode_FeatureSetUplink_v1640);
@@ -261,39 +269,43 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FeatureSets) runtime.Error!void
             const _group_bytes = group_payload_4.bytes();
             if (ext_owned[4]) { if (ext_payloads[4]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[4] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[4] = &.{0};
             } else {
-                ext_payloads[4] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[4] = group_payload_4.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[4] = true;
             }
-            ext_owned[4] = true;
         }
         if (v.feature_sets_downlink_v1700 != null or v.feature_sets_downlink_per_cc_v1700 != null or v.feature_sets_uplink_v1710 != null or v.feature_sets_uplink_per_cc_v1700 != null) {
             var group_payload_5_storage = b.newChild();
             defer group_payload_5_storage.deinit();
             const group_payload_5 = &group_payload_5_storage;
-            try group_payload_5.encodeBoolean(v.feature_sets_downlink_v1700 != null);
-            try group_payload_5.encodeBoolean(v.feature_sets_downlink_per_cc_v1700 != null);
-            try group_payload_5.encodeBoolean(v.feature_sets_uplink_v1710 != null);
-            try group_payload_5.encodeBoolean(v.feature_sets_uplink_per_cc_v1700 != null);
-            if (v.feature_sets_downlink_v1700 != null) {
+            const p_0 = v.feature_sets_downlink_v1700 != null;
+            try group_payload_5.encodeBoolean(p_0);
+            const p_1 = v.feature_sets_downlink_per_cc_v1700 != null;
+            try group_payload_5.encodeBoolean(p_1);
+            const p_2 = v.feature_sets_uplink_v1710 != null;
+            try group_payload_5.encodeBoolean(p_2);
+            const p_3 = v.feature_sets_uplink_per_cc_v1700 != null;
+            try group_payload_5.encodeBoolean(p_3);
+            if (p_0) {
                 group_payload_5.setPath("FeatureSets.featureSetsDownlink-v1700");
                 if (v.feature_sets_downlink_v1700) |*val| {
                     try runtime.encodeList(group_payload_5, root.FeatureSetDownlink_v1700, val.*, 1, root.maxDownlinkFeatureSets, false, internal.encode_FeatureSetDownlink_v1700);
                 }
             }
-            if (v.feature_sets_downlink_per_cc_v1700 != null) {
+            if (p_1) {
                 group_payload_5.setPath("FeatureSets.featureSetsDownlinkPerCC-v1700");
                 if (v.feature_sets_downlink_per_cc_v1700) |*val| {
                     try runtime.encodeList(group_payload_5, root.FeatureSetDownlinkPerCC_v1700, val.*, 1, 1024, false, internal.encode_FeatureSetDownlinkPerCC_v1700);
                 }
             }
-            if (v.feature_sets_uplink_v1710 != null) {
+            if (p_2) {
                 group_payload_5.setPath("FeatureSets.featureSetsUplink-v1710");
                 if (v.feature_sets_uplink_v1710) |*val| {
                     try runtime.encodeList(group_payload_5, root.FeatureSetUplink_v1710, val.*, 1, root.maxUplinkFeatureSets, false, internal.encode_FeatureSetUplink_v1710);
                 }
             }
-            if (v.feature_sets_uplink_per_cc_v1700 != null) {
+            if (p_3) {
                 group_payload_5.setPath("FeatureSets.featureSetsUplinkPerCC-v1700");
                 if (v.feature_sets_uplink_per_cc_v1700) |*val| {
                     try runtime.encodeList(group_payload_5, root.FeatureSetUplinkPerCC_v1700, val.*, 1, 1024, false, internal.encode_FeatureSetUplinkPerCC_v1700);
@@ -302,32 +314,35 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FeatureSets) runtime.Error!void
             const _group_bytes = group_payload_5.bytes();
             if (ext_owned[5]) { if (ext_payloads[5]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[5] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[5] = &.{0};
             } else {
-                ext_payloads[5] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[5] = group_payload_5.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[5] = true;
             }
-            ext_owned[5] = true;
         }
         if (v.feature_sets_downlink_v1720 != null or v.feature_sets_downlink_per_cc_v1720 != null or v.feature_sets_uplink_v1720 != null) {
             var group_payload_6_storage = b.newChild();
             defer group_payload_6_storage.deinit();
             const group_payload_6 = &group_payload_6_storage;
-            try group_payload_6.encodeBoolean(v.feature_sets_downlink_v1720 != null);
-            try group_payload_6.encodeBoolean(v.feature_sets_downlink_per_cc_v1720 != null);
-            try group_payload_6.encodeBoolean(v.feature_sets_uplink_v1720 != null);
-            if (v.feature_sets_downlink_v1720 != null) {
+            const p_0 = v.feature_sets_downlink_v1720 != null;
+            try group_payload_6.encodeBoolean(p_0);
+            const p_1 = v.feature_sets_downlink_per_cc_v1720 != null;
+            try group_payload_6.encodeBoolean(p_1);
+            const p_2 = v.feature_sets_uplink_v1720 != null;
+            try group_payload_6.encodeBoolean(p_2);
+            if (p_0) {
                 group_payload_6.setPath("FeatureSets.featureSetsDownlink-v1720");
                 if (v.feature_sets_downlink_v1720) |*val| {
                     try runtime.encodeList(group_payload_6, root.FeatureSetDownlink_v1720, val.*, 1, root.maxDownlinkFeatureSets, false, internal.encode_FeatureSetDownlink_v1720);
                 }
             }
-            if (v.feature_sets_downlink_per_cc_v1720 != null) {
+            if (p_1) {
                 group_payload_6.setPath("FeatureSets.featureSetsDownlinkPerCC-v1720");
                 if (v.feature_sets_downlink_per_cc_v1720) |*val| {
                     try runtime.encodeList(group_payload_6, root.FeatureSetDownlinkPerCC_v1720, val.*, 1, 1024, false, internal.encode_FeatureSetDownlinkPerCC_v1720);
                 }
             }
-            if (v.feature_sets_uplink_v1720 != null) {
+            if (p_2) {
                 group_payload_6.setPath("FeatureSets.featureSetsUplink-v1720");
                 if (v.feature_sets_uplink_v1720) |*val| {
                     try runtime.encodeList(group_payload_6, root.FeatureSetUplink_v1720, val.*, 1, root.maxUplinkFeatureSets, false, internal.encode_FeatureSetUplink_v1720);
@@ -336,18 +351,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FeatureSets) runtime.Error!void
             const _group_bytes = group_payload_6.bytes();
             if (ext_owned[6]) { if (ext_payloads[6]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[6] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[6] = &.{0};
             } else {
-                ext_payloads[6] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[6] = group_payload_6.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[6] = true;
             }
-            ext_owned[6] = true;
         }
         try b.encodeExtensionBitmapLength(@intCast(ext_count));
-        var _p: usize = 0; while (_p < ext_count) : (_p += 1) {
-            try b.encodeBoolean(ext_payloads[_p] != null);
+        for (ext_payloads) |payload| {
+            try b.encodeBoolean(payload != null);
         }
-        _p = 0; while (_p < ext_count) : (_p += 1) {
-            if (ext_payloads[_p]) |data| { try b.encodeOctetString(data, 0, -1); }
+        for (ext_payloads) |payload| {
+            if (payload) |data| { try b.encodeOctetString(data, 0, -1); }
         }
     }
 }
@@ -413,17 +428,14 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!FeatureSets {
         v.unknown_extension_payloads = alloc_count;
         @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
-        var _i: usize = 0;
-        while (_i < ext_count) : (_i += 1) {
-            ext_present[_i] = try b.decodeBoolean();
-        }
-        _i = 0;
-        while (_i < ext_count) : (_i += 1) {
-            if (!ext_present[_i]) continue;
+        defer b.allocator.free(ext_present);
+        for (ext_present) |*present| { present.* = try b.decodeBoolean(); }
+        for (ext_present, 0..) |present, ext_i| {
+            if (!present) continue;
             const data = try b.decodeOctetString(0, -1);
             var payload_storage = b.child(data);
             const payload = &payload_storage;
-            switch (_i) {
+            switch (ext_i) {
                 0 => {
                     const p_0 = try payload.decodeBoolean();
                     const p_1 = try payload.decodeBoolean();
@@ -550,7 +562,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!FeatureSets {
                         v.feature_sets_uplink_v1720 = null;
                     }
                 },
-                else => { v.unknown_extension_payloads[_i] = data; },
+                else => { v.unknown_extension_payloads[ext_i] = data; },
             }
         }
     }

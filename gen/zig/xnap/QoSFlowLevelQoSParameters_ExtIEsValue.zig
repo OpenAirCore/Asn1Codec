@@ -60,38 +60,34 @@ pub const QoSFlowLevelQoSParameters_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const QoSFlowLevelQoSParameters_ExtIEsValue) runtime.Error!void {
     b.setPath("QoSFlowLevelQoSParameters_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .qos_monitoring_request => 0,
-        .qos_monitoring_reporting_frequency => 1,
-        .qo_s_monitoring_disabled => 2,
-        .pdu_set_qo_s_parameters => 3,
-        .dlpdu_set_information_marking_support_indication => 4,
-        .mmsid => 5,
-        .indication_of_bitrate_adaptation => 6,
-    };
-    try b.encodeEnumerated(idx, 7);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .qos_monitoring_request => |payload| {
+            try b.encodeEnumerated(0, 7);
             try internal.encode_QosMonitoringRequest(b, &payload);
         },
         .qos_monitoring_reporting_frequency => |payload| {
+            try b.encodeEnumerated(1, 7);
             try internal.encode_QosMonitoringReportingFrequency(b, &payload);
         },
         .qo_s_monitoring_disabled => |payload| {
+            try b.encodeEnumerated(2, 7);
             try internal.encode_QoSMonitoringDisabled(b, &payload);
         },
         .pdu_set_qo_s_parameters => |payload| {
+            try b.encodeEnumerated(3, 7);
             try internal.encode_PDUSetQoSParameters(b, payload);
         },
         .dlpdu_set_information_marking_support_indication => |payload| {
+            try b.encodeEnumerated(4, 7);
             try internal.encode_DLPDUSetInformationMarkingSupportIndication(b, &payload);
         },
         .mmsid => |payload| {
+            try b.encodeEnumerated(5, 7);
             try internal.encode_MMSID(b, &payload);
         },
         .indication_of_bitrate_adaptation => |payload| {
+            try b.encodeEnumerated(6, 7);
             try internal.encode_Indication_of_bitrate_adaptation(b, &payload);
         },
     }

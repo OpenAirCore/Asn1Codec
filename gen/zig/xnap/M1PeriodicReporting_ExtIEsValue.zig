@@ -54,14 +54,10 @@ pub const M1PeriodicReporting_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const M1PeriodicReporting_ExtIEsValue) runtime.Error!void {
     b.setPath("M1PeriodicReporting_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .extended_report_interval_mdt => 0,
-    };
-    try b.encodeEnumerated(idx, 1);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .extended_report_interval_mdt => |payload| {
+            try b.encodeEnumerated(0, 1);
             try internal.encode_ExtendedReportIntervalMDT(b, &payload);
         },
     }

@@ -85,9 +85,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CSI_Process_r11_Csi_IM_Conf
         },
         1 => {
             b.setPath("CSI_Process_r11_Csi_IM_ConfigIdList_r12.setup");
-            var _val: []root.CSI_IM_ConfigId_r12 = undefined;
-            _val = try runtime.decodeList(b, root.CSI_IM_ConfigId_r12, 1, 2, false, internal.decode_CSI_IM_ConfigId_r12);
-            return .{ .setup = _val };
+            return .{ .setup = try runtime.decodeList(b, root.CSI_IM_ConfigId_r12, 1, 2, false, internal.decode_CSI_IM_ConfigId_r12) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

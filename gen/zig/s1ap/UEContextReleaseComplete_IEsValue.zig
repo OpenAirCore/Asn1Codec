@@ -61,42 +61,38 @@ pub const UEContextReleaseComplete_IEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const UEContextReleaseComplete_IEsValue) runtime.Error!void {
     b.setPath("UEContextReleaseComplete_IEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .mme_ue_s1_ap_id => 0,
-        .enb_ue_s1_ap_id => 1,
-        .criticality_diagnostics => 2,
-        .user_location_information => 3,
-        .information_on_recommended_cells_and_en_bs_for_paging => 4,
-        .cell_identifier_and_ce_level_for_ce_capable_u_es => 5,
-        .secondary_rat_data_usage_report_list => 6,
-        .time_since_secondary_node_release => 7,
-    };
-    try b.encodeEnumerated(idx, 8);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .mme_ue_s1_ap_id => |payload| {
+            try b.encodeEnumerated(0, 8);
             try internal.encode_MME_UE_S1AP_ID(b, &payload);
         },
         .enb_ue_s1_ap_id => |payload| {
+            try b.encodeEnumerated(1, 8);
             try internal.encode_ENB_UE_S1AP_ID(b, &payload);
         },
         .criticality_diagnostics => |payload| {
+            try b.encodeEnumerated(2, 8);
             try internal.encode_CriticalityDiagnostics(b, payload);
         },
         .user_location_information => |payload| {
+            try b.encodeEnumerated(3, 8);
             try internal.encode_UserLocationInformation(b, payload);
         },
         .information_on_recommended_cells_and_en_bs_for_paging => |payload| {
+            try b.encodeEnumerated(4, 8);
             try internal.encode_InformationOnRecommendedCellsAndENBsForPaging(b, payload);
         },
         .cell_identifier_and_ce_level_for_ce_capable_u_es => |payload| {
+            try b.encodeEnumerated(5, 8);
             try internal.encode_CellIdentifierAndCELevelForCECapableUEs(b, payload);
         },
         .secondary_rat_data_usage_report_list => |payload| {
+            try b.encodeEnumerated(6, 8);
             try internal.encode_SecondaryRATDataUsageReportList(b, &payload);
         },
         .time_since_secondary_node_release => |payload| {
+            try b.encodeEnumerated(7, 8);
             try internal.encode_TimeSinceSecondaryNodeRelease(b, &payload);
         },
     }

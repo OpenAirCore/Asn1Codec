@@ -8,7 +8,7 @@ const internal = @import("_internal.zig");
 // GBR_QosInformation_ExtIEs is an IE type of CLASS S1AP_PROTOCOL_EXTENSION
 pub const GBR_QosInformation_ExtIEs = struct {
     id: root.ProtocolExtensionID = 0,
-    criticality: root.Criticality = @as(root.Criticality, .reject),
+    criticality: root.Criticality = .reject,
     extension: root.GBR_QosInformation_ExtIEsValue = .{ .none = {} },
     unknown_value: ?[]u8 = null,
 

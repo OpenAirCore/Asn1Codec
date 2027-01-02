@@ -14,7 +14,7 @@ pub const UplinkPowerControlDedicatedSCell_r10 = struct {
     accumulation_enabled_r10: bool = false,
     psrs_offset_r10: i64 = 0,
     psrs_offset_ap_r10: ?i64 = null,
-    filter_coefficient_r10: root.FilterCoefficient = @as(root.FilterCoefficient, .fc4),
+    filter_coefficient_r10: root.FilterCoefficient = .fc4,
     pathloss_reference_linking_r10: UplinkPowerControlDedicatedSCell_r10.PathlossReferenceLinking_r10Enum = .p_cell,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -62,7 +62,7 @@ pub const UplinkPowerControlDedicatedSCell_r10 = struct {
 pub fn encodeImpl(b: *runtime.Encoder, v: *const UplinkPowerControlDedicatedSCell_r10) runtime.Error!void {
     b.setPath("UplinkPowerControlDedicatedSCell_r10");
     try b.encodeBoolean(v.psrs_offset_ap_r10 != null);
-    try b.encodeBoolean(v.filter_coefficient_r10 != @as(root.FilterCoefficient, .fc4));
+    try b.encodeBoolean(v.filter_coefficient_r10 != .fc4);
     b.setPath("UplinkPowerControlDedicatedSCell_r10.p0-UE-PUSCH-r10");
     try b.encodeConstrainedInt(v.p0_ue_pusch_r10, -8, 7);
     b.setPath("UplinkPowerControlDedicatedSCell_r10.deltaMCS-Enabled-r10");
@@ -78,7 +78,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UplinkPowerControlDedicatedSCel
             try b.encodeConstrainedInt(val.*, 0, 15);
         }
     }
-    if (v.filter_coefficient_r10 != @as(root.FilterCoefficient, .fc4)) {
+    if (v.filter_coefficient_r10 != .fc4) {
         b.setPath("UplinkPowerControlDedicatedSCell_r10.filterCoefficient-r10");
         try internal.encode_FilterCoefficient(b, &v.filter_coefficient_r10);
     }
@@ -112,7 +112,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UplinkPowerControlDedicated
         b.setPath("UplinkPowerControlDedicatedSCell_r10.filterCoefficient-r10");
         v.filter_coefficient_r10 = try internal.decode_FilterCoefficient(b);
     } else {
-        v.filter_coefficient_r10 = @as(root.FilterCoefficient, .fc4);
+        v.filter_coefficient_r10 = .fc4;
     }
     b.setPath("UplinkPowerControlDedicatedSCell_r10.pathlossReferenceLinking-r10");
     v.pathloss_reference_linking_r10 = @enumFromInt(try b.decodeEnumerated(2));

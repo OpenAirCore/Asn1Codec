@@ -54,14 +54,10 @@ pub const BH_Routing_Information_Removed_List_ItemIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const BH_Routing_Information_Removed_List_ItemIEsValue) runtime.Error!void {
     b.setPath("BH_Routing_Information_Removed_List_ItemIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .bh_routing_information_removed_list_item => 0,
-    };
-    try b.encodeEnumerated(idx, 1);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .bh_routing_information_removed_list_item => |payload| {
+            try b.encodeEnumerated(0, 1);
             try internal.encode_BH_Routing_Information_Removed_List_Item(b, payload);
         },
     }

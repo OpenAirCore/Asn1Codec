@@ -61,42 +61,38 @@ pub const PDCP_Configuration_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PDCP_Configuration_ExtIEsValue) runtime.Error!void {
     b.setPath("PDCP_Configuration_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .pdcp_status_report_indication => 0,
-        .additional_pdc_pduplication_information => 1,
-        .ehc_parameters => 2,
-        .udc_parameters => 3,
-        .discard_timer_extended => 4,
-        .ps_ibased_discard_timer => 5,
-        .pdcpsn_gap_report => 6,
-        .remaining_time_based_r_lc_threshold => 7,
-    };
-    try b.encodeEnumerated(idx, 8);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .pdcp_status_report_indication => |payload| {
+            try b.encodeEnumerated(0, 8);
             try internal.encode_PDCP_StatusReportIndication(b, &payload);
         },
         .additional_pdc_pduplication_information => |payload| {
+            try b.encodeEnumerated(1, 8);
             try internal.encode_AdditionalPDCPduplicationInformation(b, &payload);
         },
         .ehc_parameters => |payload| {
+            try b.encodeEnumerated(2, 8);
             try internal.encode_EHC_Parameters(b, payload);
         },
         .udc_parameters => |payload| {
+            try b.encodeEnumerated(3, 8);
             try internal.encode_UDC_Parameters(b, payload);
         },
         .discard_timer_extended => |payload| {
+            try b.encodeEnumerated(4, 8);
             try internal.encode_DiscardTimerExtended(b, &payload);
         },
         .ps_ibased_discard_timer => |payload| {
+            try b.encodeEnumerated(5, 8);
             try internal.encode_PSIbasedDiscardTimer(b, &payload);
         },
         .pdcpsn_gap_report => |payload| {
+            try b.encodeEnumerated(6, 8);
             try internal.encode_PDCPSNGapReport(b, &payload);
         },
         .remaining_time_based_r_lc_threshold => |payload| {
+            try b.encodeEnumerated(7, 8);
             try internal.encode_Remaining_time_based_rLC_threshold(b, &payload);
         },
     }

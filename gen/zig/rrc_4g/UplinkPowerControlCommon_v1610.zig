@@ -7,7 +7,7 @@ const internal = @import("_internal.zig");
 
 // UplinkPowerControlCommon_v1610 is a SEQUENCE type
 pub const UplinkPowerControlCommon_v1610 = struct {
-    alpha_srs_add_r16: root.Alpha_r12 = @as(root.Alpha_r12, .al0),
+    alpha_srs_add_r16: root.Alpha_r12 = .al0,
     p0_nominal_srs_add_r16: i64 = 0,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.

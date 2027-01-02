@@ -7,7 +7,7 @@ const internal = @import("_internal.zig");
 
 // CA_MIMO_ParametersDL_r10 is a SEQUENCE type
 pub const CA_MIMO_ParametersDL_r10 = struct {
-    ca_bandwidth_class_dl_r10: root.CA_BandwidthClass_r10 = @as(root.CA_BandwidthClass_r10, .a),
+    ca_bandwidth_class_dl_r10: root.CA_BandwidthClass_r10 = .a,
     supported_mimo_capability_dl_r10: ?root.MIMO_CapabilityDL_r10 = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.

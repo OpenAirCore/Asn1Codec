@@ -8,7 +8,7 @@ const internal = @import("_internal.zig");
 // UplinkPowerControlCommon is a SEQUENCE type
 pub const UplinkPowerControlCommon = struct {
     p0_nominal_pusch: i64 = 0,
-    alpha: root.Alpha_r12 = @as(root.Alpha_r12, .al0),
+    alpha: root.Alpha_r12 = .al0,
     p0_nominal_pucch: i64 = 0,
     delta_f_list_pucch: root.DeltaFList_PUCCH = .{},
     delta_preamble_msg3: i64 = 0,

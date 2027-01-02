@@ -9,9 +9,9 @@ const internal = @import("_internal.zig");
 pub const RRCConnectionResumeRequest_NB_r13_IEs = struct {
     resume_id_r13: root.ResumeIdentity_r13 = .{},
     short_resume_mac_i_r13: root.ShortMAC_I = .{},
-    resume_cause_r13: root.EstablishmentCause_NB_r13 = @as(root.EstablishmentCause_NB_r13, .mt_access),
+    resume_cause_r13: root.EstablishmentCause_NB_r13 = .mt_access,
     early_contention_resolution_r14: bool = false,
-    cqi_npdcch_r14: root.CQI_NPDCCH_NB_r14 = @as(root.CQI_NPDCCH_NB_r14, .no_measurements),
+    cqi_npdcch_r14: root.CQI_NPDCCH_NB_r14 = .no_measurements,
     anr_info_available_r16: bool = false,
     spare: runtime.BitString = .{},
 

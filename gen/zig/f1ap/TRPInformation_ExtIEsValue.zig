@@ -54,14 +54,10 @@ pub const TRPInformation_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const TRPInformation_ExtIEsValue) runtime.Error!void {
     b.setPath("TRPInformation_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .mobile_iab_mt_ue_id => 0,
-    };
-    try b.encodeEnumerated(idx, 1);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .mobile_iab_mt_ue_id => |payload| {
+            try b.encodeEnumerated(0, 1);
             try internal.encode_Mobile_IAB_MT_UE_ID(b, &payload);
         },
     }

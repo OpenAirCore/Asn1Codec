@@ -7,7 +7,7 @@ const internal = @import("_internal.zig");
 
 // Guardband_NB_r13 is a SEQUENCE type
 pub const Guardband_NB_r13 = struct {
-    raster_offset_r13: root.ChannelRasterOffset_NB_r13 = @as(root.ChannelRasterOffset_NB_r13, .khz_7dot5),
+    raster_offset_r13: root.ChannelRasterOffset_NB_r13 = .khz_7dot5,
     spare: runtime.BitString = .{},
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.

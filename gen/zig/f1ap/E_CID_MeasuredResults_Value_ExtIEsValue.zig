@@ -55,18 +55,14 @@ pub const E_CID_MeasuredResults_Value_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const E_CID_MeasuredResults_Value_ExtIEsValue) runtime.Error!void {
     b.setPath("E_CID_MeasuredResults_Value_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .nr_tadv => 0,
-        .e_cid_ao_a_nr_per_trp => 1,
-    };
-    try b.encodeEnumerated(idx, 2);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .nr_tadv => |payload| {
+            try b.encodeEnumerated(0, 2);
             try internal.encode_NR_TADV(b, &payload);
         },
         .e_cid_ao_a_nr_per_trp => |payload| {
+            try b.encodeEnumerated(1, 2);
             try internal.encode_E_CID_AoA_NR_per_TRP(b, &payload);
         },
     }

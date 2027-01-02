@@ -54,14 +54,10 @@ pub const BCBearerContextToModify_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const BCBearerContextToModify_ExtIEsValue) runtime.Error!void {
     b.setPath("BCBearerContextToModify_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .bc_bearer_context_ngu_tnl_infoat_ngran_request => 0,
-    };
-    try b.encodeEnumerated(idx, 1);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .bc_bearer_context_ngu_tnl_infoat_ngran_request => |payload| {
+            try b.encodeEnumerated(0, 1);
             try internal.encode_BCBearerContextNGU_TNLInfoatNGRAN_Request(b, payload);
         },
     }

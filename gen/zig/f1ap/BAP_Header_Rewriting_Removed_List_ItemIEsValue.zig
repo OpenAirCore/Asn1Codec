@@ -54,14 +54,10 @@ pub const BAP_Header_Rewriting_Removed_List_ItemIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const BAP_Header_Rewriting_Removed_List_ItemIEsValue) runtime.Error!void {
     b.setPath("BAP_Header_Rewriting_Removed_List_ItemIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .bap_header_rewriting_removed_list_item => 0,
-    };
-    try b.encodeEnumerated(idx, 1);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .bap_header_rewriting_removed_list_item => |payload| {
+            try b.encodeEnumerated(0, 1);
             try internal.encode_BAP_Header_Rewriting_Removed_List_Item(b, payload);
         },
     }

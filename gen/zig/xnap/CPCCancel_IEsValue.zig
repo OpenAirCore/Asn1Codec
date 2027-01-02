@@ -56,22 +56,18 @@ pub const CPCCancel_IEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const CPCCancel_IEsValue) runtime.Error!void {
     b.setPath("CPCCancel_IEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .ng_ra_nnode_ue_xn_apid => 0,
-        .cause => 1,
-        .global_ng_ran_node_id => 2,
-    };
-    try b.encodeEnumerated(idx, 3);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .ng_ra_nnode_ue_xn_apid => |payload| {
+            try b.encodeEnumerated(0, 3);
             try internal.encode_NG_RANnodeUEXnAPID(b, &payload);
         },
         .cause => |payload| {
+            try b.encodeEnumerated(1, 3);
             try internal.encode_Cause(b, payload);
         },
         .global_ng_ran_node_id => |payload| {
+            try b.encodeEnumerated(2, 3);
             try internal.encode_GlobalNG_RANNode_ID(b, payload);
         },
     }

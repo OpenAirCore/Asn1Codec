@@ -66,66 +66,61 @@ pub const UnsuccessfulOutcomeValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const UnsuccessfulOutcomeValue) runtime.Error!void {
     b.setPath("UnsuccessfulOutcomeValue");
-    const idx: i64 = switch (v.*) {
-        .none => 0,
-        .gnb_cu_up_e1_setup_failure => 0,
-        .gnb_cu_cp_e1_setup_failure => 1,
-        .gnb_cu_up_configuration_update_failure => 2,
-        .gnb_cu_cp_configuration_update_failure => 3,
-        .bearer_context_setup_failure => 4,
-        .bearer_context_modification_failure => 5,
-        .resource_status_failure => 6,
-        .iab_uptnl_address_update_failure => 7,
-        .bc_bearer_context_setup_failure => 8,
-        .bc_bearer_context_modification_failure => 9,
-        .mc_bearer_context_setup_failure => 10,
-        .mc_bearer_context_modification_failure => 11,
-        .data_collection_failure => 12,
-    };
-    if (v.* == .none) {
-        try b.encodeEnumerated(0, 13);
-        return;
-    }
-    try b.encodeEnumerated(idx, 13);
     switch (v.*) {
-        .none => {},
+        .none => {
+            try b.encodeEnumerated(0, 13);
+            return;
+        },
         .gnb_cu_up_e1_setup_failure => |payload| {
+            try b.encodeEnumerated(0, 13);
             try internal.encode_GNB_CU_UP_E1SetupFailure(b, payload);
         },
         .gnb_cu_cp_e1_setup_failure => |payload| {
+            try b.encodeEnumerated(1, 13);
             try internal.encode_GNB_CU_CP_E1SetupFailure(b, payload);
         },
         .gnb_cu_up_configuration_update_failure => |payload| {
+            try b.encodeEnumerated(2, 13);
             try internal.encode_GNB_CU_UP_ConfigurationUpdateFailure(b, payload);
         },
         .gnb_cu_cp_configuration_update_failure => |payload| {
+            try b.encodeEnumerated(3, 13);
             try internal.encode_GNB_CU_CP_ConfigurationUpdateFailure(b, payload);
         },
         .bearer_context_setup_failure => |payload| {
+            try b.encodeEnumerated(4, 13);
             try internal.encode_BearerContextSetupFailure(b, payload);
         },
         .bearer_context_modification_failure => |payload| {
+            try b.encodeEnumerated(5, 13);
             try internal.encode_BearerContextModificationFailure(b, payload);
         },
         .resource_status_failure => |payload| {
+            try b.encodeEnumerated(6, 13);
             try internal.encode_ResourceStatusFailure(b, payload);
         },
         .iab_uptnl_address_update_failure => |payload| {
+            try b.encodeEnumerated(7, 13);
             try internal.encode_IAB_UPTNLAddressUpdateFailure(b, payload);
         },
         .bc_bearer_context_setup_failure => |payload| {
+            try b.encodeEnumerated(8, 13);
             try internal.encode_BCBearerContextSetupFailure(b, payload);
         },
         .bc_bearer_context_modification_failure => |payload| {
+            try b.encodeEnumerated(9, 13);
             try internal.encode_BCBearerContextModificationFailure(b, payload);
         },
         .mc_bearer_context_setup_failure => |payload| {
+            try b.encodeEnumerated(10, 13);
             try internal.encode_MCBearerContextSetupFailure(b, payload);
         },
         .mc_bearer_context_modification_failure => |payload| {
+            try b.encodeEnumerated(11, 13);
             try internal.encode_MCBearerContextModificationFailure(b, payload);
         },
         .data_collection_failure => |payload| {
+            try b.encodeEnumerated(12, 13);
             try internal.encode_DataCollectionFailure(b, payload);
         },
     }

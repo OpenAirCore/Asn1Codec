@@ -54,14 +54,10 @@ pub const TargetID_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const TargetID_ExtIEsValue) runtime.Error!void {
     b.setPath("TargetID_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .target_rnc_id => 0,
-    };
-    try b.encodeEnumerated(idx, 1);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .target_rnc_id => |payload| {
+            try b.encodeEnumerated(0, 1);
             try internal.encode_TargetRNC_ID(b, payload);
         },
     }

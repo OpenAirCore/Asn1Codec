@@ -87,21 +87,15 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!System_GNB_CU_UP_CounterChe
     switch (idx) {
         0 => {
             b.setPath("System_GNB_CU_UP_CounterCheckRequest.e-UTRAN-GNB-CU-UP-CounterCheckRequest");
-            var _val: []root.EUTRAN_GNB_CU_UP_CounterCheckRequest = undefined;
-            _val = try runtime.decodeList(b, root.EUTRAN_GNB_CU_UP_CounterCheckRequest, 0, root.maxProtocolIEs, false, internal.decode_EUTRAN_GNB_CU_UP_CounterCheckRequest);
-            return .{ .e_utran_gnb_cu_up_counter_check_request = _val };
+            return .{ .e_utran_gnb_cu_up_counter_check_request = try runtime.decodeList(b, root.EUTRAN_GNB_CU_UP_CounterCheckRequest, 0, root.maxProtocolIEs, false, internal.decode_EUTRAN_GNB_CU_UP_CounterCheckRequest) };
         },
         1 => {
             b.setPath("System_GNB_CU_UP_CounterCheckRequest.nG-RAN-GNB-CU-UP-CounterCheckRequest");
-            var _val: []root.NG_RAN_GNB_CU_UP_CounterCheckRequest = undefined;
-            _val = try runtime.decodeList(b, root.NG_RAN_GNB_CU_UP_CounterCheckRequest, 0, root.maxProtocolIEs, false, internal.decode_NG_RAN_GNB_CU_UP_CounterCheckRequest);
-            return .{ .ng_ran_gnb_cu_up_counter_check_request = _val };
+            return .{ .ng_ran_gnb_cu_up_counter_check_request = try runtime.decodeList(b, root.NG_RAN_GNB_CU_UP_CounterCheckRequest, 0, root.maxProtocolIEs, false, internal.decode_NG_RAN_GNB_CU_UP_CounterCheckRequest) };
         },
         2 => {
             b.setPath("System_GNB_CU_UP_CounterCheckRequest.choice-extension");
-            var _val: []root.System_GNB_CU_UP_CounterCheckRequest_ExtIEs = undefined;
-            _val = try runtime.decodeList(b, root.System_GNB_CU_UP_CounterCheckRequest_ExtIEs, 0, -1, false, internal.decode_System_GNB_CU_UP_CounterCheckRequest_ExtIEs);
-            return .{ .choice_extension = _val };
+            return .{ .choice_extension = try runtime.decodeList(b, root.System_GNB_CU_UP_CounterCheckRequest_ExtIEs, 0, -1, false, internal.decode_System_GNB_CU_UP_CounterCheckRequest_ExtIEs) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

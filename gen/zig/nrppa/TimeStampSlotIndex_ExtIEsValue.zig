@@ -55,18 +55,14 @@ pub const TimeStampSlotIndex_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const TimeStampSlotIndex_ExtIEsValue) runtime.Error!void {
     b.setPath("TimeStampSlotIndex_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .scs_480 => 0,
-        .scs_960 => 1,
-    };
-    try b.encodeEnumerated(idx, 2);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .scs_480 => |payload| {
+            try b.encodeEnumerated(0, 2);
             try internal.encode_SCS_480(b, &payload);
         },
         .scs_960 => |payload| {
+            try b.encodeEnumerated(1, 2);
             try internal.encode_SCS_960(b, &payload);
         },
     }

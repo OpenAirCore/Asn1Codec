@@ -54,14 +54,10 @@ pub const SibtypetobeupdatedListItem_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const SibtypetobeupdatedListItem_ExtIEsValue) runtime.Error!void {
     b.setPath("SibtypetobeupdatedListItem_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .area_scope => 0,
-    };
-    try b.encodeEnumerated(idx, 1);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .area_scope => |payload| {
+            try b.encodeEnumerated(0, 1);
             try internal.encode_AreaScope(b, &payload);
         },
     }

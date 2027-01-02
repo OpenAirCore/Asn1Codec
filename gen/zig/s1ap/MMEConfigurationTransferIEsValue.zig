@@ -56,22 +56,18 @@ pub const MMEConfigurationTransferIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const MMEConfigurationTransferIEsValue) runtime.Error!void {
     b.setPath("MMEConfigurationTransferIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .son_configuration_transfer => 0,
-        .en_dcson_configuration_transfer => 1,
-        .intersystem_son_configuration_transfer => 2,
-    };
-    try b.encodeEnumerated(idx, 3);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .son_configuration_transfer => |payload| {
+            try b.encodeEnumerated(0, 3);
             try internal.encode_SONConfigurationTransfer(b, payload);
         },
         .en_dcson_configuration_transfer => |payload| {
+            try b.encodeEnumerated(1, 3);
             try internal.encode_EN_DCSONConfigurationTransfer(b, payload);
         },
         .intersystem_son_configuration_transfer => |payload| {
+            try b.encodeEnumerated(2, 3);
             try internal.encode_IntersystemSONConfigurationTransfer(b, &payload);
         },
     }

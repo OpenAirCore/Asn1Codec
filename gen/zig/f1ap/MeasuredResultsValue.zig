@@ -126,9 +126,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasuredResultsValue {
         },
         4 => {
             b.setPath("MeasuredResultsValue.choice-extension");
-            var _val: []root.MeasuredResultsValue_ExtIEs = undefined;
-            _val = try runtime.decodeList(b, root.MeasuredResultsValue_ExtIEs, 0, -1, false, internal.decode_MeasuredResultsValue_ExtIEs);
-            return .{ .choice_extension = _val };
+            return .{ .choice_extension = try runtime.decodeList(b, root.MeasuredResultsValue_ExtIEs, 0, -1, false, internal.decode_MeasuredResultsValue_ExtIEs) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

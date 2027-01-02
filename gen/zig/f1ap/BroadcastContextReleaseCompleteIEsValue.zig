@@ -56,22 +56,18 @@ pub const BroadcastContextReleaseCompleteIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const BroadcastContextReleaseCompleteIEsValue) runtime.Error!void {
     b.setPath("BroadcastContextReleaseCompleteIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .gnb_cu_mbs_f1_ap_id => 0,
-        .gnb_du_mbs_f1_ap_id => 1,
-        .criticality_diagnostics => 2,
-    };
-    try b.encodeEnumerated(idx, 3);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .gnb_cu_mbs_f1_ap_id => |payload| {
+            try b.encodeEnumerated(0, 3);
             try internal.encode_GNB_CU_MBS_F1AP_ID(b, &payload);
         },
         .gnb_du_mbs_f1_ap_id => |payload| {
+            try b.encodeEnumerated(1, 3);
             try internal.encode_GNB_DU_MBS_F1AP_ID(b, &payload);
         },
         .criticality_diagnostics => |payload| {
+            try b.encodeEnumerated(2, 3);
             try internal.encode_CriticalityDiagnostics(b, payload);
         },
     }

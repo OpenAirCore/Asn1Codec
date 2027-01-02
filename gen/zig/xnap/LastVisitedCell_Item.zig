@@ -117,9 +117,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!LastVisitedCell_Item {
         },
         4 => {
             b.setPath("LastVisitedCell_Item.choice-extension");
-            var _val: []root.LastVisitedCell_Item_ExtIEs = undefined;
-            _val = try runtime.decodeList(b, root.LastVisitedCell_Item_ExtIEs, 0, -1, false, internal.decode_LastVisitedCell_Item_ExtIEs);
-            return .{ .choice_extension = _val };
+            return .{ .choice_extension = try runtime.decodeList(b, root.LastVisitedCell_Item_ExtIEs, 0, -1, false, internal.decode_LastVisitedCell_Item_ExtIEs) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

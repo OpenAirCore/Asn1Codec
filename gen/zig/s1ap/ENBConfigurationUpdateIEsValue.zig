@@ -59,34 +59,30 @@ pub const ENBConfigurationUpdateIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const ENBConfigurationUpdateIEsValue) runtime.Error!void {
     b.setPath("ENBConfigurationUpdateIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .en_bname => 0,
-        .supported_t_as => 1,
-        .csg_id_list => 2,
-        .paging_drx => 3,
-        .nb_io_t_default_paging_drx => 4,
-        .connectedeng_nb_list => 5,
-    };
-    try b.encodeEnumerated(idx, 6);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .en_bname => |payload| {
+            try b.encodeEnumerated(0, 6);
             try internal.encode_ENBname(b, payload);
         },
         .supported_t_as => |payload| {
+            try b.encodeEnumerated(1, 6);
             try internal.encode_SupportedTAs(b, &payload);
         },
         .csg_id_list => |payload| {
+            try b.encodeEnumerated(2, 6);
             try internal.encode_CSG_IdList(b, &payload);
         },
         .paging_drx => |payload| {
+            try b.encodeEnumerated(3, 6);
             try internal.encode_PagingDRX(b, &payload);
         },
         .nb_io_t_default_paging_drx => |payload| {
+            try b.encodeEnumerated(4, 6);
             try internal.encode_NB_IoT_DefaultPagingDRX(b, &payload);
         },
         .connectedeng_nb_list => |payload| {
+            try b.encodeEnumerated(5, 6);
             try internal.encode_ConnectedengNBList(b, &payload);
         },
     }

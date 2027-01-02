@@ -57,26 +57,22 @@ pub const PWSCancelRequestIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PWSCancelRequestIEsValue) runtime.Error!void {
     b.setPath("PWSCancelRequestIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .message_identifier => 0,
-        .serial_number => 1,
-        .warning_area_list => 2,
-        .cancel_all_warning_messages => 3,
-    };
-    try b.encodeEnumerated(idx, 4);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .message_identifier => |payload| {
+            try b.encodeEnumerated(0, 4);
             try internal.encode_MessageIdentifier(b, &payload);
         },
         .serial_number => |payload| {
+            try b.encodeEnumerated(1, 4);
             try internal.encode_SerialNumber(b, &payload);
         },
         .warning_area_list => |payload| {
+            try b.encodeEnumerated(2, 4);
             try internal.encode_WarningAreaList(b, payload);
         },
         .cancel_all_warning_messages => |payload| {
+            try b.encodeEnumerated(3, 4);
             try internal.encode_CancelAllWarningMessages(b, &payload);
         },
     }

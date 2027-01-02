@@ -9,8 +9,8 @@ const internal = @import("_internal.zig");
 pub const RRCConnectionResumeRequest_5GC_NB_r16_IEs = struct {
     resume_id_r16: root.I_RNTI_r15 = .{},
     short_resume_mac_i_r16: root.ShortMAC_I = .{},
-    resume_cause_r16: root.EstablishmentCause_NB_r13 = @as(root.EstablishmentCause_NB_r13, .mt_access),
-    cqi_npdcch_r16: root.CQI_NPDCCH_NB_r14 = @as(root.CQI_NPDCCH_NB_r14, .no_measurements),
+    resume_cause_r16: root.EstablishmentCause_NB_r13 = .mt_access,
+    cqi_npdcch_r16: root.CQI_NPDCCH_NB_r14 = .no_measurements,
     spare: runtime.BitString = .{},
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.

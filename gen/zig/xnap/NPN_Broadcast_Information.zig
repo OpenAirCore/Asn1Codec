@@ -101,9 +101,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NPN_Broadcast_Information {
         },
         2 => {
             b.setPath("NPN_Broadcast_Information.choice-extension");
-            var _val: []root.NPN_Broadcast_Information_ExtIEs = undefined;
-            _val = try runtime.decodeList(b, root.NPN_Broadcast_Information_ExtIEs, 0, -1, false, internal.decode_NPN_Broadcast_Information_ExtIEs);
-            return .{ .choice_extension = _val };
+            return .{ .choice_extension = try runtime.decodeList(b, root.NPN_Broadcast_Information_ExtIEs, 0, -1, false, internal.decode_NPN_Broadcast_Information_ExtIEs) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

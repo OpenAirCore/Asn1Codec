@@ -87,9 +87,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CC_Group_r17_OffsetToDefaul
         },
         1 => {
             b.setPath("CC_Group_r17_OffsetToDefault_r17.offsetlist");
-            var _val: []root.OffsetValue_r17 = undefined;
-            _val = try runtime.decodeList(b, root.OffsetValue_r17, 1, 128, false, internal.decode_OffsetValue_r17);
-            return .{ .offsetlist = _val };
+            return .{ .offsetlist = try runtime.decodeList(b, root.OffsetValue_r17, 1, 128, false, internal.decode_OffsetValue_r17) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

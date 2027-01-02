@@ -7,7 +7,7 @@ const internal = @import("_internal.zig");
 
 // RLC_Config_v1430_Setup is a SEQUENCE type
 pub const RLC_Config_v1430_Setup = struct {
-    poll_byte_r14: root.PollByte_r14 = @as(root.PollByte_r14, .kb1),
+    poll_byte_r14: root.PollByte_r14 = .kb1,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {

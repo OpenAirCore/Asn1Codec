@@ -55,18 +55,14 @@ pub const Cells_to_be_Barred_Item_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const Cells_to_be_Barred_Item_ExtIEsValue) runtime.Error!void {
     b.setPath("Cells_to_be_Barred_Item_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .iab_barred => 0,
-        .mobile_iab_barred => 1,
-    };
-    try b.encodeEnumerated(idx, 2);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .iab_barred => |payload| {
+            try b.encodeEnumerated(0, 2);
             try internal.encode_IAB_Barred(b, &payload);
         },
         .mobile_iab_barred => |payload| {
+            try b.encodeEnumerated(1, 2);
             try internal.encode_MobileIAB_Barred(b, &payload);
         },
     }

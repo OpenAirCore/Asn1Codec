@@ -60,38 +60,34 @@ pub const LocationReportIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const LocationReportIEsValue) runtime.Error!void {
     b.setPath("LocationReportIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .mme_ue_s1_ap_id => 0,
-        .enb_ue_s1_ap_id => 1,
-        .eutran_cgi => 2,
-        .tai => 3,
-        .request_type => 4,
-        .ps_cell_information => 5,
-        .lte_ntn_tai_information => 6,
-    };
-    try b.encodeEnumerated(idx, 7);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .mme_ue_s1_ap_id => |payload| {
+            try b.encodeEnumerated(0, 7);
             try internal.encode_MME_UE_S1AP_ID(b, &payload);
         },
         .enb_ue_s1_ap_id => |payload| {
+            try b.encodeEnumerated(1, 7);
             try internal.encode_ENB_UE_S1AP_ID(b, &payload);
         },
         .eutran_cgi => |payload| {
+            try b.encodeEnumerated(2, 7);
             try internal.encode_EUTRAN_CGI(b, payload);
         },
         .tai => |payload| {
+            try b.encodeEnumerated(3, 7);
             try internal.encode_TAI(b, payload);
         },
         .request_type => |payload| {
+            try b.encodeEnumerated(4, 7);
             try internal.encode_RequestType(b, payload);
         },
         .ps_cell_information => |payload| {
+            try b.encodeEnumerated(5, 7);
             try internal.encode_PSCellInformation(b, payload);
         },
         .lte_ntn_tai_information => |payload| {
+            try b.encodeEnumerated(6, 7);
             try internal.encode_LTE_NTN_TAI_Information(b, payload);
         },
     }

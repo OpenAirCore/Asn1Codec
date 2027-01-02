@@ -55,18 +55,14 @@ pub const IAB_UPTNLAddressUpdateIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const IAB_UPTNLAddressUpdateIEsValue) runtime.Error!void {
     b.setPath("IAB_UPTNLAddressUpdateIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .transaction_id => 0,
-        .dluptnl_address_to_update_list => 1,
-    };
-    try b.encodeEnumerated(idx, 2);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .transaction_id => |payload| {
+            try b.encodeEnumerated(0, 2);
             try internal.encode_TransactionID(b, &payload);
         },
         .dluptnl_address_to_update_list => |payload| {
+            try b.encodeEnumerated(1, 2);
             try internal.encode_DLUPTNLAddressToUpdateList(b, &payload);
         },
     }

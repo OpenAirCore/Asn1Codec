@@ -7,7 +7,7 @@ const internal = @import("_internal.zig");
 
 // UE_CapabilityRAT_Container is a SEQUENCE type
 pub const UE_CapabilityRAT_Container = struct {
-    rat_type: root.RAT_Type = @as(root.RAT_Type, .nr),
+    rat_type: root.RAT_Type = .nr,
     ue_capability_rat_container: []u8 = &.{},
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.

@@ -54,14 +54,10 @@ pub const PRSResource_Item_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PRSResource_Item_ExtIEsValue) runtime.Error!void {
     b.setPath("PRSResource_Item_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .extended_resource_symbol_offset => 0,
-    };
-    try b.encodeEnumerated(idx, 1);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .extended_resource_symbol_offset => |payload| {
+            try b.encodeEnumerated(0, 1);
             try internal.encode_ExtendedResourceSymbolOffset(b, &payload);
         },
     }

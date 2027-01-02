@@ -54,14 +54,10 @@ pub const GBR_QosInformation_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const GBR_QosInformation_ExtIEsValue) runtime.Error!void {
     b.setPath("GBR_QosInformation_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .extended_bit_rate => 0,
-    };
-    try b.encodeEnumerated(idx, 1);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .extended_bit_rate => |payload| {
+            try b.encodeEnumerated(0, 1);
             try internal.encode_ExtendedBitRate(b, &payload);
         },
     }

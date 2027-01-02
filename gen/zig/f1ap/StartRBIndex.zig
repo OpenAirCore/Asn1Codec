@@ -95,9 +95,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!StartRBIndex {
         },
         2 => {
             b.setPath("StartRBIndex.choice-extension");
-            var _val: []root.StartRBIndex_ExtIEs = undefined;
-            _val = try runtime.decodeList(b, root.StartRBIndex_ExtIEs, 0, -1, false, internal.decode_StartRBIndex_ExtIEs);
-            return .{ .choice_extension = _val };
+            return .{ .choice_extension = try runtime.decodeList(b, root.StartRBIndex_ExtIEs, 0, -1, false, internal.decode_StartRBIndex_ExtIEs) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

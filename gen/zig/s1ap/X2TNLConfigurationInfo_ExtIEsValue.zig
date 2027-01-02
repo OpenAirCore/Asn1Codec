@@ -55,18 +55,14 @@ pub const X2TNLConfigurationInfo_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const X2TNLConfigurationInfo_ExtIEsValue) runtime.Error!void {
     b.setPath("X2TNLConfigurationInfo_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .enbx2_ext_tl_as => 0,
-        .enb_indirect_x2_transport_layer_addresses => 1,
-    };
-    try b.encodeEnumerated(idx, 2);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .enbx2_ext_tl_as => |payload| {
+            try b.encodeEnumerated(0, 2);
             try internal.encode_ENBX2ExtTLAs(b, &payload);
         },
         .enb_indirect_x2_transport_layer_addresses => |payload| {
+            try b.encodeEnumerated(1, 2);
             try internal.encode_ENBIndirectX2TransportLayerAddresses(b, &payload);
         },
     }

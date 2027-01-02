@@ -59,34 +59,30 @@ pub const PDUSessionResourceModifyResponseIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PDUSessionResourceModifyResponseIEsValue) runtime.Error!void {
     b.setPath("PDUSessionResourceModifyResponseIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .amf_ue_ngap_id => 0,
-        .ran_ue_ngap_id => 1,
-        .pdu_session_resource_modify_list_mod_res => 2,
-        .pdu_session_resource_failed_to_modify_list_mod_res => 3,
-        .user_location_information => 4,
-        .criticality_diagnostics => 5,
-    };
-    try b.encodeEnumerated(idx, 6);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .amf_ue_ngap_id => |payload| {
+            try b.encodeEnumerated(0, 6);
             try internal.encode_AMF_UE_NGAP_ID(b, &payload);
         },
         .ran_ue_ngap_id => |payload| {
+            try b.encodeEnumerated(1, 6);
             try internal.encode_RAN_UE_NGAP_ID(b, &payload);
         },
         .pdu_session_resource_modify_list_mod_res => |payload| {
+            try b.encodeEnumerated(2, 6);
             try internal.encode_PDUSessionResourceModifyListModRes(b, &payload);
         },
         .pdu_session_resource_failed_to_modify_list_mod_res => |payload| {
+            try b.encodeEnumerated(3, 6);
             try internal.encode_PDUSessionResourceFailedToModifyListModRes(b, &payload);
         },
         .user_location_information => |payload| {
+            try b.encodeEnumerated(4, 6);
             try internal.encode_UserLocationInformation(b, payload);
         },
         .criticality_diagnostics => |payload| {
+            try b.encodeEnumerated(5, 6);
             try internal.encode_CriticalityDiagnostics(b, payload);
         },
     }

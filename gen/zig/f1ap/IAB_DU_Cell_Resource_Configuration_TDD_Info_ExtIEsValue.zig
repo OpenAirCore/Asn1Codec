@@ -56,22 +56,18 @@ pub const IAB_DU_Cell_Resource_Configuration_TDD_Info_ExtIEsValue = union(enum) 
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const IAB_DU_Cell_Resource_Configuration_TDD_Info_ExtIEsValue) runtime.Error!void {
     b.setPath("IAB_DU_Cell_Resource_Configuration_TDD_Info_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .nr_freq_info => 0,
-        .transmission_bandwidth => 1,
-        .nr_carrier_list => 2,
-    };
-    try b.encodeEnumerated(idx, 3);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .nr_freq_info => |payload| {
+            try b.encodeEnumerated(0, 3);
             try internal.encode_NRFreqInfo(b, payload);
         },
         .transmission_bandwidth => |payload| {
+            try b.encodeEnumerated(1, 3);
             try internal.encode_Transmission_Bandwidth(b, payload);
         },
         .nr_carrier_list => |payload| {
+            try b.encodeEnumerated(2, 3);
             try internal.encode_NRCarrierList(b, &payload);
         },
     }

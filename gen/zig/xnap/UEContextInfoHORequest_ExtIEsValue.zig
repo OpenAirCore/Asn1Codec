@@ -60,38 +60,34 @@ pub const UEContextInfoHORequest_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const UEContextInfoHORequest_ExtIEsValue) runtime.Error!void {
     b.setPath("UEContextInfoHORequest_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .five_gc_mobility_restriction_list_container => 0,
-        .nrue_sidelink_aggregate_maximum_bit_rate => 1,
-        .lteue_sidelink_aggregate_maximum_bit_rate => 2,
-        .mdtplmn_list => 3,
-        .ue_radio_capability_id => 4,
-        .mbs_session_information_list => 5,
-        .ue_slice_maximum_bit_rate_list => 6,
-    };
-    try b.encodeEnumerated(idx, 7);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .five_gc_mobility_restriction_list_container => |payload| {
+            try b.encodeEnumerated(0, 7);
             try internal.encode_FiveGCMobilityRestrictionListContainer(b, &payload);
         },
         .nrue_sidelink_aggregate_maximum_bit_rate => |payload| {
+            try b.encodeEnumerated(1, 7);
             try internal.encode_NRUESidelinkAggregateMaximumBitRate(b, payload);
         },
         .lteue_sidelink_aggregate_maximum_bit_rate => |payload| {
+            try b.encodeEnumerated(2, 7);
             try internal.encode_LTEUESidelinkAggregateMaximumBitRate(b, payload);
         },
         .mdtplmn_list => |payload| {
+            try b.encodeEnumerated(3, 7);
             try internal.encode_MDTPLMNList(b, &payload);
         },
         .ue_radio_capability_id => |payload| {
+            try b.encodeEnumerated(4, 7);
             try internal.encode_UERadioCapabilityID(b, &payload);
         },
         .mbs_session_information_list => |payload| {
+            try b.encodeEnumerated(5, 7);
             try internal.encode_MBS_SessionInformation_List(b, &payload);
         },
         .ue_slice_maximum_bit_rate_list => |payload| {
+            try b.encodeEnumerated(6, 7);
             try internal.encode_UESliceMaximumBitRateList(b, &payload);
         },
     }

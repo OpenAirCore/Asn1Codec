@@ -7,7 +7,7 @@ const internal = @import("_internal.zig");
 
 // SystemInformationBlockType2_NB_r13_FreqInfo_v1530 is a SEQUENCE type
 pub const SystemInformationBlockType2_NB_r13_FreqInfo_v1530 = struct {
-    tdd_ul_dl_alignment_offset_r15: root.TDD_UL_DL_AlignmentOffset_NB_r15 = @as(root.TDD_UL_DL_AlignmentOffset_NB_r15, .khz_7dot5),
+    tdd_ul_dl_alignment_offset_r15: root.TDD_UL_DL_AlignmentOffset_NB_r15 = .khz_7dot5,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {

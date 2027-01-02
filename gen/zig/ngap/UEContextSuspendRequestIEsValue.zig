@@ -58,30 +58,26 @@ pub const UEContextSuspendRequestIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const UEContextSuspendRequestIEsValue) runtime.Error!void {
     b.setPath("UEContextSuspendRequestIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .amf_ue_ngap_id => 0,
-        .ran_ue_ngap_id => 1,
-        .info_on_recommended_cells_and_ran_nodes_for_paging => 2,
-        .paging_assis_datafor_c_ecapab_ue => 3,
-        .pdu_session_resource_suspend_list_sus_req => 4,
-    };
-    try b.encodeEnumerated(idx, 5);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .amf_ue_ngap_id => |payload| {
+            try b.encodeEnumerated(0, 5);
             try internal.encode_AMF_UE_NGAP_ID(b, &payload);
         },
         .ran_ue_ngap_id => |payload| {
+            try b.encodeEnumerated(1, 5);
             try internal.encode_RAN_UE_NGAP_ID(b, &payload);
         },
         .info_on_recommended_cells_and_ran_nodes_for_paging => |payload| {
+            try b.encodeEnumerated(2, 5);
             try internal.encode_InfoOnRecommendedCellsAndRANNodesForPaging(b, payload);
         },
         .paging_assis_datafor_c_ecapab_ue => |payload| {
+            try b.encodeEnumerated(3, 5);
             try internal.encode_PagingAssisDataforCEcapabUE(b, payload);
         },
         .pdu_session_resource_suspend_list_sus_req => |payload| {
+            try b.encodeEnumerated(4, 5);
             try internal.encode_PDUSessionResourceSuspendListSUSReq(b, &payload);
         },
     }

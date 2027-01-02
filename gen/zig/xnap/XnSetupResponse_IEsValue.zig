@@ -67,66 +67,62 @@ pub const XnSetupResponse_IEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const XnSetupResponse_IEsValue) runtime.Error!void {
     b.setPath("XnSetupResponse_IEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .global_ng_ran_node_id => 0,
-        .tai_support_list => 1,
-        .served_cells_nr => 2,
-        .served_cells_e_utra => 3,
-        .criticality_diagnostics => 4,
-        .amf_region_information => 5,
-        .interface_instance_indication => 6,
-        .tnl_configuration_info => 7,
-        .partial_list_indicator => 8,
-        .cell_and_capacity_assistance_info_nr => 9,
-        .cell_and_capacity_assistance_info_eutra => 10,
-        .local_ng_ran_node_identifier => 11,
-        .neighbour_ng_ran_node_list => 12,
-        .wab_mt_id => 13,
-    };
-    try b.encodeEnumerated(idx, 14);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .global_ng_ran_node_id => |payload| {
+            try b.encodeEnumerated(0, 14);
             try internal.encode_GlobalNG_RANNode_ID(b, payload);
         },
         .tai_support_list => |payload| {
+            try b.encodeEnumerated(1, 14);
             try internal.encode_TAISupport_List(b, &payload);
         },
         .served_cells_nr => |payload| {
+            try b.encodeEnumerated(2, 14);
             try internal.encode_ServedCells_NR(b, &payload);
         },
         .served_cells_e_utra => |payload| {
+            try b.encodeEnumerated(3, 14);
             try internal.encode_ServedCells_E_UTRA(b, &payload);
         },
         .criticality_diagnostics => |payload| {
+            try b.encodeEnumerated(4, 14);
             try internal.encode_CriticalityDiagnostics(b, payload);
         },
         .amf_region_information => |payload| {
+            try b.encodeEnumerated(5, 14);
             try internal.encode_AMF_Region_Information(b, &payload);
         },
         .interface_instance_indication => |payload| {
+            try b.encodeEnumerated(6, 14);
             try internal.encode_InterfaceInstanceIndication(b, &payload);
         },
         .tnl_configuration_info => |payload| {
+            try b.encodeEnumerated(7, 14);
             try internal.encode_TNLConfigurationInfo(b, payload);
         },
         .partial_list_indicator => |payload| {
+            try b.encodeEnumerated(8, 14);
             try internal.encode_PartialListIndicator(b, &payload);
         },
         .cell_and_capacity_assistance_info_nr => |payload| {
+            try b.encodeEnumerated(9, 14);
             try internal.encode_CellAndCapacityAssistanceInfo_NR(b, payload);
         },
         .cell_and_capacity_assistance_info_eutra => |payload| {
+            try b.encodeEnumerated(10, 14);
             try internal.encode_CellAndCapacityAssistanceInfo_EUTRA(b, payload);
         },
         .local_ng_ran_node_identifier => |payload| {
+            try b.encodeEnumerated(11, 14);
             try internal.encode_Local_NG_RAN_Node_Identifier(b, payload);
         },
         .neighbour_ng_ran_node_list => |payload| {
+            try b.encodeEnumerated(12, 14);
             try internal.encode_Neighbour_NG_RAN_Node_List(b, &payload);
         },
         .wab_mt_id => |payload| {
+            try b.encodeEnumerated(13, 14);
             try internal.encode_WAB_MT_ID(b, payload);
         },
     }

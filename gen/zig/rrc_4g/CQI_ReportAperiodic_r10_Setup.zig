@@ -7,7 +7,7 @@ const internal = @import("_internal.zig");
 
 // CQI_ReportAperiodic_r10_Setup is a SEQUENCE type
 pub const CQI_ReportAperiodic_r10_Setup = struct {
-    cqi_report_mode_aperiodic_r10: root.CQI_ReportModeAperiodic = @as(root.CQI_ReportModeAperiodic, .rm12),
+    cqi_report_mode_aperiodic_r10: root.CQI_ReportModeAperiodic = .rm12,
     aperiodic_csi_trigger_r10: ?root.CQI_ReportAperiodic_r10_Setup_AperiodicCSI_Trigger_r10 = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.

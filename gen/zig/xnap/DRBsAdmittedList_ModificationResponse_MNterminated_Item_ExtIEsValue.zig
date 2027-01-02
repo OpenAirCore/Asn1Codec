@@ -56,22 +56,18 @@ pub const DRBsAdmittedList_ModificationResponse_MNterminated_Item_ExtIEsValue = 
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const DRBsAdmittedList_ModificationResponse_MNterminated_Item_ExtIEsValue) runtime.Error!void {
     b.setPath("DRBsAdmittedList_ModificationResponse_MNterminated_Item_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .additional_pdcp_duplication_tnl_list => 0,
-        .qo_s_flows_mappedto_drb_setup_response_m_nterminated => 1,
-        .ecn_markingor_congestion_information_reporting_status => 2,
-    };
-    try b.encodeEnumerated(idx, 3);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .additional_pdcp_duplication_tnl_list => |payload| {
+            try b.encodeEnumerated(0, 3);
             try internal.encode_Additional_PDCP_Duplication_TNL_List(b, &payload);
         },
         .qo_s_flows_mappedto_drb_setup_response_m_nterminated => |payload| {
+            try b.encodeEnumerated(1, 3);
             try internal.encode_QoSFlowsMappedtoDRB_SetupResponse_MNterminated(b, &payload);
         },
         .ecn_markingor_congestion_information_reporting_status => |payload| {
+            try b.encodeEnumerated(2, 3);
             try internal.encode_ECNMarkingorCongestionInformationReportingStatus(b, &payload);
         },
     }

@@ -56,22 +56,18 @@ pub const AssistanceInformationFeedback_IEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const AssistanceInformationFeedback_IEsValue) runtime.Error!void {
     b.setPath("AssistanceInformationFeedback_IEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .assistance_information_failure_list => 0,
-        .positioning_broadcast_cells => 1,
-        .criticality_diagnostics => 2,
-    };
-    try b.encodeEnumerated(idx, 3);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .assistance_information_failure_list => |payload| {
+            try b.encodeEnumerated(0, 3);
             try internal.encode_AssistanceInformationFailureList(b, &payload);
         },
         .positioning_broadcast_cells => |payload| {
+            try b.encodeEnumerated(1, 3);
             try internal.encode_PositioningBroadcastCells(b, &payload);
         },
         .criticality_diagnostics => |payload| {
+            try b.encodeEnumerated(2, 3);
             try internal.encode_CriticalityDiagnostics(b, payload);
         },
     }

@@ -58,30 +58,26 @@ pub const ResourceStatusRequestIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const ResourceStatusRequestIEsValue) runtime.Error!void {
     b.setPath("ResourceStatusRequestIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .transaction_id => 0,
-        .integer1_4095 => 1,
-        .registration_request => 2,
-        .report_characteristics => 3,
-        .reporting_periodicity => 4,
-    };
-    try b.encodeEnumerated(idx, 5);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .transaction_id => |payload| {
+            try b.encodeEnumerated(0, 5);
             try internal.encode_TransactionID(b, &payload);
         },
         .integer1_4095 => |payload| {
+            try b.encodeEnumerated(1, 5);
             try b.encodeExtensibleInt(payload, 1, 4095);
         },
         .registration_request => |payload| {
+            try b.encodeEnumerated(2, 5);
             try internal.encode_RegistrationRequest(b, &payload);
         },
         .report_characteristics => |payload| {
+            try b.encodeEnumerated(3, 5);
             try internal.encode_ReportCharacteristics(b, &payload);
         },
         .reporting_periodicity => |payload| {
+            try b.encodeEnumerated(4, 5);
             try internal.encode_ReportingPeriodicity(b, &payload);
         },
     }

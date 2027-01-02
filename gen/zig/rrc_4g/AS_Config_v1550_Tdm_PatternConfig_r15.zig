@@ -7,7 +7,7 @@ const internal = @import("_internal.zig");
 
 // AS_Config_v1550_Tdm_PatternConfig_r15 is a SEQUENCE type
 pub const AS_Config_v1550_Tdm_PatternConfig_r15 = struct {
-    subframe_assignment_r15: root.SubframeAssignment_r15 = @as(root.SubframeAssignment_r15, .sa0),
+    subframe_assignment_r15: root.SubframeAssignment_r15 = .sa0,
     harq_offset_r15: i64 = 0,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.

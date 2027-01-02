@@ -55,18 +55,14 @@ pub const UEPagingCapability_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const UEPagingCapability_ExtIEsValue) runtime.Error!void {
     b.setPath("UEPagingCapability_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .red_cap_indication => 0,
-        .paging_adaptation_indication => 1,
-    };
-    try b.encodeEnumerated(idx, 2);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .red_cap_indication => |payload| {
+            try b.encodeEnumerated(0, 2);
             try internal.encode_RedCapIndication(b, &payload);
         },
         .paging_adaptation_indication => |payload| {
+            try b.encodeEnumerated(1, 2);
             try internal.encode_PagingAdaptationIndication(b, &payload);
         },
     }

@@ -7,7 +7,7 @@ const internal = @import("_internal.zig");
 
 // CellReselectionServingFreqInfo_v1310 is a SEQUENCE type
 pub const CellReselectionServingFreqInfo_v1310 = struct {
-    cell_reselection_sub_priority_r13: root.CellReselectionSubPriority_r13 = @as(root.CellReselectionSubPriority_r13, .o_dot2),
+    cell_reselection_sub_priority_r13: root.CellReselectionSubPriority_r13 = .o_dot2,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {

@@ -58,30 +58,26 @@ pub const BCBearerContextSetupRequestIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const BCBearerContextSetupRequestIEsValue) runtime.Error!void {
     b.setPath("BCBearerContextSetupRequestIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .gnb_cu_cp_mbs_e1_ap_id => 0,
-        .global_mbs_session_id => 1,
-        .bc_bearer_context_to_setup => 2,
-        .associated_session_id => 3,
-        .mbs_service_area => 4,
-    };
-    try b.encodeEnumerated(idx, 5);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .gnb_cu_cp_mbs_e1_ap_id => |payload| {
+            try b.encodeEnumerated(0, 5);
             try internal.encode_GNB_CU_CP_MBS_E1AP_ID(b, &payload);
         },
         .global_mbs_session_id => |payload| {
+            try b.encodeEnumerated(1, 5);
             try internal.encode_GlobalMBSSessionID(b, payload);
         },
         .bc_bearer_context_to_setup => |payload| {
+            try b.encodeEnumerated(2, 5);
             try internal.encode_BCBearerContextToSetup(b, payload);
         },
         .associated_session_id => |payload| {
+            try b.encodeEnumerated(3, 5);
             try internal.encode_AssociatedSessionID(b, &payload);
         },
         .mbs_service_area => |payload| {
+            try b.encodeEnumerated(4, 5);
             try internal.encode_MBS_ServiceArea(b, payload);
         },
     }

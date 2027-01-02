@@ -10,7 +10,7 @@ pub const CondReconfigurationTriggerEUTRA_r16_CondEventId_r16_CondEventA5_r16 = 
     a5_threshold1_r16: root.ThresholdEUTRA = .{ .none = {} },
     a5_threshold2_r16: root.ThresholdEUTRA = .{ .none = {} },
     hysteresis_r16: root.Hysteresis = 0,
-    time_to_trigger_r16: root.TimeToTrigger = @as(root.TimeToTrigger, .ms0),
+    time_to_trigger_r16: root.TimeToTrigger = .ms0,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {

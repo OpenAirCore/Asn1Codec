@@ -95,9 +95,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Short_I_RNTI_Profile_List {
         },
         2 => {
             b.setPath("Short_I_RNTI_Profile_List.choice-extension");
-            var _val: []root.Short_I_RNTI_Profile_List_ExtIEs = undefined;
-            _val = try runtime.decodeList(b, root.Short_I_RNTI_Profile_List_ExtIEs, 0, -1, false, internal.decode_Short_I_RNTI_Profile_List_ExtIEs);
-            return .{ .choice_extension = _val };
+            return .{ .choice_extension = try runtime.decodeList(b, root.Short_I_RNTI_Profile_List_ExtIEs, 0, -1, false, internal.decode_Short_I_RNTI_Profile_List_ExtIEs) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

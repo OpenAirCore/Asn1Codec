@@ -60,38 +60,34 @@ pub const IABTransportMigrationManagementRequest_IEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const IABTransportMigrationManagementRequest_IEsValue) runtime.Error!void {
     b.setPath("IABTransportMigrationManagementRequest_IEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .ng_ra_nnode_ue_xn_apid => 0,
-        .traffic_to_be_added_list => 1,
-        .traffic_to_be_modified_list => 2,
-        .traffic_to_be_release_information => 3,
-        .iab_tnl_address_request => 4,
-        .iabtnl_address_exception => 5,
-        .bap_address => 6,
-    };
-    try b.encodeEnumerated(idx, 7);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .ng_ra_nnode_ue_xn_apid => |payload| {
+            try b.encodeEnumerated(0, 7);
             try internal.encode_NG_RANnodeUEXnAPID(b, &payload);
         },
         .traffic_to_be_added_list => |payload| {
+            try b.encodeEnumerated(1, 7);
             try internal.encode_TrafficToBeAddedList(b, &payload);
         },
         .traffic_to_be_modified_list => |payload| {
+            try b.encodeEnumerated(2, 7);
             try internal.encode_TrafficToBeModifiedList(b, &payload);
         },
         .traffic_to_be_release_information => |payload| {
+            try b.encodeEnumerated(3, 7);
             try internal.encode_TrafficToBeReleaseInformation(b, payload);
         },
         .iab_tnl_address_request => |payload| {
+            try b.encodeEnumerated(4, 7);
             try internal.encode_IAB_TNL_Address_Request(b, payload);
         },
         .iabtnl_address_exception => |payload| {
+            try b.encodeEnumerated(5, 7);
             try internal.encode_IABTNLAddressException(b, &payload);
         },
         .bap_address => |payload| {
+            try b.encodeEnumerated(6, 7);
             try internal.encode_BAPAddress(b, &payload);
         },
     }

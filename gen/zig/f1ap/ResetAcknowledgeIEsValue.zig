@@ -56,22 +56,18 @@ pub const ResetAcknowledgeIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const ResetAcknowledgeIEsValue) runtime.Error!void {
     b.setPath("ResetAcknowledgeIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .transaction_id => 0,
-        .ue_associated_logical_f1_connection_list_res_ack => 1,
-        .criticality_diagnostics => 2,
-    };
-    try b.encodeEnumerated(idx, 3);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .transaction_id => |payload| {
+            try b.encodeEnumerated(0, 3);
             try internal.encode_TransactionID(b, &payload);
         },
         .ue_associated_logical_f1_connection_list_res_ack => |payload| {
+            try b.encodeEnumerated(1, 3);
             try internal.encode_UE_associatedLogicalF1_ConnectionListResAck(b, &payload);
         },
         .criticality_diagnostics => |payload| {
+            try b.encodeEnumerated(2, 3);
             try internal.encode_CriticalityDiagnostics(b, payload);
         },
     }

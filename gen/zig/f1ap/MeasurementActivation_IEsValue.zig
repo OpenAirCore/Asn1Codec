@@ -57,26 +57,22 @@ pub const MeasurementActivation_IEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasurementActivation_IEsValue) runtime.Error!void {
     b.setPath("MeasurementActivation_IEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .gnb_cu_ue_f1_ap_id => 0,
-        .gnb_du_ue_f1_ap_id => 1,
-        .activation_request_type => 2,
-        .prs_measurement_info_list => 3,
-    };
-    try b.encodeEnumerated(idx, 4);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .gnb_cu_ue_f1_ap_id => |payload| {
+            try b.encodeEnumerated(0, 4);
             try internal.encode_GNB_CU_UE_F1AP_ID(b, &payload);
         },
         .gnb_du_ue_f1_ap_id => |payload| {
+            try b.encodeEnumerated(1, 4);
             try internal.encode_GNB_DU_UE_F1AP_ID(b, &payload);
         },
         .activation_request_type => |payload| {
+            try b.encodeEnumerated(2, 4);
             try internal.encode_ActivationRequestType(b, &payload);
         },
         .prs_measurement_info_list => |payload| {
+            try b.encodeEnumerated(3, 4);
             try internal.encode_PRS_Measurement_Info_List(b, &payload);
         },
     }

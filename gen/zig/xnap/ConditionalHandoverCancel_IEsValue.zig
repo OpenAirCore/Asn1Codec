@@ -57,26 +57,22 @@ pub const ConditionalHandoverCancel_IEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const ConditionalHandoverCancel_IEsValue) runtime.Error!void {
     b.setPath("ConditionalHandoverCancel_IEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .ng_ra_nnode_ue_xn_apid => 0,
-        .cause => 1,
-        .target_cell_list => 2,
-        .conditional_reconfig_list => 3,
-    };
-    try b.encodeEnumerated(idx, 4);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .ng_ra_nnode_ue_xn_apid => |payload| {
+            try b.encodeEnumerated(0, 4);
             try internal.encode_NG_RANnodeUEXnAPID(b, &payload);
         },
         .cause => |payload| {
+            try b.encodeEnumerated(1, 4);
             try internal.encode_Cause(b, payload);
         },
         .target_cell_list => |payload| {
+            try b.encodeEnumerated(2, 4);
             try internal.encode_TargetCellList(b, &payload);
         },
         .conditional_reconfig_list => |payload| {
+            try b.encodeEnumerated(3, 4);
             try internal.encode_Conditional_Reconfig_List(b, &payload);
         },
     }

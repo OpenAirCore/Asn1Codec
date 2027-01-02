@@ -54,14 +54,10 @@ pub const ServedGUMMEIsItem_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const ServedGUMMEIsItem_ExtIEsValue) runtime.Error!void {
     b.setPath("ServedGUMMEIsItem_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .gummei_type => 0,
-    };
-    try b.encodeEnumerated(idx, 1);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .gummei_type => |payload| {
+            try b.encodeEnumerated(0, 1);
             try internal.encode_GUMMEIType(b, &payload);
         },
     }

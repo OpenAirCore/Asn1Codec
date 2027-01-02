@@ -66,62 +66,58 @@ pub const HandoverRequiredIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const HandoverRequiredIEsValue) runtime.Error!void {
     b.setPath("HandoverRequiredIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .mme_ue_s1_ap_id => 0,
-        .enb_ue_s1_ap_id => 1,
-        .handover_type => 2,
-        .cause => 3,
-        .target_id => 4,
-        .direct_forwarding_path_availability => 5,
-        .srvccho_indication => 6,
-        .source_to_target_transparent_container => 7,
-        .ms_classmark2 => 8,
-        .ms_classmark3 => 9,
-        .csg_id => 10,
-        .cell_access_mode => 11,
-        .ps_service_not_available => 12,
-    };
-    try b.encodeEnumerated(idx, 13);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .mme_ue_s1_ap_id => |payload| {
+            try b.encodeEnumerated(0, 13);
             try internal.encode_MME_UE_S1AP_ID(b, &payload);
         },
         .enb_ue_s1_ap_id => |payload| {
+            try b.encodeEnumerated(1, 13);
             try internal.encode_ENB_UE_S1AP_ID(b, &payload);
         },
         .handover_type => |payload| {
+            try b.encodeEnumerated(2, 13);
             try internal.encode_HandoverType(b, &payload);
         },
         .cause => |payload| {
+            try b.encodeEnumerated(3, 13);
             try internal.encode_Cause(b, payload);
         },
         .target_id => |payload| {
+            try b.encodeEnumerated(4, 13);
             try internal.encode_TargetID(b, payload);
         },
         .direct_forwarding_path_availability => |payload| {
+            try b.encodeEnumerated(5, 13);
             try internal.encode_Direct_Forwarding_Path_Availability(b, &payload);
         },
         .srvccho_indication => |payload| {
+            try b.encodeEnumerated(6, 13);
             try internal.encode_SRVCCHOIndication(b, &payload);
         },
         .source_to_target_transparent_container => |payload| {
+            try b.encodeEnumerated(7, 13);
             try internal.encode_Source_ToTarget_TransparentContainer(b, &payload);
         },
         .ms_classmark2 => |payload| {
+            try b.encodeEnumerated(8, 13);
             try internal.encode_MSClassmark2(b, &payload);
         },
         .ms_classmark3 => |payload| {
+            try b.encodeEnumerated(9, 13);
             try internal.encode_MSClassmark3(b, &payload);
         },
         .csg_id => |payload| {
+            try b.encodeEnumerated(10, 13);
             try internal.encode_CSG_Id(b, &payload);
         },
         .cell_access_mode => |payload| {
+            try b.encodeEnumerated(11, 13);
             try internal.encode_CellAccessMode(b, &payload);
         },
         .ps_service_not_available => |payload| {
+            try b.encodeEnumerated(12, 13);
             try internal.encode_PS_ServiceNotAvailable(b, &payload);
         },
     }

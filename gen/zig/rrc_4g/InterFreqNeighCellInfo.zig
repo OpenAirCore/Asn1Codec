@@ -8,7 +8,7 @@ const internal = @import("_internal.zig");
 // InterFreqNeighCellInfo is a SEQUENCE type
 pub const InterFreqNeighCellInfo = struct {
     phys_cell_id: root.PhysCellId = 0,
-    q_offset_cell: root.Q_OffsetRange = @as(root.Q_OffsetRange, .db_24),
+    q_offset_cell: root.Q_OffsetRange = .db_24,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {

@@ -8,10 +8,10 @@ const internal = @import("_internal.zig");
 // MeasObjectEUTRA is a SEQUENCE type
 pub const MeasObjectEUTRA = struct {
     carrier_freq: root.ARFCN_ValueEUTRA = 0,
-    allowed_meas_bandwidth: root.AllowedMeasBandwidth = @as(root.AllowedMeasBandwidth, .mbw6),
+    allowed_meas_bandwidth: root.AllowedMeasBandwidth = .mbw6,
     presence_antenna_port1: root.PresenceAntennaPort1 = false,
     neigh_cell_config: root.NeighCellConfig = .{},
-    offset_freq: root.Q_OffsetRange = @as(root.Q_OffsetRange, .db0),
+    offset_freq: root.Q_OffsetRange = .db0,
     cells_to_remove_list: ?root.CellIndexList = null,
     cells_to_add_mod_list: ?root.CellsToAddModList = null,
     excluded_cells_to_remove_list: ?root.CellIndexList = null,
@@ -105,7 +105,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasObjectEUTRA) runtime.Error!
     if (!has_extensions) has_extensions = v.cells_to_add_mod_list_v1810 != null;
     if (!has_extensions) has_extensions = v.cells_to_add_mod_list_v18c0 != null;
     try b.encodeBoolean(has_extensions);
-    try b.encodeBoolean(v.offset_freq != @as(root.Q_OffsetRange, .db0));
+    try b.encodeBoolean(v.offset_freq != .db0);
     try b.encodeBoolean(v.cells_to_remove_list != null);
     try b.encodeBoolean(v.cells_to_add_mod_list != null);
     try b.encodeBoolean(v.excluded_cells_to_remove_list != null);
@@ -119,7 +119,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasObjectEUTRA) runtime.Error!
     try internal.encode_PresenceAntennaPort1(b, &v.presence_antenna_port1);
     b.setPath("MeasObjectEUTRA.neighCellConfig");
     try internal.encode_NeighCellConfig(b, &v.neigh_cell_config);
-    if (v.offset_freq != @as(root.Q_OffsetRange, .db0)) {
+    if (v.offset_freq != .db0) {
         b.setPath("MeasObjectEUTRA.offsetFreq");
         try internal.encode_Q_OffsetRange(b, &v.offset_freq);
     }
@@ -156,34 +156,35 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasObjectEUTRA) runtime.Error!
     if (has_extensions) {
         var ext_count: usize = 9;
         if (v.unknown_extension_payloads.len > ext_count) ext_count = v.unknown_extension_payloads.len;
-        const ext_payloads = b.allocator.alloc(?[]u8, ext_count) catch return b.fail(error.OutOfMemory);
+        const ext_payloads = b.allocator.alloc(?[]const u8, ext_count) catch return b.fail(error.OutOfMemory);
         defer b.allocator.free(ext_payloads);
         const ext_owned = b.allocator.alloc(bool, ext_count) catch return b.fail(error.OutOfMemory);
         defer b.allocator.free(ext_owned);
         @memset(ext_payloads, null);
         @memset(ext_owned, false);
         defer {
-            var _k: usize = 0;
-            while (_k < ext_count) : (_k += 1) {
-                if (ext_owned[_k]) { if (ext_payloads[_k]) |data| b.allocator.free(data); }
+            for (0..ext_count) |k| {
+                if (ext_owned[k]) { if (ext_payloads[k]) |data| b.allocator.free(data); }
             }
         }
-        var _u: usize = 0; while (_u < @min(v.unknown_extension_payloads.len, ext_count)) : (_u += 1) {
-            if (v.unknown_extension_payloads[_u]) |data| ext_payloads[_u] = data;
+        for (0..@min(v.unknown_extension_payloads.len, ext_count)) |u| {
+            if (v.unknown_extension_payloads[u]) |data| ext_payloads[u] = data;
         }
         if (v.meas_cycle_s_cell_r10 != null or v.meas_subframe_pattern_config_neigh_r10 != null) {
             var group_payload_0_storage = b.newChild();
             defer group_payload_0_storage.deinit();
             const group_payload_0 = &group_payload_0_storage;
-            try group_payload_0.encodeBoolean(v.meas_cycle_s_cell_r10 != null);
-            try group_payload_0.encodeBoolean(v.meas_subframe_pattern_config_neigh_r10 != null);
-            if (v.meas_cycle_s_cell_r10 != null) {
+            const p_0 = v.meas_cycle_s_cell_r10 != null;
+            try group_payload_0.encodeBoolean(p_0);
+            const p_1 = v.meas_subframe_pattern_config_neigh_r10 != null;
+            try group_payload_0.encodeBoolean(p_1);
+            if (p_0) {
                 group_payload_0.setPath("MeasObjectEUTRA.measCycleSCell-r10");
                 if (v.meas_cycle_s_cell_r10) |*val| {
                     try internal.encode_MeasCycleSCell_r10(group_payload_0, &val.*);
                 }
             }
-            if (v.meas_subframe_pattern_config_neigh_r10 != null) {
+            if (p_1) {
                 group_payload_0.setPath("MeasObjectEUTRA.measSubframePatternConfigNeigh-r10");
                 if (v.meas_subframe_pattern_config_neigh_r10) |*val| {
                     try internal.encode_MeasSubframePatternConfigNeigh_r10(group_payload_0, &val.*);
@@ -192,18 +193,19 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasObjectEUTRA) runtime.Error!
             const _group_bytes = group_payload_0.bytes();
             if (ext_owned[0]) { if (ext_payloads[0]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[0] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[0] = &.{0};
             } else {
-                ext_payloads[0] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[0] = group_payload_0.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[0] = true;
             }
-            ext_owned[0] = true;
         }
         if (v.wideband_rsrq_meas_r11 != null) {
             var group_payload_1_storage = b.newChild();
             defer group_payload_1_storage.deinit();
             const group_payload_1 = &group_payload_1_storage;
-            try group_payload_1.encodeBoolean(v.wideband_rsrq_meas_r11 != null);
-            if (v.wideband_rsrq_meas_r11 != null) {
+            const p_0 = v.wideband_rsrq_meas_r11 != null;
+            try group_payload_1.encodeBoolean(p_0);
+            if (p_0) {
                 group_payload_1.setPath("MeasObjectEUTRA.widebandRSRQ-Meas-r11");
                 if (v.wideband_rsrq_meas_r11) |*val| {
                     try group_payload_1.encodeBoolean(val.*);
@@ -212,46 +214,51 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasObjectEUTRA) runtime.Error!
             const _group_bytes = group_payload_1.bytes();
             if (ext_owned[1]) { if (ext_payloads[1]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[1] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[1] = &.{0};
             } else {
-                ext_payloads[1] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[1] = group_payload_1.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[1] = true;
             }
-            ext_owned[1] = true;
         }
         if (v.alt_ttt_cells_to_remove_list_r12 != null or v.alt_ttt_cells_to_add_mod_list_r12 != null or v.t312_r12 != null or v.reduced_meas_performance_r12 != null or v.meas_ds_config_r12 != null) {
             var group_payload_2_storage = b.newChild();
             defer group_payload_2_storage.deinit();
             const group_payload_2 = &group_payload_2_storage;
-            try group_payload_2.encodeBoolean(v.alt_ttt_cells_to_remove_list_r12 != null);
-            try group_payload_2.encodeBoolean(v.alt_ttt_cells_to_add_mod_list_r12 != null);
-            try group_payload_2.encodeBoolean(v.t312_r12 != null);
-            try group_payload_2.encodeBoolean(v.reduced_meas_performance_r12 != null);
-            try group_payload_2.encodeBoolean(v.meas_ds_config_r12 != null);
-            if (v.alt_ttt_cells_to_remove_list_r12 != null) {
+            const p_0 = v.alt_ttt_cells_to_remove_list_r12 != null;
+            try group_payload_2.encodeBoolean(p_0);
+            const p_1 = v.alt_ttt_cells_to_add_mod_list_r12 != null;
+            try group_payload_2.encodeBoolean(p_1);
+            const p_2 = v.t312_r12 != null;
+            try group_payload_2.encodeBoolean(p_2);
+            const p_3 = v.reduced_meas_performance_r12 != null;
+            try group_payload_2.encodeBoolean(p_3);
+            const p_4 = v.meas_ds_config_r12 != null;
+            try group_payload_2.encodeBoolean(p_4);
+            if (p_0) {
                 group_payload_2.setPath("MeasObjectEUTRA.altTTT-CellsToRemoveList-r12");
                 if (v.alt_ttt_cells_to_remove_list_r12) |*val| {
                     try internal.encode_CellIndexList(group_payload_2, &val.*);
                 }
             }
-            if (v.alt_ttt_cells_to_add_mod_list_r12 != null) {
+            if (p_1) {
                 group_payload_2.setPath("MeasObjectEUTRA.altTTT-CellsToAddModList-r12");
                 if (v.alt_ttt_cells_to_add_mod_list_r12) |*val| {
                     try internal.encode_AltTTT_CellsToAddModList_r12(group_payload_2, &val.*);
                 }
             }
-            if (v.t312_r12 != null) {
+            if (p_2) {
                 group_payload_2.setPath("MeasObjectEUTRA.t312-r12");
                 if (v.t312_r12) |*val| {
                     try internal.encode_MeasObjectEUTRA_T312_r12(group_payload_2, &val.*);
                 }
             }
-            if (v.reduced_meas_performance_r12 != null) {
+            if (p_3) {
                 group_payload_2.setPath("MeasObjectEUTRA.reducedMeasPerformance-r12");
                 if (v.reduced_meas_performance_r12) |*val| {
                     try group_payload_2.encodeBoolean(val.*);
                 }
             }
-            if (v.meas_ds_config_r12 != null) {
+            if (p_4) {
                 group_payload_2.setPath("MeasObjectEUTRA.measDS-Config-r12");
                 if (v.meas_ds_config_r12) |*val| {
                     try internal.encode_MeasDS_Config_r12(group_payload_2, &val.*);
@@ -260,39 +267,43 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasObjectEUTRA) runtime.Error!
             const _group_bytes = group_payload_2.bytes();
             if (ext_owned[2]) { if (ext_payloads[2]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[2] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[2] = &.{0};
             } else {
-                ext_payloads[2] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[2] = group_payload_2.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[2] = true;
             }
-            ext_owned[2] = true;
         }
         if (v.allowed_cells_to_remove_list_r13 != null or v.allowed_cells_to_add_mod_list_r13 != null or v.rmtc_config_r13 != null or v.carrier_freq_r13 != null) {
             var group_payload_3_storage = b.newChild();
             defer group_payload_3_storage.deinit();
             const group_payload_3 = &group_payload_3_storage;
-            try group_payload_3.encodeBoolean(v.allowed_cells_to_remove_list_r13 != null);
-            try group_payload_3.encodeBoolean(v.allowed_cells_to_add_mod_list_r13 != null);
-            try group_payload_3.encodeBoolean(v.rmtc_config_r13 != null);
-            try group_payload_3.encodeBoolean(v.carrier_freq_r13 != null);
-            if (v.allowed_cells_to_remove_list_r13 != null) {
+            const p_0 = v.allowed_cells_to_remove_list_r13 != null;
+            try group_payload_3.encodeBoolean(p_0);
+            const p_1 = v.allowed_cells_to_add_mod_list_r13 != null;
+            try group_payload_3.encodeBoolean(p_1);
+            const p_2 = v.rmtc_config_r13 != null;
+            try group_payload_3.encodeBoolean(p_2);
+            const p_3 = v.carrier_freq_r13 != null;
+            try group_payload_3.encodeBoolean(p_3);
+            if (p_0) {
                 group_payload_3.setPath("MeasObjectEUTRA.allowedCellsToRemoveList-r13");
                 if (v.allowed_cells_to_remove_list_r13) |*val| {
                     try internal.encode_CellIndexList(group_payload_3, &val.*);
                 }
             }
-            if (v.allowed_cells_to_add_mod_list_r13 != null) {
+            if (p_1) {
                 group_payload_3.setPath("MeasObjectEUTRA.allowedCellsToAddModList-r13");
                 if (v.allowed_cells_to_add_mod_list_r13) |*val| {
                     try internal.encode_AllowedCellsToAddModList_r13(group_payload_3, &val.*);
                 }
             }
-            if (v.rmtc_config_r13 != null) {
+            if (p_2) {
                 group_payload_3.setPath("MeasObjectEUTRA.rmtc-Config-r13");
                 if (v.rmtc_config_r13) |*val| {
                     try internal.encode_RMTC_Config_r13(group_payload_3, &val.*);
                 }
             }
-            if (v.carrier_freq_r13 != null) {
+            if (p_3) {
                 group_payload_3.setPath("MeasObjectEUTRA.carrierFreq-r13");
                 if (v.carrier_freq_r13) |*val| {
                     try internal.encode_ARFCN_ValueEUTRA_v9e0(group_payload_3, &val.*);
@@ -301,32 +312,35 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasObjectEUTRA) runtime.Error!
             const _group_bytes = group_payload_3.bytes();
             if (ext_owned[3]) { if (ext_payloads[3]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[3] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[3] = &.{0};
             } else {
-                ext_payloads[3] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[3] = group_payload_3.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[3] = true;
             }
-            ext_owned[3] = true;
         }
         if (v.tx_resource_pool_to_remove_list_r14 != null or v.tx_resource_pool_to_add_list_r14 != null or v.fembms_mixed_carrier_r14 != null) {
             var group_payload_4_storage = b.newChild();
             defer group_payload_4_storage.deinit();
             const group_payload_4 = &group_payload_4_storage;
-            try group_payload_4.encodeBoolean(v.tx_resource_pool_to_remove_list_r14 != null);
-            try group_payload_4.encodeBoolean(v.tx_resource_pool_to_add_list_r14 != null);
-            try group_payload_4.encodeBoolean(v.fembms_mixed_carrier_r14 != null);
-            if (v.tx_resource_pool_to_remove_list_r14 != null) {
+            const p_0 = v.tx_resource_pool_to_remove_list_r14 != null;
+            try group_payload_4.encodeBoolean(p_0);
+            const p_1 = v.tx_resource_pool_to_add_list_r14 != null;
+            try group_payload_4.encodeBoolean(p_1);
+            const p_2 = v.fembms_mixed_carrier_r14 != null;
+            try group_payload_4.encodeBoolean(p_2);
+            if (p_0) {
                 group_payload_4.setPath("MeasObjectEUTRA.tx-ResourcePoolToRemoveList-r14");
                 if (v.tx_resource_pool_to_remove_list_r14) |*val| {
                     try internal.encode_Tx_ResourcePoolMeasList_r14(group_payload_4, &val.*);
                 }
             }
-            if (v.tx_resource_pool_to_add_list_r14 != null) {
+            if (p_1) {
                 group_payload_4.setPath("MeasObjectEUTRA.tx-ResourcePoolToAddList-r14");
                 if (v.tx_resource_pool_to_add_list_r14) |*val| {
                     try internal.encode_Tx_ResourcePoolMeasList_r14(group_payload_4, &val.*);
                 }
             }
-            if (v.fembms_mixed_carrier_r14 != null) {
+            if (p_2) {
                 group_payload_4.setPath("MeasObjectEUTRA.fembms-MixedCarrier-r14");
                 if (v.fembms_mixed_carrier_r14) |*val| {
                     try group_payload_4.encodeBoolean(val.*);
@@ -335,18 +349,19 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasObjectEUTRA) runtime.Error!
             const _group_bytes = group_payload_4.bytes();
             if (ext_owned[4]) { if (ext_payloads[4]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[4] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[4] = &.{0};
             } else {
-                ext_payloads[4] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[4] = group_payload_4.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[4] = true;
             }
-            ext_owned[4] = true;
         }
         if (v.meas_sensing_config_r15 != null) {
             var group_payload_5_storage = b.newChild();
             defer group_payload_5_storage.deinit();
             const group_payload_5 = &group_payload_5_storage;
-            try group_payload_5.encodeBoolean(v.meas_sensing_config_r15 != null);
-            if (v.meas_sensing_config_r15 != null) {
+            const p_0 = v.meas_sensing_config_r15 != null;
+            try group_payload_5.encodeBoolean(p_0);
+            if (p_0) {
                 group_payload_5.setPath("MeasObjectEUTRA.measSensing-Config-r15");
                 if (v.meas_sensing_config_r15) |*val| {
                     try internal.encode_MeasSensing_Config_r15(group_payload_5, &val.*);
@@ -355,18 +370,19 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasObjectEUTRA) runtime.Error!
             const _group_bytes = group_payload_5.bytes();
             if (ext_owned[5]) { if (ext_payloads[5]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[5] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[5] = &.{0};
             } else {
-                ext_payloads[5] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[5] = group_payload_5.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[5] = true;
             }
-            ext_owned[5] = true;
         }
         if (v.meas_rss_dedicated_config_r16 != null) {
             var group_payload_6_storage = b.newChild();
             defer group_payload_6_storage.deinit();
             const group_payload_6 = &group_payload_6_storage;
-            try group_payload_6.encodeBoolean(v.meas_rss_dedicated_config_r16 != null);
-            if (v.meas_rss_dedicated_config_r16 != null) {
+            const p_0 = v.meas_rss_dedicated_config_r16 != null;
+            try group_payload_6.encodeBoolean(p_0);
+            if (p_0) {
                 group_payload_6.setPath("MeasObjectEUTRA.measRSS-DedicatedConfig-r16");
                 if (v.meas_rss_dedicated_config_r16) |*val| {
                     try internal.encode_SetupRelease(group_payload_6, &val.*);
@@ -375,18 +391,19 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasObjectEUTRA) runtime.Error!
             const _group_bytes = group_payload_6.bytes();
             if (ext_owned[6]) { if (ext_payloads[6]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[6] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[6] = &.{0};
             } else {
-                ext_payloads[6] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[6] = group_payload_6.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[6] = true;
             }
-            ext_owned[6] = true;
         }
         if (v.cells_to_add_mod_list_v1810 != null) {
             var group_payload_7_storage = b.newChild();
             defer group_payload_7_storage.deinit();
             const group_payload_7 = &group_payload_7_storage;
-            try group_payload_7.encodeBoolean(v.cells_to_add_mod_list_v1810 != null);
-            if (v.cells_to_add_mod_list_v1810 != null) {
+            const p_0 = v.cells_to_add_mod_list_v1810 != null;
+            try group_payload_7.encodeBoolean(p_0);
+            if (p_0) {
                 group_payload_7.setPath("MeasObjectEUTRA.cellsToAddModList-v1810");
                 if (v.cells_to_add_mod_list_v1810) |*val| {
                     try internal.encode_CellsToAddModList_v1810(group_payload_7, &val.*);
@@ -395,18 +412,19 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasObjectEUTRA) runtime.Error!
             const _group_bytes = group_payload_7.bytes();
             if (ext_owned[7]) { if (ext_payloads[7]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[7] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[7] = &.{0};
             } else {
-                ext_payloads[7] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[7] = group_payload_7.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[7] = true;
             }
-            ext_owned[7] = true;
         }
         if (v.cells_to_add_mod_list_v18c0 != null) {
             var group_payload_8_storage = b.newChild();
             defer group_payload_8_storage.deinit();
             const group_payload_8 = &group_payload_8_storage;
-            try group_payload_8.encodeBoolean(v.cells_to_add_mod_list_v18c0 != null);
-            if (v.cells_to_add_mod_list_v18c0 != null) {
+            const p_0 = v.cells_to_add_mod_list_v18c0 != null;
+            try group_payload_8.encodeBoolean(p_0);
+            if (p_0) {
                 group_payload_8.setPath("MeasObjectEUTRA.cellsToAddModList-v18c0");
                 if (v.cells_to_add_mod_list_v18c0) |*val| {
                     try internal.encode_CellsToAddModList_v18c0(group_payload_8, &val.*);
@@ -415,18 +433,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasObjectEUTRA) runtime.Error!
             const _group_bytes = group_payload_8.bytes();
             if (ext_owned[8]) { if (ext_payloads[8]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[8] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[8] = &.{0};
             } else {
-                ext_payloads[8] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[8] = group_payload_8.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[8] = true;
             }
-            ext_owned[8] = true;
         }
         try b.encodeExtensionBitmapLength(@intCast(ext_count));
-        var _p: usize = 0; while (_p < ext_count) : (_p += 1) {
-            try b.encodeBoolean(ext_payloads[_p] != null);
+        for (ext_payloads) |payload| {
+            try b.encodeBoolean(payload != null);
         }
-        _p = 0; while (_p < ext_count) : (_p += 1) {
-            if (ext_payloads[_p]) |data| { try b.encodeOctetString(data, 0, -1); }
+        for (ext_payloads) |payload| {
+            if (payload) |data| { try b.encodeOctetString(data, 0, -1); }
         }
     }
 }
@@ -455,7 +473,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasObjectEUTRA {
         b.setPath("MeasObjectEUTRA.offsetFreq");
         v.offset_freq = try internal.decode_Q_OffsetRange(b);
     } else {
-        v.offset_freq = @as(root.Q_OffsetRange, .db0);
+        v.offset_freq = .db0;
     }
     if (_p_5) {
         b.setPath("MeasObjectEUTRA.cellsToRemoveList");
@@ -517,17 +535,14 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasObjectEUTRA {
         v.unknown_extension_payloads = alloc_count;
         @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
-        var _i: usize = 0;
-        while (_i < ext_count) : (_i += 1) {
-            ext_present[_i] = try b.decodeBoolean();
-        }
-        _i = 0;
-        while (_i < ext_count) : (_i += 1) {
-            if (!ext_present[_i]) continue;
+        defer b.allocator.free(ext_present);
+        for (ext_present) |*present| { present.* = try b.decodeBoolean(); }
+        for (ext_present, 0..) |present, ext_i| {
+            if (!present) continue;
             const data = try b.decodeOctetString(0, -1);
             var payload_storage = b.child(data);
             const payload = &payload_storage;
-            switch (_i) {
+            switch (ext_i) {
                 0 => {
                     const p_0 = try payload.decodeBoolean();
                     const p_1 = try payload.decodeBoolean();
@@ -679,7 +694,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasObjectEUTRA {
                         v.cells_to_add_mod_list_v18c0 = null;
                     }
                 },
-                else => { v.unknown_extension_payloads[_i] = data; },
+                else => { v.unknown_extension_payloads[ext_i] = data; },
             }
         }
     }

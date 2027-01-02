@@ -57,26 +57,22 @@ pub const AccessAndMobilityIndication_IEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const AccessAndMobilityIndication_IEsValue) runtime.Error!void {
     b.setPath("AccessAndMobilityIndication_IEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .ra_report => 0,
-        .successful_ho_report_information => 1,
-        .successful_ps_cell_change_report_information => 2,
-        .dllbt_failure_information_list => 3,
-    };
-    try b.encodeEnumerated(idx, 4);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .ra_report => |payload| {
+            try b.encodeEnumerated(0, 4);
             try internal.encode_RAReport(b, &payload);
         },
         .successful_ho_report_information => |payload| {
+            try b.encodeEnumerated(1, 4);
             try internal.encode_SuccessfulHOReportInformation(b, &payload);
         },
         .successful_ps_cell_change_report_information => |payload| {
+            try b.encodeEnumerated(2, 4);
             try internal.encode_SuccessfulPSCellChangeReportInformation(b, &payload);
         },
         .dllbt_failure_information_list => |payload| {
+            try b.encodeEnumerated(3, 4);
             try internal.encode_DLLBTFailureInformationList(b, &payload);
         },
     }

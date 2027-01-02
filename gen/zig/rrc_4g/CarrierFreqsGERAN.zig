@@ -8,7 +8,7 @@ const internal = @import("_internal.zig");
 // CarrierFreqsGERAN is a SEQUENCE type
 pub const CarrierFreqsGERAN = struct {
     starting_arfcn: root.ARFCN_ValueGERAN = 0,
-    band_indicator: root.BandIndicatorGERAN = @as(root.BandIndicatorGERAN, .dcs1800),
+    band_indicator: root.BandIndicatorGERAN = .dcs1800,
     following_arfc_ns: root.CarrierFreqsGERAN_FollowingARFCNs = .{ .none = {} },
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.

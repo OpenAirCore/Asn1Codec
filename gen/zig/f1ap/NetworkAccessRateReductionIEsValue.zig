@@ -55,18 +55,14 @@ pub const NetworkAccessRateReductionIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const NetworkAccessRateReductionIEsValue) runtime.Error!void {
     b.setPath("NetworkAccessRateReductionIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .transaction_id => 0,
-        .uac_assistance_info => 1,
-    };
-    try b.encodeEnumerated(idx, 2);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .transaction_id => |payload| {
+            try b.encodeEnumerated(0, 2);
             try internal.encode_TransactionID(b, &payload);
         },
         .uac_assistance_info => |payload| {
+            try b.encodeEnumerated(1, 2);
             try internal.encode_UAC_Assistance_Info(b, payload);
         },
     }

@@ -8,7 +8,7 @@ const internal = @import("_internal.zig");
 // E_RABToBeSetupItemCtxtSUReqExtIEs is an IE type of CLASS S1AP_PROTOCOL_EXTENSION
 pub const E_RABToBeSetupItemCtxtSUReqExtIEs = struct {
     id: root.ProtocolExtensionID = 0,
-    criticality: root.Criticality = @as(root.Criticality, .reject),
+    criticality: root.Criticality = .reject,
     extension: root.E_RABToBeSetupItemCtxtSUReqExtIEsValue = .{ .none = {} },
     unknown_value: ?[]u8 = null,
 

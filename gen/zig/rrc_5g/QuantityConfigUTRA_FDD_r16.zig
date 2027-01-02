@@ -7,8 +7,8 @@ const internal = @import("_internal.zig");
 
 // QuantityConfigUTRA_FDD_r16 is a SEQUENCE type
 pub const QuantityConfigUTRA_FDD_r16 = struct {
-    filter_coefficient_rscp_r16: root.FilterCoefficient = @as(root.FilterCoefficient, .fc4),
-    filter_coefficient_ec_no_r16: root.FilterCoefficient = @as(root.FilterCoefficient, .fc4),
+    filter_coefficient_rscp_r16: root.FilterCoefficient = .fc4,
+    filter_coefficient_ec_no_r16: root.FilterCoefficient = .fc4,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -54,13 +54,13 @@ pub const QuantityConfigUTRA_FDD_r16 = struct {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const QuantityConfigUTRA_FDD_r16) runtime.Error!void {
     b.setPath("QuantityConfigUTRA_FDD_r16");
-    try b.encodeBoolean(v.filter_coefficient_rscp_r16 != @as(root.FilterCoefficient, .fc4));
-    try b.encodeBoolean(v.filter_coefficient_ec_no_r16 != @as(root.FilterCoefficient, .fc4));
-    if (v.filter_coefficient_rscp_r16 != @as(root.FilterCoefficient, .fc4)) {
+    try b.encodeBoolean(v.filter_coefficient_rscp_r16 != .fc4);
+    try b.encodeBoolean(v.filter_coefficient_ec_no_r16 != .fc4);
+    if (v.filter_coefficient_rscp_r16 != .fc4) {
         b.setPath("QuantityConfigUTRA_FDD_r16.filterCoefficientRSCP-r16");
         try internal.encode_FilterCoefficient(b, &v.filter_coefficient_rscp_r16);
     }
-    if (v.filter_coefficient_ec_no_r16 != @as(root.FilterCoefficient, .fc4)) {
+    if (v.filter_coefficient_ec_no_r16 != .fc4) {
         b.setPath("QuantityConfigUTRA_FDD_r16.filterCoefficientEcNO-r16");
         try internal.encode_FilterCoefficient(b, &v.filter_coefficient_ec_no_r16);
     }
@@ -77,13 +77,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!QuantityConfigUTRA_FDD_r16 
         b.setPath("QuantityConfigUTRA_FDD_r16.filterCoefficientRSCP-r16");
         v.filter_coefficient_rscp_r16 = try internal.decode_FilterCoefficient(b);
     } else {
-        v.filter_coefficient_rscp_r16 = @as(root.FilterCoefficient, .fc4);
+        v.filter_coefficient_rscp_r16 = .fc4;
     }
     if (_p_1) {
         b.setPath("QuantityConfigUTRA_FDD_r16.filterCoefficientEcNO-r16");
         v.filter_coefficient_ec_no_r16 = try internal.decode_FilterCoefficient(b);
     } else {
-        v.filter_coefficient_ec_no_r16 = @as(root.FilterCoefficient, .fc4);
+        v.filter_coefficient_ec_no_r16 = .fc4;
     }
     return v;
 }

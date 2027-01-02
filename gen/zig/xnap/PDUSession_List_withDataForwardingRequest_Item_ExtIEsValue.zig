@@ -54,14 +54,10 @@ pub const PDUSession_List_withDataForwardingRequest_Item_ExtIEsValue = union(enu
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PDUSession_List_withDataForwardingRequest_Item_ExtIEsValue) runtime.Error!void {
     b.setPath("PDUSession_List_withDataForwardingRequest_Item_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .cause => 0,
-    };
-    try b.encodeEnumerated(idx, 1);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .cause => |payload| {
+            try b.encodeEnumerated(0, 1);
             try internal.encode_Cause(b, payload);
         },
     }

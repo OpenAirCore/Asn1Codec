@@ -87,21 +87,15 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ConfigurationUpdateInitiati
     switch (idx) {
         0 => {
             b.setPath("ConfigurationUpdateInitiatingNodeChoice.gNB");
-            var _val: []root.ConfigurationUpdate_gNB = undefined;
-            _val = try runtime.decodeList(b, root.ConfigurationUpdate_gNB, 0, root.maxProtocolIEs, false, internal.decode_ConfigurationUpdate_gNB);
-            return .{ .gnb = _val };
+            return .{ .gnb = try runtime.decodeList(b, root.ConfigurationUpdate_gNB, 0, root.maxProtocolIEs, false, internal.decode_ConfigurationUpdate_gNB) };
         },
         1 => {
             b.setPath("ConfigurationUpdateInitiatingNodeChoice.ng-eNB");
-            var _val: []root.ConfigurationUpdate_ng_eNB = undefined;
-            _val = try runtime.decodeList(b, root.ConfigurationUpdate_ng_eNB, 0, root.maxProtocolIEs, false, internal.decode_ConfigurationUpdate_ng_eNB);
-            return .{ .ng_e_nb = _val };
+            return .{ .ng_e_nb = try runtime.decodeList(b, root.ConfigurationUpdate_ng_eNB, 0, root.maxProtocolIEs, false, internal.decode_ConfigurationUpdate_ng_eNB) };
         },
         2 => {
             b.setPath("ConfigurationUpdateInitiatingNodeChoice.choice-extension");
-            var _val: []root.ServedCellsToUpdateInitiatingNodeChoice_ExtIEs = undefined;
-            _val = try runtime.decodeList(b, root.ServedCellsToUpdateInitiatingNodeChoice_ExtIEs, 0, -1, false, internal.decode_ServedCellsToUpdateInitiatingNodeChoice_ExtIEs);
-            return .{ .choice_extension = _val };
+            return .{ .choice_extension = try runtime.decodeList(b, root.ServedCellsToUpdateInitiatingNodeChoice_ExtIEs, 0, -1, false, internal.decode_ServedCellsToUpdateInitiatingNodeChoice_ExtIEs) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

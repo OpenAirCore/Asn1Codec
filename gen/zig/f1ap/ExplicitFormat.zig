@@ -7,7 +7,7 @@ const internal = @import("_internal.zig");
 
 // ExplicitFormat is a SEQUENCE type
 pub const ExplicitFormat = struct {
-    permutation: root.Permutation = @as(root.Permutation, .dfu),
+    permutation: root.Permutation = .dfu,
     noof_downlink_symbols: ?root.NoofDownlinkSymbols = null,
     noof_uplink_symbols: ?root.NoofUplinkSymbols = null,
     ie_extensions: ?[]root.ExplicitFormat_ExtIEs = null,

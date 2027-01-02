@@ -97,186 +97,182 @@ pub const UEContextModificationResponseIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const UEContextModificationResponseIEsValue) runtime.Error!void {
     b.setPath("UEContextModificationResponseIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .gnb_cu_ue_f1_ap_id => 0,
-        .gnb_du_ue_f1_ap_id => 1,
-        .resource_coordination_transfer_container => 2,
-        .d_uto_currc_information => 3,
-        .dr_bs_setup_mod_list => 4,
-        .dr_bs_modified_list => 5,
-        .sr_bs_failed_to_be_setup_mod_list => 6,
-        .dr_bs_failed_to_be_setup_mod_list => 7,
-        .s_cell_failedto_setup_mod_list => 8,
-        .dr_bs_failed_to_be_modified_list => 9,
-        .inactivity_monitoring_response => 10,
-        .criticality_diagnostics => 11,
-        .c_rnti => 12,
-        .associated_s_cell_list => 13,
-        .sr_bs_setup_mod_list => 14,
-        .sr_bs_modified_list => 15,
-        .full_configuration => 16,
-        .bh_channels_setup_mod_list => 17,
-        .bh_channels_modified_list => 18,
-        .bh_channels_failed_to_be_setup_mod_list => 19,
-        .bh_channels_failed_to_be_modified_list => 20,
-        .sldr_bs_setup_mod_list => 21,
-        .sldr_bs_modified_list => 22,
-        .sldr_bs_failed_to_be_setup_mod_list => 23,
-        .sldr_bs_failed_to_be_modified_list => 24,
-        .nrcgi => 25,
-        .scg_activation_status => 26,
-        .uu_rlc_channel_setup_list => 27,
-        .uu_rlc_channel_failed_to_be_setup_list => 28,
-        .uu_rlc_channel_modified_list => 29,
-        .uu_rlc_channel_failed_to_be_modified_list => 30,
-        .pc5_rlc_channel_setup_list => 31,
-        .pc5_rlc_channel_failed_to_be_setup_list => 32,
-        .pc5_rlc_channel_modified_list => 33,
-        .pc5_rlc_channel_failed_to_be_modified_list => 34,
-        .sdt_bearer_configuration_info => 35,
-        .ue_multicast_mr_bs_setup_list => 36,
-        .serving_cell_mo_encoded_in_cgc_list => 37,
-        .dedicated_si_delivery_indication => 38,
-        .configured_bwp_list => 39,
-        .early_sync_information => 40,
-        .ltm_configuration => 41,
-        .s_cpac_configuration => 42,
-        .ta_remaining_info_list => 43,
-    };
-    try b.encodeEnumerated(idx, 44);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .gnb_cu_ue_f1_ap_id => |payload| {
+            try b.encodeEnumerated(0, 44);
             try internal.encode_GNB_CU_UE_F1AP_ID(b, &payload);
         },
         .gnb_du_ue_f1_ap_id => |payload| {
+            try b.encodeEnumerated(1, 44);
             try internal.encode_GNB_DU_UE_F1AP_ID(b, &payload);
         },
         .resource_coordination_transfer_container => |payload| {
+            try b.encodeEnumerated(2, 44);
             try internal.encode_ResourceCoordinationTransferContainer(b, &payload);
         },
         .d_uto_currc_information => |payload| {
+            try b.encodeEnumerated(3, 44);
             try internal.encode_DUtoCURRCInformation(b, payload);
         },
         .dr_bs_setup_mod_list => |payload| {
+            try b.encodeEnumerated(4, 44);
             try internal.encode_DRBs_SetupMod_List(b, &payload);
         },
         .dr_bs_modified_list => |payload| {
+            try b.encodeEnumerated(5, 44);
             try internal.encode_DRBs_Modified_List(b, &payload);
         },
         .sr_bs_failed_to_be_setup_mod_list => |payload| {
+            try b.encodeEnumerated(6, 44);
             try internal.encode_SRBs_FailedToBeSetupMod_List(b, &payload);
         },
         .dr_bs_failed_to_be_setup_mod_list => |payload| {
+            try b.encodeEnumerated(7, 44);
             try internal.encode_DRBs_FailedToBeSetupMod_List(b, &payload);
         },
         .s_cell_failedto_setup_mod_list => |payload| {
+            try b.encodeEnumerated(8, 44);
             try internal.encode_SCell_FailedtoSetupMod_List(b, &payload);
         },
         .dr_bs_failed_to_be_modified_list => |payload| {
+            try b.encodeEnumerated(9, 44);
             try internal.encode_DRBs_FailedToBeModified_List(b, &payload);
         },
         .inactivity_monitoring_response => |payload| {
+            try b.encodeEnumerated(10, 44);
             try internal.encode_InactivityMonitoringResponse(b, &payload);
         },
         .criticality_diagnostics => |payload| {
+            try b.encodeEnumerated(11, 44);
             try internal.encode_CriticalityDiagnostics(b, payload);
         },
         .c_rnti => |payload| {
+            try b.encodeEnumerated(12, 44);
             try internal.encode_C_RNTI(b, &payload);
         },
         .associated_s_cell_list => |payload| {
+            try b.encodeEnumerated(13, 44);
             try internal.encode_Associated_SCell_List(b, &payload);
         },
         .sr_bs_setup_mod_list => |payload| {
+            try b.encodeEnumerated(14, 44);
             try internal.encode_SRBs_SetupMod_List(b, &payload);
         },
         .sr_bs_modified_list => |payload| {
+            try b.encodeEnumerated(15, 44);
             try internal.encode_SRBs_Modified_List(b, &payload);
         },
         .full_configuration => |payload| {
+            try b.encodeEnumerated(16, 44);
             try internal.encode_FullConfiguration(b, &payload);
         },
         .bh_channels_setup_mod_list => |payload| {
+            try b.encodeEnumerated(17, 44);
             try internal.encode_BHChannels_SetupMod_List(b, &payload);
         },
         .bh_channels_modified_list => |payload| {
+            try b.encodeEnumerated(18, 44);
             try internal.encode_BHChannels_Modified_List(b, &payload);
         },
         .bh_channels_failed_to_be_setup_mod_list => |payload| {
+            try b.encodeEnumerated(19, 44);
             try internal.encode_BHChannels_FailedToBeSetupMod_List(b, &payload);
         },
         .bh_channels_failed_to_be_modified_list => |payload| {
+            try b.encodeEnumerated(20, 44);
             try internal.encode_BHChannels_FailedToBeModified_List(b, &payload);
         },
         .sldr_bs_setup_mod_list => |payload| {
+            try b.encodeEnumerated(21, 44);
             try internal.encode_SLDRBs_SetupMod_List(b, &payload);
         },
         .sldr_bs_modified_list => |payload| {
+            try b.encodeEnumerated(22, 44);
             try internal.encode_SLDRBs_Modified_List(b, &payload);
         },
         .sldr_bs_failed_to_be_setup_mod_list => |payload| {
+            try b.encodeEnumerated(23, 44);
             try internal.encode_SLDRBs_FailedToBeSetupMod_List(b, &payload);
         },
         .sldr_bs_failed_to_be_modified_list => |payload| {
+            try b.encodeEnumerated(24, 44);
             try internal.encode_SLDRBs_FailedToBeModified_List(b, &payload);
         },
         .nrcgi => |payload| {
+            try b.encodeEnumerated(25, 44);
             try internal.encode_NRCGI(b, payload);
         },
         .scg_activation_status => |payload| {
+            try b.encodeEnumerated(26, 44);
             try internal.encode_SCGActivationStatus(b, &payload);
         },
         .uu_rlc_channel_setup_list => |payload| {
+            try b.encodeEnumerated(27, 44);
             try internal.encode_UuRLCChannelSetupList(b, &payload);
         },
         .uu_rlc_channel_failed_to_be_setup_list => |payload| {
+            try b.encodeEnumerated(28, 44);
             try internal.encode_UuRLCChannelFailedToBeSetupList(b, &payload);
         },
         .uu_rlc_channel_modified_list => |payload| {
+            try b.encodeEnumerated(29, 44);
             try internal.encode_UuRLCChannelModifiedList(b, &payload);
         },
         .uu_rlc_channel_failed_to_be_modified_list => |payload| {
+            try b.encodeEnumerated(30, 44);
             try internal.encode_UuRLCChannelFailedToBeModifiedList(b, &payload);
         },
         .pc5_rlc_channel_setup_list => |payload| {
+            try b.encodeEnumerated(31, 44);
             try internal.encode_PC5RLCChannelSetupList(b, &payload);
         },
         .pc5_rlc_channel_failed_to_be_setup_list => |payload| {
+            try b.encodeEnumerated(32, 44);
             try internal.encode_PC5RLCChannelFailedToBeSetupList(b, &payload);
         },
         .pc5_rlc_channel_modified_list => |payload| {
+            try b.encodeEnumerated(33, 44);
             try internal.encode_PC5RLCChannelModifiedList(b, &payload);
         },
         .pc5_rlc_channel_failed_to_be_modified_list => |payload| {
+            try b.encodeEnumerated(34, 44);
             try internal.encode_PC5RLCChannelFailedToBeModifiedList(b, &payload);
         },
         .sdt_bearer_configuration_info => |payload| {
+            try b.encodeEnumerated(35, 44);
             try internal.encode_SDTBearerConfigurationInfo(b, payload);
         },
         .ue_multicast_mr_bs_setup_list => |payload| {
+            try b.encodeEnumerated(36, 44);
             try internal.encode_UE_MulticastMRBs_Setup_List(b, &payload);
         },
         .serving_cell_mo_encoded_in_cgc_list => |payload| {
+            try b.encodeEnumerated(37, 44);
             try internal.encode_ServingCellMO_encoded_in_CGC_List(b, &payload);
         },
         .dedicated_si_delivery_indication => |payload| {
+            try b.encodeEnumerated(38, 44);
             try internal.encode_DedicatedSIDeliveryIndication(b, &payload);
         },
         .configured_bwp_list => |payload| {
+            try b.encodeEnumerated(39, 44);
             try internal.encode_Configured_BWP_List(b, &payload);
         },
         .early_sync_information => |payload| {
+            try b.encodeEnumerated(40, 44);
             try internal.encode_EarlySyncInformation(b, payload);
         },
         .ltm_configuration => |payload| {
+            try b.encodeEnumerated(41, 44);
             try internal.encode_LTMConfiguration(b, payload);
         },
         .s_cpac_configuration => |payload| {
+            try b.encodeEnumerated(42, 44);
             try internal.encode_S_CPAC_Configuration(b, payload);
         },
         .ta_remaining_info_list => |payload| {
+            try b.encodeEnumerated(43, 44);
             try internal.encode_TARemainingInfoList(b, &payload);
         },
     }

@@ -56,19 +56,14 @@ pub const BroadcastSessionReleaseResponseIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const BroadcastSessionReleaseResponseIEsValue) runtime.Error!void {
     b.setPath("BroadcastSessionReleaseResponseIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .mbs_session_id => 0,
-        .mbs_session_release_response_transfer => 1,
-        .criticality_diagnostics => 2,
-    };
-    try b.encodeEnumerated(idx, 3);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .mbs_session_id => |payload| {
+            try b.encodeEnumerated(0, 3);
             try internal.encode_MBS_SessionID(b, payload);
         },
         .mbs_session_release_response_transfer => |payload| {
+            try b.encodeEnumerated(1, 3);
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
@@ -76,6 +71,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BroadcastSessionReleaseResponse
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
         .criticality_diagnostics => |payload| {
+            try b.encodeEnumerated(2, 3);
             try internal.encode_CriticalityDiagnostics(b, payload);
         },
     }

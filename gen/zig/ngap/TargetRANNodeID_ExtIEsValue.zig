@@ -54,14 +54,10 @@ pub const TargetRANNodeID_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const TargetRANNodeID_ExtIEsValue) runtime.Error!void {
     b.setPath("TargetRANNodeID_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .nr_cgi => 0,
-    };
-    try b.encodeEnumerated(idx, 1);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .nr_cgi => |payload| {
+            try b.encodeEnumerated(0, 1);
             try internal.encode_NR_CGI(b, payload);
         },
     }

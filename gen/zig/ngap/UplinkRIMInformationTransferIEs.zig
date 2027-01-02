@@ -8,7 +8,7 @@ const internal = @import("_internal.zig");
 // UplinkRIMInformationTransferIEs is an IE type of CLASS NGAP_PROTOCOL_IES
 pub const UplinkRIMInformationTransferIEs = struct {
     id: root.ProtocolIE_ID = 0,
-    criticality: root.Criticality = @as(root.Criticality, .reject),
+    criticality: root.Criticality = .reject,
     value: root.UplinkRIMInformationTransferIEsValue = .{ .none = {} },
     unknown_value: ?[]u8 = null,
 

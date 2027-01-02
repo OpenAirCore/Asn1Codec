@@ -8,10 +8,10 @@ const internal = @import("_internal.zig");
 // IAB_MT_Cell_List_Item is a SEQUENCE type
 pub const IAB_MT_Cell_List_Item = struct {
     nr_cell_identity: root.NRCellIdentity = .{},
-    du_rx_mt_rx: root.DU_RX_MT_RX = @as(root.DU_RX_MT_RX, .supported),
-    du_tx_mt_tx: root.DU_TX_MT_TX = @as(root.DU_TX_MT_TX, .supported),
-    du_rx_mt_tx: root.DU_RX_MT_TX = @as(root.DU_RX_MT_TX, .supported),
-    du_tx_mt_rx: root.DU_TX_MT_RX = @as(root.DU_TX_MT_RX, .supported),
+    du_rx_mt_rx: root.DU_RX_MT_RX = .supported,
+    du_tx_mt_tx: root.DU_TX_MT_TX = .supported,
+    du_rx_mt_tx: root.DU_RX_MT_TX = .supported,
+    du_tx_mt_rx: root.DU_TX_MT_RX = .supported,
     ie_extensions: ?[]root.IAB_MT_Cell_List_Item_ExtIEs = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.

@@ -87,21 +87,15 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ActivatedServedCells {
     switch (idx) {
         0 => {
             b.setPath("ActivatedServedCells.nr-cells");
-            var _val: []root.NR_CGI = undefined;
-            _val = try runtime.decodeList(b, root.NR_CGI, 1, 16384, false, internal.decode_NR_CGI);
-            return .{ .nr_cells = _val };
+            return .{ .nr_cells = try runtime.decodeList(b, root.NR_CGI, 1, 16384, false, internal.decode_NR_CGI) };
         },
         1 => {
             b.setPath("ActivatedServedCells.e-utra-cells");
-            var _val: []root.E_UTRA_CGI = undefined;
-            _val = try runtime.decodeList(b, root.E_UTRA_CGI, 1, 16384, false, internal.decode_E_UTRA_CGI);
-            return .{ .e_utra_cells = _val };
+            return .{ .e_utra_cells = try runtime.decodeList(b, root.E_UTRA_CGI, 1, 16384, false, internal.decode_E_UTRA_CGI) };
         },
         2 => {
             b.setPath("ActivatedServedCells.choice-extension");
-            var _val: []root.ActivatedServedCells_ExtIEs = undefined;
-            _val = try runtime.decodeList(b, root.ActivatedServedCells_ExtIEs, 0, -1, false, internal.decode_ActivatedServedCells_ExtIEs);
-            return .{ .choice_extension = _val };
+            return .{ .choice_extension = try runtime.decodeList(b, root.ActivatedServedCells_ExtIEs, 0, -1, false, internal.decode_ActivatedServedCells_ExtIEs) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

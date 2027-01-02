@@ -139,9 +139,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BroadcastCancelledAreaList 
         },
         6 => {
             b.setPath("BroadcastCancelledAreaList.choice-Extensions");
-            var _val: []root.BroadcastCancelledAreaList_ExtIEs = undefined;
-            _val = try runtime.decodeList(b, root.BroadcastCancelledAreaList_ExtIEs, 0, -1, false, internal.decode_BroadcastCancelledAreaList_ExtIEs);
-            return .{ .choice_extensions = _val };
+            return .{ .choice_extensions = try runtime.decodeList(b, root.BroadcastCancelledAreaList_ExtIEs, 0, -1, false, internal.decode_BroadcastCancelledAreaList_ExtIEs) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

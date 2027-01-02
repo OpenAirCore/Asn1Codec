@@ -57,26 +57,22 @@ pub const PDU_Session_Resource_To_Setup_Mod_Item_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PDU_Session_Resource_To_Setup_Mod_Item_ExtIEsValue) runtime.Error!void {
     b.setPath("PDU_Session_Resource_To_Setup_Mod_Item_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .network_instance => 0,
-        .common_network_instance => 1,
-        .up_tnl_information => 2,
-        .special_triggering_purpose => 3,
-    };
-    try b.encodeEnumerated(idx, 4);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .network_instance => |payload| {
+            try b.encodeEnumerated(0, 4);
             try internal.encode_NetworkInstance(b, &payload);
         },
         .common_network_instance => |payload| {
+            try b.encodeEnumerated(1, 4);
             try internal.encode_CommonNetworkInstance(b, &payload);
         },
         .up_tnl_information => |payload| {
+            try b.encodeEnumerated(2, 4);
             try internal.encode_UP_TNL_Information(b, payload);
         },
         .special_triggering_purpose => |payload| {
+            try b.encodeEnumerated(3, 4);
             try internal.encode_SpecialTriggeringPurpose(b, &payload);
         },
     }

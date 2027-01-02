@@ -101,9 +101,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SpatialRelationPos {
         },
         2 => {
             b.setPath("SpatialRelationPos.choice-extension");
-            var _val: []root.SpatialInformationPos_ExtIEs = undefined;
-            _val = try runtime.decodeList(b, root.SpatialInformationPos_ExtIEs, 0, -1, false, internal.decode_SpatialInformationPos_ExtIEs);
-            return .{ .choice_extension = _val };
+            return .{ .choice_extension = try runtime.decodeList(b, root.SpatialInformationPos_ExtIEs, 0, -1, false, internal.decode_SpatialInformationPos_ExtIEs) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

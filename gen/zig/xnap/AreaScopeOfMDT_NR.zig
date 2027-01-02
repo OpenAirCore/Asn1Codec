@@ -122,9 +122,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AreaScopeOfMDT_NR {
         switch (ext_idx) {
             0 => {
                 b.setPath("AreaScopeOfMDT_NR.choice-extension");
-                var _val: []root.AreaScopeOfMDT_NR_ExtIEs = undefined;
-                _val = try runtime.decodeList(payload, root.AreaScopeOfMDT_NR_ExtIEs, 0, -1, false, internal.decode_AreaScopeOfMDT_NR_ExtIEs);
-                return .{ .choice_extension = _val };
+                return .{ .choice_extension = try runtime.decodeList(payload, root.AreaScopeOfMDT_NR_ExtIEs, 0, -1, false, internal.decode_AreaScopeOfMDT_NR_ExtIEs) };
             },
             else => return .{ .unknown_extension = .{ .index = ext_idx, .value = data } },
         }

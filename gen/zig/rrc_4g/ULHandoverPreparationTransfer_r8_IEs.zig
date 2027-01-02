@@ -7,7 +7,7 @@ const internal = @import("_internal.zig");
 
 // ULHandoverPreparationTransfer_r8_IEs is a SEQUENCE type
 pub const ULHandoverPreparationTransfer_r8_IEs = struct {
-    cdma2000_type: root.CDMA2000_Type = @as(root.CDMA2000_Type, .type1_xrtt),
+    cdma2000_type: root.CDMA2000_Type = .type1_xrtt,
     meid: ?runtime.BitString = null,
     dedicated_info: root.DedicatedInfoCDMA2000 = &.{},
     non_critical_extension: ?root.ULHandoverPreparationTransfer_v8a0_IEs = null,

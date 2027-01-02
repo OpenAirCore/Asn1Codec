@@ -54,14 +54,10 @@ pub const WLANMeasurementQuantities_ItemIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const WLANMeasurementQuantities_ItemIEsValue) runtime.Error!void {
     b.setPath("WLANMeasurementQuantities_ItemIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .wlan_measurement_quantities_item => 0,
-    };
-    try b.encodeEnumerated(idx, 1);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .wlan_measurement_quantities_item => |payload| {
+            try b.encodeEnumerated(0, 1);
             try internal.encode_WLANMeasurementQuantities_Item(b, payload);
         },
     }

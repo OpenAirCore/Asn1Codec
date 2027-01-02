@@ -8,7 +8,7 @@ const internal = @import("_internal.zig");
 // CUDURIMInformation is a SEQUENCE type
 pub const CUDURIMInformation = struct {
     victimg_nb_set_id: root.GNBSetID = .{},
-    rimrs_detection_status: root.RIMRSDetectionStatus = @as(root.RIMRSDetectionStatus, .rs_detected),
+    rimrs_detection_status: root.RIMRSDetectionStatus = .rs_detected,
     ie_extensions: ?[]root.CUDURIMInformation_ExtIEs = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.

@@ -54,14 +54,10 @@ pub const SCell_FailedtoSetup_ItemIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const SCell_FailedtoSetup_ItemIEsValue) runtime.Error!void {
     b.setPath("SCell_FailedtoSetup_ItemIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .s_cell_failedto_setup_item => 0,
-    };
-    try b.encodeEnumerated(idx, 1);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .s_cell_failedto_setup_item => |payload| {
+            try b.encodeEnumerated(0, 1);
             try internal.encode_SCell_FailedtoSetup_Item(b, payload);
         },
     }

@@ -61,42 +61,38 @@ pub const E_RABModificationIndicationIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const E_RABModificationIndicationIEsValue) runtime.Error!void {
     b.setPath("E_RABModificationIndicationIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .mme_ue_s1_ap_id => 0,
-        .enb_ue_s1_ap_id => 1,
-        .e_rab_to_be_modified_list_bearer_mod_ind => 2,
-        .e_rab_not_to_be_modified_list_bearer_mod_ind => 3,
-        .csg_membership_info => 4,
-        .tunnel_information => 5,
-        .secondary_rat_data_usage_report_list => 6,
-        .user_location_information => 7,
-    };
-    try b.encodeEnumerated(idx, 8);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .mme_ue_s1_ap_id => |payload| {
+            try b.encodeEnumerated(0, 8);
             try internal.encode_MME_UE_S1AP_ID(b, &payload);
         },
         .enb_ue_s1_ap_id => |payload| {
+            try b.encodeEnumerated(1, 8);
             try internal.encode_ENB_UE_S1AP_ID(b, &payload);
         },
         .e_rab_to_be_modified_list_bearer_mod_ind => |payload| {
+            try b.encodeEnumerated(2, 8);
             try internal.encode_E_RABToBeModifiedListBearerModInd(b, &payload);
         },
         .e_rab_not_to_be_modified_list_bearer_mod_ind => |payload| {
+            try b.encodeEnumerated(3, 8);
             try internal.encode_E_RABNotToBeModifiedListBearerModInd(b, &payload);
         },
         .csg_membership_info => |payload| {
+            try b.encodeEnumerated(4, 8);
             try internal.encode_CSGMembershipInfo(b, payload);
         },
         .tunnel_information => |payload| {
+            try b.encodeEnumerated(5, 8);
             try internal.encode_TunnelInformation(b, payload);
         },
         .secondary_rat_data_usage_report_list => |payload| {
+            try b.encodeEnumerated(6, 8);
             try internal.encode_SecondaryRATDataUsageReportList(b, &payload);
         },
         .user_location_information => |payload| {
+            try b.encodeEnumerated(7, 8);
             try internal.encode_UserLocationInformation(b, payload);
         },
     }

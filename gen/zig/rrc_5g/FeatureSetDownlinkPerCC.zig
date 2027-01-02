@@ -8,7 +8,7 @@ const internal = @import("_internal.zig");
 // FeatureSetDownlinkPerCC is a SEQUENCE type
 pub const FeatureSetDownlinkPerCC = struct {
     pub const ChannelBW_90mhzEnum = enum(i64) { supported = 0, };
-    supported_subcarrier_spacing_dl: root.SubcarrierSpacing = @as(root.SubcarrierSpacing, .k_hz15),
+    supported_subcarrier_spacing_dl: root.SubcarrierSpacing = .k_hz15,
     supported_bandwidth_dl: root.SupportedBandwidth = .{ .none = {} },
     channel_bw_90mhz: ?FeatureSetDownlinkPerCC.ChannelBW_90mhzEnum = null,
     max_number_mimo_layers_pdsch: ?root.MIMO_LayersDL = null,

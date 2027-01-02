@@ -61,42 +61,38 @@ pub const BroadcastContextModificationRequestIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const BroadcastContextModificationRequestIEsValue) runtime.Error!void {
     b.setPath("BroadcastContextModificationRequestIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .gnb_cu_mbs_f1_ap_id => 0,
-        .gnb_du_mbs_f1_ap_id => 1,
-        .mbs_service_area => 2,
-        .mbs_c_uto_durrc_information => 3,
-        .broadcast_mr_bs_to_be_setup_mod_list => 4,
-        .broadcast_mr_bs_to_be_modified_list => 5,
-        .broadcast_mr_bs_to_be_released_list => 6,
-        .supported_ue_type_list => 7,
-    };
-    try b.encodeEnumerated(idx, 8);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .gnb_cu_mbs_f1_ap_id => |payload| {
+            try b.encodeEnumerated(0, 8);
             try internal.encode_GNB_CU_MBS_F1AP_ID(b, &payload);
         },
         .gnb_du_mbs_f1_ap_id => |payload| {
+            try b.encodeEnumerated(1, 8);
             try internal.encode_GNB_DU_MBS_F1AP_ID(b, &payload);
         },
         .mbs_service_area => |payload| {
+            try b.encodeEnumerated(2, 8);
             try internal.encode_MBS_ServiceArea(b, payload);
         },
         .mbs_c_uto_durrc_information => |payload| {
+            try b.encodeEnumerated(3, 8);
             try internal.encode_MBS_CUtoDURRCInformation(b, payload);
         },
         .broadcast_mr_bs_to_be_setup_mod_list => |payload| {
+            try b.encodeEnumerated(4, 8);
             try internal.encode_BroadcastMRBs_ToBeSetupMod_List(b, &payload);
         },
         .broadcast_mr_bs_to_be_modified_list => |payload| {
+            try b.encodeEnumerated(5, 8);
             try internal.encode_BroadcastMRBs_ToBeModified_List(b, &payload);
         },
         .broadcast_mr_bs_to_be_released_list => |payload| {
+            try b.encodeEnumerated(6, 8);
             try internal.encode_BroadcastMRBs_ToBeReleased_List(b, &payload);
         },
         .supported_ue_type_list => |payload| {
+            try b.encodeEnumerated(7, 8);
             try internal.encode_SupportedUETypeList(b, &payload);
         },
     }

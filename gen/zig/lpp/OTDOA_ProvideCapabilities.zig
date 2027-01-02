@@ -125,20 +125,19 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const OTDOA_ProvideCapabilities) runt
     if (has_extensions) {
         var ext_count: usize = 22;
         if (v.unknown_extension_payloads.len > ext_count) ext_count = v.unknown_extension_payloads.len;
-        const ext_payloads = b.allocator.alloc(?[]u8, ext_count) catch return b.fail(error.OutOfMemory);
+        const ext_payloads = b.allocator.alloc(?[]const u8, ext_count) catch return b.fail(error.OutOfMemory);
         defer b.allocator.free(ext_payloads);
         const ext_owned = b.allocator.alloc(bool, ext_count) catch return b.fail(error.OutOfMemory);
         defer b.allocator.free(ext_owned);
         @memset(ext_payloads, null);
         @memset(ext_owned, false);
         defer {
-            var _k: usize = 0;
-            while (_k < ext_count) : (_k += 1) {
-                if (ext_owned[_k]) { if (ext_payloads[_k]) |data| b.allocator.free(data); }
+            for (0..ext_count) |k| {
+                if (ext_owned[k]) { if (ext_payloads[k]) |data| b.allocator.free(data); }
             }
         }
-        var _u: usize = 0; while (_u < @min(v.unknown_extension_payloads.len, ext_count)) : (_u += 1) {
-            if (v.unknown_extension_payloads[_u]) |data| ext_payloads[_u] = data;
+        for (0..@min(v.unknown_extension_payloads.len, ext_count)) |u| {
+            if (v.unknown_extension_payloads[u]) |data| ext_payloads[u] = data;
         }
         if (v.supported_band_list_eutra != null) {
             var group_payload_0_storage = b.newChild();
@@ -151,11 +150,11 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const OTDOA_ProvideCapabilities) runt
             const _group_bytes = group_payload_0.bytes();
             if (ext_owned[0]) { if (ext_payloads[0]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[0] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[0] = &.{0};
             } else {
-                ext_payloads[0] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[0] = group_payload_0.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[0] = true;
             }
-            ext_owned[0] = true;
         }
         if (v.supported_band_list_eutra_v9a0 != null) {
             var group_payload_1_storage = b.newChild();
@@ -168,11 +167,11 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const OTDOA_ProvideCapabilities) runt
             const _group_bytes = group_payload_1.bytes();
             if (ext_owned[1]) { if (ext_payloads[1]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[1] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[1] = &.{0};
             } else {
-                ext_payloads[1] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[1] = group_payload_1.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[1] = true;
             }
-            ext_owned[1] = true;
         }
         if (v.inter_freq_rst_dmeasurement_r10 != null) {
             var group_payload_2_storage = b.newChild();
@@ -186,11 +185,11 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const OTDOA_ProvideCapabilities) runt
             const _group_bytes = group_payload_2.bytes();
             if (ext_owned[2]) { if (ext_payloads[2]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[2] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[2] = &.{0};
             } else {
-                ext_payloads[2] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[2] = group_payload_2.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[2] = true;
             }
-            ext_owned[2] = true;
         }
         if (v.additional_neighbour_cell_info_list_r10 != null) {
             var group_payload_3_storage = b.newChild();
@@ -204,11 +203,11 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const OTDOA_ProvideCapabilities) runt
             const _group_bytes = group_payload_3.bytes();
             if (ext_owned[3]) { if (ext_payloads[3]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[3] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[3] = &.{0};
             } else {
-                ext_payloads[3] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[3] = group_payload_3.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[3] = true;
             }
-            ext_owned[3] = true;
         }
         if (v.prs_id_r14 != null) {
             var group_payload_4_storage = b.newChild();
@@ -222,11 +221,11 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const OTDOA_ProvideCapabilities) runt
             const _group_bytes = group_payload_4.bytes();
             if (ext_owned[4]) { if (ext_payloads[4]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[4] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[4] = &.{0};
             } else {
-                ext_payloads[4] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[4] = group_payload_4.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[4] = true;
             }
-            ext_owned[4] = true;
         }
         if (v.tp_separation_via_muting_r14 != null) {
             var group_payload_5_storage = b.newChild();
@@ -240,11 +239,11 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const OTDOA_ProvideCapabilities) runt
             const _group_bytes = group_payload_5.bytes();
             if (ext_owned[5]) { if (ext_payloads[5]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[5] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[5] = &.{0};
             } else {
-                ext_payloads[5] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[5] = group_payload_5.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[5] = true;
             }
-            ext_owned[5] = true;
         }
         if (v.additional_prs_config_r14 != null) {
             var group_payload_6_storage = b.newChild();
@@ -258,11 +257,11 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const OTDOA_ProvideCapabilities) runt
             const _group_bytes = group_payload_6.bytes();
             if (ext_owned[6]) { if (ext_payloads[6]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[6] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[6] = &.{0};
             } else {
-                ext_payloads[6] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[6] = group_payload_6.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[6] = true;
             }
-            ext_owned[6] = true;
         }
         if (v.prs_based_tbs_r14 != null) {
             var group_payload_7_storage = b.newChild();
@@ -276,11 +275,11 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const OTDOA_ProvideCapabilities) runt
             const _group_bytes = group_payload_7.bytes();
             if (ext_owned[7]) { if (ext_payloads[7]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[7] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[7] = &.{0};
             } else {
-                ext_payloads[7] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[7] = group_payload_7.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[7] = true;
             }
-            ext_owned[7] = true;
         }
         if (v.additional_paths_report_r14 != null) {
             var group_payload_8_storage = b.newChild();
@@ -294,11 +293,11 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const OTDOA_ProvideCapabilities) runt
             const _group_bytes = group_payload_8.bytes();
             if (ext_owned[8]) { if (ext_payloads[8]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[8] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[8] = &.{0};
             } else {
-                ext_payloads[8] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[8] = group_payload_8.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[8] = true;
             }
-            ext_owned[8] = true;
         }
         if (v.dense_prs_config_r14 != null) {
             var group_payload_9_storage = b.newChild();
@@ -312,11 +311,11 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const OTDOA_ProvideCapabilities) runt
             const _group_bytes = group_payload_9.bytes();
             if (ext_owned[9]) { if (ext_payloads[9]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[9] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[9] = &.{0};
             } else {
-                ext_payloads[9] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[9] = group_payload_9.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[9] = true;
             }
-            ext_owned[9] = true;
         }
         if (v.max_supported_prs_bandwidth_r14 != null) {
             var group_payload_10_storage = b.newChild();
@@ -336,11 +335,11 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const OTDOA_ProvideCapabilities) runt
             const _group_bytes = group_payload_10.bytes();
             if (ext_owned[10]) { if (ext_payloads[10]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[10] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[10] = &.{0};
             } else {
-                ext_payloads[10] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[10] = group_payload_10.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[10] = true;
             }
-            ext_owned[10] = true;
         }
         if (v.prs_occ_group_r14 != null) {
             var group_payload_11_storage = b.newChild();
@@ -354,11 +353,11 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const OTDOA_ProvideCapabilities) runt
             const _group_bytes = group_payload_11.bytes();
             if (ext_owned[11]) { if (ext_payloads[11]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[11] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[11] = &.{0};
             } else {
-                ext_payloads[11] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[11] = group_payload_11.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[11] = true;
             }
-            ext_owned[11] = true;
         }
         if (v.prs_frequency_hopping_r14 != null) {
             var group_payload_12_storage = b.newChild();
@@ -372,11 +371,11 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const OTDOA_ProvideCapabilities) runt
             const _group_bytes = group_payload_12.bytes();
             if (ext_owned[12]) { if (ext_payloads[12]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[12] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[12] = &.{0};
             } else {
-                ext_payloads[12] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[12] = group_payload_12.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[12] = true;
             }
-            ext_owned[12] = true;
         }
         if (v.max_supported_prs_configs_r14 != null) {
             var group_payload_13_storage = b.newChild();
@@ -390,11 +389,11 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const OTDOA_ProvideCapabilities) runt
             const _group_bytes = group_payload_13.bytes();
             if (ext_owned[13]) { if (ext_payloads[13]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[13] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[13] = &.{0};
             } else {
-                ext_payloads[13] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[13] = group_payload_13.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[13] = true;
             }
-            ext_owned[13] = true;
         }
         if (v.periodical_reporting_r14 != null) {
             var group_payload_14_storage = b.newChild();
@@ -408,11 +407,11 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const OTDOA_ProvideCapabilities) runt
             const _group_bytes = group_payload_14.bytes();
             if (ext_owned[14]) { if (ext_payloads[14]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[14] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[14] = &.{0};
             } else {
-                ext_payloads[14] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[14] = group_payload_14.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[14] = true;
             }
-            ext_owned[14] = true;
         }
         if (v.multi_prb_nprs_r14 != null) {
             var group_payload_15_storage = b.newChild();
@@ -426,11 +425,11 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const OTDOA_ProvideCapabilities) runt
             const _group_bytes = group_payload_15.bytes();
             if (ext_owned[15]) { if (ext_payloads[15]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[15] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[15] = &.{0};
             } else {
-                ext_payloads[15] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[15] = group_payload_15.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[15] = true;
             }
-            ext_owned[15] = true;
         }
         if (v.idle_state_for_measurements_r14 != null) {
             var group_payload_16_storage = b.newChild();
@@ -444,11 +443,11 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const OTDOA_ProvideCapabilities) runt
             const _group_bytes = group_payload_16.bytes();
             if (ext_owned[16]) { if (ext_payloads[16]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[16] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[16] = &.{0};
             } else {
-                ext_payloads[16] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[16] = group_payload_16.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[16] = true;
             }
-            ext_owned[16] = true;
         }
         if (v.number_of_r_xantennas_r14 != null) {
             var group_payload_17_storage = b.newChild();
@@ -468,11 +467,11 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const OTDOA_ProvideCapabilities) runt
             const _group_bytes = group_payload_17.bytes();
             if (ext_owned[17]) { if (ext_payloads[17]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[17] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[17] = &.{0};
             } else {
-                ext_payloads[17] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[17] = group_payload_17.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[17] = true;
             }
-            ext_owned[17] = true;
         }
         if (v.motion_measurements_r15 != null) {
             var group_payload_18_storage = b.newChild();
@@ -486,11 +485,11 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const OTDOA_ProvideCapabilities) runt
             const _group_bytes = group_payload_18.bytes();
             if (ext_owned[18]) { if (ext_payloads[18]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[18] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[18] = &.{0};
             } else {
-                ext_payloads[18] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[18] = group_payload_18.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[18] = true;
             }
-            ext_owned[18] = true;
         }
         if (v.inter_rat_rst_dmeasurement_r15 != null) {
             var group_payload_19_storage = b.newChild();
@@ -504,11 +503,11 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const OTDOA_ProvideCapabilities) runt
             const _group_bytes = group_payload_19.bytes();
             if (ext_owned[19]) { if (ext_payloads[19]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[19] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[19] = &.{0};
             } else {
-                ext_payloads[19] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[19] = group_payload_19.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[19] = true;
             }
-            ext_owned[19] = true;
         }
         if (v.scheduled_location_request_supported_r17 != null) {
             var group_payload_20_storage = b.newChild();
@@ -521,11 +520,11 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const OTDOA_ProvideCapabilities) runt
             const _group_bytes = group_payload_20.bytes();
             if (ext_owned[20]) { if (ext_payloads[20]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[20] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[20] = &.{0};
             } else {
-                ext_payloads[20] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[20] = group_payload_20.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[20] = true;
             }
-            ext_owned[20] = true;
         }
         if (v.periodic_reporting_interval_ms_support_r18 != null) {
             var group_payload_21_storage = b.newChild();
@@ -538,18 +537,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const OTDOA_ProvideCapabilities) runt
             const _group_bytes = group_payload_21.bytes();
             if (ext_owned[21]) { if (ext_payloads[21]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[21] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[21] = &.{0};
             } else {
-                ext_payloads[21] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[21] = group_payload_21.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[21] = true;
             }
-            ext_owned[21] = true;
         }
         try b.encodeExtensionBitmapLength(@intCast(ext_count));
-        var _p: usize = 0; while (_p < ext_count) : (_p += 1) {
-            try b.encodeBoolean(ext_payloads[_p] != null);
+        for (ext_payloads) |payload| {
+            try b.encodeBoolean(payload != null);
         }
-        _p = 0; while (_p < ext_count) : (_p += 1) {
-            if (ext_payloads[_p]) |data| { try b.encodeOctetString(data, 0, -1); }
+        for (ext_payloads) |payload| {
+            if (payload) |data| { try b.encodeOctetString(data, 0, -1); }
         }
     }
 }
@@ -595,17 +594,14 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!OTDOA_ProvideCapabilities {
         v.unknown_extension_payloads = alloc_count;
         @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
-        var _i: usize = 0;
-        while (_i < ext_count) : (_i += 1) {
-            ext_present[_i] = try b.decodeBoolean();
-        }
-        _i = 0;
-        while (_i < ext_count) : (_i += 1) {
-            if (!ext_present[_i]) continue;
+        defer b.allocator.free(ext_present);
+        for (ext_present) |*present| { present.* = try b.decodeBoolean(); }
+        for (ext_present, 0..) |present, ext_i| {
+            if (!present) continue;
             const data = try b.decodeOctetString(0, -1);
             var payload_storage = b.child(data);
             const payload = &payload_storage;
-            switch (_i) {
+            switch (ext_i) {
                 0 => {
                     payload.setPath("OTDOA_ProvideCapabilities.supportedBandListEUTRA");
                     v.supported_band_list_eutra = try runtime.decodeList(payload, root.SupportedBandEUTRA, 1, root.maxBands, false, internal.decode_SupportedBandEUTRA);
@@ -708,7 +704,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!OTDOA_ProvideCapabilities {
                     payload.setPath("OTDOA_ProvideCapabilities.periodicReportingIntervalMsSupport-r18");
                     v.periodic_reporting_interval_ms_support_r18 = try internal.decode_PeriodicReportingIntervalMsSupport_r18(payload);
                 },
-                else => { v.unknown_extension_payloads[_i] = data; },
+                else => { v.unknown_extension_payloads[ext_i] = data; },
             }
         }
     }

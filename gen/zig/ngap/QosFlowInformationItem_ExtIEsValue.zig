@@ -55,18 +55,14 @@ pub const QosFlowInformationItem_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const QosFlowInformationItem_ExtIEsValue) runtime.Error!void {
     b.setPath("QosFlowInformationItem_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .ul_forwarding => 0,
-        .transport_layer_address => 1,
-    };
-    try b.encodeEnumerated(idx, 2);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .ul_forwarding => |payload| {
+            try b.encodeEnumerated(0, 2);
             try internal.encode_ULForwarding(b, &payload);
         },
         .transport_layer_address => |payload| {
+            try b.encodeEnumerated(1, 2);
             try internal.encode_TransportLayerAddress(b, &payload);
         },
     }

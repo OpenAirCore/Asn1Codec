@@ -54,14 +54,10 @@ pub const FailureIndication_IEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const FailureIndication_IEsValue) runtime.Error!void {
     b.setPath("FailureIndication_IEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .initiating_condition_failure_indication => 0,
-    };
-    try b.encodeEnumerated(idx, 1);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .initiating_condition_failure_indication => |payload| {
+            try b.encodeEnumerated(0, 1);
             try internal.encode_InitiatingCondition_FailureIndication(b, payload);
         },
     }

@@ -56,22 +56,18 @@ pub const CLI_Indication_IEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const CLI_Indication_IEsValue) runtime.Error!void {
     b.setPath("CLI_Indication_IEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .transaction_id => 0,
-        .cli_measurement_result_list => 1,
-        .srs_resource_indication => 2,
-    };
-    try b.encodeEnumerated(idx, 3);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .transaction_id => |payload| {
+            try b.encodeEnumerated(0, 3);
             try internal.encode_TransactionID(b, &payload);
         },
         .cli_measurement_result_list => |payload| {
+            try b.encodeEnumerated(1, 3);
             try internal.encode_CLI_MeasurementResult_List(b, &payload);
         },
         .srs_resource_indication => |payload| {
+            try b.encodeEnumerated(2, 3);
             try internal.encode_SRS_Resource_Indication(b, &payload);
         },
     }

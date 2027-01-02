@@ -8,7 +8,7 @@ const internal = @import("_internal.zig");
 // EUTRA_FreqNeighCellInfo is a SEQUENCE type
 pub const EUTRA_FreqNeighCellInfo = struct {
     phys_cell_id: root.EUTRA_PhysCellId = 0,
-    dummy: root.EUTRA_Q_OffsetRange = @as(root.EUTRA_Q_OffsetRange, .db_24),
+    dummy: root.EUTRA_Q_OffsetRange = .db_24,
     q_rx_lev_min_offset_cell: ?i64 = null,
     q_qual_min_offset_cell: ?i64 = null,
 

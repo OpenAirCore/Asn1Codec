@@ -8,7 +8,7 @@ const internal = @import("_internal.zig");
 // SL_PreconfigDiscPool_r13 is a SEQUENCE type
 pub const SL_PreconfigDiscPool_r13 = struct {
     pub const DiscPeriod_r13Enum = enum(i64) { rf4 = 0, rf6 = 1, rf7 = 2, rf8 = 3, rf12 = 4, rf14 = 5, rf16 = 6, rf24 = 7, rf28 = 8, rf32 = 9, rf64 = 10, rf128 = 11, rf256 = 12, rf512 = 13, rf1024 = 14, spare = 15, };
-    cp_len_r13: root.SL_CP_Len_r12 = @as(root.SL_CP_Len_r12, .normal),
+    cp_len_r13: root.SL_CP_Len_r12 = .normal,
     disc_period_r13: SL_PreconfigDiscPool_r13.DiscPeriod_r13Enum = .rf4,
     num_retx_r13: i64 = 0,
     num_repetition_r13: i64 = 0,
@@ -138,15 +138,12 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_PreconfigDiscPool_r13 {
         v.unknown_extension_payloads = alloc_count;
         @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
-        var _i: usize = 0;
-        while (_i < ext_count) : (_i += 1) {
-            ext_present[_i] = try b.decodeBoolean();
-        }
-        _i = 0;
-        while (_i < ext_count) : (_i += 1) {
-            if (!ext_present[_i]) continue;
+        defer b.allocator.free(ext_present);
+        for (ext_present) |*present| { present.* = try b.decodeBoolean(); }
+        for (ext_present, 0..) |present, ext_i| {
+            if (!present) continue;
             const data = try b.decodeOctetString(0, -1);
-            v.unknown_extension_payloads[_i] = data;
+            v.unknown_extension_payloads[ext_i] = data;
         }
         const ext_end = b.bitLen();
         v.unknown_extension_raw = try b.bitStringFromRange(ext_start, ext_end);

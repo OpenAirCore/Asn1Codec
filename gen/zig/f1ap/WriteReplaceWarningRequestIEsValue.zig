@@ -58,30 +58,26 @@ pub const WriteReplaceWarningRequestIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const WriteReplaceWarningRequestIEsValue) runtime.Error!void {
     b.setPath("WriteReplaceWarningRequestIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .transaction_id => 0,
-        .pws_system_information => 1,
-        .repetition_period => 2,
-        .numberof_broadcast_request => 3,
-        .cells_to_be_broadcast_list => 4,
-    };
-    try b.encodeEnumerated(idx, 5);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .transaction_id => |payload| {
+            try b.encodeEnumerated(0, 5);
             try internal.encode_TransactionID(b, &payload);
         },
         .pws_system_information => |payload| {
+            try b.encodeEnumerated(1, 5);
             try internal.encode_PWSSystemInformation(b, payload);
         },
         .repetition_period => |payload| {
+            try b.encodeEnumerated(2, 5);
             try internal.encode_RepetitionPeriod(b, &payload);
         },
         .numberof_broadcast_request => |payload| {
+            try b.encodeEnumerated(3, 5);
             try internal.encode_NumberofBroadcastRequest(b, &payload);
         },
         .cells_to_be_broadcast_list => |payload| {
+            try b.encodeEnumerated(4, 5);
             try internal.encode_Cells_To_Be_Broadcast_List(b, &payload);
         },
     }

@@ -55,18 +55,14 @@ pub const CHOinformation_Req_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const CHOinformation_Req_ExtIEsValue) runtime.Error!void {
     b.setPath("CHOinformation_Req_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .cho_time_based_information => 0,
-        .cho_maxnoof_cond_reconfig => 1,
-    };
-    try b.encodeEnumerated(idx, 2);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .cho_time_based_information => |payload| {
+            try b.encodeEnumerated(0, 2);
             try internal.encode_CHOTimeBasedInformation(b, payload);
         },
         .cho_maxnoof_cond_reconfig => |payload| {
+            try b.encodeEnumerated(1, 2);
             try internal.encode_CHO_Maxnoof_CondReconfig(b, &payload);
         },
     }

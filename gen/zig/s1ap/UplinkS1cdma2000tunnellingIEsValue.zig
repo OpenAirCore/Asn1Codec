@@ -62,46 +62,42 @@ pub const UplinkS1cdma2000tunnellingIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const UplinkS1cdma2000tunnellingIEsValue) runtime.Error!void {
     b.setPath("UplinkS1cdma2000tunnellingIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .mme_ue_s1_ap_id => 0,
-        .enb_ue_s1_ap_id => 1,
-        .cdma2000_rat_type => 2,
-        .cdma2000_sector_id => 3,
-        .cdma2000_ho_required_indication => 4,
-        .cdma2000_one_xsrvcc_info => 5,
-        .cdma2000_one_xrand => 6,
-        .cdma2000_pdu => 7,
-        .eutran_round_trip_delay_estimation_info => 8,
-    };
-    try b.encodeEnumerated(idx, 9);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .mme_ue_s1_ap_id => |payload| {
+            try b.encodeEnumerated(0, 9);
             try internal.encode_MME_UE_S1AP_ID(b, &payload);
         },
         .enb_ue_s1_ap_id => |payload| {
+            try b.encodeEnumerated(1, 9);
             try internal.encode_ENB_UE_S1AP_ID(b, &payload);
         },
         .cdma2000_rat_type => |payload| {
+            try b.encodeEnumerated(2, 9);
             try internal.encode_Cdma2000RATType(b, &payload);
         },
         .cdma2000_sector_id => |payload| {
+            try b.encodeEnumerated(3, 9);
             try internal.encode_Cdma2000SectorID(b, &payload);
         },
         .cdma2000_ho_required_indication => |payload| {
+            try b.encodeEnumerated(4, 9);
             try internal.encode_Cdma2000HORequiredIndication(b, &payload);
         },
         .cdma2000_one_xsrvcc_info => |payload| {
+            try b.encodeEnumerated(5, 9);
             try internal.encode_Cdma2000OneXSRVCCInfo(b, payload);
         },
         .cdma2000_one_xrand => |payload| {
+            try b.encodeEnumerated(6, 9);
             try internal.encode_Cdma2000OneXRAND(b, &payload);
         },
         .cdma2000_pdu => |payload| {
+            try b.encodeEnumerated(7, 9);
             try internal.encode_Cdma2000PDU(b, &payload);
         },
         .eutran_round_trip_delay_estimation_info => |payload| {
+            try b.encodeEnumerated(8, 9);
             try internal.encode_EUTRANRoundTripDelayEstimationInfo(b, &payload);
         },
     }

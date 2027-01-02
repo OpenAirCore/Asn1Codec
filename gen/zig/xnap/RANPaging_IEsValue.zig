@@ -73,90 +73,86 @@ pub const RANPaging_IEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const RANPaging_IEsValue) runtime.Error!void {
     b.setPath("RANPaging_IEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .ue_identity_index_value => 0,
-        .ueran_paging_identity => 1,
-        .paging_drx => 2,
-        .ran_paging_area => 3,
-        .paging_priority => 4,
-        .assistance_data_for_ran_paging => 5,
-        .ue_radio_capability_for_paging => 6,
-        .extended_ue_identity_index_value => 7,
-        .eutra_paginge_drx_information => 8,
-        .ue_specific_drx => 9,
-        .nr_paginge_drx_information => 10,
-        .nr_paginge_drx_informationfor_rrcinactive => 11,
-        .paging_cause => 12,
-        .peip_sassistance_information => 13,
-        .hashed_ue_identity_index_value => 14,
-        .mt_sdt_information => 15,
-        .nr_paging_longe_drx_informationfor_rrcinactive => 16,
-        .lpwusp_sassistance_information => 17,
-        .further_extended_ue_identity_index_value => 18,
-        .lp_wus_disable_indication => 19,
-    };
-    try b.encodeEnumerated(idx, 20);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .ue_identity_index_value => |payload| {
+            try b.encodeEnumerated(0, 20);
             try internal.encode_UEIdentityIndexValue(b, payload);
         },
         .ueran_paging_identity => |payload| {
+            try b.encodeEnumerated(1, 20);
             try internal.encode_UERANPagingIdentity(b, payload);
         },
         .paging_drx => |payload| {
+            try b.encodeEnumerated(2, 20);
             try internal.encode_PagingDRX(b, &payload);
         },
         .ran_paging_area => |payload| {
+            try b.encodeEnumerated(3, 20);
             try internal.encode_RANPagingArea(b, payload);
         },
         .paging_priority => |payload| {
+            try b.encodeEnumerated(4, 20);
             try internal.encode_PagingPriority(b, &payload);
         },
         .assistance_data_for_ran_paging => |payload| {
+            try b.encodeEnumerated(5, 20);
             try internal.encode_AssistanceDataForRANPaging(b, payload);
         },
         .ue_radio_capability_for_paging => |payload| {
+            try b.encodeEnumerated(6, 20);
             try internal.encode_UERadioCapabilityForPaging(b, payload);
         },
         .extended_ue_identity_index_value => |payload| {
+            try b.encodeEnumerated(7, 20);
             try internal.encode_ExtendedUEIdentityIndexValue(b, &payload);
         },
         .eutra_paginge_drx_information => |payload| {
+            try b.encodeEnumerated(8, 20);
             try internal.encode_EUTRAPagingeDRXInformation(b, payload);
         },
         .ue_specific_drx => |payload| {
+            try b.encodeEnumerated(9, 20);
             try internal.encode_UESpecificDRX(b, &payload);
         },
         .nr_paginge_drx_information => |payload| {
+            try b.encodeEnumerated(10, 20);
             try internal.encode_NRPagingeDRXInformation(b, payload);
         },
         .nr_paginge_drx_informationfor_rrcinactive => |payload| {
+            try b.encodeEnumerated(11, 20);
             try internal.encode_NRPagingeDRXInformationforRRCINACTIVE(b, payload);
         },
         .paging_cause => |payload| {
+            try b.encodeEnumerated(12, 20);
             try internal.encode_PagingCause(b, &payload);
         },
         .peip_sassistance_information => |payload| {
+            try b.encodeEnumerated(13, 20);
             try internal.encode_PEIPSassistanceInformation(b, payload);
         },
         .hashed_ue_identity_index_value => |payload| {
+            try b.encodeEnumerated(14, 20);
             try internal.encode_HashedUEIdentityIndexValue(b, &payload);
         },
         .mt_sdt_information => |payload| {
+            try b.encodeEnumerated(15, 20);
             try internal.encode_MT_SDT_Information(b, payload);
         },
         .nr_paging_longe_drx_informationfor_rrcinactive => |payload| {
+            try b.encodeEnumerated(16, 20);
             try internal.encode_NRPagingLongeDRXInformationforRRCINACTIVE(b, payload);
         },
         .lpwusp_sassistance_information => |payload| {
+            try b.encodeEnumerated(17, 20);
             try internal.encode_LPWUSPSassistanceInformation(b, payload);
         },
         .further_extended_ue_identity_index_value => |payload| {
+            try b.encodeEnumerated(18, 20);
             try internal.encode_FurtherExtended_UEIdentityIndexValue(b, &payload);
         },
         .lp_wus_disable_indication => |payload| {
+            try b.encodeEnumerated(19, 20);
             try internal.encode_LP_WUS_Disable_Indication(b, &payload);
         },
     }

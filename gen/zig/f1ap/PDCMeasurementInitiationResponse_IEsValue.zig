@@ -58,30 +58,26 @@ pub const PDCMeasurementInitiationResponse_IEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PDCMeasurementInitiationResponse_IEsValue) runtime.Error!void {
     b.setPath("PDCMeasurementInitiationResponse_IEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .gnb_cu_ue_f1_ap_id => 0,
-        .gnb_du_ue_f1_ap_id => 1,
-        .ran_ue_pdc_meas_id => 2,
-        .pdc_measurement_result => 3,
-        .criticality_diagnostics => 4,
-    };
-    try b.encodeEnumerated(idx, 5);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .gnb_cu_ue_f1_ap_id => |payload| {
+            try b.encodeEnumerated(0, 5);
             try internal.encode_GNB_CU_UE_F1AP_ID(b, &payload);
         },
         .gnb_du_ue_f1_ap_id => |payload| {
+            try b.encodeEnumerated(1, 5);
             try internal.encode_GNB_DU_UE_F1AP_ID(b, &payload);
         },
         .ran_ue_pdc_meas_id => |payload| {
+            try b.encodeEnumerated(2, 5);
             try internal.encode_RAN_UE_PDC_MeasID(b, &payload);
         },
         .pdc_measurement_result => |payload| {
+            try b.encodeEnumerated(3, 5);
             try internal.encode_PDCMeasurementResult(b, payload);
         },
         .criticality_diagnostics => |payload| {
+            try b.encodeEnumerated(4, 5);
             try internal.encode_CriticalityDiagnostics(b, payload);
         },
     }

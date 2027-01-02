@@ -56,22 +56,18 @@ pub const HandoverSuccess_IEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const HandoverSuccess_IEsValue) runtime.Error!void {
     b.setPath("HandoverSuccess_IEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .ng_ra_nnode_ue_xn_apid => 0,
-        .target_cgi => 1,
-        .nr_cgi => 2,
-    };
-    try b.encodeEnumerated(idx, 3);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .ng_ra_nnode_ue_xn_apid => |payload| {
+            try b.encodeEnumerated(0, 3);
             try internal.encode_NG_RANnodeUEXnAPID(b, &payload);
         },
         .target_cgi => |payload| {
+            try b.encodeEnumerated(1, 3);
             try internal.encode_Target_CGI(b, payload);
         },
         .nr_cgi => |payload| {
+            try b.encodeEnumerated(2, 3);
             try internal.encode_NR_CGI(b, payload);
         },
     }

@@ -319,34 +319,35 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhysicalConfigDedicated) runtim
     if (has_extensions) {
         var ext_count: usize = 16;
         if (v.unknown_extension_payloads.len > ext_count) ext_count = v.unknown_extension_payloads.len;
-        const ext_payloads = b.allocator.alloc(?[]u8, ext_count) catch return b.fail(error.OutOfMemory);
+        const ext_payloads = b.allocator.alloc(?[]const u8, ext_count) catch return b.fail(error.OutOfMemory);
         defer b.allocator.free(ext_payloads);
         const ext_owned = b.allocator.alloc(bool, ext_count) catch return b.fail(error.OutOfMemory);
         defer b.allocator.free(ext_owned);
         @memset(ext_payloads, null);
         @memset(ext_owned, false);
         defer {
-            var _k: usize = 0;
-            while (_k < ext_count) : (_k += 1) {
-                if (ext_owned[_k]) { if (ext_payloads[_k]) |data| b.allocator.free(data); }
+            for (0..ext_count) |k| {
+                if (ext_owned[k]) { if (ext_payloads[k]) |data| b.allocator.free(data); }
             }
         }
-        var _u: usize = 0; while (_u < @min(v.unknown_extension_payloads.len, ext_count)) : (_u += 1) {
-            if (v.unknown_extension_payloads[_u]) |data| ext_payloads[_u] = data;
+        for (0..@min(v.unknown_extension_payloads.len, ext_count)) |u| {
+            if (v.unknown_extension_payloads[u]) |data| ext_payloads[u] = data;
         }
         if (v.cqi_report_config_v920 != null or v.antenna_info_v920 != null) {
             var group_payload_0_storage = b.newChild();
             defer group_payload_0_storage.deinit();
             const group_payload_0 = &group_payload_0_storage;
-            try group_payload_0.encodeBoolean(v.cqi_report_config_v920 != null);
-            try group_payload_0.encodeBoolean(v.antenna_info_v920 != null);
-            if (v.cqi_report_config_v920 != null) {
+            const p_0 = v.cqi_report_config_v920 != null;
+            try group_payload_0.encodeBoolean(p_0);
+            const p_1 = v.antenna_info_v920 != null;
+            try group_payload_0.encodeBoolean(p_1);
+            if (p_0) {
                 group_payload_0.setPath("PhysicalConfigDedicated.cqi-ReportConfig-v920");
                 if (v.cqi_report_config_v920) |*val| {
                     try internal.encode_CQI_ReportConfig_v920(group_payload_0, &val.*);
                 }
             }
-            if (v.antenna_info_v920 != null) {
+            if (p_1) {
                 group_payload_0.setPath("PhysicalConfigDedicated.antennaInfo-v920");
                 if (v.antenna_info_v920) |*val| {
                     try internal.encode_AntennaInfoDedicated_v920(group_payload_0, &val.*);
@@ -355,88 +356,99 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhysicalConfigDedicated) runtim
             const _group_bytes = group_payload_0.bytes();
             if (ext_owned[0]) { if (ext_payloads[0]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[0] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[0] = &.{0};
             } else {
-                ext_payloads[0] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[0] = group_payload_0.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[0] = true;
             }
-            ext_owned[0] = true;
         }
         if (v.antenna_info_r10 != null or v.antenna_info_ul_r10 != null or v.cif_presence_r10 != null or v.cqi_report_config_r10 != null or v.csi_rs_config_r10 != null or v.pucch_config_dedicated_v1020 != null or v.pusch_config_dedicated_v1020 != null or v.scheduling_request_config_v1020 != null or v.sounding_rs_ul_config_dedicated_v1020 != null or v.sounding_rs_ul_config_dedicated_aperiodic_r10 != null or v.uplink_power_control_dedicated_v1020 != null) {
             var group_payload_1_storage = b.newChild();
             defer group_payload_1_storage.deinit();
             const group_payload_1 = &group_payload_1_storage;
-            try group_payload_1.encodeBoolean(v.antenna_info_r10 != null);
-            try group_payload_1.encodeBoolean(v.antenna_info_ul_r10 != null);
-            try group_payload_1.encodeBoolean(v.cif_presence_r10 != null);
-            try group_payload_1.encodeBoolean(v.cqi_report_config_r10 != null);
-            try group_payload_1.encodeBoolean(v.csi_rs_config_r10 != null);
-            try group_payload_1.encodeBoolean(v.pucch_config_dedicated_v1020 != null);
-            try group_payload_1.encodeBoolean(v.pusch_config_dedicated_v1020 != null);
-            try group_payload_1.encodeBoolean(v.scheduling_request_config_v1020 != null);
-            try group_payload_1.encodeBoolean(v.sounding_rs_ul_config_dedicated_v1020 != null);
-            try group_payload_1.encodeBoolean(v.sounding_rs_ul_config_dedicated_aperiodic_r10 != null);
-            try group_payload_1.encodeBoolean(v.uplink_power_control_dedicated_v1020 != null);
-            if (v.antenna_info_r10 != null) {
+            const p_0 = v.antenna_info_r10 != null;
+            try group_payload_1.encodeBoolean(p_0);
+            const p_1 = v.antenna_info_ul_r10 != null;
+            try group_payload_1.encodeBoolean(p_1);
+            const p_2 = v.cif_presence_r10 != null;
+            try group_payload_1.encodeBoolean(p_2);
+            const p_3 = v.cqi_report_config_r10 != null;
+            try group_payload_1.encodeBoolean(p_3);
+            const p_4 = v.csi_rs_config_r10 != null;
+            try group_payload_1.encodeBoolean(p_4);
+            const p_5 = v.pucch_config_dedicated_v1020 != null;
+            try group_payload_1.encodeBoolean(p_5);
+            const p_6 = v.pusch_config_dedicated_v1020 != null;
+            try group_payload_1.encodeBoolean(p_6);
+            const p_7 = v.scheduling_request_config_v1020 != null;
+            try group_payload_1.encodeBoolean(p_7);
+            const p_8 = v.sounding_rs_ul_config_dedicated_v1020 != null;
+            try group_payload_1.encodeBoolean(p_8);
+            const p_9 = v.sounding_rs_ul_config_dedicated_aperiodic_r10 != null;
+            try group_payload_1.encodeBoolean(p_9);
+            const p_10 = v.uplink_power_control_dedicated_v1020 != null;
+            try group_payload_1.encodeBoolean(p_10);
+            if (p_0) {
                 group_payload_1.setPath("PhysicalConfigDedicated.antennaInfo-r10");
                 if (v.antenna_info_r10) |*val| {
                     try internal.encode_PhysicalConfigDedicated_AntennaInfo_r10(group_payload_1, &val.*);
                 }
             }
-            if (v.antenna_info_ul_r10 != null) {
+            if (p_1) {
                 group_payload_1.setPath("PhysicalConfigDedicated.antennaInfoUL-r10");
                 if (v.antenna_info_ul_r10) |*val| {
                     try internal.encode_AntennaInfoUL_r10(group_payload_1, &val.*);
                 }
             }
-            if (v.cif_presence_r10 != null) {
+            if (p_2) {
                 group_payload_1.setPath("PhysicalConfigDedicated.cif-Presence-r10");
                 if (v.cif_presence_r10) |*val| {
                     try group_payload_1.encodeBoolean(val.*);
                 }
             }
-            if (v.cqi_report_config_r10 != null) {
+            if (p_3) {
                 group_payload_1.setPath("PhysicalConfigDedicated.cqi-ReportConfig-r10");
                 if (v.cqi_report_config_r10) |*val| {
                     try internal.encode_CQI_ReportConfig_r10(group_payload_1, &val.*);
                 }
             }
-            if (v.csi_rs_config_r10 != null) {
+            if (p_4) {
                 group_payload_1.setPath("PhysicalConfigDedicated.csi-RS-Config-r10");
                 if (v.csi_rs_config_r10) |*val| {
                     try internal.encode_CSI_RS_Config_r10(group_payload_1, &val.*);
                 }
             }
-            if (v.pucch_config_dedicated_v1020 != null) {
+            if (p_5) {
                 group_payload_1.setPath("PhysicalConfigDedicated.pucch-ConfigDedicated-v1020");
                 if (v.pucch_config_dedicated_v1020) |*val| {
                     try internal.encode_PUCCH_ConfigDedicated_v1020(group_payload_1, &val.*);
                 }
             }
-            if (v.pusch_config_dedicated_v1020 != null) {
+            if (p_6) {
                 group_payload_1.setPath("PhysicalConfigDedicated.pusch-ConfigDedicated-v1020");
                 if (v.pusch_config_dedicated_v1020) |*val| {
                     try internal.encode_PUSCH_ConfigDedicated_v1020(group_payload_1, &val.*);
                 }
             }
-            if (v.scheduling_request_config_v1020 != null) {
+            if (p_7) {
                 group_payload_1.setPath("PhysicalConfigDedicated.schedulingRequestConfig-v1020");
                 if (v.scheduling_request_config_v1020) |*val| {
                     try internal.encode_SchedulingRequestConfig_v1020(group_payload_1, &val.*);
                 }
             }
-            if (v.sounding_rs_ul_config_dedicated_v1020 != null) {
+            if (p_8) {
                 group_payload_1.setPath("PhysicalConfigDedicated.soundingRS-UL-ConfigDedicated-v1020");
                 if (v.sounding_rs_ul_config_dedicated_v1020) |*val| {
                     try internal.encode_SoundingRS_UL_ConfigDedicated_v1020(group_payload_1, &val.*);
                 }
             }
-            if (v.sounding_rs_ul_config_dedicated_aperiodic_r10 != null) {
+            if (p_9) {
                 group_payload_1.setPath("PhysicalConfigDedicated.soundingRS-UL-ConfigDedicatedAperiodic-r10");
                 if (v.sounding_rs_ul_config_dedicated_aperiodic_r10) |*val| {
                     try internal.encode_SoundingRS_UL_ConfigDedicatedAperiodic_r10(group_payload_1, &val.*);
                 }
             }
-            if (v.uplink_power_control_dedicated_v1020 != null) {
+            if (p_10) {
                 group_payload_1.setPath("PhysicalConfigDedicated.uplinkPowerControlDedicated-v1020");
                 if (v.uplink_power_control_dedicated_v1020) |*val| {
                     try internal.encode_UplinkPowerControlDedicated_v1020(group_payload_1, &val.*);
@@ -445,18 +457,19 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhysicalConfigDedicated) runtim
             const _group_bytes = group_payload_1.bytes();
             if (ext_owned[1]) { if (ext_payloads[1]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[1] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[1] = &.{0};
             } else {
-                ext_payloads[1] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[1] = group_payload_1.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[1] = true;
             }
-            ext_owned[1] = true;
         }
         if (v.additional_spectrum_emission_ca_r10 != null) {
             var group_payload_2_storage = b.newChild();
             defer group_payload_2_storage.deinit();
             const group_payload_2 = &group_payload_2_storage;
-            try group_payload_2.encodeBoolean(v.additional_spectrum_emission_ca_r10 != null);
-            if (v.additional_spectrum_emission_ca_r10 != null) {
+            const p_0 = v.additional_spectrum_emission_ca_r10 != null;
+            try group_payload_2.encodeBoolean(p_0);
+            if (p_0) {
                 group_payload_2.setPath("PhysicalConfigDedicated.additionalSpectrumEmissionCA-r10");
                 if (v.additional_spectrum_emission_ca_r10) |*val| {
                     try internal.encode_PhysicalConfigDedicated_AdditionalSpectrumEmissionCA_r10(group_payload_2, &val.*);
@@ -465,81 +478,91 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhysicalConfigDedicated) runtim
             const _group_bytes = group_payload_2.bytes();
             if (ext_owned[2]) { if (ext_payloads[2]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[2] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[2] = &.{0};
             } else {
-                ext_payloads[2] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[2] = group_payload_2.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[2] = true;
             }
-            ext_owned[2] = true;
         }
         if (v.csi_rs_config_nzp_to_release_list_r11 != null or v.csi_rs_config_nzp_to_add_mod_list_r11 != null or v.csi_rs_config_zp_to_release_list_r11 != null or v.csi_rs_config_zp_to_add_mod_list_r11 != null or v.epdcch_config_r11 != null or v.pdsch_config_dedicated_v1130 != null or v.cqi_report_config_v1130 != null or v.pucch_config_dedicated_v1130 != null or v.pusch_config_dedicated_v1130 != null or v.uplink_power_control_dedicated_v1130 != null) {
             var group_payload_3_storage = b.newChild();
             defer group_payload_3_storage.deinit();
             const group_payload_3 = &group_payload_3_storage;
-            try group_payload_3.encodeBoolean(v.csi_rs_config_nzp_to_release_list_r11 != null);
-            try group_payload_3.encodeBoolean(v.csi_rs_config_nzp_to_add_mod_list_r11 != null);
-            try group_payload_3.encodeBoolean(v.csi_rs_config_zp_to_release_list_r11 != null);
-            try group_payload_3.encodeBoolean(v.csi_rs_config_zp_to_add_mod_list_r11 != null);
-            try group_payload_3.encodeBoolean(v.epdcch_config_r11 != null);
-            try group_payload_3.encodeBoolean(v.pdsch_config_dedicated_v1130 != null);
-            try group_payload_3.encodeBoolean(v.cqi_report_config_v1130 != null);
-            try group_payload_3.encodeBoolean(v.pucch_config_dedicated_v1130 != null);
-            try group_payload_3.encodeBoolean(v.pusch_config_dedicated_v1130 != null);
-            try group_payload_3.encodeBoolean(v.uplink_power_control_dedicated_v1130 != null);
-            if (v.csi_rs_config_nzp_to_release_list_r11 != null) {
+            const p_0 = v.csi_rs_config_nzp_to_release_list_r11 != null;
+            try group_payload_3.encodeBoolean(p_0);
+            const p_1 = v.csi_rs_config_nzp_to_add_mod_list_r11 != null;
+            try group_payload_3.encodeBoolean(p_1);
+            const p_2 = v.csi_rs_config_zp_to_release_list_r11 != null;
+            try group_payload_3.encodeBoolean(p_2);
+            const p_3 = v.csi_rs_config_zp_to_add_mod_list_r11 != null;
+            try group_payload_3.encodeBoolean(p_3);
+            const p_4 = v.epdcch_config_r11 != null;
+            try group_payload_3.encodeBoolean(p_4);
+            const p_5 = v.pdsch_config_dedicated_v1130 != null;
+            try group_payload_3.encodeBoolean(p_5);
+            const p_6 = v.cqi_report_config_v1130 != null;
+            try group_payload_3.encodeBoolean(p_6);
+            const p_7 = v.pucch_config_dedicated_v1130 != null;
+            try group_payload_3.encodeBoolean(p_7);
+            const p_8 = v.pusch_config_dedicated_v1130 != null;
+            try group_payload_3.encodeBoolean(p_8);
+            const p_9 = v.uplink_power_control_dedicated_v1130 != null;
+            try group_payload_3.encodeBoolean(p_9);
+            if (p_0) {
                 group_payload_3.setPath("PhysicalConfigDedicated.csi-RS-ConfigNZPToReleaseList-r11");
                 if (v.csi_rs_config_nzp_to_release_list_r11) |*val| {
                     try internal.encode_CSI_RS_ConfigNZPToReleaseList_r11(group_payload_3, &val.*);
                 }
             }
-            if (v.csi_rs_config_nzp_to_add_mod_list_r11 != null) {
+            if (p_1) {
                 group_payload_3.setPath("PhysicalConfigDedicated.csi-RS-ConfigNZPToAddModList-r11");
                 if (v.csi_rs_config_nzp_to_add_mod_list_r11) |*val| {
                     try internal.encode_CSI_RS_ConfigNZPToAddModList_r11(group_payload_3, &val.*);
                 }
             }
-            if (v.csi_rs_config_zp_to_release_list_r11 != null) {
+            if (p_2) {
                 group_payload_3.setPath("PhysicalConfigDedicated.csi-RS-ConfigZPToReleaseList-r11");
                 if (v.csi_rs_config_zp_to_release_list_r11) |*val| {
                     try internal.encode_CSI_RS_ConfigZPToReleaseList_r11(group_payload_3, &val.*);
                 }
             }
-            if (v.csi_rs_config_zp_to_add_mod_list_r11 != null) {
+            if (p_3) {
                 group_payload_3.setPath("PhysicalConfigDedicated.csi-RS-ConfigZPToAddModList-r11");
                 if (v.csi_rs_config_zp_to_add_mod_list_r11) |*val| {
                     try internal.encode_CSI_RS_ConfigZPToAddModList_r11(group_payload_3, &val.*);
                 }
             }
-            if (v.epdcch_config_r11 != null) {
+            if (p_4) {
                 group_payload_3.setPath("PhysicalConfigDedicated.epdcch-Config-r11");
                 if (v.epdcch_config_r11) |*val| {
                     try internal.encode_EPDCCH_Config_r11(group_payload_3, &val.*);
                 }
             }
-            if (v.pdsch_config_dedicated_v1130 != null) {
+            if (p_5) {
                 group_payload_3.setPath("PhysicalConfigDedicated.pdsch-ConfigDedicated-v1130");
                 if (v.pdsch_config_dedicated_v1130) |*val| {
                     try internal.encode_PDSCH_ConfigDedicated_v1130(group_payload_3, &val.*);
                 }
             }
-            if (v.cqi_report_config_v1130 != null) {
+            if (p_6) {
                 group_payload_3.setPath("PhysicalConfigDedicated.cqi-ReportConfig-v1130");
                 if (v.cqi_report_config_v1130) |*val| {
                     try internal.encode_CQI_ReportConfig_v1130(group_payload_3, &val.*);
                 }
             }
-            if (v.pucch_config_dedicated_v1130 != null) {
+            if (p_7) {
                 group_payload_3.setPath("PhysicalConfigDedicated.pucch-ConfigDedicated-v1130");
                 if (v.pucch_config_dedicated_v1130) |*val| {
                     try internal.encode_PUCCH_ConfigDedicated_v1130(group_payload_3, &val.*);
                 }
             }
-            if (v.pusch_config_dedicated_v1130 != null) {
+            if (p_8) {
                 group_payload_3.setPath("PhysicalConfigDedicated.pusch-ConfigDedicated-v1130");
                 if (v.pusch_config_dedicated_v1130) |*val| {
                     try internal.encode_PUSCH_ConfigDedicated_v1130(group_payload_3, &val.*);
                 }
             }
-            if (v.uplink_power_control_dedicated_v1130 != null) {
+            if (p_9) {
                 group_payload_3.setPath("PhysicalConfigDedicated.uplinkPowerControlDedicated-v1130");
                 if (v.uplink_power_control_dedicated_v1130) |*val| {
                     try internal.encode_UplinkPowerControlDedicated_v1130(group_payload_3, &val.*);
@@ -548,67 +571,75 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhysicalConfigDedicated) runtim
             const _group_bytes = group_payload_3.bytes();
             if (ext_owned[3]) { if (ext_payloads[3]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[3] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[3] = &.{0};
             } else {
-                ext_payloads[3] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[3] = group_payload_3.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[3] = true;
             }
-            ext_owned[3] = true;
         }
         if (v.antenna_info_v1250 != null or v.eimta_main_config_r12 != null or v.eimta_main_config_p_cell_r12 != null or v.pucch_config_dedicated_v1250 != null or v.cqi_report_config_p_cell_v1250 != null or v.uplink_power_control_dedicated_v1250 != null or v.pusch_config_dedicated_v1250 != null or v.csi_rs_config_v1250 != null) {
             var group_payload_4_storage = b.newChild();
             defer group_payload_4_storage.deinit();
             const group_payload_4 = &group_payload_4_storage;
-            try group_payload_4.encodeBoolean(v.antenna_info_v1250 != null);
-            try group_payload_4.encodeBoolean(v.eimta_main_config_r12 != null);
-            try group_payload_4.encodeBoolean(v.eimta_main_config_p_cell_r12 != null);
-            try group_payload_4.encodeBoolean(v.pucch_config_dedicated_v1250 != null);
-            try group_payload_4.encodeBoolean(v.cqi_report_config_p_cell_v1250 != null);
-            try group_payload_4.encodeBoolean(v.uplink_power_control_dedicated_v1250 != null);
-            try group_payload_4.encodeBoolean(v.pusch_config_dedicated_v1250 != null);
-            try group_payload_4.encodeBoolean(v.csi_rs_config_v1250 != null);
-            if (v.antenna_info_v1250 != null) {
+            const p_0 = v.antenna_info_v1250 != null;
+            try group_payload_4.encodeBoolean(p_0);
+            const p_1 = v.eimta_main_config_r12 != null;
+            try group_payload_4.encodeBoolean(p_1);
+            const p_2 = v.eimta_main_config_p_cell_r12 != null;
+            try group_payload_4.encodeBoolean(p_2);
+            const p_3 = v.pucch_config_dedicated_v1250 != null;
+            try group_payload_4.encodeBoolean(p_3);
+            const p_4 = v.cqi_report_config_p_cell_v1250 != null;
+            try group_payload_4.encodeBoolean(p_4);
+            const p_5 = v.uplink_power_control_dedicated_v1250 != null;
+            try group_payload_4.encodeBoolean(p_5);
+            const p_6 = v.pusch_config_dedicated_v1250 != null;
+            try group_payload_4.encodeBoolean(p_6);
+            const p_7 = v.csi_rs_config_v1250 != null;
+            try group_payload_4.encodeBoolean(p_7);
+            if (p_0) {
                 group_payload_4.setPath("PhysicalConfigDedicated.antennaInfo-v1250");
                 if (v.antenna_info_v1250) |*val| {
                     try internal.encode_AntennaInfoDedicated_v1250(group_payload_4, &val.*);
                 }
             }
-            if (v.eimta_main_config_r12 != null) {
+            if (p_1) {
                 group_payload_4.setPath("PhysicalConfigDedicated.eimta-MainConfig-r12");
                 if (v.eimta_main_config_r12) |*val| {
                     try internal.encode_EIMTA_MainConfig_r12(group_payload_4, &val.*);
                 }
             }
-            if (v.eimta_main_config_p_cell_r12 != null) {
+            if (p_2) {
                 group_payload_4.setPath("PhysicalConfigDedicated.eimta-MainConfigPCell-r12");
                 if (v.eimta_main_config_p_cell_r12) |*val| {
                     try internal.encode_EIMTA_MainConfigServCell_r12(group_payload_4, &val.*);
                 }
             }
-            if (v.pucch_config_dedicated_v1250 != null) {
+            if (p_3) {
                 group_payload_4.setPath("PhysicalConfigDedicated.pucch-ConfigDedicated-v1250");
                 if (v.pucch_config_dedicated_v1250) |*val| {
                     try internal.encode_PUCCH_ConfigDedicated_v1250(group_payload_4, &val.*);
                 }
             }
-            if (v.cqi_report_config_p_cell_v1250 != null) {
+            if (p_4) {
                 group_payload_4.setPath("PhysicalConfigDedicated.cqi-ReportConfigPCell-v1250");
                 if (v.cqi_report_config_p_cell_v1250) |*val| {
                     try internal.encode_CQI_ReportConfig_v1250(group_payload_4, &val.*);
                 }
             }
-            if (v.uplink_power_control_dedicated_v1250 != null) {
+            if (p_5) {
                 group_payload_4.setPath("PhysicalConfigDedicated.uplinkPowerControlDedicated-v1250");
                 if (v.uplink_power_control_dedicated_v1250) |*val| {
                     try internal.encode_UplinkPowerControlDedicated_v1250(group_payload_4, &val.*);
                 }
             }
-            if (v.pusch_config_dedicated_v1250 != null) {
+            if (p_6) {
                 group_payload_4.setPath("PhysicalConfigDedicated.pusch-ConfigDedicated-v1250");
                 if (v.pusch_config_dedicated_v1250) |*val| {
                     try internal.encode_PUSCH_ConfigDedicated_v1250(group_payload_4, &val.*);
                 }
             }
-            if (v.csi_rs_config_v1250 != null) {
+            if (p_7) {
                 group_payload_4.setPath("PhysicalConfigDedicated.csi-RS-Config-v1250");
                 if (v.csi_rs_config_v1250) |*val| {
                     try internal.encode_CSI_RS_Config_v1250(group_payload_4, &val.*);
@@ -617,18 +648,19 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhysicalConfigDedicated) runtim
             const _group_bytes = group_payload_4.bytes();
             if (ext_owned[4]) { if (ext_payloads[4]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[4] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[4] = &.{0};
             } else {
-                ext_payloads[4] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[4] = group_payload_4.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[4] = true;
             }
-            ext_owned[4] = true;
         }
         if (v.pdsch_config_dedicated_v1280 != null) {
             var group_payload_5_storage = b.newChild();
             defer group_payload_5_storage.deinit();
             const group_payload_5 = &group_payload_5_storage;
-            try group_payload_5.encodeBoolean(v.pdsch_config_dedicated_v1280 != null);
-            if (v.pdsch_config_dedicated_v1280 != null) {
+            const p_0 = v.pdsch_config_dedicated_v1280 != null;
+            try group_payload_5.encodeBoolean(p_0);
+            if (p_0) {
                 group_payload_5.setPath("PhysicalConfigDedicated.pdsch-ConfigDedicated-v1280");
                 if (v.pdsch_config_dedicated_v1280) |*val| {
                     try internal.encode_PDSCH_ConfigDedicated_v1280(group_payload_5, &val.*);
@@ -637,102 +669,115 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhysicalConfigDedicated) runtim
             const _group_bytes = group_payload_5.bytes();
             if (ext_owned[5]) { if (ext_payloads[5]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[5] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[5] = &.{0};
             } else {
-                ext_payloads[5] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[5] = group_payload_5.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[5] = true;
             }
-            ext_owned[5] = true;
         }
         if (v.pdsch_config_dedicated_v1310 != null or v.pucch_config_dedicated_r13 != null or v.pusch_config_dedicated_r13 != null or v.pdcch_candidate_reductions_r13 != null or v.cqi_report_config_v1310 != null or v.sounding_rs_ul_config_dedicated_v1310 != null or v.sounding_rs_ul_config_dedicated_up_p_ts_ext_r13 != null or v.sounding_rs_ul_config_dedicated_aperiodic_v1310 != null or v.sounding_rs_ul_config_dedicated_aperiodic_up_p_ts_ext_r13 != null or v.csi_rs_config_v1310 != null or v.ce_mode_r13 != null or v.csi_rs_config_nzp_to_add_mod_list_ext_r13 != null or v.csi_rs_config_nzp_to_release_list_ext_r13 != null) {
             var group_payload_6_storage = b.newChild();
             defer group_payload_6_storage.deinit();
             const group_payload_6 = &group_payload_6_storage;
-            try group_payload_6.encodeBoolean(v.pdsch_config_dedicated_v1310 != null);
-            try group_payload_6.encodeBoolean(v.pucch_config_dedicated_r13 != null);
-            try group_payload_6.encodeBoolean(v.pusch_config_dedicated_r13 != null);
-            try group_payload_6.encodeBoolean(v.pdcch_candidate_reductions_r13 != null);
-            try group_payload_6.encodeBoolean(v.cqi_report_config_v1310 != null);
-            try group_payload_6.encodeBoolean(v.sounding_rs_ul_config_dedicated_v1310 != null);
-            try group_payload_6.encodeBoolean(v.sounding_rs_ul_config_dedicated_up_p_ts_ext_r13 != null);
-            try group_payload_6.encodeBoolean(v.sounding_rs_ul_config_dedicated_aperiodic_v1310 != null);
-            try group_payload_6.encodeBoolean(v.sounding_rs_ul_config_dedicated_aperiodic_up_p_ts_ext_r13 != null);
-            try group_payload_6.encodeBoolean(v.csi_rs_config_v1310 != null);
-            try group_payload_6.encodeBoolean(v.ce_mode_r13 != null);
-            try group_payload_6.encodeBoolean(v.csi_rs_config_nzp_to_add_mod_list_ext_r13 != null);
-            try group_payload_6.encodeBoolean(v.csi_rs_config_nzp_to_release_list_ext_r13 != null);
-            if (v.pdsch_config_dedicated_v1310 != null) {
+            const p_0 = v.pdsch_config_dedicated_v1310 != null;
+            try group_payload_6.encodeBoolean(p_0);
+            const p_1 = v.pucch_config_dedicated_r13 != null;
+            try group_payload_6.encodeBoolean(p_1);
+            const p_2 = v.pusch_config_dedicated_r13 != null;
+            try group_payload_6.encodeBoolean(p_2);
+            const p_3 = v.pdcch_candidate_reductions_r13 != null;
+            try group_payload_6.encodeBoolean(p_3);
+            const p_4 = v.cqi_report_config_v1310 != null;
+            try group_payload_6.encodeBoolean(p_4);
+            const p_5 = v.sounding_rs_ul_config_dedicated_v1310 != null;
+            try group_payload_6.encodeBoolean(p_5);
+            const p_6 = v.sounding_rs_ul_config_dedicated_up_p_ts_ext_r13 != null;
+            try group_payload_6.encodeBoolean(p_6);
+            const p_7 = v.sounding_rs_ul_config_dedicated_aperiodic_v1310 != null;
+            try group_payload_6.encodeBoolean(p_7);
+            const p_8 = v.sounding_rs_ul_config_dedicated_aperiodic_up_p_ts_ext_r13 != null;
+            try group_payload_6.encodeBoolean(p_8);
+            const p_9 = v.csi_rs_config_v1310 != null;
+            try group_payload_6.encodeBoolean(p_9);
+            const p_10 = v.ce_mode_r13 != null;
+            try group_payload_6.encodeBoolean(p_10);
+            const p_11 = v.csi_rs_config_nzp_to_add_mod_list_ext_r13 != null;
+            try group_payload_6.encodeBoolean(p_11);
+            const p_12 = v.csi_rs_config_nzp_to_release_list_ext_r13 != null;
+            try group_payload_6.encodeBoolean(p_12);
+            if (p_0) {
                 group_payload_6.setPath("PhysicalConfigDedicated.pdsch-ConfigDedicated-v1310");
                 if (v.pdsch_config_dedicated_v1310) |*val| {
                     try internal.encode_PDSCH_ConfigDedicated_v1310(group_payload_6, &val.*);
                 }
             }
-            if (v.pucch_config_dedicated_r13 != null) {
+            if (p_1) {
                 group_payload_6.setPath("PhysicalConfigDedicated.pucch-ConfigDedicated-r13");
                 if (v.pucch_config_dedicated_r13) |*val| {
                     try internal.encode_PUCCH_ConfigDedicated_r13(group_payload_6, &val.*);
                 }
             }
-            if (v.pusch_config_dedicated_r13 != null) {
+            if (p_2) {
                 group_payload_6.setPath("PhysicalConfigDedicated.pusch-ConfigDedicated-r13");
                 if (v.pusch_config_dedicated_r13) |*val| {
                     try internal.encode_PUSCH_ConfigDedicated_r13(group_payload_6, &val.*);
                 }
             }
-            if (v.pdcch_candidate_reductions_r13 != null) {
+            if (p_3) {
                 group_payload_6.setPath("PhysicalConfigDedicated.pdcch-CandidateReductions-r13");
                 if (v.pdcch_candidate_reductions_r13) |*val| {
                     try internal.encode_PDCCH_CandidateReductions_r13(group_payload_6, &val.*);
                 }
             }
-            if (v.cqi_report_config_v1310 != null) {
+            if (p_4) {
                 group_payload_6.setPath("PhysicalConfigDedicated.cqi-ReportConfig-v1310");
                 if (v.cqi_report_config_v1310) |*val| {
                     try internal.encode_CQI_ReportConfig_v1310(group_payload_6, &val.*);
                 }
             }
-            if (v.sounding_rs_ul_config_dedicated_v1310 != null) {
+            if (p_5) {
                 group_payload_6.setPath("PhysicalConfigDedicated.soundingRS-UL-ConfigDedicated-v1310");
                 if (v.sounding_rs_ul_config_dedicated_v1310) |*val| {
                     try internal.encode_SoundingRS_UL_ConfigDedicated_v1310(group_payload_6, &val.*);
                 }
             }
-            if (v.sounding_rs_ul_config_dedicated_up_p_ts_ext_r13 != null) {
+            if (p_6) {
                 group_payload_6.setPath("PhysicalConfigDedicated.soundingRS-UL-ConfigDedicatedUpPTsExt-r13");
                 if (v.sounding_rs_ul_config_dedicated_up_p_ts_ext_r13) |*val| {
                     try internal.encode_SoundingRS_UL_ConfigDedicatedUpPTsExt_r13(group_payload_6, &val.*);
                 }
             }
-            if (v.sounding_rs_ul_config_dedicated_aperiodic_v1310 != null) {
+            if (p_7) {
                 group_payload_6.setPath("PhysicalConfigDedicated.soundingRS-UL-ConfigDedicatedAperiodic-v1310");
                 if (v.sounding_rs_ul_config_dedicated_aperiodic_v1310) |*val| {
                     try internal.encode_SoundingRS_UL_ConfigDedicatedAperiodic_v1310(group_payload_6, &val.*);
                 }
             }
-            if (v.sounding_rs_ul_config_dedicated_aperiodic_up_p_ts_ext_r13 != null) {
+            if (p_8) {
                 group_payload_6.setPath("PhysicalConfigDedicated.soundingRS-UL-ConfigDedicatedAperiodicUpPTsExt-r13");
                 if (v.sounding_rs_ul_config_dedicated_aperiodic_up_p_ts_ext_r13) |*val| {
                     try internal.encode_SoundingRS_UL_ConfigDedicatedAperiodicUpPTsExt_r13(group_payload_6, &val.*);
                 }
             }
-            if (v.csi_rs_config_v1310 != null) {
+            if (p_9) {
                 group_payload_6.setPath("PhysicalConfigDedicated.csi-RS-Config-v1310");
                 if (v.csi_rs_config_v1310) |*val| {
                     try internal.encode_CSI_RS_Config_v1310(group_payload_6, &val.*);
                 }
             }
-            if (v.ce_mode_r13 != null) {
+            if (p_10) {
                 group_payload_6.setPath("PhysicalConfigDedicated.ce-Mode-r13");
                 if (v.ce_mode_r13) |*val| {
                     try internal.encode_PhysicalConfigDedicated_Ce_Mode_r13(group_payload_6, &val.*);
                 }
             }
-            if (v.csi_rs_config_nzp_to_add_mod_list_ext_r13 != null) {
+            if (p_11) {
                 group_payload_6.setPath("PhysicalConfigDedicated.csi-RS-ConfigNZPToAddModListExt-r13");
                 if (v.csi_rs_config_nzp_to_add_mod_list_ext_r13) |*val| {
                     try internal.encode_CSI_RS_ConfigNZPToAddModListExt_r13(group_payload_6, &val.*);
                 }
             }
-            if (v.csi_rs_config_nzp_to_release_list_ext_r13 != null) {
+            if (p_12) {
                 group_payload_6.setPath("PhysicalConfigDedicated.csi-RS-ConfigNZPToReleaseListExt-r13");
                 if (v.csi_rs_config_nzp_to_release_list_ext_r13) |*val| {
                     try internal.encode_CSI_RS_ConfigNZPToReleaseListExt_r13(group_payload_6, &val.*);
@@ -741,18 +786,19 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhysicalConfigDedicated) runtim
             const _group_bytes = group_payload_6.bytes();
             if (ext_owned[6]) { if (ext_payloads[6]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[6] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[6] = &.{0};
             } else {
-                ext_payloads[6] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[6] = group_payload_6.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[6] = true;
             }
-            ext_owned[6] = true;
         }
         if (v.cqi_report_config_v1320 != null) {
             var group_payload_7_storage = b.newChild();
             defer group_payload_7_storage.deinit();
             const group_payload_7 = &group_payload_7_storage;
-            try group_payload_7.encodeBoolean(v.cqi_report_config_v1320 != null);
-            if (v.cqi_report_config_v1320 != null) {
+            const p_0 = v.cqi_report_config_v1320 != null;
+            try group_payload_7.encodeBoolean(p_0);
+            if (p_0) {
                 group_payload_7.setPath("PhysicalConfigDedicated.cqi-ReportConfig-v1320");
                 if (v.cqi_report_config_v1320) |*val| {
                     try internal.encode_CQI_ReportConfig_v1320(group_payload_7, &val.*);
@@ -761,124 +807,140 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhysicalConfigDedicated) runtim
             const _group_bytes = group_payload_7.bytes();
             if (ext_owned[7]) { if (ext_payloads[7]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[7] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[7] = &.{0};
             } else {
-                ext_payloads[7] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[7] = group_payload_7.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[7] = true;
             }
-            ext_owned[7] = true;
         }
         if (v.type_a_srs_tpc_pdcch_group_r14 != null or v.must_config_r14 != null or v.pusch_enhancements_config_r14 != null or v.ce_pdsch_pusch_enhancement_config_r14 != null or v.antenna_info_v1430 != null or v.pucch_config_dedicated_v1430 != null or v.pdsch_config_dedicated_v1430 != null or v.pusch_config_dedicated_v1430 != null or v.sounding_rs_ul_periodic_config_dedicated_list_r14 != null or v.sounding_rs_ul_periodic_config_dedicated_up_p_ts_ext_list_r14 != null or v.sounding_rs_ul_aperiodic_config_dedicated_list_r14 != null or v.sounding_rs_ul_config_dedicated_ap_up_p_ts_ext_list_r14 != null or v.csi_rs_config_v1430 != null or v.csi_rs_config_zp_ap_list_r14 != null or v.cqi_report_config_v1430 != null or v.semi_open_loop_r14 != null) {
             var group_payload_8_storage = b.newChild();
             defer group_payload_8_storage.deinit();
             const group_payload_8 = &group_payload_8_storage;
-            try group_payload_8.encodeBoolean(v.type_a_srs_tpc_pdcch_group_r14 != null);
-            try group_payload_8.encodeBoolean(v.must_config_r14 != null);
-            try group_payload_8.encodeBoolean(v.pusch_enhancements_config_r14 != null);
-            try group_payload_8.encodeBoolean(v.ce_pdsch_pusch_enhancement_config_r14 != null);
-            try group_payload_8.encodeBoolean(v.antenna_info_v1430 != null);
-            try group_payload_8.encodeBoolean(v.pucch_config_dedicated_v1430 != null);
-            try group_payload_8.encodeBoolean(v.pdsch_config_dedicated_v1430 != null);
-            try group_payload_8.encodeBoolean(v.pusch_config_dedicated_v1430 != null);
-            try group_payload_8.encodeBoolean(v.sounding_rs_ul_periodic_config_dedicated_list_r14 != null);
-            try group_payload_8.encodeBoolean(v.sounding_rs_ul_periodic_config_dedicated_up_p_ts_ext_list_r14 != null);
-            try group_payload_8.encodeBoolean(v.sounding_rs_ul_aperiodic_config_dedicated_list_r14 != null);
-            try group_payload_8.encodeBoolean(v.sounding_rs_ul_config_dedicated_ap_up_p_ts_ext_list_r14 != null);
-            try group_payload_8.encodeBoolean(v.csi_rs_config_v1430 != null);
-            try group_payload_8.encodeBoolean(v.csi_rs_config_zp_ap_list_r14 != null);
-            try group_payload_8.encodeBoolean(v.cqi_report_config_v1430 != null);
-            try group_payload_8.encodeBoolean(v.semi_open_loop_r14 != null);
-            if (v.type_a_srs_tpc_pdcch_group_r14 != null) {
+            const p_0 = v.type_a_srs_tpc_pdcch_group_r14 != null;
+            try group_payload_8.encodeBoolean(p_0);
+            const p_1 = v.must_config_r14 != null;
+            try group_payload_8.encodeBoolean(p_1);
+            const p_2 = v.pusch_enhancements_config_r14 != null;
+            try group_payload_8.encodeBoolean(p_2);
+            const p_3 = v.ce_pdsch_pusch_enhancement_config_r14 != null;
+            try group_payload_8.encodeBoolean(p_3);
+            const p_4 = v.antenna_info_v1430 != null;
+            try group_payload_8.encodeBoolean(p_4);
+            const p_5 = v.pucch_config_dedicated_v1430 != null;
+            try group_payload_8.encodeBoolean(p_5);
+            const p_6 = v.pdsch_config_dedicated_v1430 != null;
+            try group_payload_8.encodeBoolean(p_6);
+            const p_7 = v.pusch_config_dedicated_v1430 != null;
+            try group_payload_8.encodeBoolean(p_7);
+            const p_8 = v.sounding_rs_ul_periodic_config_dedicated_list_r14 != null;
+            try group_payload_8.encodeBoolean(p_8);
+            const p_9 = v.sounding_rs_ul_periodic_config_dedicated_up_p_ts_ext_list_r14 != null;
+            try group_payload_8.encodeBoolean(p_9);
+            const p_10 = v.sounding_rs_ul_aperiodic_config_dedicated_list_r14 != null;
+            try group_payload_8.encodeBoolean(p_10);
+            const p_11 = v.sounding_rs_ul_config_dedicated_ap_up_p_ts_ext_list_r14 != null;
+            try group_payload_8.encodeBoolean(p_11);
+            const p_12 = v.csi_rs_config_v1430 != null;
+            try group_payload_8.encodeBoolean(p_12);
+            const p_13 = v.csi_rs_config_zp_ap_list_r14 != null;
+            try group_payload_8.encodeBoolean(p_13);
+            const p_14 = v.cqi_report_config_v1430 != null;
+            try group_payload_8.encodeBoolean(p_14);
+            const p_15 = v.semi_open_loop_r14 != null;
+            try group_payload_8.encodeBoolean(p_15);
+            if (p_0) {
                 group_payload_8.setPath("PhysicalConfigDedicated.typeA-SRS-TPC-PDCCH-Group-r14");
                 if (v.type_a_srs_tpc_pdcch_group_r14) |*val| {
                     try internal.encode_PhysicalConfigDedicated_TypeA_SRS_TPC_PDCCH_Group_r14(group_payload_8, &val.*);
                 }
             }
-            if (v.must_config_r14 != null) {
+            if (p_1) {
                 group_payload_8.setPath("PhysicalConfigDedicated.must-Config-r14");
                 if (v.must_config_r14) |*val| {
                     try internal.encode_PhysicalConfigDedicated_Must_Config_r14(group_payload_8, &val.*);
                 }
             }
-            if (v.pusch_enhancements_config_r14 != null) {
+            if (p_2) {
                 group_payload_8.setPath("PhysicalConfigDedicated.pusch-EnhancementsConfig-r14");
                 if (v.pusch_enhancements_config_r14) |*val| {
                     try internal.encode_PUSCH_EnhancementsConfig_r14(group_payload_8, &val.*);
                 }
             }
-            if (v.ce_pdsch_pusch_enhancement_config_r14 != null) {
+            if (p_3) {
                 group_payload_8.setPath("PhysicalConfigDedicated.ce-pdsch-pusch-EnhancementConfig-r14");
                 if (v.ce_pdsch_pusch_enhancement_config_r14) |*val| {
                     const _enum_int_393: i64 = @intFromEnum(val.*);
                     try group_payload_8.encodeEnumerated(_enum_int_393, 1);
                 }
             }
-            if (v.antenna_info_v1430 != null) {
+            if (p_4) {
                 group_payload_8.setPath("PhysicalConfigDedicated.antennaInfo-v1430");
                 if (v.antenna_info_v1430) |*val| {
                     try internal.encode_AntennaInfoDedicated_v1430(group_payload_8, &val.*);
                 }
             }
-            if (v.pucch_config_dedicated_v1430 != null) {
+            if (p_5) {
                 group_payload_8.setPath("PhysicalConfigDedicated.pucch-ConfigDedicated-v1430");
                 if (v.pucch_config_dedicated_v1430) |*val| {
                     try internal.encode_PUCCH_ConfigDedicated_v1430(group_payload_8, &val.*);
                 }
             }
-            if (v.pdsch_config_dedicated_v1430 != null) {
+            if (p_6) {
                 group_payload_8.setPath("PhysicalConfigDedicated.pdsch-ConfigDedicated-v1430");
                 if (v.pdsch_config_dedicated_v1430) |*val| {
                     try internal.encode_PDSCH_ConfigDedicated_v1430(group_payload_8, &val.*);
                 }
             }
-            if (v.pusch_config_dedicated_v1430 != null) {
+            if (p_7) {
                 group_payload_8.setPath("PhysicalConfigDedicated.pusch-ConfigDedicated-v1430");
                 if (v.pusch_config_dedicated_v1430) |*val| {
                     try internal.encode_PUSCH_ConfigDedicated_v1430(group_payload_8, &val.*);
                 }
             }
-            if (v.sounding_rs_ul_periodic_config_dedicated_list_r14 != null) {
+            if (p_8) {
                 group_payload_8.setPath("PhysicalConfigDedicated.soundingRS-UL-PeriodicConfigDedicatedList-r14");
                 if (v.sounding_rs_ul_periodic_config_dedicated_list_r14) |*val| {
                     try runtime.encodeList(group_payload_8, root.SoundingRS_UL_ConfigDedicated, val.*, 1, 2, false, internal.encode_SoundingRS_UL_ConfigDedicated);
                 }
             }
-            if (v.sounding_rs_ul_periodic_config_dedicated_up_p_ts_ext_list_r14 != null) {
+            if (p_9) {
                 group_payload_8.setPath("PhysicalConfigDedicated.soundingRS-UL-PeriodicConfigDedicatedUpPTsExtList-r14");
                 if (v.sounding_rs_ul_periodic_config_dedicated_up_p_ts_ext_list_r14) |*val| {
                     try runtime.encodeList(group_payload_8, root.SoundingRS_UL_ConfigDedicatedUpPTsExt_r13, val.*, 1, 4, false, internal.encode_SoundingRS_UL_ConfigDedicatedUpPTsExt_r13);
                 }
             }
-            if (v.sounding_rs_ul_aperiodic_config_dedicated_list_r14 != null) {
+            if (p_10) {
                 group_payload_8.setPath("PhysicalConfigDedicated.soundingRS-UL-AperiodicConfigDedicatedList-r14");
                 if (v.sounding_rs_ul_aperiodic_config_dedicated_list_r14) |*val| {
                     try runtime.encodeList(group_payload_8, root.SoundingRS_UL_ConfigDedicatedAperiodic_r10, val.*, 1, 2, false, internal.encode_SoundingRS_UL_ConfigDedicatedAperiodic_r10);
                 }
             }
-            if (v.sounding_rs_ul_config_dedicated_ap_up_p_ts_ext_list_r14 != null) {
+            if (p_11) {
                 group_payload_8.setPath("PhysicalConfigDedicated.soundingRS-UL-ConfigDedicatedApUpPTsExtList-r14");
                 if (v.sounding_rs_ul_config_dedicated_ap_up_p_ts_ext_list_r14) |*val| {
                     try runtime.encodeList(group_payload_8, root.SoundingRS_UL_ConfigDedicatedAperiodicUpPTsExt_r13, val.*, 1, 4, false, internal.encode_SoundingRS_UL_ConfigDedicatedAperiodicUpPTsExt_r13);
                 }
             }
-            if (v.csi_rs_config_v1430 != null) {
+            if (p_12) {
                 group_payload_8.setPath("PhysicalConfigDedicated.csi-RS-Config-v1430");
                 if (v.csi_rs_config_v1430) |*val| {
                     try internal.encode_CSI_RS_Config_v1430(group_payload_8, &val.*);
                 }
             }
-            if (v.csi_rs_config_zp_ap_list_r14 != null) {
+            if (p_13) {
                 group_payload_8.setPath("PhysicalConfigDedicated.csi-RS-ConfigZP-ApList-r14");
                 if (v.csi_rs_config_zp_ap_list_r14) |*val| {
                     try internal.encode_CSI_RS_ConfigZP_ApList_r14(group_payload_8, &val.*);
                 }
             }
-            if (v.cqi_report_config_v1430 != null) {
+            if (p_14) {
                 group_payload_8.setPath("PhysicalConfigDedicated.cqi-ReportConfig-v1430");
                 if (v.cqi_report_config_v1430) |*val| {
                     try internal.encode_CQI_ReportConfig_v1430(group_payload_8, &val.*);
                 }
             }
-            if (v.semi_open_loop_r14 != null) {
+            if (p_15) {
                 group_payload_8.setPath("PhysicalConfigDedicated.semiOpenLoop-r14");
                 if (v.semi_open_loop_r14) |*val| {
                     try group_payload_8.encodeBoolean(val.*);
@@ -887,18 +949,19 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhysicalConfigDedicated) runtim
             const _group_bytes = group_payload_8.bytes();
             if (ext_owned[8]) { if (ext_payloads[8]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[8] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[8] = &.{0};
             } else {
-                ext_payloads[8] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[8] = group_payload_8.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[8] = true;
             }
-            ext_owned[8] = true;
         }
         if (v.csi_rs_config_v1480 != null) {
             var group_payload_9_storage = b.newChild();
             defer group_payload_9_storage.deinit();
             const group_payload_9 = &group_payload_9_storage;
-            try group_payload_9.encodeBoolean(v.csi_rs_config_v1480 != null);
-            if (v.csi_rs_config_v1480 != null) {
+            const p_0 = v.csi_rs_config_v1480 != null;
+            try group_payload_9.encodeBoolean(p_0);
+            if (p_0) {
                 group_payload_9.setPath("PhysicalConfigDedicated.csi-RS-Config-v1480");
                 if (v.csi_rs_config_v1480) |*val| {
                     try internal.encode_CSI_RS_Config_v1480(group_payload_9, &val.*);
@@ -907,74 +970,83 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhysicalConfigDedicated) runtim
             const _group_bytes = group_payload_9.bytes();
             if (ext_owned[9]) { if (ext_payloads[9]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[9] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[9] = &.{0};
             } else {
-                ext_payloads[9] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[9] = group_payload_9.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[9] = true;
             }
-            ext_owned[9] = true;
         }
         if (v.physical_config_dedicated_stti_r15 != null or v.pdsch_config_dedicated_v1530 != null or v.pusch_config_dedicated_v1530 != null or v.cqi_report_config_v1530 != null or v.antenna_info_v1530 != null or v.csi_rs_config_v1530 != null or v.uplink_power_control_dedicated_v1530 != null or v.semi_static_cfi_config_r15 != null or v.blind_pdsch_repetition_config_r15 != null) {
             var group_payload_10_storage = b.newChild();
             defer group_payload_10_storage.deinit();
             const group_payload_10 = &group_payload_10_storage;
-            try group_payload_10.encodeBoolean(v.physical_config_dedicated_stti_r15 != null);
-            try group_payload_10.encodeBoolean(v.pdsch_config_dedicated_v1530 != null);
-            try group_payload_10.encodeBoolean(v.pusch_config_dedicated_v1530 != null);
-            try group_payload_10.encodeBoolean(v.cqi_report_config_v1530 != null);
-            try group_payload_10.encodeBoolean(v.antenna_info_v1530 != null);
-            try group_payload_10.encodeBoolean(v.csi_rs_config_v1530 != null);
-            try group_payload_10.encodeBoolean(v.uplink_power_control_dedicated_v1530 != null);
-            try group_payload_10.encodeBoolean(v.semi_static_cfi_config_r15 != null);
-            try group_payload_10.encodeBoolean(v.blind_pdsch_repetition_config_r15 != null);
-            if (v.physical_config_dedicated_stti_r15 != null) {
+            const p_0 = v.physical_config_dedicated_stti_r15 != null;
+            try group_payload_10.encodeBoolean(p_0);
+            const p_1 = v.pdsch_config_dedicated_v1530 != null;
+            try group_payload_10.encodeBoolean(p_1);
+            const p_2 = v.pusch_config_dedicated_v1530 != null;
+            try group_payload_10.encodeBoolean(p_2);
+            const p_3 = v.cqi_report_config_v1530 != null;
+            try group_payload_10.encodeBoolean(p_3);
+            const p_4 = v.antenna_info_v1530 != null;
+            try group_payload_10.encodeBoolean(p_4);
+            const p_5 = v.csi_rs_config_v1530 != null;
+            try group_payload_10.encodeBoolean(p_5);
+            const p_6 = v.uplink_power_control_dedicated_v1530 != null;
+            try group_payload_10.encodeBoolean(p_6);
+            const p_7 = v.semi_static_cfi_config_r15 != null;
+            try group_payload_10.encodeBoolean(p_7);
+            const p_8 = v.blind_pdsch_repetition_config_r15 != null;
+            try group_payload_10.encodeBoolean(p_8);
+            if (p_0) {
                 group_payload_10.setPath("PhysicalConfigDedicated.physicalConfigDedicatedSTTI-r15");
                 if (v.physical_config_dedicated_stti_r15) |*val| {
                     try internal.encode_PhysicalConfigDedicatedSTTI_r15(group_payload_10, &val.*);
                 }
             }
-            if (v.pdsch_config_dedicated_v1530 != null) {
+            if (p_1) {
                 group_payload_10.setPath("PhysicalConfigDedicated.pdsch-ConfigDedicated-v1530");
                 if (v.pdsch_config_dedicated_v1530) |*val| {
                     try internal.encode_PDSCH_ConfigDedicated_v1530(group_payload_10, &val.*);
                 }
             }
-            if (v.pusch_config_dedicated_v1530 != null) {
+            if (p_2) {
                 group_payload_10.setPath("PhysicalConfigDedicated.pusch-ConfigDedicated-v1530");
                 if (v.pusch_config_dedicated_v1530) |*val| {
                     try internal.encode_PUSCH_ConfigDedicated_v1530(group_payload_10, &val.*);
                 }
             }
-            if (v.cqi_report_config_v1530 != null) {
+            if (p_3) {
                 group_payload_10.setPath("PhysicalConfigDedicated.cqi-ReportConfig-v1530");
                 if (v.cqi_report_config_v1530) |*val| {
                     try internal.encode_CQI_ReportConfig_v1530(group_payload_10, &val.*);
                 }
             }
-            if (v.antenna_info_v1530 != null) {
+            if (p_4) {
                 group_payload_10.setPath("PhysicalConfigDedicated.antennaInfo-v1530");
                 if (v.antenna_info_v1530) |*val| {
                     try internal.encode_AntennaInfoDedicated_v1530(group_payload_10, &val.*);
                 }
             }
-            if (v.csi_rs_config_v1530 != null) {
+            if (p_5) {
                 group_payload_10.setPath("PhysicalConfigDedicated.csi-RS-Config-v1530");
                 if (v.csi_rs_config_v1530) |*val| {
                     try internal.encode_CSI_RS_Config_v1530(group_payload_10, &val.*);
                 }
             }
-            if (v.uplink_power_control_dedicated_v1530 != null) {
+            if (p_6) {
                 group_payload_10.setPath("PhysicalConfigDedicated.uplinkPowerControlDedicated-v1530");
                 if (v.uplink_power_control_dedicated_v1530) |*val| {
                     try internal.encode_UplinkPowerControlDedicated_v1530(group_payload_10, &val.*);
                 }
             }
-            if (v.semi_static_cfi_config_r15 != null) {
+            if (p_7) {
                 group_payload_10.setPath("PhysicalConfigDedicated.semiStaticCFI-Config-r15");
                 if (v.semi_static_cfi_config_r15) |*val| {
                     try internal.encode_PhysicalConfigDedicated_SemiStaticCFI_Config_r15(group_payload_10, &val.*);
                 }
             }
-            if (v.blind_pdsch_repetition_config_r15 != null) {
+            if (p_8) {
                 group_payload_10.setPath("PhysicalConfigDedicated.blindPDSCH-Repetition-Config-r15");
                 if (v.blind_pdsch_repetition_config_r15) |*val| {
                     try internal.encode_PhysicalConfigDedicated_BlindPDSCH_Repetition_Config_r15(group_payload_10, &val.*);
@@ -983,18 +1055,19 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhysicalConfigDedicated) runtim
             const _group_bytes = group_payload_10.bytes();
             if (ext_owned[10]) { if (ext_payloads[10]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[10] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[10] = &.{0};
             } else {
-                ext_payloads[10] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[10] = group_payload_10.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[10] = true;
             }
-            ext_owned[10] = true;
         }
         if (v.spucch_config_v1550 != null) {
             var group_payload_11_storage = b.newChild();
             defer group_payload_11_storage.deinit();
             const group_payload_11 = &group_payload_11_storage;
-            try group_payload_11.encodeBoolean(v.spucch_config_v1550 != null);
-            if (v.spucch_config_v1550 != null) {
+            const p_0 = v.spucch_config_v1550 != null;
+            try group_payload_11.encodeBoolean(p_0);
+            if (p_0) {
                 group_payload_11.setPath("PhysicalConfigDedicated.spucch-Config-v1550");
                 if (v.spucch_config_v1550) |*val| {
                     try internal.encode_SPUCCH_Config_v1550(group_payload_11, &val.*);
@@ -1003,75 +1076,84 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhysicalConfigDedicated) runtim
             const _group_bytes = group_payload_11.bytes();
             if (ext_owned[11]) { if (ext_payloads[11]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[11] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[11] = &.{0};
             } else {
-                ext_payloads[11] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[11] = group_payload_11.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[11] = true;
             }
-            ext_owned[11] = true;
         }
         if (v.pdsch_config_dedicated_v1610 != null or v.pusch_config_dedicated_v1610 != null or v.ce_csi_rs_feedback_r16 != null or v.resource_reservation_config_dedicated_dl_r16 != null or v.resource_reservation_config_dedicated_ul_r16 != null or v.sounding_rs_ul_config_dedicated_add_r16 != null or v.uplink_power_control_add_srs_r16 != null or v.sounding_rs_virtual_cell_id_r16 != null or v.wideband_prg_r16 != null) {
             var group_payload_12_storage = b.newChild();
             defer group_payload_12_storage.deinit();
             const group_payload_12 = &group_payload_12_storage;
-            try group_payload_12.encodeBoolean(v.pdsch_config_dedicated_v1610 != null);
-            try group_payload_12.encodeBoolean(v.pusch_config_dedicated_v1610 != null);
-            try group_payload_12.encodeBoolean(v.ce_csi_rs_feedback_r16 != null);
-            try group_payload_12.encodeBoolean(v.resource_reservation_config_dedicated_dl_r16 != null);
-            try group_payload_12.encodeBoolean(v.resource_reservation_config_dedicated_ul_r16 != null);
-            try group_payload_12.encodeBoolean(v.sounding_rs_ul_config_dedicated_add_r16 != null);
-            try group_payload_12.encodeBoolean(v.uplink_power_control_add_srs_r16 != null);
-            try group_payload_12.encodeBoolean(v.sounding_rs_virtual_cell_id_r16 != null);
-            try group_payload_12.encodeBoolean(v.wideband_prg_r16 != null);
-            if (v.pdsch_config_dedicated_v1610 != null) {
+            const p_0 = v.pdsch_config_dedicated_v1610 != null;
+            try group_payload_12.encodeBoolean(p_0);
+            const p_1 = v.pusch_config_dedicated_v1610 != null;
+            try group_payload_12.encodeBoolean(p_1);
+            const p_2 = v.ce_csi_rs_feedback_r16 != null;
+            try group_payload_12.encodeBoolean(p_2);
+            const p_3 = v.resource_reservation_config_dedicated_dl_r16 != null;
+            try group_payload_12.encodeBoolean(p_3);
+            const p_4 = v.resource_reservation_config_dedicated_ul_r16 != null;
+            try group_payload_12.encodeBoolean(p_4);
+            const p_5 = v.sounding_rs_ul_config_dedicated_add_r16 != null;
+            try group_payload_12.encodeBoolean(p_5);
+            const p_6 = v.uplink_power_control_add_srs_r16 != null;
+            try group_payload_12.encodeBoolean(p_6);
+            const p_7 = v.sounding_rs_virtual_cell_id_r16 != null;
+            try group_payload_12.encodeBoolean(p_7);
+            const p_8 = v.wideband_prg_r16 != null;
+            try group_payload_12.encodeBoolean(p_8);
+            if (p_0) {
                 group_payload_12.setPath("PhysicalConfigDedicated.pdsch-ConfigDedicated-v1610");
                 if (v.pdsch_config_dedicated_v1610) |*val| {
                     try internal.encode_PDSCH_ConfigDedicated_v1610(group_payload_12, &val.*);
                 }
             }
-            if (v.pusch_config_dedicated_v1610 != null) {
+            if (p_1) {
                 group_payload_12.setPath("PhysicalConfigDedicated.pusch-ConfigDedicated-v1610");
                 if (v.pusch_config_dedicated_v1610) |*val| {
                     try internal.encode_PUSCH_ConfigDedicated_v1610(group_payload_12, &val.*);
                 }
             }
-            if (v.ce_csi_rs_feedback_r16 != null) {
+            if (p_2) {
                 group_payload_12.setPath("PhysicalConfigDedicated.ce-CSI-RS-Feedback-r16");
                 if (v.ce_csi_rs_feedback_r16) |*val| {
                     const _enum_int_394: i64 = @intFromEnum(val.*);
                     try group_payload_12.encodeEnumerated(_enum_int_394, 1);
                 }
             }
-            if (v.resource_reservation_config_dedicated_dl_r16 != null) {
+            if (p_3) {
                 group_payload_12.setPath("PhysicalConfigDedicated.resourceReservationConfigDedicatedDL-r16");
                 if (v.resource_reservation_config_dedicated_dl_r16) |*val| {
                     try internal.encode_SetupRelease(group_payload_12, &val.*);
                 }
             }
-            if (v.resource_reservation_config_dedicated_ul_r16 != null) {
+            if (p_4) {
                 group_payload_12.setPath("PhysicalConfigDedicated.resourceReservationConfigDedicatedUL-r16");
                 if (v.resource_reservation_config_dedicated_ul_r16) |*val| {
                     try internal.encode_SetupRelease(group_payload_12, &val.*);
                 }
             }
-            if (v.sounding_rs_ul_config_dedicated_add_r16 != null) {
+            if (p_5) {
                 group_payload_12.setPath("PhysicalConfigDedicated.soundingRS-UL-ConfigDedicatedAdd-r16");
                 if (v.sounding_rs_ul_config_dedicated_add_r16) |*val| {
                     try internal.encode_SetupRelease(group_payload_12, &val.*);
                 }
             }
-            if (v.uplink_power_control_add_srs_r16 != null) {
+            if (p_6) {
                 group_payload_12.setPath("PhysicalConfigDedicated.uplinkPowerControlAddSRS-r16");
                 if (v.uplink_power_control_add_srs_r16) |*val| {
                     try internal.encode_SetupRelease(group_payload_12, &val.*);
                 }
             }
-            if (v.sounding_rs_virtual_cell_id_r16 != null) {
+            if (p_7) {
                 group_payload_12.setPath("PhysicalConfigDedicated.soundingRS-VirtualCellID-r16");
                 if (v.sounding_rs_virtual_cell_id_r16) |*val| {
                     try internal.encode_SetupRelease(group_payload_12, &val.*);
                 }
             }
-            if (v.wideband_prg_r16 != null) {
+            if (p_8) {
                 group_payload_12.setPath("PhysicalConfigDedicated.widebandPRG-r16");
                 if (v.wideband_prg_r16) |*val| {
                     try internal.encode_SetupRelease(group_payload_12, &val.*);
@@ -1080,25 +1162,27 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhysicalConfigDedicated) runtim
             const _group_bytes = group_payload_12.bytes();
             if (ext_owned[12]) { if (ext_payloads[12]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[12] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[12] = &.{0};
             } else {
-                ext_payloads[12] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[12] = group_payload_12.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[12] = true;
             }
-            ext_owned[12] = true;
         }
         if (v.pdsch_config_dedicated_v1700 != null or v.ntn_config_dedicated_r17 != null) {
             var group_payload_13_storage = b.newChild();
             defer group_payload_13_storage.deinit();
             const group_payload_13 = &group_payload_13_storage;
-            try group_payload_13.encodeBoolean(v.pdsch_config_dedicated_v1700 != null);
-            try group_payload_13.encodeBoolean(v.ntn_config_dedicated_r17 != null);
-            if (v.pdsch_config_dedicated_v1700 != null) {
+            const p_0 = v.pdsch_config_dedicated_v1700 != null;
+            try group_payload_13.encodeBoolean(p_0);
+            const p_1 = v.ntn_config_dedicated_r17 != null;
+            try group_payload_13.encodeBoolean(p_1);
+            if (p_0) {
                 group_payload_13.setPath("PhysicalConfigDedicated.pdsch-ConfigDedicated-v1700");
                 if (v.pdsch_config_dedicated_v1700) |*val| {
                     try internal.encode_PDSCH_ConfigDedicated_v1700(group_payload_13, &val.*);
                 }
             }
-            if (v.ntn_config_dedicated_r17 != null) {
+            if (p_1) {
                 group_payload_13.setPath("PhysicalConfigDedicated.ntn-ConfigDedicated-r17");
                 if (v.ntn_config_dedicated_r17) |*val| {
                     try internal.encode_PhysicalConfigDedicated_Ntn_ConfigDedicated_r17(group_payload_13, &val.*);
@@ -1107,18 +1191,19 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhysicalConfigDedicated) runtim
             const _group_bytes = group_payload_13.bytes();
             if (ext_owned[13]) { if (ext_payloads[13]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[13] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[13] = &.{0};
             } else {
-                ext_payloads[13] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[13] = group_payload_13.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[13] = true;
             }
-            ext_owned[13] = true;
         }
         if (v.uplink_segmented_precompensation_gap_r17 != null) {
             var group_payload_14_storage = b.newChild();
             defer group_payload_14_storage.deinit();
             const group_payload_14 = &group_payload_14_storage;
-            try group_payload_14.encodeBoolean(v.uplink_segmented_precompensation_gap_r17 != null);
-            if (v.uplink_segmented_precompensation_gap_r17 != null) {
+            const p_0 = v.uplink_segmented_precompensation_gap_r17 != null;
+            try group_payload_14.encodeBoolean(p_0);
+            if (p_0) {
                 group_payload_14.setPath("PhysicalConfigDedicated.uplinkSegmentedPrecompensationGap-r17");
                 if (v.uplink_segmented_precompensation_gap_r17) |*val| {
                     const _enum_int_395: i64 = @intFromEnum(val.*);
@@ -1128,25 +1213,27 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhysicalConfigDedicated) runtim
             const _group_bytes = group_payload_14.bytes();
             if (ext_owned[14]) { if (ext_payloads[14]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[14] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[14] = &.{0};
             } else {
-                ext_payloads[14] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[14] = group_payload_14.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[14] = true;
             }
-            ext_owned[14] = true;
         }
         if (v.pdsch_config_dedicated_v1800 != null or v.pusch_config_dedicated_v1800 != null) {
             var group_payload_15_storage = b.newChild();
             defer group_payload_15_storage.deinit();
             const group_payload_15 = &group_payload_15_storage;
-            try group_payload_15.encodeBoolean(v.pdsch_config_dedicated_v1800 != null);
-            try group_payload_15.encodeBoolean(v.pusch_config_dedicated_v1800 != null);
-            if (v.pdsch_config_dedicated_v1800 != null) {
+            const p_0 = v.pdsch_config_dedicated_v1800 != null;
+            try group_payload_15.encodeBoolean(p_0);
+            const p_1 = v.pusch_config_dedicated_v1800 != null;
+            try group_payload_15.encodeBoolean(p_1);
+            if (p_0) {
                 group_payload_15.setPath("PhysicalConfigDedicated.pdsch-ConfigDedicated-v1800");
                 if (v.pdsch_config_dedicated_v1800) |*val| {
                     try internal.encode_PDSCH_ConfigDedicated_v1800(group_payload_15, &val.*);
                 }
             }
-            if (v.pusch_config_dedicated_v1800 != null) {
+            if (p_1) {
                 group_payload_15.setPath("PhysicalConfigDedicated.pusch-ConfigDedicated-v1800");
                 if (v.pusch_config_dedicated_v1800) |*val| {
                     try internal.encode_PUSCH_ConfigDedicated_v1800(group_payload_15, &val.*);
@@ -1155,18 +1242,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhysicalConfigDedicated) runtim
             const _group_bytes = group_payload_15.bytes();
             if (ext_owned[15]) { if (ext_payloads[15]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[15] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[15] = &.{0};
             } else {
-                ext_payloads[15] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[15] = group_payload_15.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[15] = true;
             }
-            ext_owned[15] = true;
         }
         try b.encodeExtensionBitmapLength(@intCast(ext_count));
-        var _p: usize = 0; while (_p < ext_count) : (_p += 1) {
-            try b.encodeBoolean(ext_payloads[_p] != null);
+        for (ext_payloads) |payload| {
+            try b.encodeBoolean(payload != null);
         }
-        _p = 0; while (_p < ext_count) : (_p += 1) {
-            if (ext_payloads[_p]) |data| { try b.encodeOctetString(data, 0, -1); }
+        for (ext_payloads) |payload| {
+            if (payload) |data| { try b.encodeOctetString(data, 0, -1); }
         }
     }
 }
@@ -1346,17 +1433,14 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PhysicalConfigDedicated {
         v.unknown_extension_payloads = alloc_count;
         @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
-        var _i: usize = 0;
-        while (_i < ext_count) : (_i += 1) {
-            ext_present[_i] = try b.decodeBoolean();
-        }
-        _i = 0;
-        while (_i < ext_count) : (_i += 1) {
-            if (!ext_present[_i]) continue;
+        defer b.allocator.free(ext_present);
+        for (ext_present) |*present| { present.* = try b.decodeBoolean(); }
+        for (ext_present, 0..) |present, ext_i| {
+            if (!present) continue;
             const data = try b.decodeOctetString(0, -1);
             var payload_storage = b.child(data);
             const payload = &payload_storage;
-            switch (_i) {
+            switch (ext_i) {
                 0 => {
                     const p_0 = try payload.decodeBoolean();
                     const p_1 = try payload.decodeBoolean();
@@ -2005,7 +2089,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PhysicalConfigDedicated {
                         v.pusch_config_dedicated_v1800 = null;
                     }
                 },
-                else => { v.unknown_extension_payloads[_i] = data; },
+                else => { v.unknown_extension_payloads[ext_i] = data; },
             }
         }
     }

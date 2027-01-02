@@ -64,54 +64,50 @@ pub const PDUSessionResourceModifyRequestTransferIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PDUSessionResourceModifyRequestTransferIEsValue) runtime.Error!void {
     b.setPath("PDUSessionResourceModifyRequestTransferIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .pdu_session_aggregate_maximum_bit_rate => 0,
-        .ul_ngu_up_tnl_modify_list => 1,
-        .network_instance => 2,
-        .qos_flow_add_or_modify_request_list => 3,
-        .qos_flow_list_with_cause => 4,
-        .up_transport_layer_information_list => 5,
-        .common_network_instance => 6,
-        .up_transport_layer_information => 7,
-        .security_indication => 8,
-        .mbs_session_setupor_modify_request_list => 9,
-        .mbs_session_to_release_list => 10,
-    };
-    try b.encodeEnumerated(idx, 11);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .pdu_session_aggregate_maximum_bit_rate => |payload| {
+            try b.encodeEnumerated(0, 11);
             try internal.encode_PDUSessionAggregateMaximumBitRate(b, payload);
         },
         .ul_ngu_up_tnl_modify_list => |payload| {
+            try b.encodeEnumerated(1, 11);
             try internal.encode_UL_NGU_UP_TNLModifyList(b, &payload);
         },
         .network_instance => |payload| {
+            try b.encodeEnumerated(2, 11);
             try internal.encode_NetworkInstance(b, &payload);
         },
         .qos_flow_add_or_modify_request_list => |payload| {
+            try b.encodeEnumerated(3, 11);
             try internal.encode_QosFlowAddOrModifyRequestList(b, &payload);
         },
         .qos_flow_list_with_cause => |payload| {
+            try b.encodeEnumerated(4, 11);
             try internal.encode_QosFlowListWithCause(b, &payload);
         },
         .up_transport_layer_information_list => |payload| {
+            try b.encodeEnumerated(5, 11);
             try internal.encode_UPTransportLayerInformationList(b, &payload);
         },
         .common_network_instance => |payload| {
+            try b.encodeEnumerated(6, 11);
             try internal.encode_CommonNetworkInstance(b, &payload);
         },
         .up_transport_layer_information => |payload| {
+            try b.encodeEnumerated(7, 11);
             try internal.encode_UPTransportLayerInformation(b, payload);
         },
         .security_indication => |payload| {
+            try b.encodeEnumerated(8, 11);
             try internal.encode_SecurityIndication(b, payload);
         },
         .mbs_session_setupor_modify_request_list => |payload| {
+            try b.encodeEnumerated(9, 11);
             try internal.encode_MBSSessionSetuporModifyRequestList(b, &payload);
         },
         .mbs_session_to_release_list => |payload| {
+            try b.encodeEnumerated(10, 11);
             try internal.encode_MBSSessionToReleaseList(b, &payload);
         },
     }

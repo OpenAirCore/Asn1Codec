@@ -9,7 +9,7 @@ const internal = @import("_internal.zig");
 pub const TraceActivation = struct {
     trace_id: root.TraceID = &.{},
     interfaces_to_trace: root.InterfacesToTrace = .{},
-    trace_depth: root.TraceDepth = @as(root.TraceDepth, .minimum),
+    trace_depth: root.TraceDepth = .minimum,
     trace_collection_entity_ip_address: root.TransportLayerAddress = .{},
     ie_extensions: ?[]root.TraceActivation_ExtIEs = null,
 

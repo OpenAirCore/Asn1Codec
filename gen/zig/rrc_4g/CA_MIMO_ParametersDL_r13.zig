@@ -8,7 +8,7 @@ const internal = @import("_internal.zig");
 // CA_MIMO_ParametersDL_r13 is a SEQUENCE type
 pub const CA_MIMO_ParametersDL_r13 = struct {
     pub const FourLayerTM3_TM4_r13Enum = enum(i64) { supported = 0, };
-    ca_bandwidth_class_dl_r13: root.CA_BandwidthClass_r10 = @as(root.CA_BandwidthClass_r10, .a),
+    ca_bandwidth_class_dl_r13: root.CA_BandwidthClass_r10 = .a,
     supported_mimo_capability_dl_r13: ?root.MIMO_CapabilityDL_r10 = null,
     four_layer_tm3_tm4_r13: ?CA_MIMO_ParametersDL_r13.FourLayerTM3_TM4_r13Enum = null,
     intra_band_contiguous_cc_info_list_r13: []root.IntraBandContiguousCC_Info_r12 = &.{},

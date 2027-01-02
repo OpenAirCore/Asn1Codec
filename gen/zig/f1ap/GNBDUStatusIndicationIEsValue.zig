@@ -56,22 +56,18 @@ pub const GNBDUStatusIndicationIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const GNBDUStatusIndicationIEsValue) runtime.Error!void {
     b.setPath("GNBDUStatusIndicationIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .transaction_id => 0,
-        .gnbdu_overload_information => 1,
-        .iab_congestion_indication => 2,
-    };
-    try b.encodeEnumerated(idx, 3);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .transaction_id => |payload| {
+            try b.encodeEnumerated(0, 3);
             try internal.encode_TransactionID(b, &payload);
         },
         .gnbdu_overload_information => |payload| {
+            try b.encodeEnumerated(1, 3);
             try internal.encode_GNBDUOverloadInformation(b, &payload);
         },
         .iab_congestion_indication => |payload| {
+            try b.encodeEnumerated(2, 3);
             try internal.encode_IABCongestionIndication(b, payload);
         },
     }

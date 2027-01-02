@@ -57,26 +57,22 @@ pub const SNodeModificationRefuse_IEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const SNodeModificationRefuse_IEsValue) runtime.Error!void {
     b.setPath("SNodeModificationRefuse_IEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .ng_ra_nnode_ue_xn_apid => 0,
-        .cause => 1,
-        .octet_string => 2,
-        .criticality_diagnostics => 3,
-    };
-    try b.encodeEnumerated(idx, 4);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .ng_ra_nnode_ue_xn_apid => |payload| {
+            try b.encodeEnumerated(0, 4);
             try internal.encode_NG_RANnodeUEXnAPID(b, &payload);
         },
         .cause => |payload| {
+            try b.encodeEnumerated(1, 4);
             try internal.encode_Cause(b, payload);
         },
         .octet_string => |payload| {
+            try b.encodeEnumerated(2, 4);
             try b.encodeOctetString(payload, 0, -1);
         },
         .criticality_diagnostics => |payload| {
+            try b.encodeEnumerated(3, 4);
             try internal.encode_CriticalityDiagnostics(b, payload);
         },
     }

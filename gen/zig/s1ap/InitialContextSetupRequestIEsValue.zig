@@ -91,162 +91,158 @@ pub const InitialContextSetupRequestIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const InitialContextSetupRequestIEsValue) runtime.Error!void {
     b.setPath("InitialContextSetupRequestIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .mme_ue_s1_ap_id => 0,
-        .enb_ue_s1_ap_id => 1,
-        .ue_aggregate_maximum_bitrate => 2,
-        .e_rab_to_be_setup_list_ctxt_su_req => 3,
-        .ue_security_capabilities => 4,
-        .security_key => 5,
-        .trace_activation => 6,
-        .handover_restriction_list => 7,
-        .ue_radio_capability => 8,
-        .subscriber_profile_i_dfor_rfp => 9,
-        .cs_fallback_indicator => 10,
-        .srvcc_operation_possible => 11,
-        .csg_membership_status => 12,
-        .lai => 13,
-        .gummei => 14,
-        .management_based_mdt_allowed => 15,
-        .mdtplmn_list => 16,
-        .additional_cs_fallback_indicator => 17,
-        .masked_imeisv => 18,
-        .expected_ue_behaviour => 19,
-        .pro_se_authorized => 20,
-        .ue_user_plane_c_io_t_support_indicator => 21,
-        .v2_x_services_authorized => 22,
-        .ue_sidelink_aggregate_maximum_bitrate => 23,
-        .enhanced_coverage_restricted => 24,
-        .nrue_security_capabilities => 25,
-        .ce_mode_b_restricted => 26,
-        .aerial_u_esubscription_information => 27,
-        .pending_data_indication => 28,
-        .subscription_based_ue_differentiation_info => 29,
-        .additional_rrm_priority_index => 30,
-        .iab_authorized => 31,
-        .nrv2_x_services_authorized => 32,
-        .nrue_sidelink_aggregate_maximum_bitrate => 33,
-        .pc5_qo_s_parameters => 34,
-        .ue_radio_capability_id => 35,
-        .coarse_ue_location => 36,
-        .time_ref_distribution => 37,
-    };
-    try b.encodeEnumerated(idx, 38);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .mme_ue_s1_ap_id => |payload| {
+            try b.encodeEnumerated(0, 38);
             try internal.encode_MME_UE_S1AP_ID(b, &payload);
         },
         .enb_ue_s1_ap_id => |payload| {
+            try b.encodeEnumerated(1, 38);
             try internal.encode_ENB_UE_S1AP_ID(b, &payload);
         },
         .ue_aggregate_maximum_bitrate => |payload| {
+            try b.encodeEnumerated(2, 38);
             try internal.encode_UEAggregateMaximumBitrate(b, payload);
         },
         .e_rab_to_be_setup_list_ctxt_su_req => |payload| {
+            try b.encodeEnumerated(3, 38);
             try internal.encode_E_RABToBeSetupListCtxtSUReq(b, &payload);
         },
         .ue_security_capabilities => |payload| {
+            try b.encodeEnumerated(4, 38);
             try internal.encode_UESecurityCapabilities(b, payload);
         },
         .security_key => |payload| {
+            try b.encodeEnumerated(5, 38);
             try internal.encode_SecurityKey(b, &payload);
         },
         .trace_activation => |payload| {
+            try b.encodeEnumerated(6, 38);
             try internal.encode_TraceActivation(b, payload);
         },
         .handover_restriction_list => |payload| {
+            try b.encodeEnumerated(7, 38);
             try internal.encode_HandoverRestrictionList(b, payload);
         },
         .ue_radio_capability => |payload| {
+            try b.encodeEnumerated(8, 38);
             try internal.encode_UERadioCapability(b, &payload);
         },
         .subscriber_profile_i_dfor_rfp => |payload| {
+            try b.encodeEnumerated(9, 38);
             try internal.encode_SubscriberProfileIDforRFP(b, &payload);
         },
         .cs_fallback_indicator => |payload| {
+            try b.encodeEnumerated(10, 38);
             try internal.encode_CSFallbackIndicator(b, &payload);
         },
         .srvcc_operation_possible => |payload| {
+            try b.encodeEnumerated(11, 38);
             try internal.encode_SRVCCOperationPossible(b, &payload);
         },
         .csg_membership_status => |payload| {
+            try b.encodeEnumerated(12, 38);
             try internal.encode_CSGMembershipStatus(b, &payload);
         },
         .lai => |payload| {
+            try b.encodeEnumerated(13, 38);
             try internal.encode_LAI(b, payload);
         },
         .gummei => |payload| {
+            try b.encodeEnumerated(14, 38);
             try internal.encode_GUMMEI(b, payload);
         },
         .management_based_mdt_allowed => |payload| {
+            try b.encodeEnumerated(15, 38);
             try internal.encode_ManagementBasedMDTAllowed(b, &payload);
         },
         .mdtplmn_list => |payload| {
+            try b.encodeEnumerated(16, 38);
             try internal.encode_MDTPLMNList(b, &payload);
         },
         .additional_cs_fallback_indicator => |payload| {
+            try b.encodeEnumerated(17, 38);
             try internal.encode_AdditionalCSFallbackIndicator(b, &payload);
         },
         .masked_imeisv => |payload| {
+            try b.encodeEnumerated(18, 38);
             try internal.encode_Masked_IMEISV(b, &payload);
         },
         .expected_ue_behaviour => |payload| {
+            try b.encodeEnumerated(19, 38);
             try internal.encode_ExpectedUEBehaviour(b, payload);
         },
         .pro_se_authorized => |payload| {
+            try b.encodeEnumerated(20, 38);
             try internal.encode_ProSeAuthorized(b, payload);
         },
         .ue_user_plane_c_io_t_support_indicator => |payload| {
+            try b.encodeEnumerated(21, 38);
             try internal.encode_UEUserPlaneCIoTSupportIndicator(b, &payload);
         },
         .v2_x_services_authorized => |payload| {
+            try b.encodeEnumerated(22, 38);
             try internal.encode_V2XServicesAuthorized(b, payload);
         },
         .ue_sidelink_aggregate_maximum_bitrate => |payload| {
+            try b.encodeEnumerated(23, 38);
             try internal.encode_UESidelinkAggregateMaximumBitrate(b, payload);
         },
         .enhanced_coverage_restricted => |payload| {
+            try b.encodeEnumerated(24, 38);
             try internal.encode_EnhancedCoverageRestricted(b, &payload);
         },
         .nrue_security_capabilities => |payload| {
+            try b.encodeEnumerated(25, 38);
             try internal.encode_NRUESecurityCapabilities(b, payload);
         },
         .ce_mode_b_restricted => |payload| {
+            try b.encodeEnumerated(26, 38);
             try internal.encode_CE_ModeBRestricted(b, &payload);
         },
         .aerial_u_esubscription_information => |payload| {
+            try b.encodeEnumerated(27, 38);
             try internal.encode_AerialUEsubscriptionInformation(b, &payload);
         },
         .pending_data_indication => |payload| {
+            try b.encodeEnumerated(28, 38);
             try internal.encode_PendingDataIndication(b, &payload);
         },
         .subscription_based_ue_differentiation_info => |payload| {
+            try b.encodeEnumerated(29, 38);
             try internal.encode_Subscription_Based_UE_DifferentiationInfo(b, payload);
         },
         .additional_rrm_priority_index => |payload| {
+            try b.encodeEnumerated(30, 38);
             try internal.encode_AdditionalRRMPriorityIndex(b, &payload);
         },
         .iab_authorized => |payload| {
+            try b.encodeEnumerated(31, 38);
             try internal.encode_IAB_Authorized(b, &payload);
         },
         .nrv2_x_services_authorized => |payload| {
+            try b.encodeEnumerated(32, 38);
             try internal.encode_NRV2XServicesAuthorized(b, payload);
         },
         .nrue_sidelink_aggregate_maximum_bitrate => |payload| {
+            try b.encodeEnumerated(33, 38);
             try internal.encode_NRUESidelinkAggregateMaximumBitrate(b, payload);
         },
         .pc5_qo_s_parameters => |payload| {
+            try b.encodeEnumerated(34, 38);
             try internal.encode_PC5QoSParameters(b, payload);
         },
         .ue_radio_capability_id => |payload| {
+            try b.encodeEnumerated(35, 38);
             try internal.encode_UERadioCapabilityID(b, &payload);
         },
         .coarse_ue_location => |payload| {
+            try b.encodeEnumerated(36, 38);
             try internal.encode_CoarseUELocation(b, &payload);
         },
         .time_ref_distribution => |payload| {
+            try b.encodeEnumerated(37, 38);
             try internal.encode_TimeRefDistribution(b, &payload);
         },
     }

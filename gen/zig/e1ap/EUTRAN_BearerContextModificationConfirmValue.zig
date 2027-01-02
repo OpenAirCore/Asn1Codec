@@ -54,14 +54,10 @@ pub const EUTRAN_BearerContextModificationConfirmValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const EUTRAN_BearerContextModificationConfirmValue) runtime.Error!void {
     b.setPath("EUTRAN_BearerContextModificationConfirmValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .drb_confirm_modified_list_eutran => 0,
-    };
-    try b.encodeEnumerated(idx, 1);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .drb_confirm_modified_list_eutran => |payload| {
+            try b.encodeEnumerated(0, 1);
             try internal.encode_DRB_Confirm_Modified_List_EUTRAN(b, &payload);
         },
     }

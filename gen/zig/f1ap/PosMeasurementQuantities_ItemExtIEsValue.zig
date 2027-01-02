@@ -55,18 +55,14 @@ pub const PosMeasurementQuantities_ItemExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PosMeasurementQuantities_ItemExtIEsValue) runtime.Error!void {
     b.setPath("PosMeasurementQuantities_ItemExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .timing_reporting_granularity_factor_extended => 0,
-        .channel_response_information => 1,
-    };
-    try b.encodeEnumerated(idx, 2);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .timing_reporting_granularity_factor_extended => |payload| {
+            try b.encodeEnumerated(0, 2);
             try internal.encode_TimingReportingGranularityFactorExtended(b, &payload);
         },
         .channel_response_information => |payload| {
+            try b.encodeEnumerated(1, 2);
             try internal.encode_ChannelResponseInformation(b, payload);
         },
     }

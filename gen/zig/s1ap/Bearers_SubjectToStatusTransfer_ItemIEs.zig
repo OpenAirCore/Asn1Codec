@@ -8,7 +8,7 @@ const internal = @import("_internal.zig");
 // Bearers_SubjectToStatusTransfer_ItemIEs is an IE type of CLASS S1AP_PROTOCOL_IES
 pub const Bearers_SubjectToStatusTransfer_ItemIEs = struct {
     id: root.ProtocolIE_ID = 0,
-    criticality: root.Criticality = @as(root.Criticality, .reject),
+    criticality: root.Criticality = .reject,
     value: root.Bearers_SubjectToStatusTransfer_ItemIEsValue = .{ .none = {} },
     unknown_value: ?[]u8 = null,
 

@@ -57,26 +57,22 @@ pub const UEContextReleaseCompleteIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const UEContextReleaseCompleteIEsValue) runtime.Error!void {
     b.setPath("UEContextReleaseCompleteIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .gnb_cu_ue_f1_ap_id => 0,
-        .gnb_du_ue_f1_ap_id => 1,
-        .criticality_diagnostics => 2,
-        .recommended_ss_bs_for_paging_list => 3,
-    };
-    try b.encodeEnumerated(idx, 4);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .gnb_cu_ue_f1_ap_id => |payload| {
+            try b.encodeEnumerated(0, 4);
             try internal.encode_GNB_CU_UE_F1AP_ID(b, &payload);
         },
         .gnb_du_ue_f1_ap_id => |payload| {
+            try b.encodeEnumerated(1, 4);
             try internal.encode_GNB_DU_UE_F1AP_ID(b, &payload);
         },
         .criticality_diagnostics => |payload| {
+            try b.encodeEnumerated(2, 4);
             try internal.encode_CriticalityDiagnostics(b, payload);
         },
         .recommended_ss_bs_for_paging_list => |payload| {
+            try b.encodeEnumerated(3, 4);
             try internal.encode_Recommended_SSBs_for_Paging_List(b, &payload);
         },
     }

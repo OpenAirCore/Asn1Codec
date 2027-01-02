@@ -59,34 +59,30 @@ pub const E_RABSetupResponseIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const E_RABSetupResponseIEsValue) runtime.Error!void {
     b.setPath("E_RABSetupResponseIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .mme_ue_s1_ap_id => 0,
-        .enb_ue_s1_ap_id => 1,
-        .e_rab_setup_list_bearer_su_res => 2,
-        .e_rab_list => 3,
-        .criticality_diagnostics => 4,
-        .user_location_information => 5,
-    };
-    try b.encodeEnumerated(idx, 6);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .mme_ue_s1_ap_id => |payload| {
+            try b.encodeEnumerated(0, 6);
             try internal.encode_MME_UE_S1AP_ID(b, &payload);
         },
         .enb_ue_s1_ap_id => |payload| {
+            try b.encodeEnumerated(1, 6);
             try internal.encode_ENB_UE_S1AP_ID(b, &payload);
         },
         .e_rab_setup_list_bearer_su_res => |payload| {
+            try b.encodeEnumerated(2, 6);
             try internal.encode_E_RABSetupListBearerSURes(b, &payload);
         },
         .e_rab_list => |payload| {
+            try b.encodeEnumerated(3, 6);
             try internal.encode_E_RABList(b, &payload);
         },
         .criticality_diagnostics => |payload| {
+            try b.encodeEnumerated(4, 6);
             try internal.encode_CriticalityDiagnostics(b, payload);
         },
         .user_location_information => |payload| {
+            try b.encodeEnumerated(5, 6);
             try internal.encode_UserLocationInformation(b, payload);
         },
     }

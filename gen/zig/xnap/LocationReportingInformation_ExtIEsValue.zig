@@ -55,18 +55,14 @@ pub const LocationReportingInformation_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const LocationReportingInformation_ExtIEsValue) runtime.Error!void {
     b.setPath("LocationReportingInformation_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .addition_location_information => 0,
-        .aerial_ue_flight_information_reporting_control_list => 1,
-    };
-    try b.encodeEnumerated(idx, 2);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .addition_location_information => |payload| {
+            try b.encodeEnumerated(0, 2);
             try internal.encode_AdditionLocationInformation(b, &payload);
         },
         .aerial_ue_flight_information_reporting_control_list => |payload| {
+            try b.encodeEnumerated(1, 2);
             try internal.encode_AerialUEFlightInformationReportingControl_List(b, &payload);
         },
     }

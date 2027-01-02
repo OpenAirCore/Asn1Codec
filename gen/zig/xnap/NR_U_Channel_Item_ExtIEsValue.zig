@@ -56,22 +56,18 @@ pub const NR_U_Channel_Item_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_U_Channel_Item_ExtIEsValue) runtime.Error!void {
     b.setPath("NR_U_Channel_Item_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .channel_occupancy_time_percentage => 0,
-        .energy_detection_threshold => 1,
-        .radio_resource_status_nr_u => 2,
-    };
-    try b.encodeEnumerated(idx, 3);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .channel_occupancy_time_percentage => |payload| {
+            try b.encodeEnumerated(0, 3);
             try internal.encode_ChannelOccupancyTimePercentage(b, &payload);
         },
         .energy_detection_threshold => |payload| {
+            try b.encodeEnumerated(1, 3);
             try internal.encode_EnergyDetectionThreshold(b, &payload);
         },
         .radio_resource_status_nr_u => |payload| {
+            try b.encodeEnumerated(2, 3);
             try internal.encode_RadioResourceStatusNR_U(b, payload);
         },
     }

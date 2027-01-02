@@ -56,22 +56,18 @@ pub const RANMulticastGroupPaging_IEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const RANMulticastGroupPaging_IEsValue) runtime.Error!void {
     b.setPath("RANMulticastGroupPaging_IEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .mbs_session_id => 0,
-        .ue_identity_index_list_mbs_group_paging => 1,
-        .ran_paging_area => 2,
-    };
-    try b.encodeEnumerated(idx, 3);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .mbs_session_id => |payload| {
+            try b.encodeEnumerated(0, 3);
             try internal.encode_MBS_Session_ID(b, payload);
         },
         .ue_identity_index_list_mbs_group_paging => |payload| {
+            try b.encodeEnumerated(1, 3);
             try internal.encode_UEIdentityIndexList_MBSGroupPaging(b, &payload);
         },
         .ran_paging_area => |payload| {
+            try b.encodeEnumerated(2, 3);
             try internal.encode_RANPagingArea(b, payload);
         },
     }

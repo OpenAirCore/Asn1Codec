@@ -7,7 +7,7 @@ const internal = @import("_internal.zig");
 
 // IntraCellGuardBandsPerSCS_r16 is a SEQUENCE type
 pub const IntraCellGuardBandsPerSCS_r16 = struct {
-    guard_band_scs_r16: root.SubcarrierSpacing = @as(root.SubcarrierSpacing, .k_hz15),
+    guard_band_scs_r16: root.SubcarrierSpacing = .k_hz15,
     intra_cell_guard_bands_r16: []root.GuardBand_r16 = &.{},
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.

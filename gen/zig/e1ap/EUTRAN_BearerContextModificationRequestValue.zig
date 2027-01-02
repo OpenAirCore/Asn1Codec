@@ -58,30 +58,26 @@ pub const EUTRAN_BearerContextModificationRequestValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const EUTRAN_BearerContextModificationRequestValue) runtime.Error!void {
     b.setPath("EUTRAN_BearerContextModificationRequestValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .drb_to_setup_mod_list_eutran => 0,
-        .drb_to_modify_list_eutran => 1,
-        .drb_to_remove_list_eutran => 2,
-        .subscriber_profile_i_dfor_rfp => 3,
-        .additional_rrm_priority_index => 4,
-    };
-    try b.encodeEnumerated(idx, 5);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .drb_to_setup_mod_list_eutran => |payload| {
+            try b.encodeEnumerated(0, 5);
             try internal.encode_DRB_To_Setup_Mod_List_EUTRAN(b, &payload);
         },
         .drb_to_modify_list_eutran => |payload| {
+            try b.encodeEnumerated(1, 5);
             try internal.encode_DRB_To_Modify_List_EUTRAN(b, &payload);
         },
         .drb_to_remove_list_eutran => |payload| {
+            try b.encodeEnumerated(2, 5);
             try internal.encode_DRB_To_Remove_List_EUTRAN(b, &payload);
         },
         .subscriber_profile_i_dfor_rfp => |payload| {
+            try b.encodeEnumerated(3, 5);
             try internal.encode_SubscriberProfileIDforRFP(b, &payload);
         },
         .additional_rrm_priority_index => |payload| {
+            try b.encodeEnumerated(4, 5);
             try internal.encode_AdditionalRRMPriorityIndex(b, &payload);
         },
     }

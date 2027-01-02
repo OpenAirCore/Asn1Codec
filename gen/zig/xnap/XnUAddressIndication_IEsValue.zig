@@ -62,46 +62,42 @@ pub const XnUAddressIndication_IEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const XnUAddressIndication_IEsValue) runtime.Error!void {
     b.setPath("XnUAddressIndication_IEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .ng_ra_nnode_ue_xn_apid => 0,
-        .xn_u_address_infoper_pdu_session_list => 1,
-        .cho_mrdc_indicator => 2,
-        .cho_mrdc_early_data_forwarding => 3,
-        .cpc_data_forwarding_indicator => 4,
-        .mbs_data_forwarding_indicator => 5,
-        .mbs_session_information_response_list => 6,
-        .pdu_setbased_handling_indicator => 7,
-        .ltm_dc_data_forwarding_indicator => 8,
-    };
-    try b.encodeEnumerated(idx, 9);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .ng_ra_nnode_ue_xn_apid => |payload| {
+            try b.encodeEnumerated(0, 9);
             try internal.encode_NG_RANnodeUEXnAPID(b, &payload);
         },
         .xn_u_address_infoper_pdu_session_list => |payload| {
+            try b.encodeEnumerated(1, 9);
             try internal.encode_XnUAddressInfoperPDUSession_List(b, &payload);
         },
         .cho_mrdc_indicator => |payload| {
+            try b.encodeEnumerated(2, 9);
             try internal.encode_CHO_MRDC_Indicator(b, &payload);
         },
         .cho_mrdc_early_data_forwarding => |payload| {
+            try b.encodeEnumerated(3, 9);
             try internal.encode_CHO_MRDC_EarlyDataForwarding(b, &payload);
         },
         .cpc_data_forwarding_indicator => |payload| {
+            try b.encodeEnumerated(4, 9);
             try internal.encode_CPC_DataForwarding_Indicator(b, &payload);
         },
         .mbs_data_forwarding_indicator => |payload| {
+            try b.encodeEnumerated(5, 9);
             try internal.encode_MBS_DataForwarding_Indicator(b, &payload);
         },
         .mbs_session_information_response_list => |payload| {
+            try b.encodeEnumerated(6, 9);
             try internal.encode_MBS_SessionInformationResponse_List(b, &payload);
         },
         .pdu_setbased_handling_indicator => |payload| {
+            try b.encodeEnumerated(7, 9);
             try internal.encode_PDUSetbasedHandlingIndicator(b, &payload);
         },
         .ltm_dc_data_forwarding_indicator => |payload| {
+            try b.encodeEnumerated(8, 9);
             try internal.encode_LTM_DC_DataForwarding_Indicator(b, &payload);
         },
     }

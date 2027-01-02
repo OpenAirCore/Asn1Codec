@@ -101,9 +101,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!TRPPositionDirectAccuracy {
         },
         2 => {
             b.setPath("TRPPositionDirectAccuracy.choice-extension");
-            var _val: []root.TRPPositionDirectAccuracy_ExtIEs = undefined;
-            _val = try runtime.decodeList(b, root.TRPPositionDirectAccuracy_ExtIEs, 0, -1, false, internal.decode_TRPPositionDirectAccuracy_ExtIEs);
-            return .{ .choice_extension = _val };
+            return .{ .choice_extension = try runtime.decodeList(b, root.TRPPositionDirectAccuracy_ExtIEs, 0, -1, false, internal.decode_TRPPositionDirectAccuracy_ExtIEs) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

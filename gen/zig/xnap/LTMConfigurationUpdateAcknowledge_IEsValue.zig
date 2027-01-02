@@ -56,22 +56,18 @@ pub const LTMConfigurationUpdateAcknowledge_IEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const LTMConfigurationUpdateAcknowledge_IEsValue) runtime.Error!void {
     b.setPath("LTMConfigurationUpdateAcknowledge_IEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .ng_ra_nnode_ue_xn_apid => 0,
-        .ltm_updates_from_candidate_cell_information_list => 1,
-        .criticality_diagnostics => 2,
-    };
-    try b.encodeEnumerated(idx, 3);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .ng_ra_nnode_ue_xn_apid => |payload| {
+            try b.encodeEnumerated(0, 3);
             try internal.encode_NG_RANnodeUEXnAPID(b, &payload);
         },
         .ltm_updates_from_candidate_cell_information_list => |payload| {
+            try b.encodeEnumerated(1, 3);
             try internal.encode_LTMUpdatesFromCandidateCellInformation_List(b, &payload);
         },
         .criticality_diagnostics => |payload| {
+            try b.encodeEnumerated(2, 3);
             try internal.encode_CriticalityDiagnostics(b, payload);
         },
     }

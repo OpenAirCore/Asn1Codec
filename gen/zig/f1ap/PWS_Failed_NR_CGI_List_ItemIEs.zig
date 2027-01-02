@@ -8,7 +8,7 @@ const internal = @import("_internal.zig");
 // PWS_Failed_NR_CGI_List_ItemIEs is an IE type of CLASS F1AP_PROTOCOL_IES
 pub const PWS_Failed_NR_CGI_List_ItemIEs = struct {
     id: root.ProtocolIE_ID = 0,
-    criticality: root.Criticality = @as(root.Criticality, .reject),
+    criticality: root.Criticality = .reject,
     value: root.PWS_Failed_NR_CGI_List_ItemIEsValue = .{ .none = {} },
     unknown_value: ?[]u8 = null,
 

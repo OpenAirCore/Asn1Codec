@@ -7,10 +7,10 @@ const internal = @import("_internal.zig");
 
 // GNB_DU_Cell_Resource_Configuration is a SEQUENCE type
 pub const GNB_DU_Cell_Resource_Configuration = struct {
-    subcarrier_spacing: root.SubcarrierSpacing = @as(root.SubcarrierSpacing, .k_hz15),
+    subcarrier_spacing: root.SubcarrierSpacing = .k_hz15,
     duf_transmission_periodicity: ?root.DUFTransmissionPeriodicity = null,
     duf_slot_config_list: ?root.DUF_Slot_Config_List = null,
-    hsna_transmission_periodicity: root.HSNATransmissionPeriodicity = @as(root.HSNATransmissionPeriodicity, .ms0p5),
+    hsna_transmission_periodicity: root.HSNATransmissionPeriodicity = .ms0p5,
     hs_nsa_slot_config_list: ?root.HSNASlotConfigList = null,
     ie_extensions: ?[]root.GNB_DU_Cell_Resource_Configuration_ExtIEs = null,
 

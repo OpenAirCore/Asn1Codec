@@ -60,38 +60,34 @@ pub const CoreNetworkAssistanceInformationForInactive_ExtIEsValue = union(enum) 
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const CoreNetworkAssistanceInformationForInactive_ExtIEsValue) runtime.Error!void {
     b.setPath("CoreNetworkAssistanceInformationForInactive_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .eutra_paginge_drx_information => 0,
-        .extended_ue_identity_index_value => 1,
-        .ue_radio_capability_for_paging => 2,
-        .mico_all_plmn => 3,
-        .nr_paginge_drx_information => 4,
-        .paging_cause_indication_for_voice_service => 5,
-        .peip_sassistance_information => 6,
-    };
-    try b.encodeEnumerated(idx, 7);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .eutra_paginge_drx_information => |payload| {
+            try b.encodeEnumerated(0, 7);
             try internal.encode_EUTRA_PagingeDRXInformation(b, payload);
         },
         .extended_ue_identity_index_value => |payload| {
+            try b.encodeEnumerated(1, 7);
             try internal.encode_ExtendedUEIdentityIndexValue(b, &payload);
         },
         .ue_radio_capability_for_paging => |payload| {
+            try b.encodeEnumerated(2, 7);
             try internal.encode_UERadioCapabilityForPaging(b, payload);
         },
         .mico_all_plmn => |payload| {
+            try b.encodeEnumerated(3, 7);
             try internal.encode_MicoAllPLMN(b, &payload);
         },
         .nr_paginge_drx_information => |payload| {
+            try b.encodeEnumerated(4, 7);
             try internal.encode_NR_PagingeDRXInformation(b, payload);
         },
         .paging_cause_indication_for_voice_service => |payload| {
+            try b.encodeEnumerated(5, 7);
             try internal.encode_PagingCauseIndicationForVoiceService(b, &payload);
         },
         .peip_sassistance_information => |payload| {
+            try b.encodeEnumerated(6, 7);
             try internal.encode_PEIPSassistanceInformation(b, payload);
         },
     }

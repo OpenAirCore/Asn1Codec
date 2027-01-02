@@ -101,9 +101,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDCPSNGapTransfer_UL {
         },
         2 => {
             b.setPath("PDCPSNGapTransfer_UL.choice-extension");
-            var _val: []root.PDCPSNGapTransfer_UL_ExtIEs = undefined;
-            _val = try runtime.decodeList(b, root.PDCPSNGapTransfer_UL_ExtIEs, 0, -1, false, internal.decode_PDCPSNGapTransfer_UL_ExtIEs);
-            return .{ .choice_extension = _val };
+            return .{ .choice_extension = try runtime.decodeList(b, root.PDCPSNGapTransfer_UL_ExtIEs, 0, -1, false, internal.decode_PDCPSNGapTransfer_UL_ExtIEs) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

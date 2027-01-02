@@ -9,7 +9,7 @@ const internal = @import("_internal.zig");
 pub const PDCP_Parameters_NB_r13 = struct {
     pub const MaxNumberROHC_ContextSessions_r13Enum = enum(i64) { cs2 = 0, cs4 = 1, cs8 = 2, cs12 = 3, };
     supported_rohc_profiles_r13: root.PDCP_Parameters_NB_r13_SupportedROHC_Profiles_r13 = .{},
-    max_number_rohc_context_sessions_r13: PDCP_Parameters_NB_r13.MaxNumberROHC_ContextSessions_r13Enum = @as(PDCP_Parameters_NB_r13.MaxNumberROHC_ContextSessions_r13Enum, .cs2),
+    max_number_rohc_context_sessions_r13: PDCP_Parameters_NB_r13.MaxNumberROHC_ContextSessions_r13Enum = .cs2,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
@@ -60,10 +60,10 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDCP_Parameters_NB_r13) runtime
     b.setPath("PDCP_Parameters_NB_r13");
     const has_extensions: bool = v.unknown_extension_payloads.len > 0 or v.unknown_extension_raw.bit_len > 0;
     try b.encodeBoolean(has_extensions);
-    try b.encodeBoolean(v.max_number_rohc_context_sessions_r13 != @as(PDCP_Parameters_NB_r13.MaxNumberROHC_ContextSessions_r13Enum, .cs2));
+    try b.encodeBoolean(v.max_number_rohc_context_sessions_r13 != .cs2);
     b.setPath("PDCP_Parameters_NB_r13.supportedROHC-Profiles-r13");
     try internal.encode_PDCP_Parameters_NB_r13_SupportedROHC_Profiles_r13(b, &v.supported_rohc_profiles_r13);
-    if (v.max_number_rohc_context_sessions_r13 != @as(PDCP_Parameters_NB_r13.MaxNumberROHC_ContextSessions_r13Enum, .cs2)) {
+    if (v.max_number_rohc_context_sessions_r13 != .cs2) {
         b.setPath("PDCP_Parameters_NB_r13.maxNumberROHC-ContextSessions-r13");
         const _enum_int_1520: i64 = @intFromEnum(v.max_number_rohc_context_sessions_r13);
         try b.encodeEnumerated(_enum_int_1520, 4);
@@ -101,7 +101,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDCP_Parameters_NB_r13 {
         b.setPath("PDCP_Parameters_NB_r13.maxNumberROHC-ContextSessions-r13");
         v.max_number_rohc_context_sessions_r13 = @enumFromInt(try b.decodeEnumerated(4));
     } else {
-        v.max_number_rohc_context_sessions_r13 = @as(PDCP_Parameters_NB_r13.MaxNumberROHC_ContextSessions_r13Enum, .cs2);
+        v.max_number_rohc_context_sessions_r13 = .cs2;
     }
     v.unknown_extension_payloads = &.{};
     v.unknown_extension_raw = .{};
@@ -116,15 +116,12 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDCP_Parameters_NB_r13 {
         v.unknown_extension_payloads = alloc_count;
         @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
-        var _i: usize = 0;
-        while (_i < ext_count) : (_i += 1) {
-            ext_present[_i] = try b.decodeBoolean();
-        }
-        _i = 0;
-        while (_i < ext_count) : (_i += 1) {
-            if (!ext_present[_i]) continue;
+        defer b.allocator.free(ext_present);
+        for (ext_present) |*present| { present.* = try b.decodeBoolean(); }
+        for (ext_present, 0..) |present, ext_i| {
+            if (!present) continue;
             const data = try b.decodeOctetString(0, -1);
-            v.unknown_extension_payloads[_i] = data;
+            v.unknown_extension_payloads[ext_i] = data;
         }
         const ext_end = b.bitLen();
         v.unknown_extension_raw = try b.bitStringFromRange(ext_start, ext_end);

@@ -61,42 +61,38 @@ pub const E_CIDMeasurementInitiationRequest_IEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const E_CIDMeasurementInitiationRequest_IEsValue) runtime.Error!void {
     b.setPath("E_CIDMeasurementInitiationRequest_IEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .gnb_cu_ue_f1_ap_id => 0,
-        .gnb_du_ue_f1_ap_id => 1,
-        .lmf_ue_measurement_id => 2,
-        .ran_ue_measurement_id => 3,
-        .e_cid_report_characteristics => 4,
-        .measurement_periodicity => 5,
-        .e_cid_measurement_quantities => 6,
-        .pos_measurement_periodicity_nr_ao_a => 7,
-    };
-    try b.encodeEnumerated(idx, 8);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .gnb_cu_ue_f1_ap_id => |payload| {
+            try b.encodeEnumerated(0, 8);
             try internal.encode_GNB_CU_UE_F1AP_ID(b, &payload);
         },
         .gnb_du_ue_f1_ap_id => |payload| {
+            try b.encodeEnumerated(1, 8);
             try internal.encode_GNB_DU_UE_F1AP_ID(b, &payload);
         },
         .lmf_ue_measurement_id => |payload| {
+            try b.encodeEnumerated(2, 8);
             try internal.encode_LMF_UE_MeasurementID(b, &payload);
         },
         .ran_ue_measurement_id => |payload| {
+            try b.encodeEnumerated(3, 8);
             try internal.encode_RAN_UE_MeasurementID(b, &payload);
         },
         .e_cid_report_characteristics => |payload| {
+            try b.encodeEnumerated(4, 8);
             try internal.encode_E_CID_ReportCharacteristics(b, &payload);
         },
         .measurement_periodicity => |payload| {
+            try b.encodeEnumerated(5, 8);
             try internal.encode_MeasurementPeriodicity(b, &payload);
         },
         .e_cid_measurement_quantities => |payload| {
+            try b.encodeEnumerated(6, 8);
             try internal.encode_E_CID_MeasurementQuantities(b, &payload);
         },
         .pos_measurement_periodicity_nr_ao_a => |payload| {
+            try b.encodeEnumerated(7, 8);
             try internal.encode_PosMeasurementPeriodicityNR_AoA(b, &payload);
         },
     }

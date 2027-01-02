@@ -60,38 +60,34 @@ pub const UEInformationTransferIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const UEInformationTransferIEsValue) runtime.Error!void {
     b.setPath("UEInformationTransferIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .five_g_s_tmsi => 0,
-        .nb_io_t_ue_priority => 1,
-        .ue_radio_capability => 2,
-        .s_nssai => 3,
-        .allowed_nssai => 4,
-        .ue_differentiation_info => 5,
-        .masked_imeisv => 6,
-    };
-    try b.encodeEnumerated(idx, 7);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .five_g_s_tmsi => |payload| {
+            try b.encodeEnumerated(0, 7);
             try internal.encode_FiveG_S_TMSI(b, payload);
         },
         .nb_io_t_ue_priority => |payload| {
+            try b.encodeEnumerated(1, 7);
             try internal.encode_NB_IoT_UEPriority(b, &payload);
         },
         .ue_radio_capability => |payload| {
+            try b.encodeEnumerated(2, 7);
             try internal.encode_UERadioCapability(b, &payload);
         },
         .s_nssai => |payload| {
+            try b.encodeEnumerated(3, 7);
             try internal.encode_S_NSSAI(b, payload);
         },
         .allowed_nssai => |payload| {
+            try b.encodeEnumerated(4, 7);
             try internal.encode_AllowedNSSAI(b, &payload);
         },
         .ue_differentiation_info => |payload| {
+            try b.encodeEnumerated(5, 7);
             try internal.encode_UE_DifferentiationInfo(b, payload);
         },
         .masked_imeisv => |payload| {
+            try b.encodeEnumerated(6, 7);
             try internal.encode_MaskedIMEISV(b, &payload);
         },
     }

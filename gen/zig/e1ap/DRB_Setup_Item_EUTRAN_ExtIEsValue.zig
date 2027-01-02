@@ -55,18 +55,14 @@ pub const DRB_Setup_Item_EUTRAN_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const DRB_Setup_Item_EUTRAN_ExtIEsValue) runtime.Error!void {
     b.setPath("DRB_Setup_Item_EUTRAN_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .transport_layer_address => 0,
-        .security_result => 1,
-    };
-    try b.encodeEnumerated(idx, 2);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .transport_layer_address => |payload| {
+            try b.encodeEnumerated(0, 2);
             try internal.encode_TransportLayerAddress(b, &payload);
         },
         .security_result => |payload| {
+            try b.encodeEnumerated(1, 2);
             try internal.encode_SecurityResult(b, payload);
         },
     }

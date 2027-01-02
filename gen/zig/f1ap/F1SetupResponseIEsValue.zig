@@ -62,46 +62,42 @@ pub const F1SetupResponseIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const F1SetupResponseIEsValue) runtime.Error!void {
     b.setPath("F1SetupResponseIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .transaction_id => 0,
-        .gnb_cu_name => 1,
-        .cells_to_be_activated_list => 2,
-        .rrc_version => 3,
-        .transport_layer_address_info => 4,
-        .ul_bh_non_up_traffic_mapping => 5,
-        .bap_address => 6,
-        .extended_gnb_cu_name => 7,
-        .ncgi_to_be_updated_list => 8,
-    };
-    try b.encodeEnumerated(idx, 9);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .transaction_id => |payload| {
+            try b.encodeEnumerated(0, 9);
             try internal.encode_TransactionID(b, &payload);
         },
         .gnb_cu_name => |payload| {
+            try b.encodeEnumerated(1, 9);
             try internal.encode_GNB_CU_Name(b, payload);
         },
         .cells_to_be_activated_list => |payload| {
+            try b.encodeEnumerated(2, 9);
             try internal.encode_Cells_to_be_Activated_List(b, &payload);
         },
         .rrc_version => |payload| {
+            try b.encodeEnumerated(3, 9);
             try internal.encode_RRC_Version(b, payload);
         },
         .transport_layer_address_info => |payload| {
+            try b.encodeEnumerated(4, 9);
             try internal.encode_Transport_Layer_Address_Info(b, payload);
         },
         .ul_bh_non_up_traffic_mapping => |payload| {
+            try b.encodeEnumerated(5, 9);
             try internal.encode_UL_BH_Non_UP_Traffic_Mapping(b, payload);
         },
         .bap_address => |payload| {
+            try b.encodeEnumerated(6, 9);
             try internal.encode_BAPAddress(b, &payload);
         },
         .extended_gnb_cu_name => |payload| {
+            try b.encodeEnumerated(7, 9);
             try internal.encode_Extended_GNB_CU_Name(b, payload);
         },
         .ncgi_to_be_updated_list => |payload| {
+            try b.encodeEnumerated(8, 9);
             try internal.encode_NCGI_to_be_Updated_List(b, &payload);
         },
     }

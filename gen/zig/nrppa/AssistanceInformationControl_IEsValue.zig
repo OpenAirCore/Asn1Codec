@@ -56,22 +56,18 @@ pub const AssistanceInformationControl_IEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const AssistanceInformationControl_IEsValue) runtime.Error!void {
     b.setPath("AssistanceInformationControl_IEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .assistance_information => 0,
-        .broadcast => 1,
-        .positioning_broadcast_cells => 2,
-    };
-    try b.encodeEnumerated(idx, 3);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .assistance_information => |payload| {
+            try b.encodeEnumerated(0, 3);
             try internal.encode_Assistance_Information(b, payload);
         },
         .broadcast => |payload| {
+            try b.encodeEnumerated(1, 3);
             try internal.encode_Broadcast(b, &payload);
         },
         .positioning_broadcast_cells => |payload| {
+            try b.encodeEnumerated(2, 3);
             try internal.encode_PositioningBroadcastCells(b, &payload);
         },
     }

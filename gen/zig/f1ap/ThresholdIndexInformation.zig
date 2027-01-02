@@ -96,9 +96,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ThresholdIndexInformation {
         },
         2 => {
             b.setPath("ThresholdIndexInformation.choice-extension");
-            var _val: []root.ThresholdIndexInformation_ExtIEs = undefined;
-            _val = try runtime.decodeList(b, root.ThresholdIndexInformation_ExtIEs, 0, -1, false, internal.decode_ThresholdIndexInformation_ExtIEs);
-            return .{ .choice_extension = _val };
+            return .{ .choice_extension = try runtime.decodeList(b, root.ThresholdIndexInformation_ExtIEs, 0, -1, false, internal.decode_ThresholdIndexInformation_ExtIEs) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

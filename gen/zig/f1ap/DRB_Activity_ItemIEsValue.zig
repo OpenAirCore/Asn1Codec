@@ -54,14 +54,10 @@ pub const DRB_Activity_ItemIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const DRB_Activity_ItemIEsValue) runtime.Error!void {
     b.setPath("DRB_Activity_ItemIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .drb_activity_item => 0,
-    };
-    try b.encodeEnumerated(idx, 1);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .drb_activity_item => |payload| {
+            try b.encodeEnumerated(0, 1);
             try internal.encode_DRB_Activity_Item(b, payload);
         },
     }

@@ -54,14 +54,10 @@ pub const MCBearerContextToModifyResponse_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const MCBearerContextToModifyResponse_ExtIEsValue) runtime.Error!void {
     b.setPath("MCBearerContextToModifyResponse_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .mc_forwarding_resource_response => 0,
-    };
-    try b.encodeEnumerated(idx, 1);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .mc_forwarding_resource_response => |payload| {
+            try b.encodeEnumerated(0, 1);
             try internal.encode_MCForwardingResourceResponse(b, payload);
         },
     }

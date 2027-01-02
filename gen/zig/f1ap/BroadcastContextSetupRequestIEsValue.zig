@@ -62,46 +62,42 @@ pub const BroadcastContextSetupRequestIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const BroadcastContextSetupRequestIEsValue) runtime.Error!void {
     b.setPath("BroadcastContextSetupRequestIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .gnb_cu_mbs_f1_ap_id => 0,
-        .mbs_session_id => 1,
-        .mbs_service_area => 2,
-        .mbs_c_uto_durrc_information => 3,
-        .snssai => 4,
-        .broadcast_mr_bs_to_be_setup_list => 5,
-        .supported_ue_type_list => 6,
-        .associated_session_id => 7,
-        .ran_sharing_assistance_information => 8,
-    };
-    try b.encodeEnumerated(idx, 9);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .gnb_cu_mbs_f1_ap_id => |payload| {
+            try b.encodeEnumerated(0, 9);
             try internal.encode_GNB_CU_MBS_F1AP_ID(b, &payload);
         },
         .mbs_session_id => |payload| {
+            try b.encodeEnumerated(1, 9);
             try internal.encode_MBS_Session_ID(b, payload);
         },
         .mbs_service_area => |payload| {
+            try b.encodeEnumerated(2, 9);
             try internal.encode_MBS_ServiceArea(b, payload);
         },
         .mbs_c_uto_durrc_information => |payload| {
+            try b.encodeEnumerated(3, 9);
             try internal.encode_MBS_CUtoDURRCInformation(b, payload);
         },
         .snssai => |payload| {
+            try b.encodeEnumerated(4, 9);
             try internal.encode_SNSSAI(b, payload);
         },
         .broadcast_mr_bs_to_be_setup_list => |payload| {
+            try b.encodeEnumerated(5, 9);
             try internal.encode_BroadcastMRBs_ToBeSetup_List(b, &payload);
         },
         .supported_ue_type_list => |payload| {
+            try b.encodeEnumerated(6, 9);
             try internal.encode_SupportedUETypeList(b, &payload);
         },
         .associated_session_id => |payload| {
+            try b.encodeEnumerated(7, 9);
             try internal.encode_AssociatedSessionID(b, &payload);
         },
         .ran_sharing_assistance_information => |payload| {
+            try b.encodeEnumerated(8, 9);
             try internal.encode_RANSharingAssistanceInformation(b, &payload);
         },
     }

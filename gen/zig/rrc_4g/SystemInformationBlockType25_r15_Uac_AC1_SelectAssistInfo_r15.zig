@@ -84,9 +84,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SystemInformationBlockType2
         },
         1 => {
             b.setPath("SystemInformationBlockType25_r15_Uac_AC1_SelectAssistInfo_r15.individualPLMNList-r15");
-            var _val: []root.UAC_AC1_SelectAssistInfo_r15 = undefined;
-            _val = try runtime.decodeList(b, root.UAC_AC1_SelectAssistInfo_r15, 2, 6, false, internal.decode_UAC_AC1_SelectAssistInfo_r15);
-            return .{ .individual_plmn_list_r15 = _val };
+            return .{ .individual_plmn_list_r15 = try runtime.decodeList(b, root.UAC_AC1_SelectAssistInfo_r15, 2, 6, false, internal.decode_UAC_AC1_SelectAssistInfo_r15) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

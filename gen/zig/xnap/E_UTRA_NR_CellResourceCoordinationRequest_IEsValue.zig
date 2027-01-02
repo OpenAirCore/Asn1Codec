@@ -55,18 +55,14 @@ pub const E_UTRA_NR_CellResourceCoordinationRequest_IEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const E_UTRA_NR_CellResourceCoordinationRequest_IEsValue) runtime.Error!void {
     b.setPath("E_UTRA_NR_CellResourceCoordinationRequest_IEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .initiating_node_type_resource_coord_request => 0,
-        .interface_instance_indication => 1,
-    };
-    try b.encodeEnumerated(idx, 2);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .initiating_node_type_resource_coord_request => |payload| {
+            try b.encodeEnumerated(0, 2);
             try internal.encode_InitiatingNodeType_ResourceCoordRequest(b, payload);
         },
         .interface_instance_indication => |payload| {
+            try b.encodeEnumerated(1, 2);
             try internal.encode_InterfaceInstanceIndication(b, &payload);
         },
     }

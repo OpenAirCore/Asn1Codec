@@ -57,26 +57,22 @@ pub const SRSResource_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const SRSResource_ExtIEsValue) runtime.Error!void {
     b.setPath("SRSResource_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .nrof_symbols_extended => 0,
-        .repetition_factor_extended => 1,
-        .start_rb_hopping => 2,
-        .start_rb_index => 3,
-    };
-    try b.encodeEnumerated(idx, 4);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .nrof_symbols_extended => |payload| {
+            try b.encodeEnumerated(0, 4);
             try internal.encode_NrofSymbolsExtended(b, &payload);
         },
         .repetition_factor_extended => |payload| {
+            try b.encodeEnumerated(1, 4);
             try internal.encode_RepetitionFactorExtended(b, &payload);
         },
         .start_rb_hopping => |payload| {
+            try b.encodeEnumerated(2, 4);
             try internal.encode_StartRBHopping(b, &payload);
         },
         .start_rb_index => |payload| {
+            try b.encodeEnumerated(3, 4);
             try internal.encode_StartRBIndex(b, payload);
         },
     }

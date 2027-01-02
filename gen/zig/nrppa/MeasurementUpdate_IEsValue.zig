@@ -58,30 +58,26 @@ pub const MeasurementUpdate_IEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasurementUpdate_IEsValue) runtime.Error!void {
     b.setPath("MeasurementUpdate_IEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .measurement_id => 0,
-        .srs_configuration => 1,
-        .trp_measurement_update_list => 2,
-        .measurement_characteristics_request_indicator => 3,
-        .measurement_time_occasion => 4,
-    };
-    try b.encodeEnumerated(idx, 5);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .measurement_id => |payload| {
+            try b.encodeEnumerated(0, 5);
             try internal.encode_Measurement_ID(b, &payload);
         },
         .srs_configuration => |payload| {
+            try b.encodeEnumerated(1, 5);
             try internal.encode_SRSConfiguration(b, payload);
         },
         .trp_measurement_update_list => |payload| {
+            try b.encodeEnumerated(2, 5);
             try internal.encode_TRP_MeasurementUpdateList(b, &payload);
         },
         .measurement_characteristics_request_indicator => |payload| {
+            try b.encodeEnumerated(3, 5);
             try internal.encode_MeasurementCharacteristicsRequestIndicator(b, &payload);
         },
         .measurement_time_occasion => |payload| {
+            try b.encodeEnumerated(4, 5);
             try internal.encode_MeasurementTimeOccasion(b, &payload);
         },
     }

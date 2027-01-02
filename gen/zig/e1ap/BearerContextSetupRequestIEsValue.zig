@@ -78,110 +78,106 @@ pub const BearerContextSetupRequestIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const BearerContextSetupRequestIEsValue) runtime.Error!void {
     b.setPath("BearerContextSetupRequestIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .gnb_cu_cp_ue_e1_ap_id => 0,
-        .security_information => 1,
-        .bit_rate => 2,
-        .plmn_identity => 3,
-        .activity_notification_level => 4,
-        .inactivity_timer => 5,
-        .bearer_context_status_change => 6,
-        .system_bearer_context_setup_request => 7,
-        .ranueid => 8,
-        .gnb_du_id => 9,
-        .trace_activation => 10,
-        .npn_context_info => 11,
-        .mdtplmn_list => 12,
-        .cho_initiation => 13,
-        .additional_handover_info => 14,
-        .direct_forwarding_path_availability => 15,
-        .gnb_cu_up_ue_e1_ap_id => 16,
-        .mdt_polluted_measurement_indicator => 17,
-        .ue_slice_maximum_bit_rate_list => 18,
-        .scg_activation_status => 19,
-        .mt_sdt_information_request => 20,
-        .sdt_data_size_threshold => 21,
-        .inactivity_monitoring => 22,
-        .ltm_initiation => 23,
-        .data_collection_id => 24,
-    };
-    try b.encodeEnumerated(idx, 25);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .gnb_cu_cp_ue_e1_ap_id => |payload| {
+            try b.encodeEnumerated(0, 25);
             try internal.encode_GNB_CU_CP_UE_E1AP_ID(b, &payload);
         },
         .security_information => |payload| {
+            try b.encodeEnumerated(1, 25);
             try internal.encode_SecurityInformation(b, payload);
         },
         .bit_rate => |payload| {
+            try b.encodeEnumerated(2, 25);
             try internal.encode_BitRate(b, &payload);
         },
         .plmn_identity => |payload| {
+            try b.encodeEnumerated(3, 25);
             try internal.encode_PLMN_Identity(b, &payload);
         },
         .activity_notification_level => |payload| {
+            try b.encodeEnumerated(4, 25);
             try internal.encode_ActivityNotificationLevel(b, &payload);
         },
         .inactivity_timer => |payload| {
+            try b.encodeEnumerated(5, 25);
             try internal.encode_Inactivity_Timer(b, &payload);
         },
         .bearer_context_status_change => |payload| {
+            try b.encodeEnumerated(6, 25);
             try internal.encode_BearerContextStatusChange(b, &payload);
         },
         .system_bearer_context_setup_request => |payload| {
+            try b.encodeEnumerated(7, 25);
             try internal.encode_System_BearerContextSetupRequest(b, payload);
         },
         .ranueid => |payload| {
+            try b.encodeEnumerated(8, 25);
             try internal.encode_RANUEID(b, &payload);
         },
         .gnb_du_id => |payload| {
+            try b.encodeEnumerated(9, 25);
             try internal.encode_GNB_DU_ID(b, &payload);
         },
         .trace_activation => |payload| {
+            try b.encodeEnumerated(10, 25);
             try internal.encode_TraceActivation(b, payload);
         },
         .npn_context_info => |payload| {
+            try b.encodeEnumerated(11, 25);
             try internal.encode_NPNContextInfo(b, payload);
         },
         .mdtplmn_list => |payload| {
+            try b.encodeEnumerated(12, 25);
             try internal.encode_MDTPLMNList(b, &payload);
         },
         .cho_initiation => |payload| {
+            try b.encodeEnumerated(13, 25);
             try internal.encode_CHOInitiation(b, &payload);
         },
         .additional_handover_info => |payload| {
+            try b.encodeEnumerated(14, 25);
             try internal.encode_AdditionalHandoverInfo(b, &payload);
         },
         .direct_forwarding_path_availability => |payload| {
+            try b.encodeEnumerated(15, 25);
             try internal.encode_DirectForwardingPathAvailability(b, &payload);
         },
         .gnb_cu_up_ue_e1_ap_id => |payload| {
+            try b.encodeEnumerated(16, 25);
             try internal.encode_GNB_CU_UP_UE_E1AP_ID(b, &payload);
         },
         .mdt_polluted_measurement_indicator => |payload| {
+            try b.encodeEnumerated(17, 25);
             try internal.encode_MDTPollutedMeasurementIndicator(b, &payload);
         },
         .ue_slice_maximum_bit_rate_list => |payload| {
+            try b.encodeEnumerated(18, 25);
             try internal.encode_UESliceMaximumBitRateList(b, &payload);
         },
         .scg_activation_status => |payload| {
+            try b.encodeEnumerated(19, 25);
             try internal.encode_SCGActivationStatus(b, &payload);
         },
         .mt_sdt_information_request => |payload| {
+            try b.encodeEnumerated(20, 25);
             try internal.encode_MT_SDT_Information_Request(b, &payload);
         },
         .sdt_data_size_threshold => |payload| {
+            try b.encodeEnumerated(21, 25);
             try internal.encode_SDT_data_size_threshold(b, &payload);
         },
         .inactivity_monitoring => |payload| {
+            try b.encodeEnumerated(22, 25);
             try internal.encode_InactivityMonitoring(b, &payload);
         },
         .ltm_initiation => |payload| {
+            try b.encodeEnumerated(23, 25);
             try internal.encode_LTMInitiation(b, &payload);
         },
         .data_collection_id => |payload| {
+            try b.encodeEnumerated(24, 25);
             try internal.encode_DataCollectionID(b, payload);
         },
     }

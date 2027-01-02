@@ -56,22 +56,18 @@ pub const DUCUAccessAndMobilityIndicationIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const DUCUAccessAndMobilityIndicationIEsValue) runtime.Error!void {
     b.setPath("DUCUAccessAndMobilityIndicationIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .transaction_id => 0,
-        .dllbt_failure_information_list => 1,
-        .mro_for_ltm_information => 2,
-    };
-    try b.encodeEnumerated(idx, 3);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .transaction_id => |payload| {
+            try b.encodeEnumerated(0, 3);
             try internal.encode_TransactionID(b, &payload);
         },
         .dllbt_failure_information_list => |payload| {
+            try b.encodeEnumerated(1, 3);
             try internal.encode_DLLBTFailureInformationList(b, &payload);
         },
         .mro_for_ltm_information => |payload| {
+            try b.encodeEnumerated(2, 3);
             try internal.encode_MROForLTM_Information(b, payload);
         },
     }

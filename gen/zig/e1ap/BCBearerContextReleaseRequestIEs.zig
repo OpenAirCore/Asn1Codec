@@ -8,7 +8,7 @@ const internal = @import("_internal.zig");
 // BCBearerContextReleaseRequestIEs is an IE type of CLASS E1AP_PROTOCOL_IES
 pub const BCBearerContextReleaseRequestIEs = struct {
     id: root.ProtocolIE_ID = 0,
-    criticality: root.Criticality = @as(root.Criticality, .reject),
+    criticality: root.Criticality = .reject,
     value: root.BCBearerContextReleaseRequestIEsValue = .{ .none = {} },
     unknown_value: ?[]u8 = null,
 

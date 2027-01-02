@@ -57,26 +57,22 @@ pub const ODSIB1ConfigurationProvisionFailure_IEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const ODSIB1ConfigurationProvisionFailure_IEsValue) runtime.Error!void {
     b.setPath("ODSIB1ConfigurationProvisionFailure_IEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .cause => 0,
-        .nr_cgi => 1,
-        .criticality_diagnostics => 2,
-        .interface_instance_indication => 3,
-    };
-    try b.encodeEnumerated(idx, 4);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .cause => |payload| {
+            try b.encodeEnumerated(0, 4);
             try internal.encode_Cause(b, payload);
         },
         .nr_cgi => |payload| {
+            try b.encodeEnumerated(1, 4);
             try internal.encode_NR_CGI(b, payload);
         },
         .criticality_diagnostics => |payload| {
+            try b.encodeEnumerated(2, 4);
             try internal.encode_CriticalityDiagnostics(b, payload);
         },
         .interface_instance_indication => |payload| {
+            try b.encodeEnumerated(3, 4);
             try internal.encode_InterfaceInstanceIndication(b, &payload);
         },
     }

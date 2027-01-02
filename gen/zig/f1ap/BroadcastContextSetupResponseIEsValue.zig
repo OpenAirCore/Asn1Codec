@@ -59,34 +59,30 @@ pub const BroadcastContextSetupResponseIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const BroadcastContextSetupResponseIEsValue) runtime.Error!void {
     b.setPath("BroadcastContextSetupResponseIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .gnb_cu_mbs_f1_ap_id => 0,
-        .gnb_du_mbs_f1_ap_id => 1,
-        .broadcast_mr_bs_setup_list => 2,
-        .broadcast_mr_bs_failed_to_be_setup_list => 3,
-        .broadcast_area_scope => 4,
-        .criticality_diagnostics => 5,
-    };
-    try b.encodeEnumerated(idx, 6);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .gnb_cu_mbs_f1_ap_id => |payload| {
+            try b.encodeEnumerated(0, 6);
             try internal.encode_GNB_CU_MBS_F1AP_ID(b, &payload);
         },
         .gnb_du_mbs_f1_ap_id => |payload| {
+            try b.encodeEnumerated(1, 6);
             try internal.encode_GNB_DU_MBS_F1AP_ID(b, &payload);
         },
         .broadcast_mr_bs_setup_list => |payload| {
+            try b.encodeEnumerated(2, 6);
             try internal.encode_BroadcastMRBs_Setup_List(b, &payload);
         },
         .broadcast_mr_bs_failed_to_be_setup_list => |payload| {
+            try b.encodeEnumerated(3, 6);
             try internal.encode_BroadcastMRBs_FailedToBeSetup_List(b, &payload);
         },
         .broadcast_area_scope => |payload| {
+            try b.encodeEnumerated(4, 6);
             try internal.encode_BroadcastAreaScope(b, payload);
         },
         .criticality_diagnostics => |payload| {
+            try b.encodeEnumerated(5, 6);
             try internal.encode_CriticalityDiagnostics(b, payload);
         },
     }

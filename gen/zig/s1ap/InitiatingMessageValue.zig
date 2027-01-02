@@ -121,286 +121,281 @@ pub const InitiatingMessageValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const InitiatingMessageValue) runtime.Error!void {
     b.setPath("InitiatingMessageValue");
-    const idx: i64 = switch (v.*) {
-        .none => 0,
-        .handover_required => 0,
-        .handover_request => 1,
-        .handover_notify => 2,
-        .path_switch_request => 3,
-        .e_rab_setup_request => 4,
-        .e_rab_modify_request => 5,
-        .e_rab_release_command => 6,
-        .e_rab_release_indication => 7,
-        .initial_context_setup_request => 8,
-        .ue_context_release_request => 9,
-        .paging => 10,
-        .downlink_nas_transport => 11,
-        .initial_ue_message => 12,
-        .uplink_nas_transport => 13,
-        .nas_non_delivery_indication => 14,
-        .handover_cancel => 15,
-        .reset => 16,
-        .error_indication => 17,
-        .s1_setup_request => 18,
-        .enb_configuration_update => 19,
-        .mme_configuration_update => 20,
-        .downlink_s1cdma2000tunnelling => 21,
-        .uplink_s1cdma2000tunnelling => 22,
-        .ue_context_modification_request => 23,
-        .ue_capability_info_indication => 24,
-        .ue_context_release_command => 25,
-        .enb_status_transfer => 26,
-        .mme_status_transfer => 27,
-        .deactivate_trace => 28,
-        .trace_start => 29,
-        .trace_failure_indication => 30,
-        .cell_traffic_trace => 31,
-        .location_reporting_control => 32,
-        .location_reporting_failure_indication => 33,
-        .location_report => 34,
-        .overload_start => 35,
-        .overload_stop => 36,
-        .write_replace_warning_request => 37,
-        .enb_direct_information_transfer => 38,
-        .mme_direct_information_transfer => 39,
-        .enb_configuration_transfer => 40,
-        .mme_configuration_transfer => 41,
-        .private_message => 42,
-        .pws_restart_indication => 43,
-        .kill_request => 44,
-        .downlink_ue_associated_lp_pa_transport => 45,
-        .uplink_ue_associated_lp_pa_transport => 46,
-        .downlink_non_ue_associated_lp_pa_transport => 47,
-        .uplink_non_ue_associated_lp_pa_transport => 48,
-        .ue_radio_capability_match_request => 49,
-        .e_rab_modification_indication => 50,
-        .ue_context_modification_indication => 51,
-        .reroute_nas_request => 52,
-        .pws_failure_indication => 53,
-        .ue_context_suspend_request => 54,
-        .ue_context_resume_request => 55,
-        .connection_establishment_indication => 56,
-        .nas_delivery_indication => 57,
-        .retrieve_ue_information => 58,
-        .ue_information_transfer => 59,
-        .enbcp_relocation_indication => 60,
-        .mmecp_relocation_indication => 61,
-        .secondary_rat_data_usage_report => 62,
-        .ue_radio_capability_id_mapping_request => 63,
-        .handover_success => 64,
-        .enb_early_status_transfer => 65,
-        .mme_early_status_transfer => 66,
-        .s1_removal_request => 67,
-    };
-    if (v.* == .none) {
-        try b.encodeEnumerated(0, 68);
-        return;
-    }
-    try b.encodeEnumerated(idx, 68);
     switch (v.*) {
-        .none => {},
+        .none => {
+            try b.encodeEnumerated(0, 68);
+            return;
+        },
         .handover_required => |payload| {
+            try b.encodeEnumerated(0, 68);
             try internal.encode_HandoverRequired(b, payload);
         },
         .handover_request => |payload| {
+            try b.encodeEnumerated(1, 68);
             try internal.encode_HandoverRequest(b, payload);
         },
         .handover_notify => |payload| {
+            try b.encodeEnumerated(2, 68);
             try internal.encode_HandoverNotify(b, payload);
         },
         .path_switch_request => |payload| {
+            try b.encodeEnumerated(3, 68);
             try internal.encode_PathSwitchRequest(b, payload);
         },
         .e_rab_setup_request => |payload| {
+            try b.encodeEnumerated(4, 68);
             try internal.encode_E_RABSetupRequest(b, payload);
         },
         .e_rab_modify_request => |payload| {
+            try b.encodeEnumerated(5, 68);
             try internal.encode_E_RABModifyRequest(b, payload);
         },
         .e_rab_release_command => |payload| {
+            try b.encodeEnumerated(6, 68);
             try internal.encode_E_RABReleaseCommand(b, payload);
         },
         .e_rab_release_indication => |payload| {
+            try b.encodeEnumerated(7, 68);
             try internal.encode_E_RABReleaseIndication(b, payload);
         },
         .initial_context_setup_request => |payload| {
+            try b.encodeEnumerated(8, 68);
             try internal.encode_InitialContextSetupRequest(b, payload);
         },
         .ue_context_release_request => |payload| {
+            try b.encodeEnumerated(9, 68);
             try internal.encode_UEContextReleaseRequest(b, payload);
         },
         .paging => |payload| {
+            try b.encodeEnumerated(10, 68);
             try internal.encode_Paging(b, payload);
         },
         .downlink_nas_transport => |payload| {
+            try b.encodeEnumerated(11, 68);
             try internal.encode_DownlinkNASTransport(b, payload);
         },
         .initial_ue_message => |payload| {
+            try b.encodeEnumerated(12, 68);
             try internal.encode_InitialUEMessage(b, payload);
         },
         .uplink_nas_transport => |payload| {
+            try b.encodeEnumerated(13, 68);
             try internal.encode_UplinkNASTransport(b, payload);
         },
         .nas_non_delivery_indication => |payload| {
+            try b.encodeEnumerated(14, 68);
             try internal.encode_NASNonDeliveryIndication(b, payload);
         },
         .handover_cancel => |payload| {
+            try b.encodeEnumerated(15, 68);
             try internal.encode_HandoverCancel(b, payload);
         },
         .reset => |payload| {
+            try b.encodeEnumerated(16, 68);
             try internal.encode_Reset(b, payload);
         },
         .error_indication => |payload| {
+            try b.encodeEnumerated(17, 68);
             try internal.encode_ErrorIndication(b, payload);
         },
         .s1_setup_request => |payload| {
+            try b.encodeEnumerated(18, 68);
             try internal.encode_S1SetupRequest(b, payload);
         },
         .enb_configuration_update => |payload| {
+            try b.encodeEnumerated(19, 68);
             try internal.encode_ENBConfigurationUpdate(b, payload);
         },
         .mme_configuration_update => |payload| {
+            try b.encodeEnumerated(20, 68);
             try internal.encode_MMEConfigurationUpdate(b, payload);
         },
         .downlink_s1cdma2000tunnelling => |payload| {
+            try b.encodeEnumerated(21, 68);
             try internal.encode_DownlinkS1cdma2000tunnelling(b, payload);
         },
         .uplink_s1cdma2000tunnelling => |payload| {
+            try b.encodeEnumerated(22, 68);
             try internal.encode_UplinkS1cdma2000tunnelling(b, payload);
         },
         .ue_context_modification_request => |payload| {
+            try b.encodeEnumerated(23, 68);
             try internal.encode_UEContextModificationRequest(b, payload);
         },
         .ue_capability_info_indication => |payload| {
+            try b.encodeEnumerated(24, 68);
             try internal.encode_UECapabilityInfoIndication(b, payload);
         },
         .ue_context_release_command => |payload| {
+            try b.encodeEnumerated(25, 68);
             try internal.encode_UEContextReleaseCommand(b, payload);
         },
         .enb_status_transfer => |payload| {
+            try b.encodeEnumerated(26, 68);
             try internal.encode_ENBStatusTransfer(b, payload);
         },
         .mme_status_transfer => |payload| {
+            try b.encodeEnumerated(27, 68);
             try internal.encode_MMEStatusTransfer(b, payload);
         },
         .deactivate_trace => |payload| {
+            try b.encodeEnumerated(28, 68);
             try internal.encode_DeactivateTrace(b, payload);
         },
         .trace_start => |payload| {
+            try b.encodeEnumerated(29, 68);
             try internal.encode_TraceStart(b, payload);
         },
         .trace_failure_indication => |payload| {
+            try b.encodeEnumerated(30, 68);
             try internal.encode_TraceFailureIndication(b, payload);
         },
         .cell_traffic_trace => |payload| {
+            try b.encodeEnumerated(31, 68);
             try internal.encode_CellTrafficTrace(b, payload);
         },
         .location_reporting_control => |payload| {
+            try b.encodeEnumerated(32, 68);
             try internal.encode_LocationReportingControl(b, payload);
         },
         .location_reporting_failure_indication => |payload| {
+            try b.encodeEnumerated(33, 68);
             try internal.encode_LocationReportingFailureIndication(b, payload);
         },
         .location_report => |payload| {
+            try b.encodeEnumerated(34, 68);
             try internal.encode_LocationReport(b, payload);
         },
         .overload_start => |payload| {
+            try b.encodeEnumerated(35, 68);
             try internal.encode_OverloadStart(b, payload);
         },
         .overload_stop => |payload| {
+            try b.encodeEnumerated(36, 68);
             try internal.encode_OverloadStop(b, payload);
         },
         .write_replace_warning_request => |payload| {
+            try b.encodeEnumerated(37, 68);
             try internal.encode_WriteReplaceWarningRequest(b, payload);
         },
         .enb_direct_information_transfer => |payload| {
+            try b.encodeEnumerated(38, 68);
             try internal.encode_ENBDirectInformationTransfer(b, payload);
         },
         .mme_direct_information_transfer => |payload| {
+            try b.encodeEnumerated(39, 68);
             try internal.encode_MMEDirectInformationTransfer(b, payload);
         },
         .enb_configuration_transfer => |payload| {
+            try b.encodeEnumerated(40, 68);
             try internal.encode_ENBConfigurationTransfer(b, payload);
         },
         .mme_configuration_transfer => |payload| {
+            try b.encodeEnumerated(41, 68);
             try internal.encode_MMEConfigurationTransfer(b, payload);
         },
         .private_message => |payload| {
+            try b.encodeEnumerated(42, 68);
             try internal.encode_PrivateMessage(b, payload);
         },
         .pws_restart_indication => |payload| {
+            try b.encodeEnumerated(43, 68);
             try internal.encode_PWSRestartIndication(b, payload);
         },
         .kill_request => |payload| {
+            try b.encodeEnumerated(44, 68);
             try internal.encode_KillRequest(b, payload);
         },
         .downlink_ue_associated_lp_pa_transport => |payload| {
+            try b.encodeEnumerated(45, 68);
             try internal.encode_DownlinkUEAssociatedLPPaTransport(b, payload);
         },
         .uplink_ue_associated_lp_pa_transport => |payload| {
+            try b.encodeEnumerated(46, 68);
             try internal.encode_UplinkUEAssociatedLPPaTransport(b, payload);
         },
         .downlink_non_ue_associated_lp_pa_transport => |payload| {
+            try b.encodeEnumerated(47, 68);
             try internal.encode_DownlinkNonUEAssociatedLPPaTransport(b, payload);
         },
         .uplink_non_ue_associated_lp_pa_transport => |payload| {
+            try b.encodeEnumerated(48, 68);
             try internal.encode_UplinkNonUEAssociatedLPPaTransport(b, payload);
         },
         .ue_radio_capability_match_request => |payload| {
+            try b.encodeEnumerated(49, 68);
             try internal.encode_UERadioCapabilityMatchRequest(b, payload);
         },
         .e_rab_modification_indication => |payload| {
+            try b.encodeEnumerated(50, 68);
             try internal.encode_E_RABModificationIndication(b, payload);
         },
         .ue_context_modification_indication => |payload| {
+            try b.encodeEnumerated(51, 68);
             try internal.encode_UEContextModificationIndication(b, payload);
         },
         .reroute_nas_request => |payload| {
+            try b.encodeEnumerated(52, 68);
             try internal.encode_RerouteNASRequest(b, payload);
         },
         .pws_failure_indication => |payload| {
+            try b.encodeEnumerated(53, 68);
             try internal.encode_PWSFailureIndication(b, payload);
         },
         .ue_context_suspend_request => |payload| {
+            try b.encodeEnumerated(54, 68);
             try internal.encode_UEContextSuspendRequest(b, payload);
         },
         .ue_context_resume_request => |payload| {
+            try b.encodeEnumerated(55, 68);
             try internal.encode_UEContextResumeRequest(b, payload);
         },
         .connection_establishment_indication => |payload| {
+            try b.encodeEnumerated(56, 68);
             try internal.encode_ConnectionEstablishmentIndication(b, payload);
         },
         .nas_delivery_indication => |payload| {
+            try b.encodeEnumerated(57, 68);
             try internal.encode_NASDeliveryIndication(b, payload);
         },
         .retrieve_ue_information => |payload| {
+            try b.encodeEnumerated(58, 68);
             try internal.encode_RetrieveUEInformation(b, payload);
         },
         .ue_information_transfer => |payload| {
+            try b.encodeEnumerated(59, 68);
             try internal.encode_UEInformationTransfer(b, payload);
         },
         .enbcp_relocation_indication => |payload| {
+            try b.encodeEnumerated(60, 68);
             try internal.encode_ENBCPRelocationIndication(b, payload);
         },
         .mmecp_relocation_indication => |payload| {
+            try b.encodeEnumerated(61, 68);
             try internal.encode_MMECPRelocationIndication(b, payload);
         },
         .secondary_rat_data_usage_report => |payload| {
+            try b.encodeEnumerated(62, 68);
             try internal.encode_SecondaryRATDataUsageReport(b, payload);
         },
         .ue_radio_capability_id_mapping_request => |payload| {
+            try b.encodeEnumerated(63, 68);
             try internal.encode_UERadioCapabilityIDMappingRequest(b, payload);
         },
         .handover_success => |payload| {
+            try b.encodeEnumerated(64, 68);
             try internal.encode_HandoverSuccess(b, payload);
         },
         .enb_early_status_transfer => |payload| {
+            try b.encodeEnumerated(65, 68);
             try internal.encode_ENBEarlyStatusTransfer(b, payload);
         },
         .mme_early_status_transfer => |payload| {
+            try b.encodeEnumerated(66, 68);
             try internal.encode_MMEEarlyStatusTransfer(b, payload);
         },
         .s1_removal_request => |payload| {
+            try b.encodeEnumerated(67, 68);
             try internal.encode_S1RemovalRequest(b, payload);
         },
     }

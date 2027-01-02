@@ -95,182 +95,177 @@ pub const InitiatingMessageValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const InitiatingMessageValue) runtime.Error!void {
     b.setPath("InitiatingMessageValue");
-    const idx: i64 = switch (v.*) {
-        .none => 0,
-        .reset => 0,
-        .error_indication => 1,
-        .gnb_cu_up_e1_setup_request => 2,
-        .gnb_cu_cp_e1_setup_request => 3,
-        .gnb_cu_up_configuration_update => 4,
-        .gnb_cu_cp_configuration_update => 5,
-        .e1_release_request => 6,
-        .bearer_context_setup_request => 7,
-        .bearer_context_modification_request => 8,
-        .bearer_context_modification_required => 9,
-        .bearer_context_release_command => 10,
-        .bearer_context_release_request => 11,
-        .bearer_context_inactivity_notification => 12,
-        .dl_data_notification => 13,
-        .ul_data_notification => 14,
-        .data_usage_report => 15,
-        .gnb_cu_up_counter_check_request => 16,
-        .gnb_cu_up_status_indication => 17,
-        .private_message => 18,
-        .gnb_cu_cp_measurement_results_information => 19,
-        .mrdc_data_usage_report => 20,
-        .deactivate_trace => 21,
-        .trace_start => 22,
-        .resource_status_request => 23,
-        .resource_status_update => 24,
-        .iab_uptnl_address_update => 25,
-        .cell_traffic_trace => 26,
-        .early_forwarding_sn_transfer => 27,
-        .iabpsk_notification => 28,
-        .bc_bearer_context_setup_request => 29,
-        .bc_bearer_context_modification_request => 30,
-        .bc_bearer_context_modification_required => 31,
-        .bc_bearer_context_release_command => 32,
-        .bc_bearer_context_release_request => 33,
-        .mc_bearer_context_setup_request => 34,
-        .mc_bearer_context_modification_request => 35,
-        .mc_bearer_context_modification_required => 36,
-        .mc_bearer_notification => 37,
-        .mc_bearer_context_release_command => 38,
-        .mc_bearer_context_release_request => 39,
-        .data_collection_request => 40,
-        .data_collection_update => 41,
-    };
-    if (v.* == .none) {
-        try b.encodeEnumerated(0, 42);
-        return;
-    }
-    try b.encodeEnumerated(idx, 42);
     switch (v.*) {
-        .none => {},
+        .none => {
+            try b.encodeEnumerated(0, 42);
+            return;
+        },
         .reset => |payload| {
+            try b.encodeEnumerated(0, 42);
             try internal.encode_Reset(b, payload);
         },
         .error_indication => |payload| {
+            try b.encodeEnumerated(1, 42);
             try internal.encode_ErrorIndication(b, payload);
         },
         .gnb_cu_up_e1_setup_request => |payload| {
+            try b.encodeEnumerated(2, 42);
             try internal.encode_GNB_CU_UP_E1SetupRequest(b, payload);
         },
         .gnb_cu_cp_e1_setup_request => |payload| {
+            try b.encodeEnumerated(3, 42);
             try internal.encode_GNB_CU_CP_E1SetupRequest(b, payload);
         },
         .gnb_cu_up_configuration_update => |payload| {
+            try b.encodeEnumerated(4, 42);
             try internal.encode_GNB_CU_UP_ConfigurationUpdate(b, payload);
         },
         .gnb_cu_cp_configuration_update => |payload| {
+            try b.encodeEnumerated(5, 42);
             try internal.encode_GNB_CU_CP_ConfigurationUpdate(b, payload);
         },
         .e1_release_request => |payload| {
+            try b.encodeEnumerated(6, 42);
             try internal.encode_E1ReleaseRequest(b, payload);
         },
         .bearer_context_setup_request => |payload| {
+            try b.encodeEnumerated(7, 42);
             try internal.encode_BearerContextSetupRequest(b, payload);
         },
         .bearer_context_modification_request => |payload| {
+            try b.encodeEnumerated(8, 42);
             try internal.encode_BearerContextModificationRequest(b, payload);
         },
         .bearer_context_modification_required => |payload| {
+            try b.encodeEnumerated(9, 42);
             try internal.encode_BearerContextModificationRequired(b, payload);
         },
         .bearer_context_release_command => |payload| {
+            try b.encodeEnumerated(10, 42);
             try internal.encode_BearerContextReleaseCommand(b, payload);
         },
         .bearer_context_release_request => |payload| {
+            try b.encodeEnumerated(11, 42);
             try internal.encode_BearerContextReleaseRequest(b, payload);
         },
         .bearer_context_inactivity_notification => |payload| {
+            try b.encodeEnumerated(12, 42);
             try internal.encode_BearerContextInactivityNotification(b, payload);
         },
         .dl_data_notification => |payload| {
+            try b.encodeEnumerated(13, 42);
             try internal.encode_DLDataNotification(b, payload);
         },
         .ul_data_notification => |payload| {
+            try b.encodeEnumerated(14, 42);
             try internal.encode_ULDataNotification(b, payload);
         },
         .data_usage_report => |payload| {
+            try b.encodeEnumerated(15, 42);
             try internal.encode_DataUsageReport(b, payload);
         },
         .gnb_cu_up_counter_check_request => |payload| {
+            try b.encodeEnumerated(16, 42);
             try internal.encode_GNB_CU_UP_CounterCheckRequest(b, payload);
         },
         .gnb_cu_up_status_indication => |payload| {
+            try b.encodeEnumerated(17, 42);
             try internal.encode_GNB_CU_UP_StatusIndication(b, payload);
         },
         .private_message => |payload| {
+            try b.encodeEnumerated(18, 42);
             try internal.encode_PrivateMessage(b, payload);
         },
         .gnb_cu_cp_measurement_results_information => |payload| {
+            try b.encodeEnumerated(19, 42);
             try internal.encode_GNB_CU_CPMeasurementResultsInformation(b, payload);
         },
         .mrdc_data_usage_report => |payload| {
+            try b.encodeEnumerated(20, 42);
             try internal.encode_MRDC_DataUsageReport(b, payload);
         },
         .deactivate_trace => |payload| {
+            try b.encodeEnumerated(21, 42);
             try internal.encode_DeactivateTrace(b, payload);
         },
         .trace_start => |payload| {
+            try b.encodeEnumerated(22, 42);
             try internal.encode_TraceStart(b, payload);
         },
         .resource_status_request => |payload| {
+            try b.encodeEnumerated(23, 42);
             try internal.encode_ResourceStatusRequest(b, payload);
         },
         .resource_status_update => |payload| {
+            try b.encodeEnumerated(24, 42);
             try internal.encode_ResourceStatusUpdate(b, payload);
         },
         .iab_uptnl_address_update => |payload| {
+            try b.encodeEnumerated(25, 42);
             try internal.encode_IAB_UPTNLAddressUpdate(b, payload);
         },
         .cell_traffic_trace => |payload| {
+            try b.encodeEnumerated(26, 42);
             try internal.encode_CellTrafficTrace(b, payload);
         },
         .early_forwarding_sn_transfer => |payload| {
+            try b.encodeEnumerated(27, 42);
             try internal.encode_EarlyForwardingSNTransfer(b, payload);
         },
         .iabpsk_notification => |payload| {
+            try b.encodeEnumerated(28, 42);
             try internal.encode_IABPSKNotification(b, payload);
         },
         .bc_bearer_context_setup_request => |payload| {
+            try b.encodeEnumerated(29, 42);
             try internal.encode_BCBearerContextSetupRequest(b, payload);
         },
         .bc_bearer_context_modification_request => |payload| {
+            try b.encodeEnumerated(30, 42);
             try internal.encode_BCBearerContextModificationRequest(b, payload);
         },
         .bc_bearer_context_modification_required => |payload| {
+            try b.encodeEnumerated(31, 42);
             try internal.encode_BCBearerContextModificationRequired(b, payload);
         },
         .bc_bearer_context_release_command => |payload| {
+            try b.encodeEnumerated(32, 42);
             try internal.encode_BCBearerContextReleaseCommand(b, payload);
         },
         .bc_bearer_context_release_request => |payload| {
+            try b.encodeEnumerated(33, 42);
             try internal.encode_BCBearerContextReleaseRequest(b, payload);
         },
         .mc_bearer_context_setup_request => |payload| {
+            try b.encodeEnumerated(34, 42);
             try internal.encode_MCBearerContextSetupRequest(b, payload);
         },
         .mc_bearer_context_modification_request => |payload| {
+            try b.encodeEnumerated(35, 42);
             try internal.encode_MCBearerContextModificationRequest(b, payload);
         },
         .mc_bearer_context_modification_required => |payload| {
+            try b.encodeEnumerated(36, 42);
             try internal.encode_MCBearerContextModificationRequired(b, payload);
         },
         .mc_bearer_notification => |payload| {
+            try b.encodeEnumerated(37, 42);
             try internal.encode_MCBearerNotification(b, payload);
         },
         .mc_bearer_context_release_command => |payload| {
+            try b.encodeEnumerated(38, 42);
             try internal.encode_MCBearerContextReleaseCommand(b, payload);
         },
         .mc_bearer_context_release_request => |payload| {
+            try b.encodeEnumerated(39, 42);
             try internal.encode_MCBearerContextReleaseRequest(b, payload);
         },
         .data_collection_request => |payload| {
+            try b.encodeEnumerated(40, 42);
             try internal.encode_DataCollectionRequest(b, payload);
         },
         .data_collection_update => |payload| {
+            try b.encodeEnumerated(41, 42);
             try internal.encode_DataCollectionUpdate(b, payload);
         },
     }

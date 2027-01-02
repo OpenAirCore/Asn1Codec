@@ -7,7 +7,7 @@ const internal = @import("_internal.zig");
 
 // PUR_RSRP_ChangeThreshold_r16 is a SEQUENCE type
 pub const PUR_RSRP_ChangeThreshold_r16 = struct {
-    increase_thresh_r16: root.RSRP_ChangeThresh_r16 = @as(root.RSRP_ChangeThresh_r16, .db4),
+    increase_thresh_r16: root.RSRP_ChangeThresh_r16 = .db4,
     decrease_thresh_r16: ?root.RSRP_ChangeThresh_r16 = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.

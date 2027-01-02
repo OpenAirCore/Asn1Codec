@@ -56,22 +56,18 @@ pub const ODSIB1ConfigurationProvisionStatusUpdate_IEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const ODSIB1ConfigurationProvisionStatusUpdate_IEsValue) runtime.Error!void {
     b.setPath("ODSIB1ConfigurationProvisionStatusUpdate_IEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .nr_cgi => 0,
-        .provision_status => 1,
-        .interface_instance_indication => 2,
-    };
-    try b.encodeEnumerated(idx, 3);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .nr_cgi => |payload| {
+            try b.encodeEnumerated(0, 3);
             try internal.encode_NR_CGI(b, payload);
         },
         .provision_status => |payload| {
+            try b.encodeEnumerated(1, 3);
             try internal.encode_ProvisionStatus(b, &payload);
         },
         .interface_instance_indication => |payload| {
+            try b.encodeEnumerated(2, 3);
             try internal.encode_InterfaceInstanceIndication(b, &payload);
         },
     }

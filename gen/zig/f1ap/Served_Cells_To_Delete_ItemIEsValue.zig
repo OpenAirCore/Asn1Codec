@@ -54,14 +54,10 @@ pub const Served_Cells_To_Delete_ItemIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const Served_Cells_To_Delete_ItemIEsValue) runtime.Error!void {
     b.setPath("Served_Cells_To_Delete_ItemIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .served_cells_to_delete_item => 0,
-    };
-    try b.encodeEnumerated(idx, 1);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .served_cells_to_delete_item => |payload| {
+            try b.encodeEnumerated(0, 1);
             try internal.encode_Served_Cells_To_Delete_Item(b, payload);
         },
     }

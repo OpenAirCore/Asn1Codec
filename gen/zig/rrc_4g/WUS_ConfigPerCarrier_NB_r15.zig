@@ -7,7 +7,7 @@ const internal = @import("_internal.zig");
 
 // WUS_ConfigPerCarrier_NB_r15 is a SEQUENCE type
 pub const WUS_ConfigPerCarrier_NB_r15 = struct {
-    max_duration_factor_r15: root.WUS_MaxDurationFactor_NB_r15 = @as(root.WUS_MaxDurationFactor_NB_r15, .one128th),
+    max_duration_factor_r15: root.WUS_MaxDurationFactor_NB_r15 = .one128th,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {

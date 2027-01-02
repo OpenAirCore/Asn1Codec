@@ -65,58 +65,54 @@ pub const UEContextModificationConfirmIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const UEContextModificationConfirmIEsValue) runtime.Error!void {
     b.setPath("UEContextModificationConfirmIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .gnb_cu_ue_f1_ap_id => 0,
-        .gnb_du_ue_f1_ap_id => 1,
-        .resource_coordination_transfer_container => 2,
-        .dr_bs_modified_conf_list => 3,
-        .rrc_container => 4,
-        .criticality_diagnostics => 5,
-        .execute_duplication => 6,
-        .resource_coordination_transfer_information => 7,
-        .sldr_bs_modified_conf_list => 8,
-        .uu_rlc_channel_modified_list => 9,
-        .pc5_rlc_channel_modified_list => 10,
-        .ue_multicast_mr_bs_confirmed_to_be_modified_list => 11,
-    };
-    try b.encodeEnumerated(idx, 12);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .gnb_cu_ue_f1_ap_id => |payload| {
+            try b.encodeEnumerated(0, 12);
             try internal.encode_GNB_CU_UE_F1AP_ID(b, &payload);
         },
         .gnb_du_ue_f1_ap_id => |payload| {
+            try b.encodeEnumerated(1, 12);
             try internal.encode_GNB_DU_UE_F1AP_ID(b, &payload);
         },
         .resource_coordination_transfer_container => |payload| {
+            try b.encodeEnumerated(2, 12);
             try internal.encode_ResourceCoordinationTransferContainer(b, &payload);
         },
         .dr_bs_modified_conf_list => |payload| {
+            try b.encodeEnumerated(3, 12);
             try internal.encode_DRBs_ModifiedConf_List(b, &payload);
         },
         .rrc_container => |payload| {
+            try b.encodeEnumerated(4, 12);
             try internal.encode_RRCContainer(b, &payload);
         },
         .criticality_diagnostics => |payload| {
+            try b.encodeEnumerated(5, 12);
             try internal.encode_CriticalityDiagnostics(b, payload);
         },
         .execute_duplication => |payload| {
+            try b.encodeEnumerated(6, 12);
             try internal.encode_ExecuteDuplication(b, &payload);
         },
         .resource_coordination_transfer_information => |payload| {
+            try b.encodeEnumerated(7, 12);
             try internal.encode_ResourceCoordinationTransferInformation(b, payload);
         },
         .sldr_bs_modified_conf_list => |payload| {
+            try b.encodeEnumerated(8, 12);
             try internal.encode_SLDRBs_ModifiedConf_List(b, &payload);
         },
         .uu_rlc_channel_modified_list => |payload| {
+            try b.encodeEnumerated(9, 12);
             try internal.encode_UuRLCChannelModifiedList(b, &payload);
         },
         .pc5_rlc_channel_modified_list => |payload| {
+            try b.encodeEnumerated(10, 12);
             try internal.encode_PC5RLCChannelModifiedList(b, &payload);
         },
         .ue_multicast_mr_bs_confirmed_to_be_modified_list => |payload| {
+            try b.encodeEnumerated(11, 12);
             try internal.encode_UE_MulticastMRBs_ConfirmedToBeModified_List(b, &payload);
         },
     }

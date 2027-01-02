@@ -55,18 +55,14 @@ pub const LTMInformation_Modify_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const LTMInformation_Modify_ExtIEsValue) runtime.Error!void {
     b.setPath("LTMInformation_Modify_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .requestfor_csi_rs_resource_config => 0,
-        .requestedfor_l1_execution_condition => 1,
-    };
-    try b.encodeEnumerated(idx, 2);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .requestfor_csi_rs_resource_config => |payload| {
+            try b.encodeEnumerated(0, 2);
             try internal.encode_RequestforCSI_RSResourceConfig(b, &payload);
         },
         .requestedfor_l1_execution_condition => |payload| {
+            try b.encodeEnumerated(1, 2);
             try internal.encode_RequestedforL1ExecutionCondition(b, &payload);
         },
     }

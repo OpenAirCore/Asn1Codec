@@ -9,7 +9,7 @@ const internal = @import("_internal.zig");
 pub const EUTRA_Cell = struct {
     cell_index_eutra: root.EUTRA_CellIndex = 0,
     phys_cell_id: root.EUTRA_PhysCellId = 0,
-    cell_individual_offset: root.EUTRA_Q_OffsetRange = @as(root.EUTRA_Q_OffsetRange, .db_24),
+    cell_individual_offset: root.EUTRA_Q_OffsetRange = .db_24,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {

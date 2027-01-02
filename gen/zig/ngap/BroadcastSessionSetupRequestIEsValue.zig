@@ -57,26 +57,22 @@ pub const BroadcastSessionSetupRequestIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const BroadcastSessionSetupRequestIEsValue) runtime.Error!void {
     b.setPath("BroadcastSessionSetupRequestIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .mbs_session_id => 0,
-        .s_nssai => 1,
-        .mbs_service_area => 2,
-        .mbs_session_setup_or_mod_request_transfer => 3,
-    };
-    try b.encodeEnumerated(idx, 4);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .mbs_session_id => |payload| {
+            try b.encodeEnumerated(0, 4);
             try internal.encode_MBS_SessionID(b, payload);
         },
         .s_nssai => |payload| {
+            try b.encodeEnumerated(1, 4);
             try internal.encode_S_NSSAI(b, payload);
         },
         .mbs_service_area => |payload| {
+            try b.encodeEnumerated(2, 4);
             try internal.encode_MBS_ServiceArea(b, payload);
         },
         .mbs_session_setup_or_mod_request_transfer => |payload| {
+            try b.encodeEnumerated(3, 4);
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;

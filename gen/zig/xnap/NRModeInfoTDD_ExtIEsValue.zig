@@ -58,30 +58,26 @@ pub const NRModeInfoTDD_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const NRModeInfoTDD_ExtIEsValue) runtime.Error!void {
     b.setPath("NRModeInfoTDD_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .intended_tdd_dl_ul_configuration_nr => 0,
-        .tdduldl_configuration_common_nr => 1,
-        .nr_carrier_list => 2,
-        .gnb_du_cell_resource_configuration => 3,
-        .transmission_bandwidth_asymmetric => 4,
-    };
-    try b.encodeEnumerated(idx, 5);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .intended_tdd_dl_ul_configuration_nr => |payload| {
+            try b.encodeEnumerated(0, 5);
             try internal.encode_IntendedTDD_DL_ULConfiguration_NR(b, payload);
         },
         .tdduldl_configuration_common_nr => |payload| {
+            try b.encodeEnumerated(1, 5);
             try internal.encode_TDDULDLConfigurationCommonNR(b, &payload);
         },
         .nr_carrier_list => |payload| {
+            try b.encodeEnumerated(2, 5);
             try internal.encode_NRCarrierList(b, &payload);
         },
         .gnb_du_cell_resource_configuration => |payload| {
+            try b.encodeEnumerated(3, 5);
             try internal.encode_GNB_DU_Cell_Resource_Configuration(b, payload);
         },
         .transmission_bandwidth_asymmetric => |payload| {
+            try b.encodeEnumerated(4, 5);
             try internal.encode_Transmission_Bandwidth_asymmetric(b, payload);
         },
     }

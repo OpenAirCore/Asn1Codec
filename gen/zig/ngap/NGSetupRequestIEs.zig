@@ -8,7 +8,7 @@ const internal = @import("_internal.zig");
 // NGSetupRequestIEs is an IE type of CLASS NGAP_PROTOCOL_IES
 pub const NGSetupRequestIEs = struct {
     id: root.ProtocolIE_ID = 0,
-    criticality: root.Criticality = @as(root.Criticality, .reject),
+    criticality: root.Criticality = .reject,
     value: root.NGSetupRequestIEsValue = .{ .none = {} },
     unknown_value: ?[]u8 = null,
 

@@ -54,14 +54,10 @@ pub const OtherRATMeasurementQuantities_ItemIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const OtherRATMeasurementQuantities_ItemIEsValue) runtime.Error!void {
     b.setPath("OtherRATMeasurementQuantities_ItemIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .other_rat_measurement_quantities_item => 0,
-    };
-    try b.encodeEnumerated(idx, 1);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .other_rat_measurement_quantities_item => |payload| {
+            try b.encodeEnumerated(0, 1);
             try internal.encode_OtherRATMeasurementQuantities_Item(b, payload);
         },
     }

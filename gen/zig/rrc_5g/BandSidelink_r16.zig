@@ -163,57 +163,61 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandSidelink_r16) runtime.Error
     if (has_extensions) {
         var ext_count: usize = 3;
         if (v.unknown_extension_payloads.len > ext_count) ext_count = v.unknown_extension_payloads.len;
-        const ext_payloads = b.allocator.alloc(?[]u8, ext_count) catch return b.fail(error.OutOfMemory);
+        const ext_payloads = b.allocator.alloc(?[]const u8, ext_count) catch return b.fail(error.OutOfMemory);
         defer b.allocator.free(ext_payloads);
         const ext_owned = b.allocator.alloc(bool, ext_count) catch return b.fail(error.OutOfMemory);
         defer b.allocator.free(ext_owned);
         @memset(ext_payloads, null);
         @memset(ext_owned, false);
         defer {
-            var _k: usize = 0;
-            while (_k < ext_count) : (_k += 1) {
-                if (ext_owned[_k]) { if (ext_payloads[_k]) |data| b.allocator.free(data); }
+            for (0..ext_count) |k| {
+                if (ext_owned[k]) { if (ext_payloads[k]) |data| b.allocator.free(data); }
             }
         }
-        var _u: usize = 0; while (_u < @min(v.unknown_extension_payloads.len, ext_count)) : (_u += 1) {
-            if (v.unknown_extension_payloads[_u]) |data| ext_payloads[_u] = data;
+        for (0..@min(v.unknown_extension_payloads.len, ext_count)) |u| {
+            if (v.unknown_extension_payloads[u]) |data| ext_payloads[u] = data;
         }
         if (v.sl_transmission_mode2_r16 != null or v.congestion_control_sidelink_r16 != null or v.fewer_symbol_slot_sidelink_r16 != null or v.sl_open_loop_pc_rsrp_report_sidelink_r16 != null or v.sl_rx_256_qam_r16 != null) {
             var group_payload_0_storage = b.newChild();
             defer group_payload_0_storage.deinit();
             const group_payload_0 = &group_payload_0_storage;
-            try group_payload_0.encodeBoolean(v.sl_transmission_mode2_r16 != null);
-            try group_payload_0.encodeBoolean(v.congestion_control_sidelink_r16 != null);
-            try group_payload_0.encodeBoolean(v.fewer_symbol_slot_sidelink_r16 != null);
-            try group_payload_0.encodeBoolean(v.sl_open_loop_pc_rsrp_report_sidelink_r16 != null);
-            try group_payload_0.encodeBoolean(v.sl_rx_256_qam_r16 != null);
-            if (v.sl_transmission_mode2_r16 != null) {
+            const p_0 = v.sl_transmission_mode2_r16 != null;
+            try group_payload_0.encodeBoolean(p_0);
+            const p_1 = v.congestion_control_sidelink_r16 != null;
+            try group_payload_0.encodeBoolean(p_1);
+            const p_2 = v.fewer_symbol_slot_sidelink_r16 != null;
+            try group_payload_0.encodeBoolean(p_2);
+            const p_3 = v.sl_open_loop_pc_rsrp_report_sidelink_r16 != null;
+            try group_payload_0.encodeBoolean(p_3);
+            const p_4 = v.sl_rx_256_qam_r16 != null;
+            try group_payload_0.encodeBoolean(p_4);
+            if (p_0) {
                 group_payload_0.setPath("BandSidelink_r16.sl-TransmissionMode2-r16");
                 if (v.sl_transmission_mode2_r16) |*val| {
                     try internal.encode_BandSidelink_r16_Sl_TransmissionMode2_r16(group_payload_0, &val.*);
                 }
             }
-            if (v.congestion_control_sidelink_r16 != null) {
+            if (p_1) {
                 group_payload_0.setPath("BandSidelink_r16.congestionControlSidelink-r16");
                 if (v.congestion_control_sidelink_r16) |*val| {
                     try internal.encode_BandSidelink_r16_CongestionControlSidelink_r16(group_payload_0, &val.*);
                 }
             }
-            if (v.fewer_symbol_slot_sidelink_r16 != null) {
+            if (p_2) {
                 group_payload_0.setPath("BandSidelink_r16.fewerSymbolSlotSidelink-r16");
                 if (v.fewer_symbol_slot_sidelink_r16) |*val| {
                     const _enum_int_1612: i64 = @intFromEnum(val.*);
                     try group_payload_0.encodeEnumerated(_enum_int_1612, 1);
                 }
             }
-            if (v.sl_open_loop_pc_rsrp_report_sidelink_r16 != null) {
+            if (p_3) {
                 group_payload_0.setPath("BandSidelink_r16.sl-openLoopPC-RSRP-ReportSidelink-r16");
                 if (v.sl_open_loop_pc_rsrp_report_sidelink_r16) |*val| {
                     const _enum_int_1613: i64 = @intFromEnum(val.*);
                     try group_payload_0.encodeEnumerated(_enum_int_1613, 1);
                 }
             }
-            if (v.sl_rx_256_qam_r16 != null) {
+            if (p_4) {
                 group_payload_0.setPath("BandSidelink_r16.sl-Rx-256QAM-r16");
                 if (v.sl_rx_256_qam_r16) |*val| {
                     const _enum_int_1614: i64 = @intFromEnum(val.*);
@@ -223,18 +227,19 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandSidelink_r16) runtime.Error
             const _group_bytes = group_payload_0.bytes();
             if (ext_owned[0]) { if (ext_payloads[0]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[0] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[0] = &.{0};
             } else {
-                ext_payloads[0] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[0] = group_payload_0.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[0] = true;
             }
-            ext_owned[0] = true;
         }
         if (v.ue_power_class_sidelink_r16 != null) {
             var group_payload_1_storage = b.newChild();
             defer group_payload_1_storage.deinit();
             const group_payload_1 = &group_payload_1_storage;
-            try group_payload_1.encodeBoolean(v.ue_power_class_sidelink_r16 != null);
-            if (v.ue_power_class_sidelink_r16 != null) {
+            const p_0 = v.ue_power_class_sidelink_r16 != null;
+            try group_payload_1.encodeBoolean(p_0);
+            if (p_0) {
                 group_payload_1.setPath("BandSidelink_r16.ue-PowerClassSidelink-r16");
                 if (v.ue_power_class_sidelink_r16) |*val| {
                     const _enum_int_1615: i64 = @intFromEnum(val.*);
@@ -244,72 +249,80 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandSidelink_r16) runtime.Error
             const _group_bytes = group_payload_1.bytes();
             if (ext_owned[1]) { if (ext_payloads[1]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[1] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[1] = &.{0};
             } else {
-                ext_payloads[1] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[1] = group_payload_1.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[1] = true;
             }
-            ext_owned[1] = true;
         }
         if (v.sl_transmission_mode2_random_resource_selection_r17 != null or v.sync_sidelink_v1710 != null or v.enb_sync_sidelink_v1710 != null or v.rx_iuc_scheme1_preferred_mode2_sidelink_r17 != null or v.rx_iuc_scheme1_non_preferred_mode2_sidelink_r17 != null or v.rx_iuc_scheme2_mode2_sidelink_r17 != null or v.rx_iuc_scheme1_sci_r17 != null or v.rx_iuc_scheme1_sci_explicit_req_r17 != null) {
             var group_payload_2_storage = b.newChild();
             defer group_payload_2_storage.deinit();
             const group_payload_2 = &group_payload_2_storage;
-            try group_payload_2.encodeBoolean(v.sl_transmission_mode2_random_resource_selection_r17 != null);
-            try group_payload_2.encodeBoolean(v.sync_sidelink_v1710 != null);
-            try group_payload_2.encodeBoolean(v.enb_sync_sidelink_v1710 != null);
-            try group_payload_2.encodeBoolean(v.rx_iuc_scheme1_preferred_mode2_sidelink_r17 != null);
-            try group_payload_2.encodeBoolean(v.rx_iuc_scheme1_non_preferred_mode2_sidelink_r17 != null);
-            try group_payload_2.encodeBoolean(v.rx_iuc_scheme2_mode2_sidelink_r17 != null);
-            try group_payload_2.encodeBoolean(v.rx_iuc_scheme1_sci_r17 != null);
-            try group_payload_2.encodeBoolean(v.rx_iuc_scheme1_sci_explicit_req_r17 != null);
-            if (v.sl_transmission_mode2_random_resource_selection_r17 != null) {
+            const p_0 = v.sl_transmission_mode2_random_resource_selection_r17 != null;
+            try group_payload_2.encodeBoolean(p_0);
+            const p_1 = v.sync_sidelink_v1710 != null;
+            try group_payload_2.encodeBoolean(p_1);
+            const p_2 = v.enb_sync_sidelink_v1710 != null;
+            try group_payload_2.encodeBoolean(p_2);
+            const p_3 = v.rx_iuc_scheme1_preferred_mode2_sidelink_r17 != null;
+            try group_payload_2.encodeBoolean(p_3);
+            const p_4 = v.rx_iuc_scheme1_non_preferred_mode2_sidelink_r17 != null;
+            try group_payload_2.encodeBoolean(p_4);
+            const p_5 = v.rx_iuc_scheme2_mode2_sidelink_r17 != null;
+            try group_payload_2.encodeBoolean(p_5);
+            const p_6 = v.rx_iuc_scheme1_sci_r17 != null;
+            try group_payload_2.encodeBoolean(p_6);
+            const p_7 = v.rx_iuc_scheme1_sci_explicit_req_r17 != null;
+            try group_payload_2.encodeBoolean(p_7);
+            if (p_0) {
                 group_payload_2.setPath("BandSidelink_r16.sl-TransmissionMode2-RandomResourceSelection-r17");
                 if (v.sl_transmission_mode2_random_resource_selection_r17) |*val| {
                     try internal.encode_BandSidelink_r16_Sl_TransmissionMode2_RandomResourceSelection_r17(group_payload_2, &val.*);
                 }
             }
-            if (v.sync_sidelink_v1710 != null) {
+            if (p_1) {
                 group_payload_2.setPath("BandSidelink_r16.sync-Sidelink-v1710");
                 if (v.sync_sidelink_v1710) |*val| {
                     try internal.encode_BandSidelink_r16_Sync_Sidelink_v1710(group_payload_2, &val.*);
                 }
             }
-            if (v.enb_sync_sidelink_v1710 != null) {
+            if (p_2) {
                 group_payload_2.setPath("BandSidelink_r16.enb-sync-Sidelink-v1710");
                 if (v.enb_sync_sidelink_v1710) |*val| {
                     const _enum_int_1616: i64 = @intFromEnum(val.*);
                     try group_payload_2.encodeEnumerated(_enum_int_1616, 1);
                 }
             }
-            if (v.rx_iuc_scheme1_preferred_mode2_sidelink_r17 != null) {
+            if (p_3) {
                 group_payload_2.setPath("BandSidelink_r16.rx-IUC-Scheme1-PreferredMode2Sidelink-r17");
                 if (v.rx_iuc_scheme1_preferred_mode2_sidelink_r17) |*val| {
                     const _enum_int_1617: i64 = @intFromEnum(val.*);
                     try group_payload_2.encodeEnumerated(_enum_int_1617, 1);
                 }
             }
-            if (v.rx_iuc_scheme1_non_preferred_mode2_sidelink_r17 != null) {
+            if (p_4) {
                 group_payload_2.setPath("BandSidelink_r16.rx-IUC-Scheme1-NonPreferredMode2Sidelink-r17");
                 if (v.rx_iuc_scheme1_non_preferred_mode2_sidelink_r17) |*val| {
                     const _enum_int_1618: i64 = @intFromEnum(val.*);
                     try group_payload_2.encodeEnumerated(_enum_int_1618, 1);
                 }
             }
-            if (v.rx_iuc_scheme2_mode2_sidelink_r17 != null) {
+            if (p_5) {
                 group_payload_2.setPath("BandSidelink_r16.rx-IUC-Scheme2-Mode2Sidelink-r17");
                 if (v.rx_iuc_scheme2_mode2_sidelink_r17) |*val| {
                     const _enum_int_1619: i64 = @intFromEnum(val.*);
                     try group_payload_2.encodeEnumerated(_enum_int_1619, 8);
                 }
             }
-            if (v.rx_iuc_scheme1_sci_r17 != null) {
+            if (p_6) {
                 group_payload_2.setPath("BandSidelink_r16.rx-IUC-Scheme1-SCI-r17");
                 if (v.rx_iuc_scheme1_sci_r17) |*val| {
                     const _enum_int_1620: i64 = @intFromEnum(val.*);
                     try group_payload_2.encodeEnumerated(_enum_int_1620, 1);
                 }
             }
-            if (v.rx_iuc_scheme1_sci_explicit_req_r17 != null) {
+            if (p_7) {
                 group_payload_2.setPath("BandSidelink_r16.rx-IUC-Scheme1-SCI-ExplicitReq-r17");
                 if (v.rx_iuc_scheme1_sci_explicit_req_r17) |*val| {
                     const _enum_int_1621: i64 = @intFromEnum(val.*);
@@ -319,18 +332,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandSidelink_r16) runtime.Error
             const _group_bytes = group_payload_2.bytes();
             if (ext_owned[2]) { if (ext_payloads[2]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[2] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[2] = &.{0};
             } else {
-                ext_payloads[2] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[2] = group_payload_2.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[2] = true;
             }
-            ext_owned[2] = true;
         }
         try b.encodeExtensionBitmapLength(@intCast(ext_count));
-        var _p: usize = 0; while (_p < ext_count) : (_p += 1) {
-            try b.encodeBoolean(ext_payloads[_p] != null);
+        for (ext_payloads) |payload| {
+            try b.encodeBoolean(payload != null);
         }
-        _p = 0; while (_p < ext_count) : (_p += 1) {
-            if (ext_payloads[_p]) |data| { try b.encodeOctetString(data, 0, -1); }
+        for (ext_payloads) |payload| {
+            if (payload) |data| { try b.encodeOctetString(data, 0, -1); }
         }
     }
 }
@@ -417,17 +430,14 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BandSidelink_r16 {
         v.unknown_extension_payloads = alloc_count;
         @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
-        var _i: usize = 0;
-        while (_i < ext_count) : (_i += 1) {
-            ext_present[_i] = try b.decodeBoolean();
-        }
-        _i = 0;
-        while (_i < ext_count) : (_i += 1) {
-            if (!ext_present[_i]) continue;
+        defer b.allocator.free(ext_present);
+        for (ext_present) |*present| { present.* = try b.decodeBoolean(); }
+        for (ext_present, 0..) |present, ext_i| {
+            if (!present) continue;
             const data = try b.decodeOctetString(0, -1);
             var payload_storage = b.child(data);
             const payload = &payload_storage;
-            switch (_i) {
+            switch (ext_i) {
                 0 => {
                     const p_0 = try payload.decodeBoolean();
                     const p_1 = try payload.decodeBoolean();
@@ -532,7 +542,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BandSidelink_r16 {
                         v.rx_iuc_scheme1_sci_explicit_req_r17 = null;
                     }
                 },
-                else => { v.unknown_extension_payloads[_i] = data; },
+                else => { v.unknown_extension_payloads[ext_i] = data; },
             }
         }
     }

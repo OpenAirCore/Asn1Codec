@@ -59,34 +59,30 @@ pub const DRBs_ToBeSetup_ItemExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const DRBs_ToBeSetup_ItemExtIEsValue) runtime.Error!void {
     b.setPath("DRBs_ToBeSetup_ItemExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .dc_based_duplication_configured => 0,
-        .duplication_activation => 1,
-        .pdcpsn_length => 2,
-        .additional_pdcp_duplication_tnl_list => 3,
-        .rlc_duplication_information => 4,
-        .sdtrlc_bearer_configuration => 5,
-    };
-    try b.encodeEnumerated(idx, 6);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .dc_based_duplication_configured => |payload| {
+            try b.encodeEnumerated(0, 6);
             try internal.encode_DCBasedDuplicationConfigured(b, &payload);
         },
         .duplication_activation => |payload| {
+            try b.encodeEnumerated(1, 6);
             try internal.encode_DuplicationActivation(b, &payload);
         },
         .pdcpsn_length => |payload| {
+            try b.encodeEnumerated(2, 6);
             try internal.encode_PDCPSNLength(b, &payload);
         },
         .additional_pdcp_duplication_tnl_list => |payload| {
+            try b.encodeEnumerated(3, 6);
             try internal.encode_AdditionalPDCPDuplicationTNL_List(b, &payload);
         },
         .rlc_duplication_information => |payload| {
+            try b.encodeEnumerated(4, 6);
             try internal.encode_RLCDuplicationInformation(b, payload);
         },
         .sdtrlc_bearer_configuration => |payload| {
+            try b.encodeEnumerated(5, 6);
             try internal.encode_SDTRLCBearerConfiguration(b, &payload);
         },
     }

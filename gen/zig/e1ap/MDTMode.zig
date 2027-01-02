@@ -87,9 +87,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MDTMode {
         },
         1 => {
             b.setPath("MDTMode.choice-extension");
-            var _val: []root.MDTMode_ExtIEs = undefined;
-            _val = try runtime.decodeList(b, root.MDTMode_ExtIEs, 0, -1, false, internal.decode_MDTMode_ExtIEs);
-            return .{ .choice_extension = _val };
+            return .{ .choice_extension = try runtime.decodeList(b, root.MDTMode_ExtIEs, 0, -1, false, internal.decode_MDTMode_ExtIEs) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

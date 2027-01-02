@@ -7,7 +7,7 @@ const internal = @import("_internal.zig");
 
 // MeasObjectCDMA2000 is a SEQUENCE type
 pub const MeasObjectCDMA2000 = struct {
-    cdma2000_type: root.CDMA2000_Type = @as(root.CDMA2000_Type, .type1_xrtt),
+    cdma2000_type: root.CDMA2000_Type = .type1_xrtt,
     carrier_freq: root.CarrierFreqCDMA2000 = .{},
     search_window_size: ?i64 = null,
     offset_freq: root.Q_OffsetRangeInterRAT = @as(root.Q_OffsetRangeInterRAT, 0),
@@ -179,15 +179,12 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasObjectCDMA2000 {
         v.unknown_extension_payloads = alloc_count;
         @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
-        var _i: usize = 0;
-        while (_i < ext_count) : (_i += 1) {
-            ext_present[_i] = try b.decodeBoolean();
-        }
-        _i = 0;
-        while (_i < ext_count) : (_i += 1) {
-            if (!ext_present[_i]) continue;
+        defer b.allocator.free(ext_present);
+        for (ext_present) |*present| { present.* = try b.decodeBoolean(); }
+        for (ext_present, 0..) |present, ext_i| {
+            if (!present) continue;
             const data = try b.decodeOctetString(0, -1);
-            v.unknown_extension_payloads[_i] = data;
+            v.unknown_extension_payloads[ext_i] = data;
         }
         const ext_end = b.bitLen();
         v.unknown_extension_raw = try b.bitStringFromRange(ext_start, ext_end);

@@ -8,7 +8,7 @@ const internal = @import("_internal.zig");
 // PathSwitchRequestAcknowledgeTransfer_ExtIEs is an IE type of CLASS NGAP_PROTOCOL_EXTENSION
 pub const PathSwitchRequestAcknowledgeTransfer_ExtIEs = struct {
     id: root.ProtocolExtensionID = 0,
-    criticality: root.Criticality = @as(root.Criticality, .reject),
+    criticality: root.Criticality = .reject,
     extension: root.PathSwitchRequestAcknowledgeTransfer_ExtIEsValue = .{ .none = {} },
     unknown_value: ?[]u8 = null,
 

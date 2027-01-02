@@ -9,7 +9,7 @@ const internal = @import("_internal.zig");
 pub const UplinkPowerControlDedicated_v1250_Set2PowerControlParameter_Setup = struct {
     tpc_subframe_set_r12: runtime.BitString = .{},
     p0_nominal_pusch_subframe_set2_r12: i64 = 0,
-    alpha_subframe_set2_r12: root.Alpha_r12 = @as(root.Alpha_r12, .al0),
+    alpha_subframe_set2_r12: root.Alpha_r12 = .al0,
     p0_ue_pusch_subframe_set2_r12: i64 = 0,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.

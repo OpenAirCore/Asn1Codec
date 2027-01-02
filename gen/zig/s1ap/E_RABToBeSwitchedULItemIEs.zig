@@ -8,7 +8,7 @@ const internal = @import("_internal.zig");
 // E_RABToBeSwitchedULItemIEs is an IE type of CLASS S1AP_PROTOCOL_IES
 pub const E_RABToBeSwitchedULItemIEs = struct {
     id: root.ProtocolIE_ID = 0,
-    criticality: root.Criticality = @as(root.Criticality, .reject),
+    criticality: root.Criticality = .reject,
     value: root.E_RABToBeSwitchedULItemIEsValue = .{ .none = {} },
     unknown_value: ?[]u8 = null,
 

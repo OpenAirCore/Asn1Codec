@@ -54,14 +54,10 @@ pub const FDD_Info_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const FDD_Info_ExtIEsValue) runtime.Error!void {
     b.setPath("FDD_Info_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .nr_carrier_list => 0,
-    };
-    try b.encodeEnumerated(idx, 1);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .nr_carrier_list => |payload| {
+            try b.encodeEnumerated(0, 1);
             try internal.encode_NRCarrierList(b, &payload);
         },
     }

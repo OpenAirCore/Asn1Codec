@@ -101,9 +101,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!TimeWindowDurationMeasureme
         },
         1 => {
             b.setPath("TimeWindowDurationMeasurement.choice-extension");
-            var _val: []root.TimeWindowDurationMeasurement_ExtIEs = undefined;
-            _val = try runtime.decodeList(b, root.TimeWindowDurationMeasurement_ExtIEs, 0, -1, false, internal.decode_TimeWindowDurationMeasurement_ExtIEs);
-            return .{ .choice_extension = _val };
+            return .{ .choice_extension = try runtime.decodeList(b, root.TimeWindowDurationMeasurement_ExtIEs, 0, -1, false, internal.decode_TimeWindowDurationMeasurement_ExtIEs) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

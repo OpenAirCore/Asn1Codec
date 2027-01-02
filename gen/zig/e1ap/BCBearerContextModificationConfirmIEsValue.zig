@@ -57,26 +57,22 @@ pub const BCBearerContextModificationConfirmIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const BCBearerContextModificationConfirmIEsValue) runtime.Error!void {
     b.setPath("BCBearerContextModificationConfirmIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .gnb_cu_cp_mbs_e1_ap_id => 0,
-        .gnb_cu_up_mbs_e1_ap_id => 1,
-        .bc_bearer_context_to_modify_confirm => 2,
-        .criticality_diagnostics => 3,
-    };
-    try b.encodeEnumerated(idx, 4);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .gnb_cu_cp_mbs_e1_ap_id => |payload| {
+            try b.encodeEnumerated(0, 4);
             try internal.encode_GNB_CU_CP_MBS_E1AP_ID(b, &payload);
         },
         .gnb_cu_up_mbs_e1_ap_id => |payload| {
+            try b.encodeEnumerated(1, 4);
             try internal.encode_GNB_CU_UP_MBS_E1AP_ID(b, &payload);
         },
         .bc_bearer_context_to_modify_confirm => |payload| {
+            try b.encodeEnumerated(2, 4);
             try internal.encode_BCBearerContextToModifyConfirm(b, payload);
         },
         .criticality_diagnostics => |payload| {
+            try b.encodeEnumerated(3, 4);
             try internal.encode_CriticalityDiagnostics(b, payload);
         },
     }

@@ -56,22 +56,18 @@ pub const ENBStatusTransferIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const ENBStatusTransferIEsValue) runtime.Error!void {
     b.setPath("ENBStatusTransferIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .mme_ue_s1_ap_id => 0,
-        .enb_ue_s1_ap_id => 1,
-        .enb_status_transfer_transparent_container => 2,
-    };
-    try b.encodeEnumerated(idx, 3);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .mme_ue_s1_ap_id => |payload| {
+            try b.encodeEnumerated(0, 3);
             try internal.encode_MME_UE_S1AP_ID(b, &payload);
         },
         .enb_ue_s1_ap_id => |payload| {
+            try b.encodeEnumerated(1, 3);
             try internal.encode_ENB_UE_S1AP_ID(b, &payload);
         },
         .enb_status_transfer_transparent_container => |payload| {
+            try b.encodeEnumerated(2, 3);
             try internal.encode_ENB_StatusTransfer_TransparentContainer(b, payload);
         },
     }

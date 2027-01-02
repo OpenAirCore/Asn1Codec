@@ -8,7 +8,7 @@ const internal = @import("_internal.zig");
 // NR_Mode_Info_ExtIEs is an IE type of CLASS F1AP_PROTOCOL_IES
 pub const NR_Mode_Info_ExtIEs = struct {
     id: root.ProtocolIE_ID = 0,
-    criticality: root.Criticality = @as(root.Criticality, .reject),
+    criticality: root.Criticality = .reject,
     value: root.NR_Mode_Info_ExtIEsValue = .{ .none = {} },
     unknown_value: ?[]u8 = null,
 

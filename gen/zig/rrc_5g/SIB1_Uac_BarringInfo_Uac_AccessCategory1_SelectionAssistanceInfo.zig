@@ -84,9 +84,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SIB1_Uac_BarringInfo_Uac_Ac
         },
         1 => {
             b.setPath("SIB1_Uac_BarringInfo_Uac_AccessCategory1_SelectionAssistanceInfo.individualPLMNList");
-            var _val: []root.UAC_AccessCategory1_SelectionAssistanceInfo = undefined;
-            _val = try runtime.decodeList(b, root.UAC_AccessCategory1_SelectionAssistanceInfo, 2, root.maxPLMN, false, internal.decode_UAC_AccessCategory1_SelectionAssistanceInfo);
-            return .{ .individual_plmn_list = _val };
+            return .{ .individual_plmn_list = try runtime.decodeList(b, root.UAC_AccessCategory1_SelectionAssistanceInfo, 2, root.maxPLMN, false, internal.decode_UAC_AccessCategory1_SelectionAssistanceInfo) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

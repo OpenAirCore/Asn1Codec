@@ -7,8 +7,8 @@ const internal = @import("_internal.zig");
 
 // OverheatingAssistance_r17_ReducedMaxMIMO_LayersFR2_2 is a SEQUENCE type
 pub const OverheatingAssistance_r17_ReducedMaxMIMO_LayersFR2_2 = struct {
-    reduced_mimo_layers_fr2_2_dl: root.MIMO_LayersDL = @as(root.MIMO_LayersDL, .two_layers),
-    reduced_mimo_layers_fr2_2_ul: root.MIMO_LayersUL = @as(root.MIMO_LayersUL, .one_layer),
+    reduced_mimo_layers_fr2_2_dl: root.MIMO_LayersDL = .two_layers,
+    reduced_mimo_layers_fr2_2_ul: root.MIMO_LayersUL = .one_layer,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {

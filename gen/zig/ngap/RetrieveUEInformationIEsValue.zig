@@ -54,14 +54,10 @@ pub const RetrieveUEInformationIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const RetrieveUEInformationIEsValue) runtime.Error!void {
     b.setPath("RetrieveUEInformationIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .five_g_s_tmsi => 0,
-    };
-    try b.encodeEnumerated(idx, 1);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .five_g_s_tmsi => |payload| {
+            try b.encodeEnumerated(0, 1);
             try internal.encode_FiveG_S_TMSI(b, payload);
         },
     }

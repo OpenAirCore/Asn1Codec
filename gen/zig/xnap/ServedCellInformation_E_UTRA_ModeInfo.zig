@@ -101,9 +101,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ServedCellInformation_E_UTR
         },
         2 => {
             b.setPath("ServedCellInformation_E_UTRA_ModeInfo.choice-extension");
-            var _val: []root.ServedCellInformation_E_UTRA_ModeInfo_ExtIEs = undefined;
-            _val = try runtime.decodeList(b, root.ServedCellInformation_E_UTRA_ModeInfo_ExtIEs, 0, -1, false, internal.decode_ServedCellInformation_E_UTRA_ModeInfo_ExtIEs);
-            return .{ .choice_extension = _val };
+            return .{ .choice_extension = try runtime.decodeList(b, root.ServedCellInformation_E_UTRA_ModeInfo_ExtIEs, 0, -1, false, internal.decode_ServedCellInformation_E_UTRA_ModeInfo_ExtIEs) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

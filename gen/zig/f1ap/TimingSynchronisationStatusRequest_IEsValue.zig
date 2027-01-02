@@ -55,18 +55,14 @@ pub const TimingSynchronisationStatusRequest_IEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const TimingSynchronisationStatusRequest_IEsValue) runtime.Error!void {
     b.setPath("TimingSynchronisationStatusRequest_IEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .transaction_id => 0,
-        .rantss_request_type => 1,
-    };
-    try b.encodeEnumerated(idx, 2);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .transaction_id => |payload| {
+            try b.encodeEnumerated(0, 2);
             try internal.encode_TransactionID(b, &payload);
         },
         .rantss_request_type => |payload| {
+            try b.encodeEnumerated(1, 2);
             try internal.encode_RANTSSRequestType(b, &payload);
         },
     }

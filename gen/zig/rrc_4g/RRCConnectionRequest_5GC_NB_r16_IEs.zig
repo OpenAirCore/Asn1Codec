@@ -10,7 +10,7 @@ pub const RRCConnectionRequest_5GC_NB_r16_IEs = struct {
     pub const EstablishmentCause_r16Enum = enum(i64) { mt_access = 0, mo_signalling = 1, mo_data = 2, mo_exception_data = 3, spare4 = 4, spare3 = 5, spare2 = 6, spare1 = 7, };
     ue_identity_r16: root.InitialUE_Identity_5GC_NB_r16 = .{ .none = {} },
     establishment_cause_r16: RRCConnectionRequest_5GC_NB_r16_IEs.EstablishmentCause_r16Enum = .mt_access,
-    cqi_npdcch_r16: root.CQI_NPDCCH_NB_r14 = @as(root.CQI_NPDCCH_NB_r14, .no_measurements),
+    cqi_npdcch_r16: root.CQI_NPDCCH_NB_r14 = .no_measurements,
     spare: runtime.BitString = .{},
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.

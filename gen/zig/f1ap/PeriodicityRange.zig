@@ -98,9 +98,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PeriodicityRange {
         },
         2 => {
             b.setPath("PeriodicityRange.choice-extensions");
-            var _val: []root.PeriodicityRange_ExtIEs = undefined;
-            _val = try runtime.decodeList(b, root.PeriodicityRange_ExtIEs, 0, -1, false, internal.decode_PeriodicityRange_ExtIEs);
-            return .{ .choice_extensions = _val };
+            return .{ .choice_extensions = try runtime.decodeList(b, root.PeriodicityRange_ExtIEs, 0, -1, false, internal.decode_PeriodicityRange_ExtIEs) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

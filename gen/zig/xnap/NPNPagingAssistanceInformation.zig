@@ -87,9 +87,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NPNPagingAssistanceInformat
         },
         1 => {
             b.setPath("NPNPagingAssistanceInformation.choice-extension");
-            var _val: []root.NPNPagingAssistanceInformation_ExtIEs = undefined;
-            _val = try runtime.decodeList(b, root.NPNPagingAssistanceInformation_ExtIEs, 0, -1, false, internal.decode_NPNPagingAssistanceInformation_ExtIEs);
-            return .{ .choice_extension = _val };
+            return .{ .choice_extension = try runtime.decodeList(b, root.NPNPagingAssistanceInformation_ExtIEs, 0, -1, false, internal.decode_NPNPagingAssistanceInformation_ExtIEs) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

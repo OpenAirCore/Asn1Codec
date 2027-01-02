@@ -7,8 +7,8 @@ const internal = @import("_internal.zig");
 
 // ReducedMaxBW_FRx_r16 is a SEQUENCE type
 pub const ReducedMaxBW_FRx_r16 = struct {
-    reduced_bw_dl_r16: root.ReducedAggregatedBandwidth = @as(root.ReducedAggregatedBandwidth, .mhz0),
-    reduced_bw_ul_r16: root.ReducedAggregatedBandwidth = @as(root.ReducedAggregatedBandwidth, .mhz0),
+    reduced_bw_dl_r16: root.ReducedAggregatedBandwidth = .mhz0,
+    reduced_bw_ul_r16: root.ReducedAggregatedBandwidth = .mhz0,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {

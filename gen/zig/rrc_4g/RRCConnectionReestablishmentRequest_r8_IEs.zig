@@ -8,7 +8,7 @@ const internal = @import("_internal.zig");
 // RRCConnectionReestablishmentRequest_r8_IEs is a SEQUENCE type
 pub const RRCConnectionReestablishmentRequest_r8_IEs = struct {
     ue_identity: root.ReestabUE_Identity = .{},
-    reestablishment_cause: root.ReestablishmentCause = @as(root.ReestablishmentCause, .reconfiguration_failure),
+    reestablishment_cause: root.ReestablishmentCause = .reconfiguration_failure,
     spare: runtime.BitString = .{},
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.

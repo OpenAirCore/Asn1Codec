@@ -56,22 +56,18 @@ pub const UEAppLayerMeasConfigInfo_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const UEAppLayerMeasConfigInfo_ExtIEsValue) runtime.Error!void {
     b.setPath("UEAppLayerMeasConfigInfo_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .comm_service_type => 0,
-        .assistance_information_qo_e_meas => 1,
-        .qo_erv_qo_e_reporting_paths => 2,
-    };
-    try b.encodeEnumerated(idx, 3);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .comm_service_type => |payload| {
+            try b.encodeEnumerated(0, 3);
             try internal.encode_CommServiceType(b, &payload);
         },
         .assistance_information_qo_e_meas => |payload| {
+            try b.encodeEnumerated(1, 3);
             try internal.encode_AssistanceInformationQoE_Meas(b, &payload);
         },
         .qo_erv_qo_e_reporting_paths => |payload| {
+            try b.encodeEnumerated(2, 3);
             try internal.encode_QoERVQoEReportingPaths(b, payload);
         },
     }

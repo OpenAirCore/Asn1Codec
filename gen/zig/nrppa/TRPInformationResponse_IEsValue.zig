@@ -55,18 +55,14 @@ pub const TRPInformationResponse_IEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const TRPInformationResponse_IEsValue) runtime.Error!void {
     b.setPath("TRPInformationResponse_IEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .trp_information_list_trp_resp => 0,
-        .criticality_diagnostics => 1,
-    };
-    try b.encodeEnumerated(idx, 2);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .trp_information_list_trp_resp => |payload| {
+            try b.encodeEnumerated(0, 2);
             try internal.encode_TRPInformationListTRPResp(b, &payload);
         },
         .criticality_diagnostics => |payload| {
+            try b.encodeEnumerated(1, 2);
             try internal.encode_CriticalityDiagnostics(b, payload);
         },
     }

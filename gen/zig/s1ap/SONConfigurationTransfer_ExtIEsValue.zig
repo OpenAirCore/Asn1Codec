@@ -56,22 +56,18 @@ pub const SONConfigurationTransfer_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const SONConfigurationTransfer_ExtIEsValue) runtime.Error!void {
     b.setPath("SONConfigurationTransfer_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .x2_tnl_configuration_info => 0,
-        .synchronisation_information => 1,
-        .requested_tnl_info => 2,
-    };
-    try b.encodeEnumerated(idx, 3);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .x2_tnl_configuration_info => |payload| {
+            try b.encodeEnumerated(0, 3);
             try internal.encode_X2TNLConfigurationInfo(b, payload);
         },
         .synchronisation_information => |payload| {
+            try b.encodeEnumerated(1, 3);
             try internal.encode_SynchronisationInformation(b, payload);
         },
         .requested_tnl_info => |payload| {
+            try b.encodeEnumerated(2, 3);
             try internal.encode_RequestedTNLInfo(b, payload);
         },
     }

@@ -54,14 +54,10 @@ pub const RecommendedENBItemIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const RecommendedENBItemIEsValue) runtime.Error!void {
     b.setPath("RecommendedENBItemIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .recommended_enb_item => 0,
-    };
-    try b.encodeEnumerated(idx, 1);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .recommended_enb_item => |payload| {
+            try b.encodeEnumerated(0, 1);
             try internal.encode_RecommendedENBItem(b, payload);
         },
     }

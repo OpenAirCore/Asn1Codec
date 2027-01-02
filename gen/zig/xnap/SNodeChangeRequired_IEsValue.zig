@@ -64,54 +64,50 @@ pub const SNodeChangeRequired_IEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const SNodeChangeRequired_IEsValue) runtime.Error!void {
     b.setPath("SNodeChangeRequired_IEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .ng_ra_nnode_ue_xn_apid => 0,
-        .global_ng_ran_node_id => 1,
-        .cause => 2,
-        .pdu_session_sn_change_required_list => 3,
-        .octet_string => 4,
-        .scgue_history_information => 5,
-        .sn_mobility_information => 6,
-        .global_ng_ran_cell_id => 7,
-        .cpc_information_required => 8,
-        .qmc_config_info => 9,
-        .ltmps_cell_information_change_required => 10,
-    };
-    try b.encodeEnumerated(idx, 11);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .ng_ra_nnode_ue_xn_apid => |payload| {
+            try b.encodeEnumerated(0, 11);
             try internal.encode_NG_RANnodeUEXnAPID(b, &payload);
         },
         .global_ng_ran_node_id => |payload| {
+            try b.encodeEnumerated(1, 11);
             try internal.encode_GlobalNG_RANNode_ID(b, payload);
         },
         .cause => |payload| {
+            try b.encodeEnumerated(2, 11);
             try internal.encode_Cause(b, payload);
         },
         .pdu_session_sn_change_required_list => |payload| {
+            try b.encodeEnumerated(3, 11);
             try internal.encode_PDUSession_SNChangeRequired_List(b, &payload);
         },
         .octet_string => |payload| {
+            try b.encodeEnumerated(4, 11);
             try b.encodeOctetString(payload, 0, -1);
         },
         .scgue_history_information => |payload| {
+            try b.encodeEnumerated(5, 11);
             try internal.encode_SCGUEHistoryInformation(b, payload);
         },
         .sn_mobility_information => |payload| {
+            try b.encodeEnumerated(6, 11);
             try internal.encode_SNMobilityInformation(b, &payload);
         },
         .global_ng_ran_cell_id => |payload| {
+            try b.encodeEnumerated(7, 11);
             try internal.encode_GlobalNG_RANCell_ID(b, payload);
         },
         .cpc_information_required => |payload| {
+            try b.encodeEnumerated(8, 11);
             try internal.encode_CPCInformationRequired(b, payload);
         },
         .qmc_config_info => |payload| {
+            try b.encodeEnumerated(9, 11);
             try internal.encode_QMCConfigInfo(b, payload);
         },
         .ltmps_cell_information_change_required => |payload| {
+            try b.encodeEnumerated(10, 11);
             try internal.encode_LTMPSCellInformation_ChangeRequired(b, payload);
         },
     }

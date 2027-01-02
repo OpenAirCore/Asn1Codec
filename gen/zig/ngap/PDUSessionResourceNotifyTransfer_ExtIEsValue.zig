@@ -55,18 +55,14 @@ pub const PDUSessionResourceNotifyTransfer_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PDUSessionResourceNotifyTransfer_ExtIEsValue) runtime.Error!void {
     b.setPath("PDUSessionResourceNotifyTransfer_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .secondary_rat_usage_information => 0,
-        .qos_flow_feedback_list => 1,
-    };
-    try b.encodeEnumerated(idx, 2);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .secondary_rat_usage_information => |payload| {
+            try b.encodeEnumerated(0, 2);
             try internal.encode_SecondaryRATUsageInformation(b, payload);
         },
         .qos_flow_feedback_list => |payload| {
+            try b.encodeEnumerated(1, 2);
             try internal.encode_QosFlowFeedbackList(b, &payload);
         },
     }

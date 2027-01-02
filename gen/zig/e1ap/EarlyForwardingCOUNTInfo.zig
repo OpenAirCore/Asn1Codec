@@ -101,9 +101,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!EarlyForwardingCOUNTInfo {
         },
         2 => {
             b.setPath("EarlyForwardingCOUNTInfo.choice-Extension");
-            var _val: []root.EarlyForwardingCOUNTInfo_ExtIEs = undefined;
-            _val = try runtime.decodeList(b, root.EarlyForwardingCOUNTInfo_ExtIEs, 0, -1, false, internal.decode_EarlyForwardingCOUNTInfo_ExtIEs);
-            return .{ .choice_extension = _val };
+            return .{ .choice_extension = try runtime.decodeList(b, root.EarlyForwardingCOUNTInfo_ExtIEs, 0, -1, false, internal.decode_EarlyForwardingCOUNTInfo_ExtIEs) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

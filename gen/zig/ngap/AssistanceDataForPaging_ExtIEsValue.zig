@@ -55,18 +55,14 @@ pub const AssistanceDataForPaging_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const AssistanceDataForPaging_ExtIEsValue) runtime.Error!void {
     b.setPath("AssistanceDataForPaging_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .npn_paging_assistance_information => 0,
-        .paging_assis_datafor_c_ecapab_ue => 1,
-    };
-    try b.encodeEnumerated(idx, 2);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .npn_paging_assistance_information => |payload| {
+            try b.encodeEnumerated(0, 2);
             try internal.encode_NPN_PagingAssistanceInformation(b, payload);
         },
         .paging_assis_datafor_c_ecapab_ue => |payload| {
+            try b.encodeEnumerated(1, 2);
             try internal.encode_PagingAssisDataforCEcapabUE(b, payload);
         },
     }

@@ -8,7 +8,7 @@ const internal = @import("_internal.zig");
 // ULUPTNLInformation_ToBeSetup_ItemExtIEs is an IE type of CLASS F1AP_PROTOCOL_EXTENSION
 pub const ULUPTNLInformation_ToBeSetup_ItemExtIEs = struct {
     id: root.ProtocolExtensionID = 0,
-    criticality: root.Criticality = @as(root.Criticality, .reject),
+    criticality: root.Criticality = .reject,
     extension: root.ULUPTNLInformation_ToBeSetup_ItemExtIEsValue = .{ .none = {} },
     unknown_value: ?[]u8 = null,
 

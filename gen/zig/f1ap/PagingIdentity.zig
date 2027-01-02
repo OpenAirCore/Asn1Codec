@@ -101,9 +101,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PagingIdentity {
         },
         2 => {
             b.setPath("PagingIdentity.choice-extension");
-            var _val: []root.PagingIdentity_ExtIEs = undefined;
-            _val = try runtime.decodeList(b, root.PagingIdentity_ExtIEs, 0, -1, false, internal.decode_PagingIdentity_ExtIEs);
-            return .{ .choice_extension = _val };
+            return .{ .choice_extension = try runtime.decodeList(b, root.PagingIdentity_ExtIEs, 0, -1, false, internal.decode_PagingIdentity_ExtIEs) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

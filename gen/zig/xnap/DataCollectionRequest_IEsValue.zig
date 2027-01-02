@@ -61,42 +61,38 @@ pub const DataCollectionRequest_IEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const DataCollectionRequest_IEsValue) runtime.Error!void {
     b.setPath("DataCollectionRequest_IEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .measurement_id => 0,
-        .registration_request_for_data_collection => 1,
-        .report_characteristics_for_data_collection => 2,
-        .cell_to_report_for_data_collection_list => 3,
-        .reporting_periodicity_for_data_collection => 4,
-        .requested_prediction_time => 5,
-        .ue_trajectory_collection_configuration => 6,
-        .ue_performance_collection_configuration => 7,
-    };
-    try b.encodeEnumerated(idx, 8);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .measurement_id => |payload| {
+            try b.encodeEnumerated(0, 8);
             try internal.encode_Measurement_ID(b, &payload);
         },
         .registration_request_for_data_collection => |payload| {
+            try b.encodeEnumerated(1, 8);
             try internal.encode_RegistrationRequestForDataCollection(b, &payload);
         },
         .report_characteristics_for_data_collection => |payload| {
+            try b.encodeEnumerated(2, 8);
             try internal.encode_ReportCharacteristicsForDataCollection(b, &payload);
         },
         .cell_to_report_for_data_collection_list => |payload| {
+            try b.encodeEnumerated(3, 8);
             try internal.encode_CellToReportForDataCollection_List(b, &payload);
         },
         .reporting_periodicity_for_data_collection => |payload| {
+            try b.encodeEnumerated(4, 8);
             try internal.encode_ReportingPeriodicityForDataCollection(b, &payload);
         },
         .requested_prediction_time => |payload| {
+            try b.encodeEnumerated(5, 8);
             try internal.encode_RequestedPredictionTime(b, &payload);
         },
         .ue_trajectory_collection_configuration => |payload| {
+            try b.encodeEnumerated(6, 8);
             try internal.encode_UETrajectoryCollectionConfiguration(b, payload);
         },
         .ue_performance_collection_configuration => |payload| {
+            try b.encodeEnumerated(7, 8);
             try internal.encode_UEPerformanceCollectionConfiguration(b, payload);
         },
     }

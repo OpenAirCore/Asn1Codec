@@ -8,7 +8,7 @@ const internal = @import("_internal.zig");
 // MeasurementPreconfigurationConfirm_IEs is an IE type of CLASS NRPPA_PROTOCOL_IES
 pub const MeasurementPreconfigurationConfirm_IEs = struct {
     id: root.ProtocolIE_ID = 0,
-    criticality: root.Criticality = @as(root.Criticality, .reject),
+    criticality: root.Criticality = .reject,
     value: root.MeasurementPreconfigurationConfirm_IEsValue = .{ .none = {} },
     unknown_value: ?[]u8 = null,
 

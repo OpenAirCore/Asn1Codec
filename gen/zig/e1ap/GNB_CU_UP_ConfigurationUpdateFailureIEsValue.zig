@@ -57,26 +57,22 @@ pub const GNB_CU_UP_ConfigurationUpdateFailureIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const GNB_CU_UP_ConfigurationUpdateFailureIEsValue) runtime.Error!void {
     b.setPath("GNB_CU_UP_ConfigurationUpdateFailureIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .transaction_id => 0,
-        .cause => 1,
-        .time_to_wait => 2,
-        .criticality_diagnostics => 3,
-    };
-    try b.encodeEnumerated(idx, 4);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .transaction_id => |payload| {
+            try b.encodeEnumerated(0, 4);
             try internal.encode_TransactionID(b, &payload);
         },
         .cause => |payload| {
+            try b.encodeEnumerated(1, 4);
             try internal.encode_Cause(b, payload);
         },
         .time_to_wait => |payload| {
+            try b.encodeEnumerated(2, 4);
             try internal.encode_TimeToWait(b, &payload);
         },
         .criticality_diagnostics => |payload| {
+            try b.encodeEnumerated(3, 4);
             try internal.encode_CriticalityDiagnostics(b, payload);
         },
     }

@@ -55,18 +55,14 @@ pub const FreqDomainLength_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const FreqDomainLength_ExtIEsValue) runtime.Error!void {
     b.setPath("FreqDomainLength_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .l571_info => 0,
-        .l1151_info => 1,
-    };
-    try b.encodeEnumerated(idx, 2);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .l571_info => |payload| {
+            try b.encodeEnumerated(0, 2);
             try internal.encode_L571Info(b, payload);
         },
         .l1151_info => |payload| {
+            try b.encodeEnumerated(1, 2);
             try internal.encode_L1151Info(b, payload);
         },
     }

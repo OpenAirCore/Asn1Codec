@@ -56,22 +56,18 @@ pub const MeasurementResponse_IEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasurementResponse_IEsValue) runtime.Error!void {
     b.setPath("MeasurementResponse_IEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .measurement_id => 0,
-        .trp_measurement_response_list => 1,
-        .criticality_diagnostics => 2,
-    };
-    try b.encodeEnumerated(idx, 3);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .measurement_id => |payload| {
+            try b.encodeEnumerated(0, 3);
             try internal.encode_Measurement_ID(b, &payload);
         },
         .trp_measurement_response_list => |payload| {
+            try b.encodeEnumerated(1, 3);
             try internal.encode_TRP_MeasurementResponseList(b, &payload);
         },
         .criticality_diagnostics => |payload| {
+            try b.encodeEnumerated(2, 3);
             try internal.encode_CriticalityDiagnostics(b, payload);
         },
     }

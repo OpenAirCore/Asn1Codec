@@ -9,7 +9,7 @@ const internal = @import("_internal.zig");
 pub const SSBConfig = struct {
     pub const SSB_periodicityEnum = enum(i64) { ms5 = 0, ms10 = 1, ms20 = 2, ms40 = 3, ms80 = 4, ms160 = 5, _, };
     ssb_freq_info: root.SSB_freqInfo = 0,
-    ssb_subcarrier_spacing: root.SSB_subcarrierSpacing = @as(root.SSB_subcarrierSpacing, .k_hz15),
+    ssb_subcarrier_spacing: root.SSB_subcarrierSpacing = .k_hz15,
     ssb_transmit_power: i64 = 0,
     ssb_periodicity: SSBConfig.SSB_periodicityEnum = .ms5,
     ssb_half_frame_offset: i64 = 0,
@@ -171,15 +171,12 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SSBConfig {
         v.unknown_extension_payloads = alloc_count;
         @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
-        var _i: usize = 0;
-        while (_i < ext_count) : (_i += 1) {
-            ext_present[_i] = try b.decodeBoolean();
-        }
-        _i = 0;
-        while (_i < ext_count) : (_i += 1) {
-            if (!ext_present[_i]) continue;
+        defer b.allocator.free(ext_present);
+        for (ext_present) |*present| { present.* = try b.decodeBoolean(); }
+        for (ext_present, 0..) |present, ext_i| {
+            if (!present) continue;
             const data = try b.decodeOctetString(0, -1);
-            v.unknown_extension_payloads[_i] = data;
+            v.unknown_extension_payloads[ext_i] = data;
         }
         const ext_end = b.bitLen();
         v.unknown_extension_raw = try b.bitStringFromRange(ext_start, ext_end);

@@ -7,7 +7,7 @@ const internal = @import("_internal.zig");
 
 // VarWLAN_Status_r13 is a SEQUENCE type
 pub const VarWLAN_Status_r13 = struct {
-    status_r13: root.WLAN_Status_r13 = @as(root.WLAN_Status_r13, .successful_association),
+    status_r13: root.WLAN_Status_r13 = .successful_association,
     status_r14: ?root.WLAN_Status_v1430 = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.

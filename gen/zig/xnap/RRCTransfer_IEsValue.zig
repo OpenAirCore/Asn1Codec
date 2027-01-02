@@ -59,34 +59,30 @@ pub const RRCTransfer_IEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const RRCTransfer_IEsValue) runtime.Error!void {
     b.setPath("RRCTransfer_IEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .ng_ra_nnode_ue_xn_apid => 0,
-        .split_srb_rrc_transfer => 1,
-        .ue_report_rrc_transfer => 2,
-        .fast_mcg_recovery_rrc_transfer => 3,
-        .sdt_srb_between_new_node_old_node => 4,
-        .qo_e_measurement_results => 5,
-    };
-    try b.encodeEnumerated(idx, 6);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .ng_ra_nnode_ue_xn_apid => |payload| {
+            try b.encodeEnumerated(0, 6);
             try internal.encode_NG_RANnodeUEXnAPID(b, &payload);
         },
         .split_srb_rrc_transfer => |payload| {
+            try b.encodeEnumerated(1, 6);
             try internal.encode_SplitSRB_RRCTransfer(b, payload);
         },
         .ue_report_rrc_transfer => |payload| {
+            try b.encodeEnumerated(2, 6);
             try internal.encode_UEReportRRCTransfer(b, payload);
         },
         .fast_mcg_recovery_rrc_transfer => |payload| {
+            try b.encodeEnumerated(3, 6);
             try internal.encode_FastMCGRecoveryRRCTransfer(b, payload);
         },
         .sdt_srb_between_new_node_old_node => |payload| {
+            try b.encodeEnumerated(4, 6);
             try internal.encode_SDT_SRB_between_NewNode_OldNode(b, payload);
         },
         .qo_e_measurement_results => |payload| {
+            try b.encodeEnumerated(5, 6);
             try internal.encode_QoE_Measurement_Results(b, payload);
         },
     }

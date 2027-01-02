@@ -84,9 +84,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEIdentityIndexValue {
         },
         1 => {
             b.setPath("UEIdentityIndexValue.choice-extension");
-            var _val: []root.UEIdentityIndexValueChoice_ExtIEs = undefined;
-            _val = try runtime.decodeList(b, root.UEIdentityIndexValueChoice_ExtIEs, 0, -1, false, internal.decode_UEIdentityIndexValueChoice_ExtIEs);
-            return .{ .choice_extension = _val };
+            return .{ .choice_extension = try runtime.decodeList(b, root.UEIdentityIndexValueChoice_ExtIEs, 0, -1, false, internal.decode_UEIdentityIndexValueChoice_ExtIEs) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

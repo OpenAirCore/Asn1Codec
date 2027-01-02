@@ -57,26 +57,22 @@ pub const BearerContextReleaseRequestIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const BearerContextReleaseRequestIEsValue) runtime.Error!void {
     b.setPath("BearerContextReleaseRequestIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .gnb_cu_cp_ue_e1_ap_id => 0,
-        .gnb_cu_up_ue_e1_ap_id => 1,
-        .drb_status_list => 2,
-        .cause => 3,
-    };
-    try b.encodeEnumerated(idx, 4);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .gnb_cu_cp_ue_e1_ap_id => |payload| {
+            try b.encodeEnumerated(0, 4);
             try internal.encode_GNB_CU_CP_UE_E1AP_ID(b, &payload);
         },
         .gnb_cu_up_ue_e1_ap_id => |payload| {
+            try b.encodeEnumerated(1, 4);
             try internal.encode_GNB_CU_UP_UE_E1AP_ID(b, &payload);
         },
         .drb_status_list => |payload| {
+            try b.encodeEnumerated(2, 4);
             try internal.encode_DRB_Status_List(b, &payload);
         },
         .cause => |payload| {
+            try b.encodeEnumerated(3, 4);
             try internal.encode_Cause(b, payload);
         },
     }

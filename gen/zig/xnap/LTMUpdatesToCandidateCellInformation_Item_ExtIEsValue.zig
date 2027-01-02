@@ -56,22 +56,18 @@ pub const LTMUpdatesToCandidateCellInformation_Item_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const LTMUpdatesToCandidateCellInformation_Item_ExtIEsValue) runtime.Error!void {
     b.setPath("LTMUpdatesToCandidateCellInformation_Item_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .tci_states_configurations_list => 0,
-        .early_sync_information_request => 1,
-        .early_rach_resourcesto_release_list => 2,
-    };
-    try b.encodeEnumerated(idx, 3);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .tci_states_configurations_list => |payload| {
+            try b.encodeEnumerated(0, 3);
             try internal.encode_TCI_StatesConfigurationsList(b, &payload);
         },
         .early_sync_information_request => |payload| {
+            try b.encodeEnumerated(1, 3);
             try internal.encode_EarlySyncInformationRequest(b, payload);
         },
         .early_rach_resourcesto_release_list => |payload| {
+            try b.encodeEnumerated(2, 3);
             try internal.encode_EarlyRACHResourcestoReleaseList(b, &payload);
         },
     }

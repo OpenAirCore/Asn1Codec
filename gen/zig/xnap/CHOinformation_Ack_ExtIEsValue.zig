@@ -54,14 +54,10 @@ pub const CHOinformation_Ack_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const CHOinformation_Ack_ExtIEsValue) runtime.Error!void {
     b.setPath("CHOinformation_Ack_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .cho_cpac_information => 0,
-    };
-    try b.encodeEnumerated(idx, 1);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .cho_cpac_information => |payload| {
+            try b.encodeEnumerated(0, 1);
             try internal.encode_CHO_CPAC_Information(b, payload);
         },
     }

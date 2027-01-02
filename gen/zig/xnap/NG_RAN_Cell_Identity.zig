@@ -95,9 +95,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NG_RAN_Cell_Identity {
         },
         2 => {
             b.setPath("NG_RAN_Cell_Identity.choice-extension");
-            var _val: []root.NG_RAN_Cell_Identity_ExtIEs = undefined;
-            _val = try runtime.decodeList(b, root.NG_RAN_Cell_Identity_ExtIEs, 0, -1, false, internal.decode_NG_RAN_Cell_Identity_ExtIEs);
-            return .{ .choice_extension = _val };
+            return .{ .choice_extension = try runtime.decodeList(b, root.NG_RAN_Cell_Identity_ExtIEs, 0, -1, false, internal.decode_NG_RAN_Cell_Identity_ExtIEs) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

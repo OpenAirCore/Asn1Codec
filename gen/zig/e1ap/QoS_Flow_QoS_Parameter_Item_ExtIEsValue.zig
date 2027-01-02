@@ -56,22 +56,18 @@ pub const QoS_Flow_QoS_Parameter_Item_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const QoS_Flow_QoS_Parameter_Item_ExtIEsValue) runtime.Error!void {
     b.setPath("QoS_Flow_QoS_Parameter_Item_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .redundant_qo_s_flow_indicator => 0,
-        .tsc_traffic_characteristics => 1,
-        .ecn_markingor_congestion_information_reporting_request => 2,
-    };
-    try b.encodeEnumerated(idx, 3);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .redundant_qo_s_flow_indicator => |payload| {
+            try b.encodeEnumerated(0, 3);
             try internal.encode_RedundantQoSFlowIndicator(b, &payload);
         },
         .tsc_traffic_characteristics => |payload| {
+            try b.encodeEnumerated(1, 3);
             try internal.encode_TSCTrafficCharacteristics(b, payload);
         },
         .ecn_markingor_congestion_information_reporting_request => |payload| {
+            try b.encodeEnumerated(2, 3);
             try internal.encode_ECNMarkingorCongestionInformationReportingRequest(b, payload);
         },
     }

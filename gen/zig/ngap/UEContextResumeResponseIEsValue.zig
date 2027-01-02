@@ -61,42 +61,38 @@ pub const UEContextResumeResponseIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const UEContextResumeResponseIEsValue) runtime.Error!void {
     b.setPath("UEContextResumeResponseIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .amf_ue_ngap_id => 0,
-        .ran_ue_ngap_id => 1,
-        .pdu_session_resource_resume_list_res_res => 2,
-        .pdu_session_resource_failed_to_resume_list_res_res => 3,
-        .security_context => 4,
-        .suspend_response_indication => 5,
-        .extended_connected_time => 6,
-        .criticality_diagnostics => 7,
-    };
-    try b.encodeEnumerated(idx, 8);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .amf_ue_ngap_id => |payload| {
+            try b.encodeEnumerated(0, 8);
             try internal.encode_AMF_UE_NGAP_ID(b, &payload);
         },
         .ran_ue_ngap_id => |payload| {
+            try b.encodeEnumerated(1, 8);
             try internal.encode_RAN_UE_NGAP_ID(b, &payload);
         },
         .pdu_session_resource_resume_list_res_res => |payload| {
+            try b.encodeEnumerated(2, 8);
             try internal.encode_PDUSessionResourceResumeListRESRes(b, &payload);
         },
         .pdu_session_resource_failed_to_resume_list_res_res => |payload| {
+            try b.encodeEnumerated(3, 8);
             try internal.encode_PDUSessionResourceFailedToResumeListRESRes(b, &payload);
         },
         .security_context => |payload| {
+            try b.encodeEnumerated(4, 8);
             try internal.encode_SecurityContext(b, payload);
         },
         .suspend_response_indication => |payload| {
+            try b.encodeEnumerated(5, 8);
             try internal.encode_Suspend_Response_Indication(b, &payload);
         },
         .extended_connected_time => |payload| {
+            try b.encodeEnumerated(6, 8);
             try internal.encode_Extended_ConnectedTime(b, &payload);
         },
         .criticality_diagnostics => |payload| {
+            try b.encodeEnumerated(7, 8);
             try internal.encode_CriticalityDiagnostics(b, payload);
         },
     }

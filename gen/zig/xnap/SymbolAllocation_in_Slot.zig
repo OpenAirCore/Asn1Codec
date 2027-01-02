@@ -115,9 +115,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SymbolAllocation_in_Slot {
         },
         3 => {
             b.setPath("SymbolAllocation_in_Slot.choice-extension");
-            var _val: []root.SymbolAllocation_in_Slot_ExtIEs = undefined;
-            _val = try runtime.decodeList(b, root.SymbolAllocation_in_Slot_ExtIEs, 0, -1, false, internal.decode_SymbolAllocation_in_Slot_ExtIEs);
-            return .{ .choice_extension = _val };
+            return .{ .choice_extension = try runtime.decodeList(b, root.SymbolAllocation_in_Slot_ExtIEs, 0, -1, false, internal.decode_SymbolAllocation_in_Slot_ExtIEs) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

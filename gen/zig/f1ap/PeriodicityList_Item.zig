@@ -7,7 +7,7 @@ const internal = @import("_internal.zig");
 
 // PeriodicityList_Item is a SEQUENCE type
 pub const PeriodicityList_Item = struct {
-    periodicity_srs: root.PeriodicitySRS = @as(root.PeriodicitySRS, .ms0p125),
+    periodicity_srs: root.PeriodicitySRS = .ms0p125,
     ie_extensions: ?[]root.PeriodicityList_ItemExtIEs = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.

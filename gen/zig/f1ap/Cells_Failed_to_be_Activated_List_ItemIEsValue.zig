@@ -54,14 +54,10 @@ pub const Cells_Failed_to_be_Activated_List_ItemIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const Cells_Failed_to_be_Activated_List_ItemIEsValue) runtime.Error!void {
     b.setPath("Cells_Failed_to_be_Activated_List_ItemIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .cells_failed_to_be_activated_list_item => 0,
-    };
-    try b.encodeEnumerated(idx, 1);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .cells_failed_to_be_activated_list_item => |payload| {
+            try b.encodeEnumerated(0, 1);
             try internal.encode_Cells_Failed_to_be_Activated_List_Item(b, payload);
         },
     }

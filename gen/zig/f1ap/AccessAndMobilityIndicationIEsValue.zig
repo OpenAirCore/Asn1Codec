@@ -60,38 +60,34 @@ pub const AccessAndMobilityIndicationIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const AccessAndMobilityIndicationIEsValue) runtime.Error!void {
     b.setPath("AccessAndMobilityIndicationIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .transaction_id => 0,
-        .ra_report_list => 1,
-        .rlf_report_information_list => 2,
-        .successful_ho_report_information_list => 3,
-        .successful_ps_cell_change_report_information_list => 4,
-        .failure_reporting_without_rlf_report => 5,
-        .mro_for_ltm_information => 6,
-    };
-    try b.encodeEnumerated(idx, 7);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .transaction_id => |payload| {
+            try b.encodeEnumerated(0, 7);
             try internal.encode_TransactionID(b, &payload);
         },
         .ra_report_list => |payload| {
+            try b.encodeEnumerated(1, 7);
             try internal.encode_RAReportList(b, &payload);
         },
         .rlf_report_information_list => |payload| {
+            try b.encodeEnumerated(2, 7);
             try internal.encode_RLFReportInformationList(b, &payload);
         },
         .successful_ho_report_information_list => |payload| {
+            try b.encodeEnumerated(3, 7);
             try internal.encode_SuccessfulHOReportInformationList(b, &payload);
         },
         .successful_ps_cell_change_report_information_list => |payload| {
+            try b.encodeEnumerated(4, 7);
             try internal.encode_SuccessfulPSCellChangeReportInformationList(b, &payload);
         },
         .failure_reporting_without_rlf_report => |payload| {
+            try b.encodeEnumerated(5, 7);
             try internal.encode_FailureReportingWithoutRLFReport(b, payload);
         },
         .mro_for_ltm_information => |payload| {
+            try b.encodeEnumerated(6, 7);
             try internal.encode_MROForLTM_Information(b, payload);
         },
     }

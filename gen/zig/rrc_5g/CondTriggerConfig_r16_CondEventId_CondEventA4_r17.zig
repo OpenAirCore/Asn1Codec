@@ -9,7 +9,7 @@ const internal = @import("_internal.zig");
 pub const CondTriggerConfig_r16_CondEventId_CondEventA4_r17 = struct {
     a4_threshold_r17: root.MeasTriggerQuantity = .{ .none = {} },
     hysteresis_r17: root.Hysteresis = 0,
-    time_to_trigger_r17: root.TimeToTrigger = @as(root.TimeToTrigger, .ms0),
+    time_to_trigger_r17: root.TimeToTrigger = .ms0,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {

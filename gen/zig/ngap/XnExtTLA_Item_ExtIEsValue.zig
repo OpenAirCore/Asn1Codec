@@ -54,14 +54,10 @@ pub const XnExtTLA_Item_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const XnExtTLA_Item_ExtIEsValue) runtime.Error!void {
     b.setPath("XnExtTLA_Item_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .sctp_tl_as => 0,
-    };
-    try b.encodeEnumerated(idx, 1);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .sctp_tl_as => |payload| {
+            try b.encodeEnumerated(0, 1);
             try internal.encode_SCTP_TLAs(b, &payload);
         },
     }

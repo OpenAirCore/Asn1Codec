@@ -54,14 +54,10 @@ pub const ResourceTypeSemi_persistentPos_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const ResourceTypeSemi_persistentPos_ExtIEsValue) runtime.Error!void {
     b.setPath("ResourceTypeSemi_persistentPos_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .srs_pos_periodic_config_hyper_sfn_index => 0,
-    };
-    try b.encodeEnumerated(idx, 1);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .srs_pos_periodic_config_hyper_sfn_index => |payload| {
+            try b.encodeEnumerated(0, 1);
             try internal.encode_SRSPosPeriodicConfigHyperSFNIndex(b, &payload);
         },
     }

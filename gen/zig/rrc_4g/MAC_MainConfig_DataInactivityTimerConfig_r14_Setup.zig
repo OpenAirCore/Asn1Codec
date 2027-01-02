@@ -7,7 +7,7 @@ const internal = @import("_internal.zig");
 
 // MAC_MainConfig_DataInactivityTimerConfig_r14_Setup is a SEQUENCE type
 pub const MAC_MainConfig_DataInactivityTimerConfig_r14_Setup = struct {
-    data_inactivity_timer_r14: root.DataInactivityTimer_r14 = @as(root.DataInactivityTimer_r14, .s1),
+    data_inactivity_timer_r14: root.DataInactivityTimer_r14 = .s1,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {

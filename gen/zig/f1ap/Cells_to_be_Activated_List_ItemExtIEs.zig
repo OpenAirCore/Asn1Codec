@@ -8,7 +8,7 @@ const internal = @import("_internal.zig");
 // Cells_to_be_Activated_List_ItemExtIEs is an IE type of CLASS F1AP_PROTOCOL_EXTENSION
 pub const Cells_to_be_Activated_List_ItemExtIEs = struct {
     id: root.ProtocolExtensionID = 0,
-    criticality: root.Criticality = @as(root.Criticality, .reject),
+    criticality: root.Criticality = .reject,
     extension: root.Cells_to_be_Activated_List_ItemExtIEsValue = .{ .none = {} },
     unknown_value: ?[]u8 = null,
 

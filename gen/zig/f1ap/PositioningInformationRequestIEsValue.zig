@@ -60,38 +60,34 @@ pub const PositioningInformationRequestIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PositioningInformationRequestIEsValue) runtime.Error!void {
     b.setPath("PositioningInformationRequestIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .gnb_cu_ue_f1_ap_id => 0,
-        .gnb_du_ue_f1_ap_id => 1,
-        .requested_srs_transmission_characteristics => 2,
-        .ue_reporting_information => 3,
-        .srs_pos_rrc_inactive_query_indication => 4,
-        .time_window_information_srs_list => 5,
-        .requested_srs_preconfiguration_characteristics_list => 6,
-    };
-    try b.encodeEnumerated(idx, 7);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .gnb_cu_ue_f1_ap_id => |payload| {
+            try b.encodeEnumerated(0, 7);
             try internal.encode_GNB_CU_UE_F1AP_ID(b, &payload);
         },
         .gnb_du_ue_f1_ap_id => |payload| {
+            try b.encodeEnumerated(1, 7);
             try internal.encode_GNB_DU_UE_F1AP_ID(b, &payload);
         },
         .requested_srs_transmission_characteristics => |payload| {
+            try b.encodeEnumerated(2, 7);
             try internal.encode_RequestedSRSTransmissionCharacteristics(b, payload);
         },
         .ue_reporting_information => |payload| {
+            try b.encodeEnumerated(3, 7);
             try internal.encode_UEReportingInformation(b, payload);
         },
         .srs_pos_rrc_inactive_query_indication => |payload| {
+            try b.encodeEnumerated(4, 7);
             try internal.encode_SRSPosRRCInactiveQueryIndication(b, &payload);
         },
         .time_window_information_srs_list => |payload| {
+            try b.encodeEnumerated(5, 7);
             try internal.encode_TimeWindowInformation_SRS_List(b, &payload);
         },
         .requested_srs_preconfiguration_characteristics_list => |payload| {
+            try b.encodeEnumerated(6, 7);
             try internal.encode_RequestedSRSPreconfigurationCharacteristics_List(b, &payload);
         },
     }

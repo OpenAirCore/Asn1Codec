@@ -55,18 +55,14 @@ pub const UEContextReleaseCommand_IEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const UEContextReleaseCommand_IEsValue) runtime.Error!void {
     b.setPath("UEContextReleaseCommand_IEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .ue_s1_ap_i_ds => 0,
-        .cause => 1,
-    };
-    try b.encodeEnumerated(idx, 2);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .ue_s1_ap_i_ds => |payload| {
+            try b.encodeEnumerated(0, 2);
             try internal.encode_UE_S1AP_IDs(b, payload);
         },
         .cause => |payload| {
+            try b.encodeEnumerated(1, 2);
             try internal.encode_Cause(b, payload);
         },
     }

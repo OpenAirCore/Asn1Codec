@@ -95,9 +95,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CellAssistanceInfo_NR {
     switch (idx) {
         0 => {
             b.setPath("CellAssistanceInfo_NR.limitedNR-List");
-            var _val: []root.NR_CGI = undefined;
-            _val = try runtime.decodeList(b, root.NR_CGI, 1, 16384, false, internal.decode_NR_CGI);
-            return .{ .limited_nr_list = _val };
+            return .{ .limited_nr_list = try runtime.decodeList(b, root.NR_CGI, 1, 16384, false, internal.decode_NR_CGI) };
         },
         1 => {
             b.setPath("CellAssistanceInfo_NR.full-List");
@@ -114,9 +112,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CellAssistanceInfo_NR {
         },
         2 => {
             b.setPath("CellAssistanceInfo_NR.choice-extension");
-            var _val: []root.CellAssistanceInfo_NR_ExtIEs = undefined;
-            _val = try runtime.decodeList(b, root.CellAssistanceInfo_NR_ExtIEs, 0, -1, false, internal.decode_CellAssistanceInfo_NR_ExtIEs);
-            return .{ .choice_extension = _val };
+            return .{ .choice_extension = try runtime.decodeList(b, root.CellAssistanceInfo_NR_ExtIEs, 0, -1, false, internal.decode_CellAssistanceInfo_NR_ExtIEs) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

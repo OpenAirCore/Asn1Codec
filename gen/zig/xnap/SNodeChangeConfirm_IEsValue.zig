@@ -59,34 +59,30 @@ pub const SNodeChangeConfirm_IEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const SNodeChangeConfirm_IEsValue) runtime.Error!void {
     b.setPath("SNodeChangeConfirm_IEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .ng_ra_nnode_ue_xn_apid => 0,
-        .pdu_session_sn_change_confirm_list => 1,
-        .criticality_diagnostics => 2,
-        .cpc_information_confirm => 3,
-        .octet_string => 4,
-        .ltmps_cell_information_change_confirm => 5,
-    };
-    try b.encodeEnumerated(idx, 6);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .ng_ra_nnode_ue_xn_apid => |payload| {
+            try b.encodeEnumerated(0, 6);
             try internal.encode_NG_RANnodeUEXnAPID(b, &payload);
         },
         .pdu_session_sn_change_confirm_list => |payload| {
+            try b.encodeEnumerated(1, 6);
             try internal.encode_PDUSession_SNChangeConfirm_List(b, &payload);
         },
         .criticality_diagnostics => |payload| {
+            try b.encodeEnumerated(2, 6);
             try internal.encode_CriticalityDiagnostics(b, payload);
         },
         .cpc_information_confirm => |payload| {
+            try b.encodeEnumerated(3, 6);
             try internal.encode_CPCInformationConfirm(b, payload);
         },
         .octet_string => |payload| {
+            try b.encodeEnumerated(4, 6);
             try b.encodeOctetString(payload, 0, -1);
         },
         .ltmps_cell_information_change_confirm => |payload| {
+            try b.encodeEnumerated(5, 6);
             try internal.encode_LTMPSCellInformation_ChangeConfirm(b, payload);
         },
     }

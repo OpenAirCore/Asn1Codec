@@ -84,9 +84,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!TNGF_ID {
         },
         1 => {
             b.setPath("TNGF_ID.choice-Extensions");
-            var _val: []root.TNGF_ID_ExtIEs = undefined;
-            _val = try runtime.decodeList(b, root.TNGF_ID_ExtIEs, 0, -1, false, internal.decode_TNGF_ID_ExtIEs);
-            return .{ .choice_extensions = _val };
+            return .{ .choice_extensions = try runtime.decodeList(b, root.TNGF_ID_ExtIEs, 0, -1, false, internal.decode_TNGF_ID_ExtIEs) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

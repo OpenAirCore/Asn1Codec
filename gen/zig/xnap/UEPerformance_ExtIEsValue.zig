@@ -54,14 +54,10 @@ pub const UEPerformance_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const UEPerformance_ExtIEsValue) runtime.Error!void {
     b.setPath("UEPerformance_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .ue_average_packet_loss_ul => 0,
-    };
-    try b.encodeEnumerated(idx, 1);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .ue_average_packet_loss_ul => |payload| {
+            try b.encodeEnumerated(0, 1);
             try internal.encode_UEAveragePacketLossUL(b, &payload);
         },
     }

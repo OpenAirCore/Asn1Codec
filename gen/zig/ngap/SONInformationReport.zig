@@ -101,9 +101,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SONInformationReport {
         },
         2 => {
             b.setPath("SONInformationReport.choice-Extensions");
-            var _val: []root.SONInformationReport_ExtIEs = undefined;
-            _val = try runtime.decodeList(b, root.SONInformationReport_ExtIEs, 0, -1, false, internal.decode_SONInformationReport_ExtIEs);
-            return .{ .choice_extensions = _val };
+            return .{ .choice_extensions = try runtime.decodeList(b, root.SONInformationReport_ExtIEs, 0, -1, false, internal.decode_SONInformationReport_ExtIEs) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

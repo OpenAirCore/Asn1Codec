@@ -56,22 +56,18 @@ pub const PositioningActivationResponseIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PositioningActivationResponseIEsValue) runtime.Error!void {
     b.setPath("PositioningActivationResponseIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .criticality_diagnostics => 0,
-        .system_frame_number => 1,
-        .slot_number => 2,
-    };
-    try b.encodeEnumerated(idx, 3);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .criticality_diagnostics => |payload| {
+            try b.encodeEnumerated(0, 3);
             try internal.encode_CriticalityDiagnostics(b, payload);
         },
         .system_frame_number => |payload| {
+            try b.encodeEnumerated(1, 3);
             try internal.encode_SystemFrameNumber(b, &payload);
         },
         .slot_number => |payload| {
+            try b.encodeEnumerated(2, 3);
             try internal.encode_SlotNumber(b, &payload);
         },
     }

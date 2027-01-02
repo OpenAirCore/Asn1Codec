@@ -57,26 +57,22 @@ pub const ResourceStatusUpdateIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const ResourceStatusUpdateIEsValue) runtime.Error!void {
     b.setPath("ResourceStatusUpdateIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .transaction_id => 0,
-        .integer1_4095 => 1,
-        .tnl_available_capacity_indicator => 2,
-        .hw_capacity_indicator => 3,
-    };
-    try b.encodeEnumerated(idx, 4);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .transaction_id => |payload| {
+            try b.encodeEnumerated(0, 4);
             try internal.encode_TransactionID(b, &payload);
         },
         .integer1_4095 => |payload| {
+            try b.encodeEnumerated(1, 4);
             try b.encodeExtensibleInt(payload, 1, 4095);
         },
         .tnl_available_capacity_indicator => |payload| {
+            try b.encodeEnumerated(2, 4);
             try internal.encode_TNL_AvailableCapacityIndicator(b, payload);
         },
         .hw_capacity_indicator => |payload| {
+            try b.encodeEnumerated(3, 4);
             try internal.encode_HW_CapacityIndicator(b, payload);
         },
     }

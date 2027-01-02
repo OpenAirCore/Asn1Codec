@@ -574,91 +574,100 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MIMO_ParametersPerBand) runtime
     if (has_extensions) {
         var ext_count: usize = 8;
         if (v.unknown_extension_payloads.len > ext_count) ext_count = v.unknown_extension_payloads.len;
-        const ext_payloads = b.allocator.alloc(?[]u8, ext_count) catch return b.fail(error.OutOfMemory);
+        const ext_payloads = b.allocator.alloc(?[]const u8, ext_count) catch return b.fail(error.OutOfMemory);
         defer b.allocator.free(ext_payloads);
         const ext_owned = b.allocator.alloc(bool, ext_count) catch return b.fail(error.OutOfMemory);
         defer b.allocator.free(ext_owned);
         @memset(ext_payloads, null);
         @memset(ext_owned, false);
         defer {
-            var _k: usize = 0;
-            while (_k < ext_count) : (_k += 1) {
-                if (ext_owned[_k]) { if (ext_payloads[_k]) |data| b.allocator.free(data); }
+            for (0..ext_count) |k| {
+                if (ext_owned[k]) { if (ext_payloads[k]) |data| b.allocator.free(data); }
             }
         }
-        var _u: usize = 0; while (_u < @min(v.unknown_extension_payloads.len, ext_count)) : (_u += 1) {
-            if (v.unknown_extension_payloads[_u]) |data| ext_payloads[_u] = data;
+        for (0..@min(v.unknown_extension_payloads.len, ext_count)) |u| {
+            if (v.unknown_extension_payloads[u]) |data| ext_payloads[u] = data;
         }
         if (v.dummy6 != null or v.beam_management_ssb_csi_rs != null or v.beam_switch_timing != null or v.codebook_parameters != null or v.csi_rs_im_reception_for_feedback != null or v.csi_rs_proc_framework_for_srs != null or v.csi_report_framework != null or v.csi_rs_for_tracking != null or v.srs_assoc_csi_rs != null or v.spatial_relations != null) {
             var group_payload_0_storage = b.newChild();
             defer group_payload_0_storage.deinit();
             const group_payload_0 = &group_payload_0_storage;
-            try group_payload_0.encodeBoolean(v.dummy6 != null);
-            try group_payload_0.encodeBoolean(v.beam_management_ssb_csi_rs != null);
-            try group_payload_0.encodeBoolean(v.beam_switch_timing != null);
-            try group_payload_0.encodeBoolean(v.codebook_parameters != null);
-            try group_payload_0.encodeBoolean(v.csi_rs_im_reception_for_feedback != null);
-            try group_payload_0.encodeBoolean(v.csi_rs_proc_framework_for_srs != null);
-            try group_payload_0.encodeBoolean(v.csi_report_framework != null);
-            try group_payload_0.encodeBoolean(v.csi_rs_for_tracking != null);
-            try group_payload_0.encodeBoolean(v.srs_assoc_csi_rs != null);
-            try group_payload_0.encodeBoolean(v.spatial_relations != null);
-            if (v.dummy6 != null) {
+            const p_0 = v.dummy6 != null;
+            try group_payload_0.encodeBoolean(p_0);
+            const p_1 = v.beam_management_ssb_csi_rs != null;
+            try group_payload_0.encodeBoolean(p_1);
+            const p_2 = v.beam_switch_timing != null;
+            try group_payload_0.encodeBoolean(p_2);
+            const p_3 = v.codebook_parameters != null;
+            try group_payload_0.encodeBoolean(p_3);
+            const p_4 = v.csi_rs_im_reception_for_feedback != null;
+            try group_payload_0.encodeBoolean(p_4);
+            const p_5 = v.csi_rs_proc_framework_for_srs != null;
+            try group_payload_0.encodeBoolean(p_5);
+            const p_6 = v.csi_report_framework != null;
+            try group_payload_0.encodeBoolean(p_6);
+            const p_7 = v.csi_rs_for_tracking != null;
+            try group_payload_0.encodeBoolean(p_7);
+            const p_8 = v.srs_assoc_csi_rs != null;
+            try group_payload_0.encodeBoolean(p_8);
+            const p_9 = v.spatial_relations != null;
+            try group_payload_0.encodeBoolean(p_9);
+            if (p_0) {
                 group_payload_0.setPath("MIMO_ParametersPerBand.dummy6");
                 if (v.dummy6) |*val| {
                     const _enum_int_1145: i64 = @intFromEnum(val.*);
                     try group_payload_0.encodeEnumerated(_enum_int_1145, 1);
                 }
             }
-            if (v.beam_management_ssb_csi_rs != null) {
+            if (p_1) {
                 group_payload_0.setPath("MIMO_ParametersPerBand.beamManagementSSB-CSI-RS");
                 if (v.beam_management_ssb_csi_rs) |*val| {
                     try internal.encode_BeamManagementSSB_CSI_RS(group_payload_0, &val.*);
                 }
             }
-            if (v.beam_switch_timing != null) {
+            if (p_2) {
                 group_payload_0.setPath("MIMO_ParametersPerBand.beamSwitchTiming");
                 if (v.beam_switch_timing) |*val| {
                     try internal.encode_MIMO_ParametersPerBand_BeamSwitchTiming(group_payload_0, &val.*);
                 }
             }
-            if (v.codebook_parameters != null) {
+            if (p_3) {
                 group_payload_0.setPath("MIMO_ParametersPerBand.codebookParameters");
                 if (v.codebook_parameters) |*val| {
                     try internal.encode_CodebookParameters(group_payload_0, &val.*);
                 }
             }
-            if (v.csi_rs_im_reception_for_feedback != null) {
+            if (p_4) {
                 group_payload_0.setPath("MIMO_ParametersPerBand.csi-RS-IM-ReceptionForFeedback");
                 if (v.csi_rs_im_reception_for_feedback) |*val| {
                     try internal.encode_CSI_RS_IM_ReceptionForFeedback(group_payload_0, &val.*);
                 }
             }
-            if (v.csi_rs_proc_framework_for_srs != null) {
+            if (p_5) {
                 group_payload_0.setPath("MIMO_ParametersPerBand.csi-RS-ProcFrameworkForSRS");
                 if (v.csi_rs_proc_framework_for_srs) |*val| {
                     try internal.encode_CSI_RS_ProcFrameworkForSRS(group_payload_0, &val.*);
                 }
             }
-            if (v.csi_report_framework != null) {
+            if (p_6) {
                 group_payload_0.setPath("MIMO_ParametersPerBand.csi-ReportFramework");
                 if (v.csi_report_framework) |*val| {
                     try internal.encode_CSI_ReportFramework(group_payload_0, &val.*);
                 }
             }
-            if (v.csi_rs_for_tracking != null) {
+            if (p_7) {
                 group_payload_0.setPath("MIMO_ParametersPerBand.csi-RS-ForTracking");
                 if (v.csi_rs_for_tracking) |*val| {
                     try internal.encode_CSI_RS_ForTracking(group_payload_0, &val.*);
                 }
             }
-            if (v.srs_assoc_csi_rs != null) {
+            if (p_8) {
                 group_payload_0.setPath("MIMO_ParametersPerBand.srs-AssocCSI-RS");
                 if (v.srs_assoc_csi_rs) |*val| {
                     try runtime.encodeList(group_payload_0, root.SupportedCSI_RS_Resource, val.*, 1, 7, false, internal.encode_SupportedCSI_RS_Resource);
                 }
             }
-            if (v.spatial_relations != null) {
+            if (p_9) {
                 group_payload_0.setPath("MIMO_ParametersPerBand.spatialRelations");
                 if (v.spatial_relations) |*val| {
                     try internal.encode_SpatialRelations(group_payload_0, &val.*);
@@ -667,194 +676,218 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MIMO_ParametersPerBand) runtime
             const _group_bytes = group_payload_0.bytes();
             if (ext_owned[0]) { if (ext_payloads[0]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[0] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[0] = &.{0};
             } else {
-                ext_payloads[0] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[0] = group_payload_0.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[0] = true;
             }
-            ext_owned[0] = true;
         }
         if (v.default_qcl_two_tci_r16 != null or v.codebook_parameters_per_band_r16 != null or v.simul_spatial_relation_update_pucch_res_group_r16 != null or v.max_number_s_cell_bfr_r16 != null or v.simultaneous_reception_diff_type_d_r16 != null or v.ssb_csirs_sinr_measurement_r16 != null or v.non_group_sinr_reporting_r16 != null or v.group_sinr_reporting_r16 != null or v.multi_dci_multi_trp_parameters_r16 != null or v.single_dci_sdm_scheme_parameters_r16 != null or v.support_fdm_scheme_a_r16 != null or v.support_code_word_soft_combining_r16 != null or v.support_tdm_scheme_a_r16 != null or v.support_inter_slot_tdm_r16 != null or v.low_papr_dmrs_pdsch_r16 != null or v.low_papr_dmrs_pusc_hwithout_precoding_r16 != null or v.low_papr_dmrs_pucch_r16 != null or v.low_papr_dmrs_pusc_hwith_precoding_r16 != null or v.csi_report_framework_ext_r16 != null or v.codebook_parameters_addition_r16 != null or v.codebook_combo_parameters_addition_r16 != null or v.beam_correspondence_ssb_based_r16 != null or v.beam_correspondence_csi_rs_based_r16 != null or v.beam_switch_timing_r16 != null) {
             var group_payload_1_storage = b.newChild();
             defer group_payload_1_storage.deinit();
             const group_payload_1 = &group_payload_1_storage;
-            try group_payload_1.encodeBoolean(v.default_qcl_two_tci_r16 != null);
-            try group_payload_1.encodeBoolean(v.codebook_parameters_per_band_r16 != null);
-            try group_payload_1.encodeBoolean(v.simul_spatial_relation_update_pucch_res_group_r16 != null);
-            try group_payload_1.encodeBoolean(v.max_number_s_cell_bfr_r16 != null);
-            try group_payload_1.encodeBoolean(v.simultaneous_reception_diff_type_d_r16 != null);
-            try group_payload_1.encodeBoolean(v.ssb_csirs_sinr_measurement_r16 != null);
-            try group_payload_1.encodeBoolean(v.non_group_sinr_reporting_r16 != null);
-            try group_payload_1.encodeBoolean(v.group_sinr_reporting_r16 != null);
-            try group_payload_1.encodeBoolean(v.multi_dci_multi_trp_parameters_r16 != null);
-            try group_payload_1.encodeBoolean(v.single_dci_sdm_scheme_parameters_r16 != null);
-            try group_payload_1.encodeBoolean(v.support_fdm_scheme_a_r16 != null);
-            try group_payload_1.encodeBoolean(v.support_code_word_soft_combining_r16 != null);
-            try group_payload_1.encodeBoolean(v.support_tdm_scheme_a_r16 != null);
-            try group_payload_1.encodeBoolean(v.support_inter_slot_tdm_r16 != null);
-            try group_payload_1.encodeBoolean(v.low_papr_dmrs_pdsch_r16 != null);
-            try group_payload_1.encodeBoolean(v.low_papr_dmrs_pusc_hwithout_precoding_r16 != null);
-            try group_payload_1.encodeBoolean(v.low_papr_dmrs_pucch_r16 != null);
-            try group_payload_1.encodeBoolean(v.low_papr_dmrs_pusc_hwith_precoding_r16 != null);
-            try group_payload_1.encodeBoolean(v.csi_report_framework_ext_r16 != null);
-            try group_payload_1.encodeBoolean(v.codebook_parameters_addition_r16 != null);
-            try group_payload_1.encodeBoolean(v.codebook_combo_parameters_addition_r16 != null);
-            try group_payload_1.encodeBoolean(v.beam_correspondence_ssb_based_r16 != null);
-            try group_payload_1.encodeBoolean(v.beam_correspondence_csi_rs_based_r16 != null);
-            try group_payload_1.encodeBoolean(v.beam_switch_timing_r16 != null);
-            if (v.default_qcl_two_tci_r16 != null) {
+            const p_0 = v.default_qcl_two_tci_r16 != null;
+            try group_payload_1.encodeBoolean(p_0);
+            const p_1 = v.codebook_parameters_per_band_r16 != null;
+            try group_payload_1.encodeBoolean(p_1);
+            const p_2 = v.simul_spatial_relation_update_pucch_res_group_r16 != null;
+            try group_payload_1.encodeBoolean(p_2);
+            const p_3 = v.max_number_s_cell_bfr_r16 != null;
+            try group_payload_1.encodeBoolean(p_3);
+            const p_4 = v.simultaneous_reception_diff_type_d_r16 != null;
+            try group_payload_1.encodeBoolean(p_4);
+            const p_5 = v.ssb_csirs_sinr_measurement_r16 != null;
+            try group_payload_1.encodeBoolean(p_5);
+            const p_6 = v.non_group_sinr_reporting_r16 != null;
+            try group_payload_1.encodeBoolean(p_6);
+            const p_7 = v.group_sinr_reporting_r16 != null;
+            try group_payload_1.encodeBoolean(p_7);
+            const p_8 = v.multi_dci_multi_trp_parameters_r16 != null;
+            try group_payload_1.encodeBoolean(p_8);
+            const p_9 = v.single_dci_sdm_scheme_parameters_r16 != null;
+            try group_payload_1.encodeBoolean(p_9);
+            const p_10 = v.support_fdm_scheme_a_r16 != null;
+            try group_payload_1.encodeBoolean(p_10);
+            const p_11 = v.support_code_word_soft_combining_r16 != null;
+            try group_payload_1.encodeBoolean(p_11);
+            const p_12 = v.support_tdm_scheme_a_r16 != null;
+            try group_payload_1.encodeBoolean(p_12);
+            const p_13 = v.support_inter_slot_tdm_r16 != null;
+            try group_payload_1.encodeBoolean(p_13);
+            const p_14 = v.low_papr_dmrs_pdsch_r16 != null;
+            try group_payload_1.encodeBoolean(p_14);
+            const p_15 = v.low_papr_dmrs_pusc_hwithout_precoding_r16 != null;
+            try group_payload_1.encodeBoolean(p_15);
+            const p_16 = v.low_papr_dmrs_pucch_r16 != null;
+            try group_payload_1.encodeBoolean(p_16);
+            const p_17 = v.low_papr_dmrs_pusc_hwith_precoding_r16 != null;
+            try group_payload_1.encodeBoolean(p_17);
+            const p_18 = v.csi_report_framework_ext_r16 != null;
+            try group_payload_1.encodeBoolean(p_18);
+            const p_19 = v.codebook_parameters_addition_r16 != null;
+            try group_payload_1.encodeBoolean(p_19);
+            const p_20 = v.codebook_combo_parameters_addition_r16 != null;
+            try group_payload_1.encodeBoolean(p_20);
+            const p_21 = v.beam_correspondence_ssb_based_r16 != null;
+            try group_payload_1.encodeBoolean(p_21);
+            const p_22 = v.beam_correspondence_csi_rs_based_r16 != null;
+            try group_payload_1.encodeBoolean(p_22);
+            const p_23 = v.beam_switch_timing_r16 != null;
+            try group_payload_1.encodeBoolean(p_23);
+            if (p_0) {
                 group_payload_1.setPath("MIMO_ParametersPerBand.defaultQCL-TwoTCI-r16");
                 if (v.default_qcl_two_tci_r16) |*val| {
                     const _enum_int_1146: i64 = @intFromEnum(val.*);
                     try group_payload_1.encodeEnumerated(_enum_int_1146, 1);
                 }
             }
-            if (v.codebook_parameters_per_band_r16 != null) {
+            if (p_1) {
                 group_payload_1.setPath("MIMO_ParametersPerBand.codebookParametersPerBand-r16");
                 if (v.codebook_parameters_per_band_r16) |*val| {
                     try internal.encode_CodebookParameters_v1610(group_payload_1, &val.*);
                 }
             }
-            if (v.simul_spatial_relation_update_pucch_res_group_r16 != null) {
+            if (p_2) {
                 group_payload_1.setPath("MIMO_ParametersPerBand.simul-SpatialRelationUpdatePUCCHResGroup-r16");
                 if (v.simul_spatial_relation_update_pucch_res_group_r16) |*val| {
                     const _enum_int_1147: i64 = @intFromEnum(val.*);
                     try group_payload_1.encodeEnumerated(_enum_int_1147, 1);
                 }
             }
-            if (v.max_number_s_cell_bfr_r16 != null) {
+            if (p_3) {
                 group_payload_1.setPath("MIMO_ParametersPerBand.maxNumberSCellBFR-r16");
                 if (v.max_number_s_cell_bfr_r16) |*val| {
                     const _enum_int_1148: i64 = @intFromEnum(val.*);
                     try group_payload_1.encodeEnumerated(_enum_int_1148, 4);
                 }
             }
-            if (v.simultaneous_reception_diff_type_d_r16 != null) {
+            if (p_4) {
                 group_payload_1.setPath("MIMO_ParametersPerBand.simultaneousReceptionDiffTypeD-r16");
                 if (v.simultaneous_reception_diff_type_d_r16) |*val| {
                     const _enum_int_1149: i64 = @intFromEnum(val.*);
                     try group_payload_1.encodeEnumerated(_enum_int_1149, 1);
                 }
             }
-            if (v.ssb_csirs_sinr_measurement_r16 != null) {
+            if (p_5) {
                 group_payload_1.setPath("MIMO_ParametersPerBand.ssb-csirs-SINR-measurement-r16");
                 if (v.ssb_csirs_sinr_measurement_r16) |*val| {
                     try internal.encode_MIMO_ParametersPerBand_Ssb_csirs_SINR_measurement_r16(group_payload_1, &val.*);
                 }
             }
-            if (v.non_group_sinr_reporting_r16 != null) {
+            if (p_6) {
                 group_payload_1.setPath("MIMO_ParametersPerBand.nonGroupSINR-reporting-r16");
                 if (v.non_group_sinr_reporting_r16) |*val| {
                     const _enum_int_1150: i64 = @intFromEnum(val.*);
                     try group_payload_1.encodeEnumerated(_enum_int_1150, 3);
                 }
             }
-            if (v.group_sinr_reporting_r16 != null) {
+            if (p_7) {
                 group_payload_1.setPath("MIMO_ParametersPerBand.groupSINR-reporting-r16");
                 if (v.group_sinr_reporting_r16) |*val| {
                     const _enum_int_1151: i64 = @intFromEnum(val.*);
                     try group_payload_1.encodeEnumerated(_enum_int_1151, 1);
                 }
             }
-            if (v.multi_dci_multi_trp_parameters_r16 != null) {
+            if (p_8) {
                 group_payload_1.setPath("MIMO_ParametersPerBand.multiDCI-multiTRP-Parameters-r16");
                 if (v.multi_dci_multi_trp_parameters_r16) |*val| {
                     try internal.encode_MIMO_ParametersPerBand_MultiDCI_multiTRP_Parameters_r16(group_payload_1, &val.*);
                 }
             }
-            if (v.single_dci_sdm_scheme_parameters_r16 != null) {
+            if (p_9) {
                 group_payload_1.setPath("MIMO_ParametersPerBand.singleDCI-SDM-scheme-Parameters-r16");
                 if (v.single_dci_sdm_scheme_parameters_r16) |*val| {
                     try internal.encode_MIMO_ParametersPerBand_SingleDCI_SDM_scheme_Parameters_r16(group_payload_1, &val.*);
                 }
             }
-            if (v.support_fdm_scheme_a_r16 != null) {
+            if (p_10) {
                 group_payload_1.setPath("MIMO_ParametersPerBand.supportFDM-SchemeA-r16");
                 if (v.support_fdm_scheme_a_r16) |*val| {
                     const _enum_int_1152: i64 = @intFromEnum(val.*);
                     try group_payload_1.encodeEnumerated(_enum_int_1152, 1);
                 }
             }
-            if (v.support_code_word_soft_combining_r16 != null) {
+            if (p_11) {
                 group_payload_1.setPath("MIMO_ParametersPerBand.supportCodeWordSoftCombining-r16");
                 if (v.support_code_word_soft_combining_r16) |*val| {
                     const _enum_int_1153: i64 = @intFromEnum(val.*);
                     try group_payload_1.encodeEnumerated(_enum_int_1153, 1);
                 }
             }
-            if (v.support_tdm_scheme_a_r16 != null) {
+            if (p_12) {
                 group_payload_1.setPath("MIMO_ParametersPerBand.supportTDM-SchemeA-r16");
                 if (v.support_tdm_scheme_a_r16) |*val| {
                     const _enum_int_1154: i64 = @intFromEnum(val.*);
                     try group_payload_1.encodeEnumerated(_enum_int_1154, 5);
                 }
             }
-            if (v.support_inter_slot_tdm_r16 != null) {
+            if (p_13) {
                 group_payload_1.setPath("MIMO_ParametersPerBand.supportInter-slotTDM-r16");
                 if (v.support_inter_slot_tdm_r16) |*val| {
                     try internal.encode_MIMO_ParametersPerBand_SupportInter_slotTDM_r16(group_payload_1, &val.*);
                 }
             }
-            if (v.low_papr_dmrs_pdsch_r16 != null) {
+            if (p_14) {
                 group_payload_1.setPath("MIMO_ParametersPerBand.lowPAPR-DMRS-PDSCH-r16");
                 if (v.low_papr_dmrs_pdsch_r16) |*val| {
                     const _enum_int_1155: i64 = @intFromEnum(val.*);
                     try group_payload_1.encodeEnumerated(_enum_int_1155, 1);
                 }
             }
-            if (v.low_papr_dmrs_pusc_hwithout_precoding_r16 != null) {
+            if (p_15) {
                 group_payload_1.setPath("MIMO_ParametersPerBand.lowPAPR-DMRS-PUSCHwithoutPrecoding-r16");
                 if (v.low_papr_dmrs_pusc_hwithout_precoding_r16) |*val| {
                     const _enum_int_1156: i64 = @intFromEnum(val.*);
                     try group_payload_1.encodeEnumerated(_enum_int_1156, 1);
                 }
             }
-            if (v.low_papr_dmrs_pucch_r16 != null) {
+            if (p_16) {
                 group_payload_1.setPath("MIMO_ParametersPerBand.lowPAPR-DMRS-PUCCH-r16");
                 if (v.low_papr_dmrs_pucch_r16) |*val| {
                     const _enum_int_1157: i64 = @intFromEnum(val.*);
                     try group_payload_1.encodeEnumerated(_enum_int_1157, 1);
                 }
             }
-            if (v.low_papr_dmrs_pusc_hwith_precoding_r16 != null) {
+            if (p_17) {
                 group_payload_1.setPath("MIMO_ParametersPerBand.lowPAPR-DMRS-PUSCHwithPrecoding-r16");
                 if (v.low_papr_dmrs_pusc_hwith_precoding_r16) |*val| {
                     const _enum_int_1158: i64 = @intFromEnum(val.*);
                     try group_payload_1.encodeEnumerated(_enum_int_1158, 1);
                 }
             }
-            if (v.csi_report_framework_ext_r16 != null) {
+            if (p_18) {
                 group_payload_1.setPath("MIMO_ParametersPerBand.csi-ReportFrameworkExt-r16");
                 if (v.csi_report_framework_ext_r16) |*val| {
                     try internal.encode_CSI_ReportFrameworkExt_r16(group_payload_1, &val.*);
                 }
             }
-            if (v.codebook_parameters_addition_r16 != null) {
+            if (p_19) {
                 group_payload_1.setPath("MIMO_ParametersPerBand.codebookParametersAddition-r16");
                 if (v.codebook_parameters_addition_r16) |*val| {
                     try internal.encode_CodebookParametersAddition_r16(group_payload_1, &val.*);
                 }
             }
-            if (v.codebook_combo_parameters_addition_r16 != null) {
+            if (p_20) {
                 group_payload_1.setPath("MIMO_ParametersPerBand.codebookComboParametersAddition-r16");
                 if (v.codebook_combo_parameters_addition_r16) |*val| {
                     try internal.encode_CodebookComboParametersAddition_r16(group_payload_1, &val.*);
                 }
             }
-            if (v.beam_correspondence_ssb_based_r16 != null) {
+            if (p_21) {
                 group_payload_1.setPath("MIMO_ParametersPerBand.beamCorrespondenceSSB-based-r16");
                 if (v.beam_correspondence_ssb_based_r16) |*val| {
                     const _enum_int_1159: i64 = @intFromEnum(val.*);
                     try group_payload_1.encodeEnumerated(_enum_int_1159, 1);
                 }
             }
-            if (v.beam_correspondence_csi_rs_based_r16 != null) {
+            if (p_22) {
                 group_payload_1.setPath("MIMO_ParametersPerBand.beamCorrespondenceCSI-RS-based-r16");
                 if (v.beam_correspondence_csi_rs_based_r16) |*val| {
                     const _enum_int_1160: i64 = @intFromEnum(val.*);
                     try group_payload_1.encodeEnumerated(_enum_int_1160, 1);
                 }
             }
-            if (v.beam_switch_timing_r16 != null) {
+            if (p_23) {
                 group_payload_1.setPath("MIMO_ParametersPerBand.beamSwitchTiming-r16");
                 if (v.beam_switch_timing_r16) |*val| {
                     try internal.encode_MIMO_ParametersPerBand_BeamSwitchTiming_r16(group_payload_1, &val.*);
@@ -863,25 +896,27 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MIMO_ParametersPerBand) runtime
             const _group_bytes = group_payload_1.bytes();
             if (ext_owned[1]) { if (ext_payloads[1]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[1] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[1] = &.{0};
             } else {
-                ext_payloads[1] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[1] = group_payload_1.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[1] = true;
             }
-            ext_owned[1] = true;
         }
         if (v.semi_persistent_l1_sinr_report_pucch_r16 != null or v.semi_persistent_l1_sinr_report_pusch_r16 != null) {
             var group_payload_2_storage = b.newChild();
             defer group_payload_2_storage.deinit();
             const group_payload_2 = &group_payload_2_storage;
-            try group_payload_2.encodeBoolean(v.semi_persistent_l1_sinr_report_pucch_r16 != null);
-            try group_payload_2.encodeBoolean(v.semi_persistent_l1_sinr_report_pusch_r16 != null);
-            if (v.semi_persistent_l1_sinr_report_pucch_r16 != null) {
+            const p_0 = v.semi_persistent_l1_sinr_report_pucch_r16 != null;
+            try group_payload_2.encodeBoolean(p_0);
+            const p_1 = v.semi_persistent_l1_sinr_report_pusch_r16 != null;
+            try group_payload_2.encodeBoolean(p_1);
+            if (p_0) {
                 group_payload_2.setPath("MIMO_ParametersPerBand.semi-PersistentL1-SINR-Report-PUCCH-r16");
                 if (v.semi_persistent_l1_sinr_report_pucch_r16) |*val| {
                     try internal.encode_MIMO_ParametersPerBand_Semi_PersistentL1_SINR_Report_PUCCH_r16(group_payload_2, &val.*);
                 }
             }
-            if (v.semi_persistent_l1_sinr_report_pusch_r16 != null) {
+            if (p_1) {
                 group_payload_2.setPath("MIMO_ParametersPerBand.semi-PersistentL1-SINR-Report-PUSCH-r16");
                 if (v.semi_persistent_l1_sinr_report_pusch_r16) |*val| {
                     const _enum_int_1161: i64 = @intFromEnum(val.*);
@@ -891,25 +926,27 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MIMO_ParametersPerBand) runtime
             const _group_bytes = group_payload_2.bytes();
             if (ext_owned[2]) { if (ext_payloads[2]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[2] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[2] = &.{0};
             } else {
-                ext_payloads[2] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[2] = group_payload_2.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[2] = true;
             }
-            ext_owned[2] = true;
         }
         if (v.spatial_relations_v1640 != null or v.support64_candidate_beam_rs_bfr_r16 != null) {
             var group_payload_3_storage = b.newChild();
             defer group_payload_3_storage.deinit();
             const group_payload_3 = &group_payload_3_storage;
-            try group_payload_3.encodeBoolean(v.spatial_relations_v1640 != null);
-            try group_payload_3.encodeBoolean(v.support64_candidate_beam_rs_bfr_r16 != null);
-            if (v.spatial_relations_v1640 != null) {
+            const p_0 = v.spatial_relations_v1640 != null;
+            try group_payload_3.encodeBoolean(p_0);
+            const p_1 = v.support64_candidate_beam_rs_bfr_r16 != null;
+            try group_payload_3.encodeBoolean(p_1);
+            if (p_0) {
                 group_payload_3.setPath("MIMO_ParametersPerBand.spatialRelations-v1640");
                 if (v.spatial_relations_v1640) |*val| {
                     try internal.encode_MIMO_ParametersPerBand_SpatialRelations_v1640(group_payload_3, &val.*);
                 }
             }
-            if (v.support64_candidate_beam_rs_bfr_r16 != null) {
+            if (p_1) {
                 group_payload_3.setPath("MIMO_ParametersPerBand.support64CandidateBeamRS-BFR-r16");
                 if (v.support64_candidate_beam_rs_bfr_r16) |*val| {
                     const _enum_int_1162: i64 = @intFromEnum(val.*);
@@ -919,18 +956,19 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MIMO_ParametersPerBand) runtime
             const _group_bytes = group_payload_3.bytes();
             if (ext_owned[3]) { if (ext_payloads[3]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[3] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[3] = &.{0};
             } else {
-                ext_payloads[3] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[3] = group_payload_3.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[3] = true;
             }
-            ext_owned[3] = true;
         }
         if (v.max_mimo_layers_for_multi_dci_m_trp_r16 != null) {
             var group_payload_4_storage = b.newChild();
             defer group_payload_4_storage.deinit();
             const group_payload_4 = &group_payload_4_storage;
-            try group_payload_4.encodeBoolean(v.max_mimo_layers_for_multi_dci_m_trp_r16 != null);
-            if (v.max_mimo_layers_for_multi_dci_m_trp_r16 != null) {
+            const p_0 = v.max_mimo_layers_for_multi_dci_m_trp_r16 != null;
+            try group_payload_4.encodeBoolean(p_0);
+            if (p_0) {
                 group_payload_4.setPath("MIMO_ParametersPerBand.maxMIMO-LayersForMulti-DCI-mTRP-r16");
                 if (v.max_mimo_layers_for_multi_dci_m_trp_r16) |*val| {
                     const _enum_int_1163: i64 = @intFromEnum(val.*);
@@ -940,18 +978,19 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MIMO_ParametersPerBand) runtime
             const _group_bytes = group_payload_4.bytes();
             if (ext_owned[4]) { if (ext_payloads[4]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[4] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[4] = &.{0};
             } else {
-                ext_payloads[4] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[4] = group_payload_4.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[4] = true;
             }
-            ext_owned[4] = true;
         }
         if (v.supported_sinr_meas_v1670 != null) {
             var group_payload_5_storage = b.newChild();
             defer group_payload_5_storage.deinit();
             const group_payload_5 = &group_payload_5_storage;
-            try group_payload_5.encodeBoolean(v.supported_sinr_meas_v1670 != null);
-            if (v.supported_sinr_meas_v1670 != null) {
+            const p_0 = v.supported_sinr_meas_v1670 != null;
+            try group_payload_5.encodeBoolean(p_0);
+            if (p_0) {
                 group_payload_5.setPath("MIMO_ParametersPerBand.supportedSINR-meas-v1670");
                 if (v.supported_sinr_meas_v1670) |*val| {
                     try group_payload_5.encodeBitString((val.*).data, 4, 4, 4);
@@ -960,500 +999,564 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MIMO_ParametersPerBand) runtime
             const _group_bytes = group_payload_5.bytes();
             if (ext_owned[5]) { if (ext_payloads[5]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[5] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[5] = &.{0};
             } else {
-                ext_payloads[5] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[5] = group_payload_5.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[5] = true;
             }
-            ext_owned[5] = true;
         }
         if (v.srs_increased_repetition_r17 != null or v.srs_partial_frequency_sounding_r17 != null or v.srs_start_rb_location_hopping_partial_r17 != null or v.srs_comb_eight_r17 != null or v.codebook_parametersfetype2_r17 != null or v.mtrp_pusch_two_csi_rs_r17 != null or v.mtrp_pucch_inter_slot_r17 != null or v.mtrp_pucch_cyclic_mapping_r17 != null or v.mtrp_pucch_second_tpc_r17 != null or v.mtrp_bfr_two_bfd_rs_set_r17 != null or v.mtrp_bfr_pucch_sr_per_cg_r17 != null or v.mtrp_bfr_association_pucch_sr_r17 != null or v.sfn_simul_two_tci_across_multi_cc_r17 != null or v.sfn_default_dl_beam_setup_r17 != null or v.sfn_default_ul_beam_setup_r17 != null or v.srs_triggering_offset_r17 != null or v.srs_triggering_dci_r17 != null or v.codebook_combo_parameter_mixed_type_r17 != null or v.unified_joint_tci_r17 != null or v.unified_joint_tci_multi_mac_ce_r17 != null or v.unified_joint_tci_per_bwp_ca_r17 != null or v.unified_joint_tci_list_sharing_ca_r17 != null or v.unified_joint_tci_common_multi_cc_r17 != null or v.unified_joint_tci_beam_align_dlrs_r17 != null or v.unified_joint_tci_pc_association_r17 != null or v.unified_joint_tci_legacy_r17 != null or v.unified_joint_tci_legacy_srs_r17 != null or v.unified_joint_tci_legacy_coreset0_r17 != null or v.unified_joint_tci_s_cell_bfr_r17 != null or v.unified_joint_tci_inter_cell_r17 != null or v.unified_separate_tci_r17 != null or v.unified_separate_tci_multi_mac_ce_r17 != null or v.unified_separate_tci_per_bwp_ca_r17 != null or v.unified_separate_tci_list_sharing_ca_r17 != null or v.unified_separate_tci_common_multi_cc_r17 != null or v.unified_separate_tci_inter_cell_r17 != null or v.unified_joint_tci_m_trp_inter_cell_bm_r17 != null or v.mpe_mitigation_r17 != null or v.srs_port_report_r17 != null or v.mtrp_pdcch_individual_r17 != null or v.mtrp_pdcch_any_span_3_symbols_r17 != null or v.mtrp_pdcch_two_qcl_type_d_r17 != null or v.mtrp_pusch_csi_rs_r17 != null or v.mtrp_pusch_cyclic_mapping_r17 != null or v.mtrp_pusch_second_tpc_r17 != null or v.mtrp_pusch_two_phr_reporting_r17 != null or v.mtrp_pusch_a_csi_r17 != null or v.mtrp_pusch_sp_csi_r17 != null or v.mtrp_pusch_cg_r17 != null or v.mtrp_pucch_mac_ce_r17 != null or v.mtrp_pucch_max_num_pc_fr1_r17 != null or v.mtrp_inter_cell_r17 != null or v.mtrp_group_based_l1_rsrp_r17 != null or v.mtrp_bfd_rs_mac_ce_r17 != null or v.mtrp_csi_enhancement_per_band_r17 != null or v.codebook_combo_parameter_multi_trp_r17 != null or v.mtrp_csi_additional_csi_r17 != null or v.mtrp_csi_n_max2_r17 != null or v.mtrp_csi_cmr_r17 != null or v.srs_partial_freq_sounding_r17 != null or v.beam_switch_timing_v1710 != null or v.beam_switch_timing_r17 != null or v.beam_report_timing_v1710 != null or v.max_number_rx_tx_beam_switch_dl_v1710 != null) {
             var group_payload_6_storage = b.newChild();
             defer group_payload_6_storage.deinit();
             const group_payload_6 = &group_payload_6_storage;
-            try group_payload_6.encodeBoolean(v.srs_increased_repetition_r17 != null);
-            try group_payload_6.encodeBoolean(v.srs_partial_frequency_sounding_r17 != null);
-            try group_payload_6.encodeBoolean(v.srs_start_rb_location_hopping_partial_r17 != null);
-            try group_payload_6.encodeBoolean(v.srs_comb_eight_r17 != null);
-            try group_payload_6.encodeBoolean(v.codebook_parametersfetype2_r17 != null);
-            try group_payload_6.encodeBoolean(v.mtrp_pusch_two_csi_rs_r17 != null);
-            try group_payload_6.encodeBoolean(v.mtrp_pucch_inter_slot_r17 != null);
-            try group_payload_6.encodeBoolean(v.mtrp_pucch_cyclic_mapping_r17 != null);
-            try group_payload_6.encodeBoolean(v.mtrp_pucch_second_tpc_r17 != null);
-            try group_payload_6.encodeBoolean(v.mtrp_bfr_two_bfd_rs_set_r17 != null);
-            try group_payload_6.encodeBoolean(v.mtrp_bfr_pucch_sr_per_cg_r17 != null);
-            try group_payload_6.encodeBoolean(v.mtrp_bfr_association_pucch_sr_r17 != null);
-            try group_payload_6.encodeBoolean(v.sfn_simul_two_tci_across_multi_cc_r17 != null);
-            try group_payload_6.encodeBoolean(v.sfn_default_dl_beam_setup_r17 != null);
-            try group_payload_6.encodeBoolean(v.sfn_default_ul_beam_setup_r17 != null);
-            try group_payload_6.encodeBoolean(v.srs_triggering_offset_r17 != null);
-            try group_payload_6.encodeBoolean(v.srs_triggering_dci_r17 != null);
-            try group_payload_6.encodeBoolean(v.codebook_combo_parameter_mixed_type_r17 != null);
-            try group_payload_6.encodeBoolean(v.unified_joint_tci_r17 != null);
-            try group_payload_6.encodeBoolean(v.unified_joint_tci_multi_mac_ce_r17 != null);
-            try group_payload_6.encodeBoolean(v.unified_joint_tci_per_bwp_ca_r17 != null);
-            try group_payload_6.encodeBoolean(v.unified_joint_tci_list_sharing_ca_r17 != null);
-            try group_payload_6.encodeBoolean(v.unified_joint_tci_common_multi_cc_r17 != null);
-            try group_payload_6.encodeBoolean(v.unified_joint_tci_beam_align_dlrs_r17 != null);
-            try group_payload_6.encodeBoolean(v.unified_joint_tci_pc_association_r17 != null);
-            try group_payload_6.encodeBoolean(v.unified_joint_tci_legacy_r17 != null);
-            try group_payload_6.encodeBoolean(v.unified_joint_tci_legacy_srs_r17 != null);
-            try group_payload_6.encodeBoolean(v.unified_joint_tci_legacy_coreset0_r17 != null);
-            try group_payload_6.encodeBoolean(v.unified_joint_tci_s_cell_bfr_r17 != null);
-            try group_payload_6.encodeBoolean(v.unified_joint_tci_inter_cell_r17 != null);
-            try group_payload_6.encodeBoolean(v.unified_separate_tci_r17 != null);
-            try group_payload_6.encodeBoolean(v.unified_separate_tci_multi_mac_ce_r17 != null);
-            try group_payload_6.encodeBoolean(v.unified_separate_tci_per_bwp_ca_r17 != null);
-            try group_payload_6.encodeBoolean(v.unified_separate_tci_list_sharing_ca_r17 != null);
-            try group_payload_6.encodeBoolean(v.unified_separate_tci_common_multi_cc_r17 != null);
-            try group_payload_6.encodeBoolean(v.unified_separate_tci_inter_cell_r17 != null);
-            try group_payload_6.encodeBoolean(v.unified_joint_tci_m_trp_inter_cell_bm_r17 != null);
-            try group_payload_6.encodeBoolean(v.mpe_mitigation_r17 != null);
-            try group_payload_6.encodeBoolean(v.srs_port_report_r17 != null);
-            try group_payload_6.encodeBoolean(v.mtrp_pdcch_individual_r17 != null);
-            try group_payload_6.encodeBoolean(v.mtrp_pdcch_any_span_3_symbols_r17 != null);
-            try group_payload_6.encodeBoolean(v.mtrp_pdcch_two_qcl_type_d_r17 != null);
-            try group_payload_6.encodeBoolean(v.mtrp_pusch_csi_rs_r17 != null);
-            try group_payload_6.encodeBoolean(v.mtrp_pusch_cyclic_mapping_r17 != null);
-            try group_payload_6.encodeBoolean(v.mtrp_pusch_second_tpc_r17 != null);
-            try group_payload_6.encodeBoolean(v.mtrp_pusch_two_phr_reporting_r17 != null);
-            try group_payload_6.encodeBoolean(v.mtrp_pusch_a_csi_r17 != null);
-            try group_payload_6.encodeBoolean(v.mtrp_pusch_sp_csi_r17 != null);
-            try group_payload_6.encodeBoolean(v.mtrp_pusch_cg_r17 != null);
-            try group_payload_6.encodeBoolean(v.mtrp_pucch_mac_ce_r17 != null);
-            try group_payload_6.encodeBoolean(v.mtrp_pucch_max_num_pc_fr1_r17 != null);
-            try group_payload_6.encodeBoolean(v.mtrp_inter_cell_r17 != null);
-            try group_payload_6.encodeBoolean(v.mtrp_group_based_l1_rsrp_r17 != null);
-            try group_payload_6.encodeBoolean(v.mtrp_bfd_rs_mac_ce_r17 != null);
-            try group_payload_6.encodeBoolean(v.mtrp_csi_enhancement_per_band_r17 != null);
-            try group_payload_6.encodeBoolean(v.codebook_combo_parameter_multi_trp_r17 != null);
-            try group_payload_6.encodeBoolean(v.mtrp_csi_additional_csi_r17 != null);
-            try group_payload_6.encodeBoolean(v.mtrp_csi_n_max2_r17 != null);
-            try group_payload_6.encodeBoolean(v.mtrp_csi_cmr_r17 != null);
-            try group_payload_6.encodeBoolean(v.srs_partial_freq_sounding_r17 != null);
-            try group_payload_6.encodeBoolean(v.beam_switch_timing_v1710 != null);
-            try group_payload_6.encodeBoolean(v.beam_switch_timing_r17 != null);
-            try group_payload_6.encodeBoolean(v.beam_report_timing_v1710 != null);
-            try group_payload_6.encodeBoolean(v.max_number_rx_tx_beam_switch_dl_v1710 != null);
-            if (v.srs_increased_repetition_r17 != null) {
+            const p_0 = v.srs_increased_repetition_r17 != null;
+            try group_payload_6.encodeBoolean(p_0);
+            const p_1 = v.srs_partial_frequency_sounding_r17 != null;
+            try group_payload_6.encodeBoolean(p_1);
+            const p_2 = v.srs_start_rb_location_hopping_partial_r17 != null;
+            try group_payload_6.encodeBoolean(p_2);
+            const p_3 = v.srs_comb_eight_r17 != null;
+            try group_payload_6.encodeBoolean(p_3);
+            const p_4 = v.codebook_parametersfetype2_r17 != null;
+            try group_payload_6.encodeBoolean(p_4);
+            const p_5 = v.mtrp_pusch_two_csi_rs_r17 != null;
+            try group_payload_6.encodeBoolean(p_5);
+            const p_6 = v.mtrp_pucch_inter_slot_r17 != null;
+            try group_payload_6.encodeBoolean(p_6);
+            const p_7 = v.mtrp_pucch_cyclic_mapping_r17 != null;
+            try group_payload_6.encodeBoolean(p_7);
+            const p_8 = v.mtrp_pucch_second_tpc_r17 != null;
+            try group_payload_6.encodeBoolean(p_8);
+            const p_9 = v.mtrp_bfr_two_bfd_rs_set_r17 != null;
+            try group_payload_6.encodeBoolean(p_9);
+            const p_10 = v.mtrp_bfr_pucch_sr_per_cg_r17 != null;
+            try group_payload_6.encodeBoolean(p_10);
+            const p_11 = v.mtrp_bfr_association_pucch_sr_r17 != null;
+            try group_payload_6.encodeBoolean(p_11);
+            const p_12 = v.sfn_simul_two_tci_across_multi_cc_r17 != null;
+            try group_payload_6.encodeBoolean(p_12);
+            const p_13 = v.sfn_default_dl_beam_setup_r17 != null;
+            try group_payload_6.encodeBoolean(p_13);
+            const p_14 = v.sfn_default_ul_beam_setup_r17 != null;
+            try group_payload_6.encodeBoolean(p_14);
+            const p_15 = v.srs_triggering_offset_r17 != null;
+            try group_payload_6.encodeBoolean(p_15);
+            const p_16 = v.srs_triggering_dci_r17 != null;
+            try group_payload_6.encodeBoolean(p_16);
+            const p_17 = v.codebook_combo_parameter_mixed_type_r17 != null;
+            try group_payload_6.encodeBoolean(p_17);
+            const p_18 = v.unified_joint_tci_r17 != null;
+            try group_payload_6.encodeBoolean(p_18);
+            const p_19 = v.unified_joint_tci_multi_mac_ce_r17 != null;
+            try group_payload_6.encodeBoolean(p_19);
+            const p_20 = v.unified_joint_tci_per_bwp_ca_r17 != null;
+            try group_payload_6.encodeBoolean(p_20);
+            const p_21 = v.unified_joint_tci_list_sharing_ca_r17 != null;
+            try group_payload_6.encodeBoolean(p_21);
+            const p_22 = v.unified_joint_tci_common_multi_cc_r17 != null;
+            try group_payload_6.encodeBoolean(p_22);
+            const p_23 = v.unified_joint_tci_beam_align_dlrs_r17 != null;
+            try group_payload_6.encodeBoolean(p_23);
+            const p_24 = v.unified_joint_tci_pc_association_r17 != null;
+            try group_payload_6.encodeBoolean(p_24);
+            const p_25 = v.unified_joint_tci_legacy_r17 != null;
+            try group_payload_6.encodeBoolean(p_25);
+            const p_26 = v.unified_joint_tci_legacy_srs_r17 != null;
+            try group_payload_6.encodeBoolean(p_26);
+            const p_27 = v.unified_joint_tci_legacy_coreset0_r17 != null;
+            try group_payload_6.encodeBoolean(p_27);
+            const p_28 = v.unified_joint_tci_s_cell_bfr_r17 != null;
+            try group_payload_6.encodeBoolean(p_28);
+            const p_29 = v.unified_joint_tci_inter_cell_r17 != null;
+            try group_payload_6.encodeBoolean(p_29);
+            const p_30 = v.unified_separate_tci_r17 != null;
+            try group_payload_6.encodeBoolean(p_30);
+            const p_31 = v.unified_separate_tci_multi_mac_ce_r17 != null;
+            try group_payload_6.encodeBoolean(p_31);
+            const p_32 = v.unified_separate_tci_per_bwp_ca_r17 != null;
+            try group_payload_6.encodeBoolean(p_32);
+            const p_33 = v.unified_separate_tci_list_sharing_ca_r17 != null;
+            try group_payload_6.encodeBoolean(p_33);
+            const p_34 = v.unified_separate_tci_common_multi_cc_r17 != null;
+            try group_payload_6.encodeBoolean(p_34);
+            const p_35 = v.unified_separate_tci_inter_cell_r17 != null;
+            try group_payload_6.encodeBoolean(p_35);
+            const p_36 = v.unified_joint_tci_m_trp_inter_cell_bm_r17 != null;
+            try group_payload_6.encodeBoolean(p_36);
+            const p_37 = v.mpe_mitigation_r17 != null;
+            try group_payload_6.encodeBoolean(p_37);
+            const p_38 = v.srs_port_report_r17 != null;
+            try group_payload_6.encodeBoolean(p_38);
+            const p_39 = v.mtrp_pdcch_individual_r17 != null;
+            try group_payload_6.encodeBoolean(p_39);
+            const p_40 = v.mtrp_pdcch_any_span_3_symbols_r17 != null;
+            try group_payload_6.encodeBoolean(p_40);
+            const p_41 = v.mtrp_pdcch_two_qcl_type_d_r17 != null;
+            try group_payload_6.encodeBoolean(p_41);
+            const p_42 = v.mtrp_pusch_csi_rs_r17 != null;
+            try group_payload_6.encodeBoolean(p_42);
+            const p_43 = v.mtrp_pusch_cyclic_mapping_r17 != null;
+            try group_payload_6.encodeBoolean(p_43);
+            const p_44 = v.mtrp_pusch_second_tpc_r17 != null;
+            try group_payload_6.encodeBoolean(p_44);
+            const p_45 = v.mtrp_pusch_two_phr_reporting_r17 != null;
+            try group_payload_6.encodeBoolean(p_45);
+            const p_46 = v.mtrp_pusch_a_csi_r17 != null;
+            try group_payload_6.encodeBoolean(p_46);
+            const p_47 = v.mtrp_pusch_sp_csi_r17 != null;
+            try group_payload_6.encodeBoolean(p_47);
+            const p_48 = v.mtrp_pusch_cg_r17 != null;
+            try group_payload_6.encodeBoolean(p_48);
+            const p_49 = v.mtrp_pucch_mac_ce_r17 != null;
+            try group_payload_6.encodeBoolean(p_49);
+            const p_50 = v.mtrp_pucch_max_num_pc_fr1_r17 != null;
+            try group_payload_6.encodeBoolean(p_50);
+            const p_51 = v.mtrp_inter_cell_r17 != null;
+            try group_payload_6.encodeBoolean(p_51);
+            const p_52 = v.mtrp_group_based_l1_rsrp_r17 != null;
+            try group_payload_6.encodeBoolean(p_52);
+            const p_53 = v.mtrp_bfd_rs_mac_ce_r17 != null;
+            try group_payload_6.encodeBoolean(p_53);
+            const p_54 = v.mtrp_csi_enhancement_per_band_r17 != null;
+            try group_payload_6.encodeBoolean(p_54);
+            const p_55 = v.codebook_combo_parameter_multi_trp_r17 != null;
+            try group_payload_6.encodeBoolean(p_55);
+            const p_56 = v.mtrp_csi_additional_csi_r17 != null;
+            try group_payload_6.encodeBoolean(p_56);
+            const p_57 = v.mtrp_csi_n_max2_r17 != null;
+            try group_payload_6.encodeBoolean(p_57);
+            const p_58 = v.mtrp_csi_cmr_r17 != null;
+            try group_payload_6.encodeBoolean(p_58);
+            const p_59 = v.srs_partial_freq_sounding_r17 != null;
+            try group_payload_6.encodeBoolean(p_59);
+            const p_60 = v.beam_switch_timing_v1710 != null;
+            try group_payload_6.encodeBoolean(p_60);
+            const p_61 = v.beam_switch_timing_r17 != null;
+            try group_payload_6.encodeBoolean(p_61);
+            const p_62 = v.beam_report_timing_v1710 != null;
+            try group_payload_6.encodeBoolean(p_62);
+            const p_63 = v.max_number_rx_tx_beam_switch_dl_v1710 != null;
+            try group_payload_6.encodeBoolean(p_63);
+            if (p_0) {
                 group_payload_6.setPath("MIMO_ParametersPerBand.srs-increasedRepetition-r17");
                 if (v.srs_increased_repetition_r17) |*val| {
                     const _enum_int_1164: i64 = @intFromEnum(val.*);
                     try group_payload_6.encodeEnumerated(_enum_int_1164, 1);
                 }
             }
-            if (v.srs_partial_frequency_sounding_r17 != null) {
+            if (p_1) {
                 group_payload_6.setPath("MIMO_ParametersPerBand.srs-partialFrequencySounding-r17");
                 if (v.srs_partial_frequency_sounding_r17) |*val| {
                     const _enum_int_1165: i64 = @intFromEnum(val.*);
                     try group_payload_6.encodeEnumerated(_enum_int_1165, 1);
                 }
             }
-            if (v.srs_start_rb_location_hopping_partial_r17 != null) {
+            if (p_2) {
                 group_payload_6.setPath("MIMO_ParametersPerBand.srs-startRB-locationHoppingPartial-r17");
                 if (v.srs_start_rb_location_hopping_partial_r17) |*val| {
                     const _enum_int_1166: i64 = @intFromEnum(val.*);
                     try group_payload_6.encodeEnumerated(_enum_int_1166, 1);
                 }
             }
-            if (v.srs_comb_eight_r17 != null) {
+            if (p_3) {
                 group_payload_6.setPath("MIMO_ParametersPerBand.srs-combEight-r17");
                 if (v.srs_comb_eight_r17) |*val| {
                     const _enum_int_1167: i64 = @intFromEnum(val.*);
                     try group_payload_6.encodeEnumerated(_enum_int_1167, 1);
                 }
             }
-            if (v.codebook_parametersfetype2_r17 != null) {
+            if (p_4) {
                 group_payload_6.setPath("MIMO_ParametersPerBand.codebookParametersfetype2-r17");
                 if (v.codebook_parametersfetype2_r17) |*val| {
                     try internal.encode_CodebookParametersfetype2_r17(group_payload_6, &val.*);
                 }
             }
-            if (v.mtrp_pusch_two_csi_rs_r17 != null) {
+            if (p_5) {
                 group_payload_6.setPath("MIMO_ParametersPerBand.mTRP-PUSCH-twoCSI-RS-r17");
                 if (v.mtrp_pusch_two_csi_rs_r17) |*val| {
                     const _enum_int_1168: i64 = @intFromEnum(val.*);
                     try group_payload_6.encodeEnumerated(_enum_int_1168, 1);
                 }
             }
-            if (v.mtrp_pucch_inter_slot_r17 != null) {
+            if (p_6) {
                 group_payload_6.setPath("MIMO_ParametersPerBand.mTRP-PUCCH-InterSlot-r17");
                 if (v.mtrp_pucch_inter_slot_r17) |*val| {
                     const _enum_int_1169: i64 = @intFromEnum(val.*);
                     try group_payload_6.encodeEnumerated(_enum_int_1169, 3);
                 }
             }
-            if (v.mtrp_pucch_cyclic_mapping_r17 != null) {
+            if (p_7) {
                 group_payload_6.setPath("MIMO_ParametersPerBand.mTRP-PUCCH-CyclicMapping-r17");
                 if (v.mtrp_pucch_cyclic_mapping_r17) |*val| {
                     const _enum_int_1170: i64 = @intFromEnum(val.*);
                     try group_payload_6.encodeEnumerated(_enum_int_1170, 1);
                 }
             }
-            if (v.mtrp_pucch_second_tpc_r17 != null) {
+            if (p_8) {
                 group_payload_6.setPath("MIMO_ParametersPerBand.mTRP-PUCCH-SecondTPC-r17");
                 if (v.mtrp_pucch_second_tpc_r17) |*val| {
                     const _enum_int_1171: i64 = @intFromEnum(val.*);
                     try group_payload_6.encodeEnumerated(_enum_int_1171, 1);
                 }
             }
-            if (v.mtrp_bfr_two_bfd_rs_set_r17 != null) {
+            if (p_9) {
                 group_payload_6.setPath("MIMO_ParametersPerBand.mTRP-BFR-twoBFD-RS-Set-r17");
                 if (v.mtrp_bfr_two_bfd_rs_set_r17) |*val| {
                     try internal.encode_MIMO_ParametersPerBand_MTRP_BFR_twoBFD_RS_Set_r17(group_payload_6, &val.*);
                 }
             }
-            if (v.mtrp_bfr_pucch_sr_per_cg_r17 != null) {
+            if (p_10) {
                 group_payload_6.setPath("MIMO_ParametersPerBand.mTRP-BFR-PUCCH-SR-perCG-r17");
                 if (v.mtrp_bfr_pucch_sr_per_cg_r17) |*val| {
                     const _enum_int_1172: i64 = @intFromEnum(val.*);
                     try group_payload_6.encodeEnumerated(_enum_int_1172, 2);
                 }
             }
-            if (v.mtrp_bfr_association_pucch_sr_r17 != null) {
+            if (p_11) {
                 group_payload_6.setPath("MIMO_ParametersPerBand.mTRP-BFR-association-PUCCH-SR-r17");
                 if (v.mtrp_bfr_association_pucch_sr_r17) |*val| {
                     const _enum_int_1173: i64 = @intFromEnum(val.*);
                     try group_payload_6.encodeEnumerated(_enum_int_1173, 1);
                 }
             }
-            if (v.sfn_simul_two_tci_across_multi_cc_r17 != null) {
+            if (p_12) {
                 group_payload_6.setPath("MIMO_ParametersPerBand.sfn-SimulTwoTCI-AcrossMultiCC-r17");
                 if (v.sfn_simul_two_tci_across_multi_cc_r17) |*val| {
                     const _enum_int_1174: i64 = @intFromEnum(val.*);
                     try group_payload_6.encodeEnumerated(_enum_int_1174, 1);
                 }
             }
-            if (v.sfn_default_dl_beam_setup_r17 != null) {
+            if (p_13) {
                 group_payload_6.setPath("MIMO_ParametersPerBand.sfn-DefaultDL-BeamSetup-r17");
                 if (v.sfn_default_dl_beam_setup_r17) |*val| {
                     const _enum_int_1175: i64 = @intFromEnum(val.*);
                     try group_payload_6.encodeEnumerated(_enum_int_1175, 1);
                 }
             }
-            if (v.sfn_default_ul_beam_setup_r17 != null) {
+            if (p_14) {
                 group_payload_6.setPath("MIMO_ParametersPerBand.sfn-DefaultUL-BeamSetup-r17");
                 if (v.sfn_default_ul_beam_setup_r17) |*val| {
                     const _enum_int_1176: i64 = @intFromEnum(val.*);
                     try group_payload_6.encodeEnumerated(_enum_int_1176, 1);
                 }
             }
-            if (v.srs_triggering_offset_r17 != null) {
+            if (p_15) {
                 group_payload_6.setPath("MIMO_ParametersPerBand.srs-TriggeringOffset-r17");
                 if (v.srs_triggering_offset_r17) |*val| {
                     const _enum_int_1177: i64 = @intFromEnum(val.*);
                     try group_payload_6.encodeEnumerated(_enum_int_1177, 3);
                 }
             }
-            if (v.srs_triggering_dci_r17 != null) {
+            if (p_16) {
                 group_payload_6.setPath("MIMO_ParametersPerBand.srs-TriggeringDCI-r17");
                 if (v.srs_triggering_dci_r17) |*val| {
                     const _enum_int_1178: i64 = @intFromEnum(val.*);
                     try group_payload_6.encodeEnumerated(_enum_int_1178, 1);
                 }
             }
-            if (v.codebook_combo_parameter_mixed_type_r17 != null) {
+            if (p_17) {
                 group_payload_6.setPath("MIMO_ParametersPerBand.codebookComboParameterMixedType-r17");
                 if (v.codebook_combo_parameter_mixed_type_r17) |*val| {
                     try internal.encode_CodebookComboParameterMixedType_r17(group_payload_6, &val.*);
                 }
             }
-            if (v.unified_joint_tci_r17 != null) {
+            if (p_18) {
                 group_payload_6.setPath("MIMO_ParametersPerBand.unifiedJointTCI-r17");
                 if (v.unified_joint_tci_r17) |*val| {
                     try internal.encode_MIMO_ParametersPerBand_UnifiedJointTCI_r17(group_payload_6, &val.*);
                 }
             }
-            if (v.unified_joint_tci_multi_mac_ce_r17 != null) {
+            if (p_19) {
                 group_payload_6.setPath("MIMO_ParametersPerBand.unifiedJointTCI-multiMAC-CE-r17");
                 if (v.unified_joint_tci_multi_mac_ce_r17) |*val| {
                     try internal.encode_MIMO_ParametersPerBand_UnifiedJointTCI_multiMAC_CE_r17(group_payload_6, &val.*);
                 }
             }
-            if (v.unified_joint_tci_per_bwp_ca_r17 != null) {
+            if (p_20) {
                 group_payload_6.setPath("MIMO_ParametersPerBand.unifiedJointTCI-perBWP-CA-r17");
                 if (v.unified_joint_tci_per_bwp_ca_r17) |*val| {
                     const _enum_int_1179: i64 = @intFromEnum(val.*);
                     try group_payload_6.encodeEnumerated(_enum_int_1179, 1);
                 }
             }
-            if (v.unified_joint_tci_list_sharing_ca_r17 != null) {
+            if (p_21) {
                 group_payload_6.setPath("MIMO_ParametersPerBand.unifiedJointTCI-ListSharingCA-r17");
                 if (v.unified_joint_tci_list_sharing_ca_r17) |*val| {
                     const _enum_int_1180: i64 = @intFromEnum(val.*);
                     try group_payload_6.encodeEnumerated(_enum_int_1180, 4);
                 }
             }
-            if (v.unified_joint_tci_common_multi_cc_r17 != null) {
+            if (p_22) {
                 group_payload_6.setPath("MIMO_ParametersPerBand.unifiedJointTCI-commonMultiCC-r17");
                 if (v.unified_joint_tci_common_multi_cc_r17) |*val| {
                     const _enum_int_1181: i64 = @intFromEnum(val.*);
                     try group_payload_6.encodeEnumerated(_enum_int_1181, 1);
                 }
             }
-            if (v.unified_joint_tci_beam_align_dlrs_r17 != null) {
+            if (p_23) {
                 group_payload_6.setPath("MIMO_ParametersPerBand.unifiedJointTCI-BeamAlignDLRS-r17");
                 if (v.unified_joint_tci_beam_align_dlrs_r17) |*val| {
                     const _enum_int_1182: i64 = @intFromEnum(val.*);
                     try group_payload_6.encodeEnumerated(_enum_int_1182, 1);
                 }
             }
-            if (v.unified_joint_tci_pc_association_r17 != null) {
+            if (p_24) {
                 group_payload_6.setPath("MIMO_ParametersPerBand.unifiedJointTCI-PC-association-r17");
                 if (v.unified_joint_tci_pc_association_r17) |*val| {
                     const _enum_int_1183: i64 = @intFromEnum(val.*);
                     try group_payload_6.encodeEnumerated(_enum_int_1183, 1);
                 }
             }
-            if (v.unified_joint_tci_legacy_r17 != null) {
+            if (p_25) {
                 group_payload_6.setPath("MIMO_ParametersPerBand.unifiedJointTCI-Legacy-r17");
                 if (v.unified_joint_tci_legacy_r17) |*val| {
                     const _enum_int_1184: i64 = @intFromEnum(val.*);
                     try group_payload_6.encodeEnumerated(_enum_int_1184, 1);
                 }
             }
-            if (v.unified_joint_tci_legacy_srs_r17 != null) {
+            if (p_26) {
                 group_payload_6.setPath("MIMO_ParametersPerBand.unifiedJointTCI-Legacy-SRS-r17");
                 if (v.unified_joint_tci_legacy_srs_r17) |*val| {
                     const _enum_int_1185: i64 = @intFromEnum(val.*);
                     try group_payload_6.encodeEnumerated(_enum_int_1185, 1);
                 }
             }
-            if (v.unified_joint_tci_legacy_coreset0_r17 != null) {
+            if (p_27) {
                 group_payload_6.setPath("MIMO_ParametersPerBand.unifiedJointTCI-Legacy-CORESET0-r17");
                 if (v.unified_joint_tci_legacy_coreset0_r17) |*val| {
                     const _enum_int_1186: i64 = @intFromEnum(val.*);
                     try group_payload_6.encodeEnumerated(_enum_int_1186, 1);
                 }
             }
-            if (v.unified_joint_tci_s_cell_bfr_r17 != null) {
+            if (p_28) {
                 group_payload_6.setPath("MIMO_ParametersPerBand.unifiedJointTCI-SCellBFR-r17");
                 if (v.unified_joint_tci_s_cell_bfr_r17) |*val| {
                     const _enum_int_1187: i64 = @intFromEnum(val.*);
                     try group_payload_6.encodeEnumerated(_enum_int_1187, 1);
                 }
             }
-            if (v.unified_joint_tci_inter_cell_r17 != null) {
+            if (p_29) {
                 group_payload_6.setPath("MIMO_ParametersPerBand.unifiedJointTCI-InterCell-r17");
                 if (v.unified_joint_tci_inter_cell_r17) |*val| {
                     try internal.encode_MIMO_ParametersPerBand_UnifiedJointTCI_InterCell_r17(group_payload_6, &val.*);
                 }
             }
-            if (v.unified_separate_tci_r17 != null) {
+            if (p_30) {
                 group_payload_6.setPath("MIMO_ParametersPerBand.unifiedSeparateTCI-r17");
                 if (v.unified_separate_tci_r17) |*val| {
                     try internal.encode_MIMO_ParametersPerBand_UnifiedSeparateTCI_r17(group_payload_6, &val.*);
                 }
             }
-            if (v.unified_separate_tci_multi_mac_ce_r17 != null) {
+            if (p_31) {
                 group_payload_6.setPath("MIMO_ParametersPerBand.unifiedSeparateTCI-multiMAC-CE-r17");
                 if (v.unified_separate_tci_multi_mac_ce_r17) |*val| {
                     try internal.encode_MIMO_ParametersPerBand_UnifiedSeparateTCI_multiMAC_CE_r17(group_payload_6, &val.*);
                 }
             }
-            if (v.unified_separate_tci_per_bwp_ca_r17 != null) {
+            if (p_32) {
                 group_payload_6.setPath("MIMO_ParametersPerBand.unifiedSeparateTCI-perBWP-CA-r17");
                 if (v.unified_separate_tci_per_bwp_ca_r17) |*val| {
                     const _enum_int_1188: i64 = @intFromEnum(val.*);
                     try group_payload_6.encodeEnumerated(_enum_int_1188, 1);
                 }
             }
-            if (v.unified_separate_tci_list_sharing_ca_r17 != null) {
+            if (p_33) {
                 group_payload_6.setPath("MIMO_ParametersPerBand.unifiedSeparateTCI-ListSharingCA-r17");
                 if (v.unified_separate_tci_list_sharing_ca_r17) |*val| {
                     try internal.encode_MIMO_ParametersPerBand_UnifiedSeparateTCI_ListSharingCA_r17(group_payload_6, &val.*);
                 }
             }
-            if (v.unified_separate_tci_common_multi_cc_r17 != null) {
+            if (p_34) {
                 group_payload_6.setPath("MIMO_ParametersPerBand.unifiedSeparateTCI-commonMultiCC-r17");
                 if (v.unified_separate_tci_common_multi_cc_r17) |*val| {
                     const _enum_int_1189: i64 = @intFromEnum(val.*);
                     try group_payload_6.encodeEnumerated(_enum_int_1189, 1);
                 }
             }
-            if (v.unified_separate_tci_inter_cell_r17 != null) {
+            if (p_35) {
                 group_payload_6.setPath("MIMO_ParametersPerBand.unifiedSeparateTCI-InterCell-r17");
                 if (v.unified_separate_tci_inter_cell_r17) |*val| {
                     try internal.encode_MIMO_ParametersPerBand_UnifiedSeparateTCI_InterCell_r17(group_payload_6, &val.*);
                 }
             }
-            if (v.unified_joint_tci_m_trp_inter_cell_bm_r17 != null) {
+            if (p_36) {
                 group_payload_6.setPath("MIMO_ParametersPerBand.unifiedJointTCI-mTRP-InterCell-BM-r17");
                 if (v.unified_joint_tci_m_trp_inter_cell_bm_r17) |*val| {
                     try internal.encode_MIMO_ParametersPerBand_UnifiedJointTCI_mTRP_InterCell_BM_r17(group_payload_6, &val.*);
                 }
             }
-            if (v.mpe_mitigation_r17 != null) {
+            if (p_37) {
                 group_payload_6.setPath("MIMO_ParametersPerBand.mpe-Mitigation-r17");
                 if (v.mpe_mitigation_r17) |*val| {
                     try internal.encode_MIMO_ParametersPerBand_Mpe_Mitigation_r17(group_payload_6, &val.*);
                 }
             }
-            if (v.srs_port_report_r17 != null) {
+            if (p_38) {
                 group_payload_6.setPath("MIMO_ParametersPerBand.srs-PortReport-r17");
                 if (v.srs_port_report_r17) |*val| {
                     try internal.encode_MIMO_ParametersPerBand_Srs_PortReport_r17(group_payload_6, &val.*);
                 }
             }
-            if (v.mtrp_pdcch_individual_r17 != null) {
+            if (p_39) {
                 group_payload_6.setPath("MIMO_ParametersPerBand.mTRP-PDCCH-individual-r17");
                 if (v.mtrp_pdcch_individual_r17) |*val| {
                     const _enum_int_1190: i64 = @intFromEnum(val.*);
                     try group_payload_6.encodeEnumerated(_enum_int_1190, 1);
                 }
             }
-            if (v.mtrp_pdcch_any_span_3_symbols_r17 != null) {
+            if (p_40) {
                 group_payload_6.setPath("MIMO_ParametersPerBand.mTRP-PDCCH-anySpan-3Symbols-r17");
                 if (v.mtrp_pdcch_any_span_3_symbols_r17) |*val| {
                     const _enum_int_1191: i64 = @intFromEnum(val.*);
                     try group_payload_6.encodeEnumerated(_enum_int_1191, 1);
                 }
             }
-            if (v.mtrp_pdcch_two_qcl_type_d_r17 != null) {
+            if (p_41) {
                 group_payload_6.setPath("MIMO_ParametersPerBand.mTRP-PDCCH-TwoQCL-TypeD-r17");
                 if (v.mtrp_pdcch_two_qcl_type_d_r17) |*val| {
                     const _enum_int_1192: i64 = @intFromEnum(val.*);
                     try group_payload_6.encodeEnumerated(_enum_int_1192, 1);
                 }
             }
-            if (v.mtrp_pusch_csi_rs_r17 != null) {
+            if (p_42) {
                 group_payload_6.setPath("MIMO_ParametersPerBand.mTRP-PUSCH-CSI-RS-r17");
                 if (v.mtrp_pusch_csi_rs_r17) |*val| {
                     try internal.encode_MIMO_ParametersPerBand_MTRP_PUSCH_CSI_RS_r17(group_payload_6, &val.*);
                 }
             }
-            if (v.mtrp_pusch_cyclic_mapping_r17 != null) {
+            if (p_43) {
                 group_payload_6.setPath("MIMO_ParametersPerBand.mTRP-PUSCH-cyclicMapping-r17");
                 if (v.mtrp_pusch_cyclic_mapping_r17) |*val| {
                     const _enum_int_1193: i64 = @intFromEnum(val.*);
                     try group_payload_6.encodeEnumerated(_enum_int_1193, 3);
                 }
             }
-            if (v.mtrp_pusch_second_tpc_r17 != null) {
+            if (p_44) {
                 group_payload_6.setPath("MIMO_ParametersPerBand.mTRP-PUSCH-secondTPC-r17");
                 if (v.mtrp_pusch_second_tpc_r17) |*val| {
                     const _enum_int_1194: i64 = @intFromEnum(val.*);
                     try group_payload_6.encodeEnumerated(_enum_int_1194, 1);
                 }
             }
-            if (v.mtrp_pusch_two_phr_reporting_r17 != null) {
+            if (p_45) {
                 group_payload_6.setPath("MIMO_ParametersPerBand.mTRP-PUSCH-twoPHR-Reporting-r17");
                 if (v.mtrp_pusch_two_phr_reporting_r17) |*val| {
                     const _enum_int_1195: i64 = @intFromEnum(val.*);
                     try group_payload_6.encodeEnumerated(_enum_int_1195, 1);
                 }
             }
-            if (v.mtrp_pusch_a_csi_r17 != null) {
+            if (p_46) {
                 group_payload_6.setPath("MIMO_ParametersPerBand.mTRP-PUSCH-A-CSI-r17");
                 if (v.mtrp_pusch_a_csi_r17) |*val| {
                     const _enum_int_1196: i64 = @intFromEnum(val.*);
                     try group_payload_6.encodeEnumerated(_enum_int_1196, 1);
                 }
             }
-            if (v.mtrp_pusch_sp_csi_r17 != null) {
+            if (p_47) {
                 group_payload_6.setPath("MIMO_ParametersPerBand.mTRP-PUSCH-SP-CSI-r17");
                 if (v.mtrp_pusch_sp_csi_r17) |*val| {
                     const _enum_int_1197: i64 = @intFromEnum(val.*);
                     try group_payload_6.encodeEnumerated(_enum_int_1197, 1);
                 }
             }
-            if (v.mtrp_pusch_cg_r17 != null) {
+            if (p_48) {
                 group_payload_6.setPath("MIMO_ParametersPerBand.mTRP-PUSCH-CG-r17");
                 if (v.mtrp_pusch_cg_r17) |*val| {
                     const _enum_int_1198: i64 = @intFromEnum(val.*);
                     try group_payload_6.encodeEnumerated(_enum_int_1198, 1);
                 }
             }
-            if (v.mtrp_pucch_mac_ce_r17 != null) {
+            if (p_49) {
                 group_payload_6.setPath("MIMO_ParametersPerBand.mTRP-PUCCH-MAC-CE-r17");
                 if (v.mtrp_pucch_mac_ce_r17) |*val| {
                     const _enum_int_1199: i64 = @intFromEnum(val.*);
                     try group_payload_6.encodeEnumerated(_enum_int_1199, 1);
                 }
             }
-            if (v.mtrp_pucch_max_num_pc_fr1_r17 != null) {
+            if (p_50) {
                 group_payload_6.setPath("MIMO_ParametersPerBand.mTRP-PUCCH-maxNum-PC-FR1-r17");
                 if (v.mtrp_pucch_max_num_pc_fr1_r17) |*val| {
                     try group_payload_6.encodeConstrainedInt(val.*, 3, 8);
                 }
             }
-            if (v.mtrp_inter_cell_r17 != null) {
+            if (p_51) {
                 group_payload_6.setPath("MIMO_ParametersPerBand.mTRP-inter-Cell-r17");
                 if (v.mtrp_inter_cell_r17) |*val| {
                     try internal.encode_MIMO_ParametersPerBand_MTRP_inter_Cell_r17(group_payload_6, &val.*);
                 }
             }
-            if (v.mtrp_group_based_l1_rsrp_r17 != null) {
+            if (p_52) {
                 group_payload_6.setPath("MIMO_ParametersPerBand.mTRP-GroupBasedL1-RSRP-r17");
                 if (v.mtrp_group_based_l1_rsrp_r17) |*val| {
                     try internal.encode_MIMO_ParametersPerBand_MTRP_GroupBasedL1_RSRP_r17(group_payload_6, &val.*);
                 }
             }
-            if (v.mtrp_bfd_rs_mac_ce_r17 != null) {
+            if (p_53) {
                 group_payload_6.setPath("MIMO_ParametersPerBand.mTRP-BFD-RS-MAC-CE-r17");
                 if (v.mtrp_bfd_rs_mac_ce_r17) |*val| {
                     const _enum_int_1200: i64 = @intFromEnum(val.*);
                     try group_payload_6.encodeEnumerated(_enum_int_1200, 7);
                 }
             }
-            if (v.mtrp_csi_enhancement_per_band_r17 != null) {
+            if (p_54) {
                 group_payload_6.setPath("MIMO_ParametersPerBand.mTRP-CSI-EnhancementPerBand-r17");
                 if (v.mtrp_csi_enhancement_per_band_r17) |*val| {
                     try internal.encode_MIMO_ParametersPerBand_MTRP_CSI_EnhancementPerBand_r17(group_payload_6, &val.*);
                 }
             }
-            if (v.codebook_combo_parameter_multi_trp_r17 != null) {
+            if (p_55) {
                 group_payload_6.setPath("MIMO_ParametersPerBand.codebookComboParameterMultiTRP-r17");
                 if (v.codebook_combo_parameter_multi_trp_r17) |*val| {
                     try internal.encode_CodebookComboParameterMultiTRP_r17(group_payload_6, &val.*);
                 }
             }
-            if (v.mtrp_csi_additional_csi_r17 != null) {
+            if (p_56) {
                 group_payload_6.setPath("MIMO_ParametersPerBand.mTRP-CSI-additionalCSI-r17");
                 if (v.mtrp_csi_additional_csi_r17) |*val| {
                     const _enum_int_1201: i64 = @intFromEnum(val.*);
                     try group_payload_6.encodeEnumerated(_enum_int_1201, 2);
                 }
             }
-            if (v.mtrp_csi_n_max2_r17 != null) {
+            if (p_57) {
                 group_payload_6.setPath("MIMO_ParametersPerBand.mTRP-CSI-N-Max2-r17");
                 if (v.mtrp_csi_n_max2_r17) |*val| {
                     const _enum_int_1202: i64 = @intFromEnum(val.*);
                     try group_payload_6.encodeEnumerated(_enum_int_1202, 1);
                 }
             }
-            if (v.mtrp_csi_cmr_r17 != null) {
+            if (p_58) {
                 group_payload_6.setPath("MIMO_ParametersPerBand.mTRP-CSI-CMR-r17");
                 if (v.mtrp_csi_cmr_r17) |*val| {
                     const _enum_int_1203: i64 = @intFromEnum(val.*);
                     try group_payload_6.encodeEnumerated(_enum_int_1203, 1);
                 }
             }
-            if (v.srs_partial_freq_sounding_r17 != null) {
+            if (p_59) {
                 group_payload_6.setPath("MIMO_ParametersPerBand.srs-partialFreqSounding-r17");
                 if (v.srs_partial_freq_sounding_r17) |*val| {
                     const _enum_int_1204: i64 = @intFromEnum(val.*);
                     try group_payload_6.encodeEnumerated(_enum_int_1204, 1);
                 }
             }
-            if (v.beam_switch_timing_v1710 != null) {
+            if (p_60) {
                 group_payload_6.setPath("MIMO_ParametersPerBand.beamSwitchTiming-v1710");
                 if (v.beam_switch_timing_v1710) |*val| {
                     try internal.encode_MIMO_ParametersPerBand_BeamSwitchTiming_v1710(group_payload_6, &val.*);
                 }
             }
-            if (v.beam_switch_timing_r17 != null) {
+            if (p_61) {
                 group_payload_6.setPath("MIMO_ParametersPerBand.beamSwitchTiming-r17");
                 if (v.beam_switch_timing_r17) |*val| {
                     try internal.encode_MIMO_ParametersPerBand_BeamSwitchTiming_r17(group_payload_6, &val.*);
                 }
             }
-            if (v.beam_report_timing_v1710 != null) {
+            if (p_62) {
                 group_payload_6.setPath("MIMO_ParametersPerBand.beamReportTiming-v1710");
                 if (v.beam_report_timing_v1710) |*val| {
                     try internal.encode_MIMO_ParametersPerBand_BeamReportTiming_v1710(group_payload_6, &val.*);
                 }
             }
-            if (v.max_number_rx_tx_beam_switch_dl_v1710 != null) {
+            if (p_63) {
                 group_payload_6.setPath("MIMO_ParametersPerBand.maxNumberRxTxBeamSwitchDL-v1710");
                 if (v.max_number_rx_tx_beam_switch_dl_v1710) |*val| {
                     try internal.encode_MIMO_ParametersPerBand_MaxNumberRxTxBeamSwitchDL_v1710(group_payload_6, &val.*);
@@ -1462,49 +1565,54 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MIMO_ParametersPerBand) runtime
             const _group_bytes = group_payload_6.bytes();
             if (ext_owned[6]) { if (ext_payloads[6]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[6] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[6] = &.{0};
             } else {
-                ext_payloads[6] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[6] = group_payload_6.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[6] = true;
             }
-            ext_owned[6] = true;
         }
         if (v.srs_port_report_sp_ap_r17 != null or v.max_number_rx_beam_v1720 != null or v.sfn_implicit_rs_two_tci_r17 != null or v.sfn_qcl_type_d_collision_two_tci_r17 != null or v.mtrp_csi_num_cpu_r17 != null) {
             var group_payload_7_storage = b.newChild();
             defer group_payload_7_storage.deinit();
             const group_payload_7 = &group_payload_7_storage;
-            try group_payload_7.encodeBoolean(v.srs_port_report_sp_ap_r17 != null);
-            try group_payload_7.encodeBoolean(v.max_number_rx_beam_v1720 != null);
-            try group_payload_7.encodeBoolean(v.sfn_implicit_rs_two_tci_r17 != null);
-            try group_payload_7.encodeBoolean(v.sfn_qcl_type_d_collision_two_tci_r17 != null);
-            try group_payload_7.encodeBoolean(v.mtrp_csi_num_cpu_r17 != null);
-            if (v.srs_port_report_sp_ap_r17 != null) {
+            const p_0 = v.srs_port_report_sp_ap_r17 != null;
+            try group_payload_7.encodeBoolean(p_0);
+            const p_1 = v.max_number_rx_beam_v1720 != null;
+            try group_payload_7.encodeBoolean(p_1);
+            const p_2 = v.sfn_implicit_rs_two_tci_r17 != null;
+            try group_payload_7.encodeBoolean(p_2);
+            const p_3 = v.sfn_qcl_type_d_collision_two_tci_r17 != null;
+            try group_payload_7.encodeBoolean(p_3);
+            const p_4 = v.mtrp_csi_num_cpu_r17 != null;
+            try group_payload_7.encodeBoolean(p_4);
+            if (p_0) {
                 group_payload_7.setPath("MIMO_ParametersPerBand.srs-PortReportSP-AP-r17");
                 if (v.srs_port_report_sp_ap_r17) |*val| {
                     const _enum_int_1205: i64 = @intFromEnum(val.*);
                     try group_payload_7.encodeEnumerated(_enum_int_1205, 1);
                 }
             }
-            if (v.max_number_rx_beam_v1720 != null) {
+            if (p_1) {
                 group_payload_7.setPath("MIMO_ParametersPerBand.maxNumberRxBeam-v1720");
                 if (v.max_number_rx_beam_v1720) |*val| {
                     try group_payload_7.encodeConstrainedInt(val.*, 9, 12);
                 }
             }
-            if (v.sfn_implicit_rs_two_tci_r17 != null) {
+            if (p_2) {
                 group_payload_7.setPath("MIMO_ParametersPerBand.sfn-ImplicitRS-twoTCI-r17");
                 if (v.sfn_implicit_rs_two_tci_r17) |*val| {
                     const _enum_int_1206: i64 = @intFromEnum(val.*);
                     try group_payload_7.encodeEnumerated(_enum_int_1206, 1);
                 }
             }
-            if (v.sfn_qcl_type_d_collision_two_tci_r17 != null) {
+            if (p_3) {
                 group_payload_7.setPath("MIMO_ParametersPerBand.sfn-QCL-TypeD-Collision-twoTCI-r17");
                 if (v.sfn_qcl_type_d_collision_two_tci_r17) |*val| {
                     const _enum_int_1207: i64 = @intFromEnum(val.*);
                     try group_payload_7.encodeEnumerated(_enum_int_1207, 1);
                 }
             }
-            if (v.mtrp_csi_num_cpu_r17 != null) {
+            if (p_4) {
                 group_payload_7.setPath("MIMO_ParametersPerBand.mTRP-CSI-numCPU-r17");
                 if (v.mtrp_csi_num_cpu_r17) |*val| {
                     const _enum_int_1208: i64 = @intFromEnum(val.*);
@@ -1514,18 +1622,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MIMO_ParametersPerBand) runtime
             const _group_bytes = group_payload_7.bytes();
             if (ext_owned[7]) { if (ext_payloads[7]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[7] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[7] = &.{0};
             } else {
-                ext_payloads[7] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[7] = group_payload_7.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[7] = true;
             }
-            ext_owned[7] = true;
         }
         try b.encodeExtensionBitmapLength(@intCast(ext_count));
-        var _p: usize = 0; while (_p < ext_count) : (_p += 1) {
-            try b.encodeBoolean(ext_payloads[_p] != null);
+        for (ext_payloads) |payload| {
+            try b.encodeBoolean(payload != null);
         }
-        _p = 0; while (_p < ext_count) : (_p += 1) {
-            if (ext_payloads[_p]) |data| { try b.encodeOctetString(data, 0, -1); }
+        for (ext_payloads) |payload| {
+            if (payload) |data| { try b.encodeOctetString(data, 0, -1); }
         }
     }
 }
@@ -1838,17 +1946,14 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MIMO_ParametersPerBand {
         v.unknown_extension_payloads = alloc_count;
         @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
-        var _i: usize = 0;
-        while (_i < ext_count) : (_i += 1) {
-            ext_present[_i] = try b.decodeBoolean();
-        }
-        _i = 0;
-        while (_i < ext_count) : (_i += 1) {
-            if (!ext_present[_i]) continue;
+        defer b.allocator.free(ext_present);
+        for (ext_present) |*present| { present.* = try b.decodeBoolean(); }
+        for (ext_present, 0..) |present, ext_i| {
+            if (!present) continue;
             const data = try b.decodeOctetString(0, -1);
             var payload_storage = b.child(data);
             const payload = &payload_storage;
-            switch (_i) {
+            switch (ext_i) {
                 0 => {
                     const p_0 = try payload.decodeBoolean();
                     const p_1 = try payload.decodeBoolean();
@@ -2628,7 +2733,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MIMO_ParametersPerBand {
                         v.mtrp_csi_num_cpu_r17 = null;
                     }
                 },
-                else => { v.unknown_extension_payloads[_i] = data; },
+                else => { v.unknown_extension_payloads[ext_i] = data; },
             }
         }
     }

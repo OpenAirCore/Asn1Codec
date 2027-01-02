@@ -101,9 +101,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ProcedureStageChoice {
         },
         2 => {
             b.setPath("ProcedureStageChoice.choice-extension");
-            var _val: []root.ProcedureStageChoice_ExtIEs = undefined;
-            _val = try runtime.decodeList(b, root.ProcedureStageChoice_ExtIEs, 0, -1, false, internal.decode_ProcedureStageChoice_ExtIEs);
-            return .{ .choice_extension = _val };
+            return .{ .choice_extension = try runtime.decodeList(b, root.ProcedureStageChoice_ExtIEs, 0, -1, false, internal.decode_ProcedureStageChoice_ExtIEs) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

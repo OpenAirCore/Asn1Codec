@@ -77,106 +77,102 @@ pub const DUtoCURRCInformation_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const DUtoCURRCInformation_ExtIEsValue) runtime.Error!void {
     b.setPath("DUtoCURRCInformation_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .drx_long_cycle_start_offset => 0,
-        .selected_band_combination_index => 1,
-        .selected_feature_set_entry_index => 2,
-        .ph_info_scg => 3,
-        .requested_band_combination_index => 4,
-        .requested_feature_set_entry_index => 5,
-        .drx_config => 6,
-        .pdcch_blind_detection_scg => 7,
-        .requested_pdcch_blind_detection_scg => 8,
-        .ph_info_mcg => 9,
-        .meas_gap_sharing_config => 10,
-        .sl_phy_mac_rlc_config => 11,
-        .sl_config_dedicated_eutra_info => 12,
-        .requested_p_max_fr2 => 13,
-        .sdt_mac_phy_cg_config => 14,
-        .musim_gap_config => 15,
-        .sl_rlc_channel_to_add_mod_list => 16,
-        .inter_frequency_config_no_gap => 17,
-        .ul_gap_fr2_config => 18,
-        .two_phr_mode_mcg => 19,
-        .two_phr_mode_scg => 20,
-        .ncd_ssb_red_cap_initial_bwp_sdt => 21,
-        .serv_cell_info_list => 22,
-        .sl_phy_mac_rlc_config_ext => 23,
-    };
-    try b.encodeEnumerated(idx, 24);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .drx_long_cycle_start_offset => |payload| {
+            try b.encodeEnumerated(0, 24);
             try internal.encode_DRX_LongCycleStartOffset(b, &payload);
         },
         .selected_band_combination_index => |payload| {
+            try b.encodeEnumerated(1, 24);
             try internal.encode_SelectedBandCombinationIndex(b, &payload);
         },
         .selected_feature_set_entry_index => |payload| {
+            try b.encodeEnumerated(2, 24);
             try internal.encode_SelectedFeatureSetEntryIndex(b, &payload);
         },
         .ph_info_scg => |payload| {
+            try b.encodeEnumerated(3, 24);
             try internal.encode_Ph_InfoSCG(b, &payload);
         },
         .requested_band_combination_index => |payload| {
+            try b.encodeEnumerated(4, 24);
             try internal.encode_RequestedBandCombinationIndex(b, &payload);
         },
         .requested_feature_set_entry_index => |payload| {
+            try b.encodeEnumerated(5, 24);
             try internal.encode_RequestedFeatureSetEntryIndex(b, &payload);
         },
         .drx_config => |payload| {
+            try b.encodeEnumerated(6, 24);
             try internal.encode_DRX_Config(b, &payload);
         },
         .pdcch_blind_detection_scg => |payload| {
+            try b.encodeEnumerated(7, 24);
             try internal.encode_PDCCH_BlindDetectionSCG(b, &payload);
         },
         .requested_pdcch_blind_detection_scg => |payload| {
+            try b.encodeEnumerated(8, 24);
             try internal.encode_Requested_PDCCH_BlindDetectionSCG(b, &payload);
         },
         .ph_info_mcg => |payload| {
+            try b.encodeEnumerated(9, 24);
             try internal.encode_Ph_InfoMCG(b, &payload);
         },
         .meas_gap_sharing_config => |payload| {
+            try b.encodeEnumerated(10, 24);
             try internal.encode_MeasGapSharingConfig(b, &payload);
         },
         .sl_phy_mac_rlc_config => |payload| {
+            try b.encodeEnumerated(11, 24);
             try internal.encode_SL_PHY_MAC_RLC_Config(b, &payload);
         },
         .sl_config_dedicated_eutra_info => |payload| {
+            try b.encodeEnumerated(12, 24);
             try internal.encode_SL_ConfigDedicatedEUTRA_Info(b, &payload);
         },
         .requested_p_max_fr2 => |payload| {
+            try b.encodeEnumerated(13, 24);
             try internal.encode_RequestedP_MaxFR2(b, &payload);
         },
         .sdt_mac_phy_cg_config => |payload| {
+            try b.encodeEnumerated(14, 24);
             try internal.encode_SDT_MAC_PHY_CG_Config(b, &payload);
         },
         .musim_gap_config => |payload| {
+            try b.encodeEnumerated(15, 24);
             try internal.encode_MUSIM_GapConfig(b, &payload);
         },
         .sl_rlc_channel_to_add_mod_list => |payload| {
+            try b.encodeEnumerated(16, 24);
             try internal.encode_SL_RLC_ChannelToAddModList(b, &payload);
         },
         .inter_frequency_config_no_gap => |payload| {
+            try b.encodeEnumerated(17, 24);
             try internal.encode_InterFrequencyConfig_NoGap(b, &payload);
         },
         .ul_gap_fr2_config => |payload| {
+            try b.encodeEnumerated(18, 24);
             try internal.encode_UL_GapFR2_Config(b, &payload);
         },
         .two_phr_mode_mcg => |payload| {
+            try b.encodeEnumerated(19, 24);
             try internal.encode_TwoPHRModeMCG(b, &payload);
         },
         .two_phr_mode_scg => |payload| {
+            try b.encodeEnumerated(20, 24);
             try internal.encode_TwoPHRModeSCG(b, &payload);
         },
         .ncd_ssb_red_cap_initial_bwp_sdt => |payload| {
+            try b.encodeEnumerated(21, 24);
             try internal.encode_Ncd_SSB_RedCapInitialBWP_SDT(b, &payload);
         },
         .serv_cell_info_list => |payload| {
+            try b.encodeEnumerated(22, 24);
             try internal.encode_ServCellInfoList(b, &payload);
         },
         .sl_phy_mac_rlc_config_ext => |payload| {
+            try b.encodeEnumerated(23, 24);
             try internal.encode_SL_PHY_MAC_RLC_ConfigExt(b, &payload);
         },
     }

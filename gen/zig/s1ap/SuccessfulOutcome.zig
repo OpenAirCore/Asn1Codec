@@ -8,7 +8,7 @@ const internal = @import("_internal.zig");
 // SuccessfulOutcome is a SEQUENCE type
 pub const SuccessfulOutcome = struct {
     procedure_code: root.ProcedureCode = 0,
-    criticality: root.Criticality = @as(root.Criticality, .reject),
+    criticality: root.Criticality = .reject,
     value: root.SuccessfulOutcomeValue = .{ .none = {} },
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.

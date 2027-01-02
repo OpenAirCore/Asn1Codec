@@ -53,14 +53,10 @@ pub const RRC_Version_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const RRC_Version_ExtIEsValue) runtime.Error!void {
     b.setPath("RRC_Version_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .octet_string_size3 => 0,
-    };
-    try b.encodeEnumerated(idx, 1);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .octet_string_size3 => |payload| {
+            try b.encodeEnumerated(0, 1);
             try b.encodeOctetString(payload, 0, -1);
         },
     }

@@ -163,454 +163,449 @@ pub const ValueValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const ValueValue) runtime.Error!void {
     b.setPath("ValueValue");
-    const idx: i64 = switch (v.*) {
-        .none => 0,
-        .ue_measurement_id => 0,
-        .report_characteristics => 1,
-        .measurement_periodicity => 2,
-        .measurement_quantities => 3,
-        .other_rat_measurement_quantities => 4,
-        .wlan_measurement_quantities => 5,
-        .measurement_periodicity_nr_ao_a => 6,
-        .e_cid_measurement_result => 7,
-        .criticality_diagnostics => 8,
-        .cell_portion_id => 9,
-        .other_rat_measurement_result => 10,
-        .wlan_measurement_result => 11,
-        .cause => 12,
-        .otdoa_information_type => 13,
-        .otdoa_information_type_item => 14,
-        .otdoa_cells => 15,
-        .assistance_information => 16,
-        .broadcast => 17,
-        .positioning_broadcast_cells => 18,
-        .assistance_information_failure_list => 19,
-        .requested_srs_transmission_characteristics => 20,
-        .ue_reporting_information => 21,
-        .ue_teg_info_request => 22,
-        .ue_teg_reporting_periodicity => 23,
-        .time_window_information_srs_list => 24,
-        .requested_srs_preconfiguration_characteristics_list => 25,
-        .remote_ue_indication_request => 26,
-        .srs_configuration => 27,
-        .relative_time1900 => 28,
-        .ue_tx_teg_association_list => 29,
-        .cgi_nr => 30,
-        .pos_validity_area_cell_list => 31,
-        .srs_preconfiguration_list => 32,
-        .remote_ue_indication => 33,
-        .srs_transmission_status => 34,
-        .remote_ue_status => 35,
-        .measurement_id => 36,
-        .trp_measurement_request_list => 37,
-        .trp_measurement_quantities => 38,
-        .measurement_beam_info_request => 39,
-        .system_frame_number => 40,
-        .slot_number => 41,
-        .measurement_periodicity_extended => 42,
-        .response_time => 43,
-        .measurement_characteristics_request_indicator => 44,
-        .measurement_time_occasion => 45,
-        .measurement_amount => 46,
-        .time_window_information_measurement_list => 47,
-        .trp_measurement_response_list => 48,
-        .trp_measurement_update_list => 49,
-        .trp_list => 50,
-        .trp_information_type_list_trp_req => 51,
-        .trp_information_list_trp_resp => 52,
-        .srs_type => 53,
-        .abort_transmission => 54,
-        .prs_config_request_type => 55,
-        .prstrp_list => 56,
-        .prs_transmission_trp_list => 57,
-        .trp_prs_information_list => 58,
-        .preconfiguration_result => 59,
-        .request_type => 60,
-        .prs_measurements_info_list => 61,
-        .srs_reservation_type => 62,
-        .positioning_data_information => 63,
-        .positioning_data_unavailable => 64,
-        .pos_srs_resource_set_aggregation_list => 65,
-        .reporting_granularitykminus1 => 66,
-        .reporting_granularitykminus2 => 67,
-        .reporting_granularitykminus3 => 68,
-        .reporting_granularitykminus4 => 69,
-        .reporting_granularitykminus5 => 70,
-        .reporting_granularitykminus6 => 71,
-        .measurement_quantities_item => 72,
-        .result_ss_rsrp => 73,
-        .result_ss_rsrq => 74,
-        .result_csi_rsrp => 75,
-        .result_csi_rsrq => 76,
-        .ul_ao_a => 77,
-        .nr_tadv => 78,
-        .ue_rx_tx_time_diff => 79,
-        .e_cid_ao_a_nr_per_trp => 80,
-        .tdd_config_eutra_item => 81,
-        .sfn_initialisation_time_eutra => 82,
-        .other_rat_measurement_quantities_item => 83,
-        .result_nr => 84,
-        .result_eutra => 85,
-        .local_origin => 86,
-        .reporting_granularitykminus1_additional_path => 87,
-        .reporting_granularitykminus2_additional_path => 88,
-        .reporting_granularitykminus3_additional_path => 89,
-        .reporting_granularitykminus4_additional_path => 90,
-        .reporting_granularitykminus5_additional_path => 91,
-        .reporting_granularitykminus6_additional_path => 92,
-        .scs_480 => 93,
-        .scs_960 => 94,
-        .transmission_combn8 => 95,
-        .zo_a => 96,
-        .multiple_ul_ao_a => 97,
-        .ul_srs_rsrpp => 98,
-        .ul_rscp_meas => 99,
-        .ul_srs_tdct => 100,
-        .trp_phase_quality => 101,
-        .trp_type => 102,
-        .on_demand_prs_info => 103,
-        .trp_tx_teg_association => 104,
-        .trp_beam_antenna_information => 105,
-        .mobile_trp_location_information => 106,
-        .common_ta_parameters => 107,
-        .trp_information_type_item => 108,
-        .wlan_measurement_quantities_item => 109,
-    };
-    if (v.* == .none) {
-        try b.encodeEnumerated(0, 110);
-        return;
-    }
-    try b.encodeEnumerated(idx, 110);
     switch (v.*) {
-        .none => {},
+        .none => {
+            try b.encodeEnumerated(0, 110);
+            return;
+        },
         .ue_measurement_id => |payload| {
+            try b.encodeEnumerated(0, 110);
             try internal.encode_UE_Measurement_ID(b, payload);
         },
         .report_characteristics => |payload| {
+            try b.encodeEnumerated(1, 110);
             try internal.encode_ReportCharacteristics(b, payload);
         },
         .measurement_periodicity => |payload| {
+            try b.encodeEnumerated(2, 110);
             try internal.encode_MeasurementPeriodicity(b, payload);
         },
         .measurement_quantities => |payload| {
+            try b.encodeEnumerated(3, 110);
             try internal.encode_MeasurementQuantities(b, payload);
         },
         .other_rat_measurement_quantities => |payload| {
+            try b.encodeEnumerated(4, 110);
             try internal.encode_OtherRATMeasurementQuantities(b, payload);
         },
         .wlan_measurement_quantities => |payload| {
+            try b.encodeEnumerated(5, 110);
             try internal.encode_WLANMeasurementQuantities(b, payload);
         },
         .measurement_periodicity_nr_ao_a => |payload| {
+            try b.encodeEnumerated(6, 110);
             try internal.encode_MeasurementPeriodicityNR_AoA(b, payload);
         },
         .e_cid_measurement_result => |payload| {
+            try b.encodeEnumerated(7, 110);
             try internal.encode_E_CID_MeasurementResult(b, payload);
         },
         .criticality_diagnostics => |payload| {
+            try b.encodeEnumerated(8, 110);
             try internal.encode_CriticalityDiagnostics(b, payload);
         },
         .cell_portion_id => |payload| {
+            try b.encodeEnumerated(9, 110);
             try internal.encode_Cell_Portion_ID(b, payload);
         },
         .other_rat_measurement_result => |payload| {
+            try b.encodeEnumerated(10, 110);
             try internal.encode_OtherRATMeasurementResult(b, payload);
         },
         .wlan_measurement_result => |payload| {
+            try b.encodeEnumerated(11, 110);
             try internal.encode_WLANMeasurementResult(b, payload);
         },
         .cause => |payload| {
+            try b.encodeEnumerated(12, 110);
             try internal.encode_Cause(b, payload);
         },
         .otdoa_information_type => |payload| {
+            try b.encodeEnumerated(13, 110);
             try internal.encode_OTDOA_Information_Type(b, payload);
         },
         .otdoa_information_type_item => |payload| {
+            try b.encodeEnumerated(14, 110);
             try internal.encode_OTDOA_Information_Type_Item(b, payload);
         },
         .otdoa_cells => |payload| {
+            try b.encodeEnumerated(15, 110);
             try internal.encode_OTDOACells(b, payload);
         },
         .assistance_information => |payload| {
+            try b.encodeEnumerated(16, 110);
             try internal.encode_Assistance_Information(b, payload);
         },
         .broadcast => |payload| {
+            try b.encodeEnumerated(17, 110);
             try internal.encode_Broadcast(b, payload);
         },
         .positioning_broadcast_cells => |payload| {
+            try b.encodeEnumerated(18, 110);
             try internal.encode_PositioningBroadcastCells(b, payload);
         },
         .assistance_information_failure_list => |payload| {
+            try b.encodeEnumerated(19, 110);
             try internal.encode_AssistanceInformationFailureList(b, payload);
         },
         .requested_srs_transmission_characteristics => |payload| {
+            try b.encodeEnumerated(20, 110);
             try internal.encode_RequestedSRSTransmissionCharacteristics(b, payload);
         },
         .ue_reporting_information => |payload| {
+            try b.encodeEnumerated(21, 110);
             try internal.encode_UEReportingInformation(b, payload);
         },
         .ue_teg_info_request => |payload| {
+            try b.encodeEnumerated(22, 110);
             try internal.encode_UE_TEG_Info_Request(b, payload);
         },
         .ue_teg_reporting_periodicity => |payload| {
+            try b.encodeEnumerated(23, 110);
             try internal.encode_UE_TEG_ReportingPeriodicity(b, payload);
         },
         .time_window_information_srs_list => |payload| {
+            try b.encodeEnumerated(24, 110);
             try internal.encode_TimeWindowInformation_SRS_List(b, payload);
         },
         .requested_srs_preconfiguration_characteristics_list => |payload| {
+            try b.encodeEnumerated(25, 110);
             try internal.encode_RequestedSRSPreconfigurationCharacteristics_List(b, payload);
         },
         .remote_ue_indication_request => |payload| {
+            try b.encodeEnumerated(26, 110);
             try internal.encode_Remote_UE_Indication_Request(b, payload);
         },
         .srs_configuration => |payload| {
+            try b.encodeEnumerated(27, 110);
             try internal.encode_SRSConfiguration(b, payload);
         },
         .relative_time1900 => |payload| {
+            try b.encodeEnumerated(28, 110);
             try internal.encode_RelativeTime1900(b, payload);
         },
         .ue_tx_teg_association_list => |payload| {
+            try b.encodeEnumerated(29, 110);
             try internal.encode_UETxTEGAssociationList(b, payload);
         },
         .cgi_nr => |payload| {
+            try b.encodeEnumerated(30, 110);
             try internal.encode_CGI_NR(b, payload);
         },
         .pos_validity_area_cell_list => |payload| {
+            try b.encodeEnumerated(31, 110);
             try internal.encode_PosValidityAreaCellList(b, payload);
         },
         .srs_preconfiguration_list => |payload| {
+            try b.encodeEnumerated(32, 110);
             try internal.encode_SRSPreconfiguration_List(b, payload);
         },
         .remote_ue_indication => |payload| {
+            try b.encodeEnumerated(33, 110);
             try internal.encode_Remote_UE_Indication(b, payload);
         },
         .srs_transmission_status => |payload| {
+            try b.encodeEnumerated(34, 110);
             try internal.encode_SRSTransmissionStatus(b, payload);
         },
         .remote_ue_status => |payload| {
+            try b.encodeEnumerated(35, 110);
             try internal.encode_Remote_UE_Status(b, payload);
         },
         .measurement_id => |payload| {
+            try b.encodeEnumerated(36, 110);
             try internal.encode_Measurement_ID(b, payload);
         },
         .trp_measurement_request_list => |payload| {
+            try b.encodeEnumerated(37, 110);
             try internal.encode_TRP_MeasurementRequestList(b, payload);
         },
         .trp_measurement_quantities => |payload| {
+            try b.encodeEnumerated(38, 110);
             try internal.encode_TRPMeasurementQuantities(b, payload);
         },
         .measurement_beam_info_request => |payload| {
+            try b.encodeEnumerated(39, 110);
             try internal.encode_MeasurementBeamInfoRequest(b, payload);
         },
         .system_frame_number => |payload| {
+            try b.encodeEnumerated(40, 110);
             try internal.encode_SystemFrameNumber(b, payload);
         },
         .slot_number => |payload| {
+            try b.encodeEnumerated(41, 110);
             try internal.encode_SlotNumber(b, payload);
         },
         .measurement_periodicity_extended => |payload| {
+            try b.encodeEnumerated(42, 110);
             try internal.encode_MeasurementPeriodicityExtended(b, payload);
         },
         .response_time => |payload| {
+            try b.encodeEnumerated(43, 110);
             try internal.encode_ResponseTime(b, payload);
         },
         .measurement_characteristics_request_indicator => |payload| {
+            try b.encodeEnumerated(44, 110);
             try internal.encode_MeasurementCharacteristicsRequestIndicator(b, payload);
         },
         .measurement_time_occasion => |payload| {
+            try b.encodeEnumerated(45, 110);
             try internal.encode_MeasurementTimeOccasion(b, payload);
         },
         .measurement_amount => |payload| {
+            try b.encodeEnumerated(46, 110);
             try internal.encode_MeasurementAmount(b, payload);
         },
         .time_window_information_measurement_list => |payload| {
+            try b.encodeEnumerated(47, 110);
             try internal.encode_TimeWindowInformation_Measurement_List(b, payload);
         },
         .trp_measurement_response_list => |payload| {
+            try b.encodeEnumerated(48, 110);
             try internal.encode_TRP_MeasurementResponseList(b, payload);
         },
         .trp_measurement_update_list => |payload| {
+            try b.encodeEnumerated(49, 110);
             try internal.encode_TRP_MeasurementUpdateList(b, payload);
         },
         .trp_list => |payload| {
+            try b.encodeEnumerated(50, 110);
             try internal.encode_TRPList(b, payload);
         },
         .trp_information_type_list_trp_req => |payload| {
+            try b.encodeEnumerated(51, 110);
             try internal.encode_TRPInformationTypeListTRPReq(b, payload);
         },
         .trp_information_list_trp_resp => |payload| {
+            try b.encodeEnumerated(52, 110);
             try internal.encode_TRPInformationListTRPResp(b, payload);
         },
         .srs_type => |payload| {
+            try b.encodeEnumerated(53, 110);
             try internal.encode_SRSType(b, payload);
         },
         .abort_transmission => |payload| {
+            try b.encodeEnumerated(54, 110);
             try internal.encode_AbortTransmission(b, payload);
         },
         .prs_config_request_type => |payload| {
+            try b.encodeEnumerated(55, 110);
             try internal.encode_PRSConfigRequestType(b, payload);
         },
         .prstrp_list => |payload| {
+            try b.encodeEnumerated(56, 110);
             try internal.encode_PRSTRPList(b, payload);
         },
         .prs_transmission_trp_list => |payload| {
+            try b.encodeEnumerated(57, 110);
             try internal.encode_PRSTransmissionTRPList(b, payload);
         },
         .trp_prs_information_list => |payload| {
+            try b.encodeEnumerated(58, 110);
             try internal.encode_TRP_PRS_Information_List(b, payload);
         },
         .preconfiguration_result => |payload| {
+            try b.encodeEnumerated(59, 110);
             try internal.encode_PreconfigurationResult(b, payload);
         },
         .request_type => |payload| {
+            try b.encodeEnumerated(60, 110);
             try internal.encode_RequestType(b, payload);
         },
         .prs_measurements_info_list => |payload| {
+            try b.encodeEnumerated(61, 110);
             try internal.encode_PRS_Measurements_Info_List(b, payload);
         },
         .srs_reservation_type => |payload| {
+            try b.encodeEnumerated(62, 110);
             try internal.encode_SRSReservationType(b, payload);
         },
         .positioning_data_information => |payload| {
+            try b.encodeEnumerated(63, 110);
             try internal.encode_PositioningDataInformation(b, payload);
         },
         .positioning_data_unavailable => |payload| {
+            try b.encodeEnumerated(64, 110);
             try internal.encode_PositioningDataUnavailable(b, payload);
         },
         .pos_srs_resource_set_aggregation_list => |payload| {
+            try b.encodeEnumerated(65, 110);
             try internal.encode_PosSRSResourceSet_Aggregation_List(b, payload);
         },
         .reporting_granularitykminus1 => |payload| {
+            try b.encodeEnumerated(66, 110);
             try internal.encode_ReportingGranularitykminus1(b, payload);
         },
         .reporting_granularitykminus2 => |payload| {
+            try b.encodeEnumerated(67, 110);
             try internal.encode_ReportingGranularitykminus2(b, payload);
         },
         .reporting_granularitykminus3 => |payload| {
+            try b.encodeEnumerated(68, 110);
             try internal.encode_ReportingGranularitykminus3(b, payload);
         },
         .reporting_granularitykminus4 => |payload| {
+            try b.encodeEnumerated(69, 110);
             try internal.encode_ReportingGranularitykminus4(b, payload);
         },
         .reporting_granularitykminus5 => |payload| {
+            try b.encodeEnumerated(70, 110);
             try internal.encode_ReportingGranularitykminus5(b, payload);
         },
         .reporting_granularitykminus6 => |payload| {
+            try b.encodeEnumerated(71, 110);
             try internal.encode_ReportingGranularitykminus6(b, payload);
         },
         .measurement_quantities_item => |payload| {
+            try b.encodeEnumerated(72, 110);
             try internal.encode_MeasurementQuantities_Item(b, payload);
         },
         .result_ss_rsrp => |payload| {
+            try b.encodeEnumerated(73, 110);
             try internal.encode_ResultSS_RSRP(b, payload);
         },
         .result_ss_rsrq => |payload| {
+            try b.encodeEnumerated(74, 110);
             try internal.encode_ResultSS_RSRQ(b, payload);
         },
         .result_csi_rsrp => |payload| {
+            try b.encodeEnumerated(75, 110);
             try internal.encode_ResultCSI_RSRP(b, payload);
         },
         .result_csi_rsrq => |payload| {
+            try b.encodeEnumerated(76, 110);
             try internal.encode_ResultCSI_RSRQ(b, payload);
         },
         .ul_ao_a => |payload| {
+            try b.encodeEnumerated(77, 110);
             try internal.encode_UL_AoA(b, payload);
         },
         .nr_tadv => |payload| {
+            try b.encodeEnumerated(78, 110);
             try internal.encode_NR_TADV(b, payload);
         },
         .ue_rx_tx_time_diff => |payload| {
+            try b.encodeEnumerated(79, 110);
             try internal.encode_UE_Rx_Tx_Time_Diff(b, payload);
         },
         .e_cid_ao_a_nr_per_trp => |payload| {
+            try b.encodeEnumerated(80, 110);
             try internal.encode_E_CID_AoA_NR_per_TRP(b, payload);
         },
         .tdd_config_eutra_item => |payload| {
+            try b.encodeEnumerated(81, 110);
             try internal.encode_TDD_Config_EUTRA_Item(b, payload);
         },
         .sfn_initialisation_time_eutra => |payload| {
+            try b.encodeEnumerated(82, 110);
             try internal.encode_SFNInitialisationTime_EUTRA(b, payload);
         },
         .other_rat_measurement_quantities_item => |payload| {
+            try b.encodeEnumerated(83, 110);
             try internal.encode_OtherRATMeasurementQuantities_Item(b, payload);
         },
         .result_nr => |payload| {
+            try b.encodeEnumerated(84, 110);
             try internal.encode_ResultNR(b, payload);
         },
         .result_eutra => |payload| {
+            try b.encodeEnumerated(85, 110);
             try internal.encode_ResultEUTRA(b, payload);
         },
         .local_origin => |payload| {
+            try b.encodeEnumerated(86, 110);
             try internal.encode_LocalOrigin(b, payload);
         },
         .reporting_granularitykminus1_additional_path => |payload| {
+            try b.encodeEnumerated(87, 110);
             try internal.encode_ReportingGranularitykminus1AdditionalPath(b, payload);
         },
         .reporting_granularitykminus2_additional_path => |payload| {
+            try b.encodeEnumerated(88, 110);
             try internal.encode_ReportingGranularitykminus2AdditionalPath(b, payload);
         },
         .reporting_granularitykminus3_additional_path => |payload| {
+            try b.encodeEnumerated(89, 110);
             try internal.encode_ReportingGranularitykminus3AdditionalPath(b, payload);
         },
         .reporting_granularitykminus4_additional_path => |payload| {
+            try b.encodeEnumerated(90, 110);
             try internal.encode_ReportingGranularitykminus4AdditionalPath(b, payload);
         },
         .reporting_granularitykminus5_additional_path => |payload| {
+            try b.encodeEnumerated(91, 110);
             try internal.encode_ReportingGranularitykminus5AdditionalPath(b, payload);
         },
         .reporting_granularitykminus6_additional_path => |payload| {
+            try b.encodeEnumerated(92, 110);
             try internal.encode_ReportingGranularitykminus6AdditionalPath(b, payload);
         },
         .scs_480 => |payload| {
+            try b.encodeEnumerated(93, 110);
             try internal.encode_SCS_480(b, payload);
         },
         .scs_960 => |payload| {
+            try b.encodeEnumerated(94, 110);
             try internal.encode_SCS_960(b, payload);
         },
         .transmission_combn8 => |payload| {
+            try b.encodeEnumerated(95, 110);
             try internal.encode_TransmissionCombn8(b, payload);
         },
         .zo_a => |payload| {
+            try b.encodeEnumerated(96, 110);
             try internal.encode_ZoA(b, payload);
         },
         .multiple_ul_ao_a => |payload| {
+            try b.encodeEnumerated(97, 110);
             try internal.encode_MultipleULAoA(b, payload);
         },
         .ul_srs_rsrpp => |payload| {
+            try b.encodeEnumerated(98, 110);
             try internal.encode_UL_SRS_RSRPP(b, payload);
         },
         .ul_rscp_meas => |payload| {
+            try b.encodeEnumerated(99, 110);
             try internal.encode_UL_RSCPMeas(b, payload);
         },
         .ul_srs_tdct => |payload| {
+            try b.encodeEnumerated(100, 110);
             try internal.encode_UL_SRS_TDCT(b, payload);
         },
         .trp_phase_quality => |payload| {
+            try b.encodeEnumerated(101, 110);
             try internal.encode_TRPPhaseQuality(b, payload);
         },
         .trp_type => |payload| {
+            try b.encodeEnumerated(102, 110);
             try internal.encode_TRPType(b, payload);
         },
         .on_demand_prs_info => |payload| {
+            try b.encodeEnumerated(103, 110);
             try internal.encode_OnDemandPRS_Info(b, payload);
         },
         .trp_tx_teg_association => |payload| {
+            try b.encodeEnumerated(104, 110);
             try internal.encode_TRPTxTEGAssociation(b, payload);
         },
         .trp_beam_antenna_information => |payload| {
+            try b.encodeEnumerated(105, 110);
             try internal.encode_TRPBeamAntennaInformation(b, payload);
         },
         .mobile_trp_location_information => |payload| {
+            try b.encodeEnumerated(106, 110);
             try internal.encode_Mobile_TRP_LocationInformation(b, payload);
         },
         .common_ta_parameters => |payload| {
+            try b.encodeEnumerated(107, 110);
             try internal.encode_CommonTAParameters(b, payload);
         },
         .trp_information_type_item => |payload| {
+            try b.encodeEnumerated(108, 110);
             try internal.encode_TRPInformationTypeItem(b, payload);
         },
         .wlan_measurement_quantities_item => |payload| {
+            try b.encodeEnumerated(109, 110);
             try internal.encode_WLANMeasurementQuantities_Item(b, payload);
         },
     }

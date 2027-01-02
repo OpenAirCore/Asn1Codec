@@ -10,8 +10,8 @@ pub const VarLogMeasConfig_r17 = struct {
     pub const MeasUncomBarPre_r17Enum = enum(i64) { true = 0, };
     area_configuration_r10: ?root.AreaConfiguration_r10 = null,
     area_configuration_v1130: ?root.AreaConfiguration_v1130 = null,
-    logging_duration_r10: root.LoggingDuration_r10 = @as(root.LoggingDuration_r10, .min10),
-    logging_interval_r10: root.LoggingInterval_r10 = @as(root.LoggingInterval_r10, .ms1280),
+    logging_duration_r10: root.LoggingDuration_r10 = .min10,
+    logging_interval_r10: root.LoggingInterval_r10 = .ms1280,
     target_mbsfn_area_list_r12: ?root.TargetMBSFN_AreaList_r12 = null,
     bt_name_list_r15: ?root.BT_NameList_r15 = null,
     wlan_name_list_r15: ?root.WLAN_NameList_r15 = null,

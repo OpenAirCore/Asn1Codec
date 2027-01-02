@@ -95,9 +95,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MBSFNSubframeAllocation_E_U
         },
         2 => {
             b.setPath("MBSFNSubframeAllocation_E_UTRA.choice-extension");
-            var _val: []root.MBSFNSubframeAllocation_E_UTRA_ExtIEs = undefined;
-            _val = try runtime.decodeList(b, root.MBSFNSubframeAllocation_E_UTRA_ExtIEs, 0, -1, false, internal.decode_MBSFNSubframeAllocation_E_UTRA_ExtIEs);
-            return .{ .choice_extension = _val };
+            return .{ .choice_extension = try runtime.decodeList(b, root.MBSFNSubframeAllocation_E_UTRA_ExtIEs, 0, -1, false, internal.decode_MBSFNSubframeAllocation_E_UTRA_ExtIEs) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

@@ -145,378 +145,374 @@ pub const UEContextModificationRequestIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const UEContextModificationRequestIEsValue) runtime.Error!void {
     b.setPath("UEContextModificationRequestIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .gnb_cu_ue_f1_ap_id => 0,
-        .gnb_du_ue_f1_ap_id => 1,
-        .nrcgi => 2,
-        .serv_cell_index => 3,
-        .cell_ul_configured => 4,
-        .drx_cycle => 5,
-        .c_uto_durrc_information => 6,
-        .transmission_action_indicator => 7,
-        .resource_coordination_transfer_container => 8,
-        .rrc_reconfiguration_complete_indicator => 9,
-        .rrc_container => 10,
-        .s_cell_to_be_setup_mod_list => 11,
-        .s_cell_to_be_removed_list => 12,
-        .sr_bs_to_be_setup_mod_list => 13,
-        .dr_bs_to_be_setup_mod_list => 14,
-        .dr_bs_to_be_modified_list => 15,
-        .sr_bs_to_be_released_list => 16,
-        .dr_bs_to_be_released_list => 17,
-        .inactivity_monitoring_request => 18,
-        .rat_frequency_priority_information => 19,
-        .drx_configuration_indicator => 20,
-        .rlc_failure_indication => 21,
-        .uplink_tx_direct_current_list_information => 22,
-        .gnb_du_configuration_query => 23,
-        .bit_rate => 24,
-        .execute_duplication => 25,
-        .rrc_delivery_status_request => 26,
-        .resource_coordination_transfer_information => 27,
-        .serving_cell_mo => 28,
-        .needfor_gap => 29,
-        .full_configuration => 30,
-        .additional_rrm_priority_index => 31,
-        .lower_layer_presence_status_change => 32,
-        .bh_channels_to_be_setup_mod_list => 33,
-        .bh_channels_to_be_modified_list => 34,
-        .bh_channels_to_be_released_list => 35,
-        .nrv2_x_services_authorized => 36,
-        .ltev2_x_services_authorized => 37,
-        .nrue_sidelink_aggregate_maximum_bitrate => 38,
-        .lteue_sidelink_aggregate_maximum_bitrate => 39,
-        .sldr_bs_to_be_setup_mod_list => 40,
-        .sldr_bs_to_be_modified_list => 41,
-        .sldr_bs_to_be_released_list => 42,
-        .conditional_intra_du_mobility_information => 43,
-        .f1_c_transfer_path => 44,
-        .scg_indicator => 45,
-        .uplink_tx_direct_current_two_carrier_list_info => 46,
-        .iab_conditional_rrc_message_delivery_indication => 47,
-        .f1_c_transfer_path_nrdc => 48,
-        .mdt_polluted_measurement_indicator => 49,
-        .scg_activation_request => 50,
-        .cg_sdt_query_indication => 51,
-        .five_g_pro_se_authorized => 52,
-        .remote_ue_local_id => 53,
-        .uu_rlc_channel_to_be_setup_list => 54,
-        .uu_rlc_channel_to_be_modified_list => 55,
-        .uu_rlc_channel_to_be_released_list => 56,
-        .pc5_rlc_channel_to_be_setup_list => 57,
-        .pc5_rlc_channel_to_be_modified_list => 58,
-        .pc5_rlc_channel_to_be_released_list => 59,
-        .path_switch_configuration => 60,
-        .gnbduue_slice_maximum_bit_rate_list => 61,
-        .multicast_mbs_session_list => 62,
-        .ue_multicast_mr_bs_to_be_setup_at_modify_list => 63,
-        .ue_multicast_mr_bs_to_be_released_list => 64,
-        .sldrx_cycle_list => 65,
-        .mdtplmn_modification_list => 66,
-        .sdt_bearer_configuration_query_indication => 67,
-        .daps_ho_status => 68,
-        .serving_cell_mo_list => 69,
-        .ul_tx_direct_current_more_carrier_information => 70,
-        .cpacmcg_information => 71,
-        .network_controlled_repeater_authorized => 72,
-        .sdt_volume_threshold => 73,
-        .ltm_information_modify => 74,
-        .ltmcfra_resource_config_list => 75,
-        .ltm_configuration_id_mapping_list => 76,
-        .early_sync_information_request => 77,
-        .early_sync_candidate_cell_information_list => 78,
-        .early_sync_serving_cell_information => 79,
-        .ltm_cells_to_be_released_list => 80,
-        .path_addition_information => 81,
-        .nra2_x_services_authorized => 82,
-        .ltea2_x_services_authorized => 83,
-        .dllbt_failure_information_request => 84,
-        .sl_positioning_ranging_service_info => 85,
-        .non_integer_drx_cycle => 86,
-        .ltm_reset_information => 87,
-        .ltmtci_states_configurations_list => 88,
-        .ltm_security_information => 89,
-        .ltm_information_scg_mod => 90,
-        .inter_snltmmcg_information => 91,
-    };
-    try b.encodeEnumerated(idx, 92);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .gnb_cu_ue_f1_ap_id => |payload| {
+            try b.encodeEnumerated(0, 92);
             try internal.encode_GNB_CU_UE_F1AP_ID(b, &payload);
         },
         .gnb_du_ue_f1_ap_id => |payload| {
+            try b.encodeEnumerated(1, 92);
             try internal.encode_GNB_DU_UE_F1AP_ID(b, &payload);
         },
         .nrcgi => |payload| {
+            try b.encodeEnumerated(2, 92);
             try internal.encode_NRCGI(b, payload);
         },
         .serv_cell_index => |payload| {
+            try b.encodeEnumerated(3, 92);
             try internal.encode_ServCellIndex(b, &payload);
         },
         .cell_ul_configured => |payload| {
+            try b.encodeEnumerated(4, 92);
             try internal.encode_CellULConfigured(b, &payload);
         },
         .drx_cycle => |payload| {
+            try b.encodeEnumerated(5, 92);
             try internal.encode_DRXCycle(b, payload);
         },
         .c_uto_durrc_information => |payload| {
+            try b.encodeEnumerated(6, 92);
             try internal.encode_CUtoDURRCInformation(b, payload);
         },
         .transmission_action_indicator => |payload| {
+            try b.encodeEnumerated(7, 92);
             try internal.encode_TransmissionActionIndicator(b, &payload);
         },
         .resource_coordination_transfer_container => |payload| {
+            try b.encodeEnumerated(8, 92);
             try internal.encode_ResourceCoordinationTransferContainer(b, &payload);
         },
         .rrc_reconfiguration_complete_indicator => |payload| {
+            try b.encodeEnumerated(9, 92);
             try internal.encode_RRCReconfigurationCompleteIndicator(b, &payload);
         },
         .rrc_container => |payload| {
+            try b.encodeEnumerated(10, 92);
             try internal.encode_RRCContainer(b, &payload);
         },
         .s_cell_to_be_setup_mod_list => |payload| {
+            try b.encodeEnumerated(11, 92);
             try internal.encode_SCell_ToBeSetupMod_List(b, &payload);
         },
         .s_cell_to_be_removed_list => |payload| {
+            try b.encodeEnumerated(12, 92);
             try internal.encode_SCell_ToBeRemoved_List(b, &payload);
         },
         .sr_bs_to_be_setup_mod_list => |payload| {
+            try b.encodeEnumerated(13, 92);
             try internal.encode_SRBs_ToBeSetupMod_List(b, &payload);
         },
         .dr_bs_to_be_setup_mod_list => |payload| {
+            try b.encodeEnumerated(14, 92);
             try internal.encode_DRBs_ToBeSetupMod_List(b, &payload);
         },
         .dr_bs_to_be_modified_list => |payload| {
+            try b.encodeEnumerated(15, 92);
             try internal.encode_DRBs_ToBeModified_List(b, &payload);
         },
         .sr_bs_to_be_released_list => |payload| {
+            try b.encodeEnumerated(16, 92);
             try internal.encode_SRBs_ToBeReleased_List(b, &payload);
         },
         .dr_bs_to_be_released_list => |payload| {
+            try b.encodeEnumerated(17, 92);
             try internal.encode_DRBs_ToBeReleased_List(b, &payload);
         },
         .inactivity_monitoring_request => |payload| {
+            try b.encodeEnumerated(18, 92);
             try internal.encode_InactivityMonitoringRequest(b, &payload);
         },
         .rat_frequency_priority_information => |payload| {
+            try b.encodeEnumerated(19, 92);
             try internal.encode_RAT_FrequencyPriorityInformation(b, payload);
         },
         .drx_configuration_indicator => |payload| {
+            try b.encodeEnumerated(20, 92);
             try internal.encode_DRXConfigurationIndicator(b, &payload);
         },
         .rlc_failure_indication => |payload| {
+            try b.encodeEnumerated(21, 92);
             try internal.encode_RLCFailureIndication(b, payload);
         },
         .uplink_tx_direct_current_list_information => |payload| {
+            try b.encodeEnumerated(22, 92);
             try internal.encode_UplinkTxDirectCurrentListInformation(b, &payload);
         },
         .gnb_du_configuration_query => |payload| {
+            try b.encodeEnumerated(23, 92);
             try internal.encode_GNB_DUConfigurationQuery(b, &payload);
         },
         .bit_rate => |payload| {
+            try b.encodeEnumerated(24, 92);
             try internal.encode_BitRate(b, &payload);
         },
         .execute_duplication => |payload| {
+            try b.encodeEnumerated(25, 92);
             try internal.encode_ExecuteDuplication(b, &payload);
         },
         .rrc_delivery_status_request => |payload| {
+            try b.encodeEnumerated(26, 92);
             try internal.encode_RRCDeliveryStatusRequest(b, &payload);
         },
         .resource_coordination_transfer_information => |payload| {
+            try b.encodeEnumerated(27, 92);
             try internal.encode_ResourceCoordinationTransferInformation(b, payload);
         },
         .serving_cell_mo => |payload| {
+            try b.encodeEnumerated(28, 92);
             try internal.encode_ServingCellMO(b, &payload);
         },
         .needfor_gap => |payload| {
+            try b.encodeEnumerated(29, 92);
             try internal.encode_NeedforGap(b, &payload);
         },
         .full_configuration => |payload| {
+            try b.encodeEnumerated(30, 92);
             try internal.encode_FullConfiguration(b, &payload);
         },
         .additional_rrm_priority_index => |payload| {
+            try b.encodeEnumerated(31, 92);
             try internal.encode_AdditionalRRMPriorityIndex(b, &payload);
         },
         .lower_layer_presence_status_change => |payload| {
+            try b.encodeEnumerated(32, 92);
             try internal.encode_LowerLayerPresenceStatusChange(b, &payload);
         },
         .bh_channels_to_be_setup_mod_list => |payload| {
+            try b.encodeEnumerated(33, 92);
             try internal.encode_BHChannels_ToBeSetupMod_List(b, &payload);
         },
         .bh_channels_to_be_modified_list => |payload| {
+            try b.encodeEnumerated(34, 92);
             try internal.encode_BHChannels_ToBeModified_List(b, &payload);
         },
         .bh_channels_to_be_released_list => |payload| {
+            try b.encodeEnumerated(35, 92);
             try internal.encode_BHChannels_ToBeReleased_List(b, &payload);
         },
         .nrv2_x_services_authorized => |payload| {
+            try b.encodeEnumerated(36, 92);
             try internal.encode_NRV2XServicesAuthorized(b, payload);
         },
         .ltev2_x_services_authorized => |payload| {
+            try b.encodeEnumerated(37, 92);
             try internal.encode_LTEV2XServicesAuthorized(b, payload);
         },
         .nrue_sidelink_aggregate_maximum_bitrate => |payload| {
+            try b.encodeEnumerated(38, 92);
             try internal.encode_NRUESidelinkAggregateMaximumBitrate(b, payload);
         },
         .lteue_sidelink_aggregate_maximum_bitrate => |payload| {
+            try b.encodeEnumerated(39, 92);
             try internal.encode_LTEUESidelinkAggregateMaximumBitrate(b, payload);
         },
         .sldr_bs_to_be_setup_mod_list => |payload| {
+            try b.encodeEnumerated(40, 92);
             try internal.encode_SLDRBs_ToBeSetupMod_List(b, &payload);
         },
         .sldr_bs_to_be_modified_list => |payload| {
+            try b.encodeEnumerated(41, 92);
             try internal.encode_SLDRBs_ToBeModified_List(b, &payload);
         },
         .sldr_bs_to_be_released_list => |payload| {
+            try b.encodeEnumerated(42, 92);
             try internal.encode_SLDRBs_ToBeReleased_List(b, &payload);
         },
         .conditional_intra_du_mobility_information => |payload| {
+            try b.encodeEnumerated(43, 92);
             try internal.encode_ConditionalIntraDUMobilityInformation(b, payload);
         },
         .f1_c_transfer_path => |payload| {
+            try b.encodeEnumerated(44, 92);
             try internal.encode_F1CTransferPath(b, payload);
         },
         .scg_indicator => |payload| {
+            try b.encodeEnumerated(45, 92);
             try internal.encode_SCGIndicator(b, &payload);
         },
         .uplink_tx_direct_current_two_carrier_list_info => |payload| {
+            try b.encodeEnumerated(46, 92);
             try internal.encode_UplinkTxDirectCurrentTwoCarrierListInfo(b, &payload);
         },
         .iab_conditional_rrc_message_delivery_indication => |payload| {
+            try b.encodeEnumerated(47, 92);
             try internal.encode_IABConditionalRRCMessageDeliveryIndication(b, &payload);
         },
         .f1_c_transfer_path_nrdc => |payload| {
+            try b.encodeEnumerated(48, 92);
             try internal.encode_F1CTransferPathNRDC(b, payload);
         },
         .mdt_polluted_measurement_indicator => |payload| {
+            try b.encodeEnumerated(49, 92);
             try internal.encode_MDTPollutedMeasurementIndicator(b, &payload);
         },
         .scg_activation_request => |payload| {
+            try b.encodeEnumerated(50, 92);
             try internal.encode_SCGActivationRequest(b, &payload);
         },
         .cg_sdt_query_indication => |payload| {
+            try b.encodeEnumerated(51, 92);
             try internal.encode_CG_SDTQueryIndication(b, &payload);
         },
         .five_g_pro_se_authorized => |payload| {
+            try b.encodeEnumerated(52, 92);
             try internal.encode_FiveG_ProSeAuthorized(b, payload);
         },
         .remote_ue_local_id => |payload| {
+            try b.encodeEnumerated(53, 92);
             try internal.encode_RemoteUELocalID(b, &payload);
         },
         .uu_rlc_channel_to_be_setup_list => |payload| {
+            try b.encodeEnumerated(54, 92);
             try internal.encode_UuRLCChannelToBeSetupList(b, &payload);
         },
         .uu_rlc_channel_to_be_modified_list => |payload| {
+            try b.encodeEnumerated(55, 92);
             try internal.encode_UuRLCChannelToBeModifiedList(b, &payload);
         },
         .uu_rlc_channel_to_be_released_list => |payload| {
+            try b.encodeEnumerated(56, 92);
             try internal.encode_UuRLCChannelToBeReleasedList(b, &payload);
         },
         .pc5_rlc_channel_to_be_setup_list => |payload| {
+            try b.encodeEnumerated(57, 92);
             try internal.encode_PC5RLCChannelToBeSetupList(b, &payload);
         },
         .pc5_rlc_channel_to_be_modified_list => |payload| {
+            try b.encodeEnumerated(58, 92);
             try internal.encode_PC5RLCChannelToBeModifiedList(b, &payload);
         },
         .pc5_rlc_channel_to_be_released_list => |payload| {
+            try b.encodeEnumerated(59, 92);
             try internal.encode_PC5RLCChannelToBeReleasedList(b, &payload);
         },
         .path_switch_configuration => |payload| {
+            try b.encodeEnumerated(60, 92);
             try internal.encode_PathSwitchConfiguration(b, payload);
         },
         .gnbduue_slice_maximum_bit_rate_list => |payload| {
+            try b.encodeEnumerated(61, 92);
             try internal.encode_GNBDUUESliceMaximumBitRateList(b, &payload);
         },
         .multicast_mbs_session_list => |payload| {
+            try b.encodeEnumerated(62, 92);
             try internal.encode_MulticastMBSSessionList(b, &payload);
         },
         .ue_multicast_mr_bs_to_be_setup_at_modify_list => |payload| {
+            try b.encodeEnumerated(63, 92);
             try internal.encode_UE_MulticastMRBs_ToBeSetup_atModify_List(b, &payload);
         },
         .ue_multicast_mr_bs_to_be_released_list => |payload| {
+            try b.encodeEnumerated(64, 92);
             try internal.encode_UE_MulticastMRBs_ToBeReleased_List(b, &payload);
         },
         .sldrx_cycle_list => |payload| {
+            try b.encodeEnumerated(65, 92);
             try internal.encode_SLDRXCycleList(b, &payload);
         },
         .mdtplmn_modification_list => |payload| {
+            try b.encodeEnumerated(66, 92);
             try internal.encode_MDTPLMNModificationList(b, &payload);
         },
         .sdt_bearer_configuration_query_indication => |payload| {
+            try b.encodeEnumerated(67, 92);
             try internal.encode_SDTBearerConfigurationQueryIndication(b, &payload);
         },
         .daps_ho_status => |payload| {
+            try b.encodeEnumerated(68, 92);
             try internal.encode_DAPS_HO_Status(b, &payload);
         },
         .serving_cell_mo_list => |payload| {
+            try b.encodeEnumerated(69, 92);
             try internal.encode_ServingCellMO_List(b, &payload);
         },
         .ul_tx_direct_current_more_carrier_information => |payload| {
+            try b.encodeEnumerated(70, 92);
             try internal.encode_UlTxDirectCurrentMoreCarrierInformation(b, &payload);
         },
         .cpacmcg_information => |payload| {
+            try b.encodeEnumerated(71, 92);
             try internal.encode_CPACMCGInformation(b, payload);
         },
         .network_controlled_repeater_authorized => |payload| {
+            try b.encodeEnumerated(72, 92);
             try internal.encode_NetworkControlledRepeaterAuthorized(b, &payload);
         },
         .sdt_volume_threshold => |payload| {
+            try b.encodeEnumerated(73, 92);
             try internal.encode_SDT_Volume_Threshold(b, &payload);
         },
         .ltm_information_modify => |payload| {
+            try b.encodeEnumerated(74, 92);
             try internal.encode_LTMInformation_Modify(b, payload);
         },
         .ltmcfra_resource_config_list => |payload| {
+            try b.encodeEnumerated(75, 92);
             try internal.encode_LTMCFRAResourceConfig_List(b, &payload);
         },
         .ltm_configuration_id_mapping_list => |payload| {
+            try b.encodeEnumerated(76, 92);
             try internal.encode_LTMConfigurationIDMappingList(b, &payload);
         },
         .early_sync_information_request => |payload| {
+            try b.encodeEnumerated(77, 92);
             try internal.encode_EarlySyncInformation_Request(b, payload);
         },
         .early_sync_candidate_cell_information_list => |payload| {
+            try b.encodeEnumerated(78, 92);
             try internal.encode_EarlySyncCandidateCellInformation_List(b, &payload);
         },
         .early_sync_serving_cell_information => |payload| {
+            try b.encodeEnumerated(79, 92);
             try internal.encode_EarlySyncServingCellInformation(b, payload);
         },
         .ltm_cells_to_be_released_list => |payload| {
+            try b.encodeEnumerated(80, 92);
             try internal.encode_LTMCells_ToBeReleased_List(b, &payload);
         },
         .path_addition_information => |payload| {
+            try b.encodeEnumerated(81, 92);
             try internal.encode_PathAdditionInformation(b, payload);
         },
         .nra2_x_services_authorized => |payload| {
+            try b.encodeEnumerated(82, 92);
             try internal.encode_NRA2XServicesAuthorized(b, payload);
         },
         .ltea2_x_services_authorized => |payload| {
+            try b.encodeEnumerated(83, 92);
             try internal.encode_LTEA2XServicesAuthorized(b, payload);
         },
         .dllbt_failure_information_request => |payload| {
+            try b.encodeEnumerated(84, 92);
             try internal.encode_DLLBTFailureInformationRequest(b, &payload);
         },
         .sl_positioning_ranging_service_info => |payload| {
+            try b.encodeEnumerated(85, 92);
             try internal.encode_SLPositioning_Ranging_Service_Info(b, payload);
         },
         .non_integer_drx_cycle => |payload| {
+            try b.encodeEnumerated(86, 92);
             try internal.encode_NonIntegerDRXCycle(b, payload);
         },
         .ltm_reset_information => |payload| {
+            try b.encodeEnumerated(87, 92);
             try internal.encode_LTMResetInformation(b, payload);
         },
         .ltmtci_states_configurations_list => |payload| {
+            try b.encodeEnumerated(88, 92);
             try internal.encode_LTMTCIStatesConfigurationsList(b, &payload);
         },
         .ltm_security_information => |payload| {
+            try b.encodeEnumerated(89, 92);
             try internal.encode_LTMSecurityInformation(b, payload);
         },
         .ltm_information_scg_mod => |payload| {
+            try b.encodeEnumerated(90, 92);
             try internal.encode_LTMInformationSCGMod(b, payload);
         },
         .inter_snltmmcg_information => |payload| {
+            try b.encodeEnumerated(91, 92);
             try internal.encode_InterSNLTMMCGInformation(b, payload);
         },
     }

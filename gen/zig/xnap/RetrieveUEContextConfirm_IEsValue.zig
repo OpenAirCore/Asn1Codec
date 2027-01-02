@@ -56,22 +56,18 @@ pub const RetrieveUEContextConfirm_IEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const RetrieveUEContextConfirm_IEsValue) runtime.Error!void {
     b.setPath("RetrieveUEContextConfirm_IEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .ng_ra_nnode_ue_xn_apid => 0,
-        .ue_context_kept_indicator => 1,
-        .sdt_termination_request => 2,
-    };
-    try b.encodeEnumerated(idx, 3);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .ng_ra_nnode_ue_xn_apid => |payload| {
+            try b.encodeEnumerated(0, 3);
             try internal.encode_NG_RANnodeUEXnAPID(b, &payload);
         },
         .ue_context_kept_indicator => |payload| {
+            try b.encodeEnumerated(1, 3);
             try internal.encode_UEContextKeptIndicator(b, &payload);
         },
         .sdt_termination_request => |payload| {
+            try b.encodeEnumerated(2, 3);
             try internal.encode_SDT_Termination_Request(b, &payload);
         },
     }

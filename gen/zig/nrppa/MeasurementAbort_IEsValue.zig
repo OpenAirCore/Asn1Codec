@@ -54,14 +54,10 @@ pub const MeasurementAbort_IEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasurementAbort_IEsValue) runtime.Error!void {
     b.setPath("MeasurementAbort_IEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .measurement_id => 0,
-    };
-    try b.encodeEnumerated(idx, 1);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .measurement_id => |payload| {
+            try b.encodeEnumerated(0, 1);
             try internal.encode_Measurement_ID(b, &payload);
         },
     }

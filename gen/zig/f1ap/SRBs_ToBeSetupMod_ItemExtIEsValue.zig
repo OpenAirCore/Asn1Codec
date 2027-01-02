@@ -56,22 +56,18 @@ pub const SRBs_ToBeSetupMod_ItemExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const SRBs_ToBeSetupMod_ItemExtIEsValue) runtime.Error!void {
     b.setPath("SRBs_ToBeSetupMod_ItemExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .additional_duplication_indication => 0,
-        .uu_rlc_channel_id => 1,
-        .cg_sd_tindicator_setup => 2,
-    };
-    try b.encodeEnumerated(idx, 3);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .additional_duplication_indication => |payload| {
+            try b.encodeEnumerated(0, 3);
             try internal.encode_AdditionalDuplicationIndication(b, &payload);
         },
         .uu_rlc_channel_id => |payload| {
+            try b.encodeEnumerated(1, 3);
             try internal.encode_UuRLCChannelID(b, &payload);
         },
         .cg_sd_tindicator_setup => |payload| {
+            try b.encodeEnumerated(2, 3);
             try internal.encode_CG_SDTindicatorSetup(b, &payload);
         },
     }

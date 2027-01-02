@@ -101,9 +101,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ResourceStatusReportingSyst
         },
         2 => {
             b.setPath("ResourceStatusReportingSystem.choice-Extensions");
-            var _val: []root.ResourceStatusReportingSystem_ExtIEs = undefined;
-            _val = try runtime.decodeList(b, root.ResourceStatusReportingSystem_ExtIEs, 0, -1, false, internal.decode_ResourceStatusReportingSystem_ExtIEs);
-            return .{ .choice_extensions = _val };
+            return .{ .choice_extensions = try runtime.decodeList(b, root.ResourceStatusReportingSystem_ExtIEs, 0, -1, false, internal.decode_ResourceStatusReportingSystem_ExtIEs) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

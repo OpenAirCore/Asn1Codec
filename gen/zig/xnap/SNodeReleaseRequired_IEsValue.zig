@@ -59,34 +59,30 @@ pub const SNodeReleaseRequired_IEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const SNodeReleaseRequired_IEsValue) runtime.Error!void {
     b.setPath("SNodeReleaseRequired_IEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .ng_ra_nnode_ue_xn_apid => 0,
-        .pdu_session_to_be_released_list_rel_rqd => 1,
-        .cause => 2,
-        .octet_string => 3,
-        .scgue_history_information => 4,
-        .pdu_sessions_list_to_be_released_up_error => 5,
-    };
-    try b.encodeEnumerated(idx, 6);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .ng_ra_nnode_ue_xn_apid => |payload| {
+            try b.encodeEnumerated(0, 6);
             try internal.encode_NG_RANnodeUEXnAPID(b, &payload);
         },
         .pdu_session_to_be_released_list_rel_rqd => |payload| {
+            try b.encodeEnumerated(1, 6);
             try internal.encode_PDUSessionToBeReleasedList_RelRqd(b, payload);
         },
         .cause => |payload| {
+            try b.encodeEnumerated(2, 6);
             try internal.encode_Cause(b, payload);
         },
         .octet_string => |payload| {
+            try b.encodeEnumerated(3, 6);
             try b.encodeOctetString(payload, 0, -1);
         },
         .scgue_history_information => |payload| {
+            try b.encodeEnumerated(4, 6);
             try internal.encode_SCGUEHistoryInformation(b, payload);
         },
         .pdu_sessions_list_to_be_released_up_error => |payload| {
+            try b.encodeEnumerated(5, 6);
             try internal.encode_PDUSessionsListToBeReleased_UPError(b, &payload);
         },
     }

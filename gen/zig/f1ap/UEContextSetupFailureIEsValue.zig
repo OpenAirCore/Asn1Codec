@@ -59,34 +59,30 @@ pub const UEContextSetupFailureIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const UEContextSetupFailureIEsValue) runtime.Error!void {
     b.setPath("UEContextSetupFailureIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .gnb_cu_ue_f1_ap_id => 0,
-        .gnb_du_ue_f1_ap_id => 1,
-        .cause => 2,
-        .criticality_diagnostics => 3,
-        .potential_sp_cell_list => 4,
-        .nrcgi => 5,
-    };
-    try b.encodeEnumerated(idx, 6);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .gnb_cu_ue_f1_ap_id => |payload| {
+            try b.encodeEnumerated(0, 6);
             try internal.encode_GNB_CU_UE_F1AP_ID(b, &payload);
         },
         .gnb_du_ue_f1_ap_id => |payload| {
+            try b.encodeEnumerated(1, 6);
             try internal.encode_GNB_DU_UE_F1AP_ID(b, &payload);
         },
         .cause => |payload| {
+            try b.encodeEnumerated(2, 6);
             try internal.encode_Cause(b, payload);
         },
         .criticality_diagnostics => |payload| {
+            try b.encodeEnumerated(3, 6);
             try internal.encode_CriticalityDiagnostics(b, payload);
         },
         .potential_sp_cell_list => |payload| {
+            try b.encodeEnumerated(4, 6);
             try internal.encode_Potential_SpCell_List(b, &payload);
         },
         .nrcgi => |payload| {
+            try b.encodeEnumerated(5, 6);
             try internal.encode_NRCGI(b, payload);
         },
     }

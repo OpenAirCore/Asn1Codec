@@ -8,8 +8,8 @@ const internal = @import("_internal.zig");
 // RRCConnectionReestablishmentRequest_NB_r14_IEs is a SEQUENCE type
 pub const RRCConnectionReestablishmentRequest_NB_r14_IEs = struct {
     ue_identity_r14: root.ReestabUE_Identity_CP_NB_r14 = .{},
-    reestablishment_cause_r14: root.ReestablishmentCause_NB_r13 = @as(root.ReestablishmentCause_NB_r13, .reconfiguration_failure),
-    cqi_npdcch_r14: root.CQI_NPDCCH_Short_NB_r14 = @as(root.CQI_NPDCCH_Short_NB_r14, .no_measurements),
+    reestablishment_cause_r14: root.ReestablishmentCause_NB_r13 = .reconfiguration_failure,
+    cqi_npdcch_r14: root.CQI_NPDCCH_Short_NB_r14 = .no_measurements,
     early_contention_resolution_r14: bool = false,
     spare: runtime.BitString = .{},
 

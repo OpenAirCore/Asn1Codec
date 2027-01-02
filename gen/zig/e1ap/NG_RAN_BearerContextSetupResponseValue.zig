@@ -55,18 +55,14 @@ pub const NG_RAN_BearerContextSetupResponseValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const NG_RAN_BearerContextSetupResponseValue) runtime.Error!void {
     b.setPath("NG_RAN_BearerContextSetupResponseValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .pdu_session_resource_setup_list => 0,
-        .pdu_session_resource_failed_list => 1,
-    };
-    try b.encodeEnumerated(idx, 2);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .pdu_session_resource_setup_list => |payload| {
+            try b.encodeEnumerated(0, 2);
             try internal.encode_PDU_Session_Resource_Setup_List(b, &payload);
         },
         .pdu_session_resource_failed_list => |payload| {
+            try b.encodeEnumerated(1, 2);
             try internal.encode_PDU_Session_Resource_Failed_List(b, &payload);
         },
     }

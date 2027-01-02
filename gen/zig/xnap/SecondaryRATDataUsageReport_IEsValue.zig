@@ -55,18 +55,14 @@ pub const SecondaryRATDataUsageReport_IEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const SecondaryRATDataUsageReport_IEsValue) runtime.Error!void {
     b.setPath("SecondaryRATDataUsageReport_IEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .ng_ra_nnode_ue_xn_apid => 0,
-        .pdu_session_resource_secondary_rat_usage_list => 1,
-    };
-    try b.encodeEnumerated(idx, 2);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .ng_ra_nnode_ue_xn_apid => |payload| {
+            try b.encodeEnumerated(0, 2);
             try internal.encode_NG_RANnodeUEXnAPID(b, &payload);
         },
         .pdu_session_resource_secondary_rat_usage_list => |payload| {
+            try b.encodeEnumerated(1, 2);
             try internal.encode_PDUSessionResourceSecondaryRATUsageList(b, &payload);
         },
     }

@@ -68,70 +68,66 @@ pub const HandoverRequestAcknowledge_IEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const HandoverRequestAcknowledge_IEsValue) runtime.Error!void {
     b.setPath("HandoverRequestAcknowledge_IEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .ng_ra_nnode_ue_xn_apid => 0,
-        .pdu_session_resources_admitted_list => 1,
-        .pdu_session_resources_not_admitted_list => 2,
-        .octet_string => 3,
-        .ue_context_kept_indicator => 4,
-        .criticality_diagnostics => 5,
-        .drb_list => 6,
-        .daps_response_info_list => 7,
-        .ch_oinformation_ack => 8,
-        .mbs_session_information_response_list => 9,
-        .rrc_config_indication => 10,
-        .pdu_setbased_handling_indicator => 11,
-        .ltm_handover_information_request_acknowledge => 12,
-        .early_sync_information => 13,
-        .ltm_kept_candidate_cell_list => 14,
-    };
-    try b.encodeEnumerated(idx, 15);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .ng_ra_nnode_ue_xn_apid => |payload| {
+            try b.encodeEnumerated(0, 15);
             try internal.encode_NG_RANnodeUEXnAPID(b, &payload);
         },
         .pdu_session_resources_admitted_list => |payload| {
+            try b.encodeEnumerated(1, 15);
             try internal.encode_PDUSessionResourcesAdmitted_List(b, &payload);
         },
         .pdu_session_resources_not_admitted_list => |payload| {
+            try b.encodeEnumerated(2, 15);
             try internal.encode_PDUSessionResourcesNotAdmitted_List(b, &payload);
         },
         .octet_string => |payload| {
+            try b.encodeEnumerated(3, 15);
             try b.encodeOctetString(payload, 0, -1);
         },
         .ue_context_kept_indicator => |payload| {
+            try b.encodeEnumerated(4, 15);
             try internal.encode_UEContextKeptIndicator(b, &payload);
         },
         .criticality_diagnostics => |payload| {
+            try b.encodeEnumerated(5, 15);
             try internal.encode_CriticalityDiagnostics(b, payload);
         },
         .drb_list => |payload| {
+            try b.encodeEnumerated(6, 15);
             try internal.encode_DRB_List(b, &payload);
         },
         .daps_response_info_list => |payload| {
+            try b.encodeEnumerated(7, 15);
             try internal.encode_DAPSResponseInfo_List(b, &payload);
         },
         .ch_oinformation_ack => |payload| {
+            try b.encodeEnumerated(8, 15);
             try internal.encode_CHOinformation_Ack(b, payload);
         },
         .mbs_session_information_response_list => |payload| {
+            try b.encodeEnumerated(9, 15);
             try internal.encode_MBS_SessionInformationResponse_List(b, &payload);
         },
         .rrc_config_indication => |payload| {
+            try b.encodeEnumerated(10, 15);
             try internal.encode_RRCConfigIndication(b, &payload);
         },
         .pdu_setbased_handling_indicator => |payload| {
+            try b.encodeEnumerated(11, 15);
             try internal.encode_PDUSetbasedHandlingIndicator(b, &payload);
         },
         .ltm_handover_information_request_acknowledge => |payload| {
+            try b.encodeEnumerated(12, 15);
             try internal.encode_LTMHandoverInformationRequestAcknowledge(b, payload);
         },
         .early_sync_information => |payload| {
+            try b.encodeEnumerated(13, 15);
             try internal.encode_EarlySyncInformation(b, payload);
         },
         .ltm_kept_candidate_cell_list => |payload| {
+            try b.encodeEnumerated(14, 15);
             try internal.encode_LTMKeptCandidateCell_List(b, &payload);
         },
     }

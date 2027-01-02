@@ -8,7 +8,7 @@ const internal = @import("_internal.zig");
 // DataCollectionFailure_IEs is an IE type of CLASS E1AP_PROTOCOL_IES
 pub const DataCollectionFailure_IEs = struct {
     id: root.ProtocolIE_ID = 0,
-    criticality: root.Criticality = @as(root.Criticality, .reject),
+    criticality: root.Criticality = .reject,
     value: root.DataCollectionFailure_IEsValue = .{ .none = {} },
     unknown_value: ?[]u8 = null,
 

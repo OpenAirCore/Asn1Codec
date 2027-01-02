@@ -74,94 +74,90 @@ pub const BearerContextModificationRequestIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const BearerContextModificationRequestIEsValue) runtime.Error!void {
     b.setPath("BearerContextModificationRequestIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .gnb_cu_cp_ue_e1_ap_id => 0,
-        .gnb_cu_up_ue_e1_ap_id => 1,
-        .security_information => 2,
-        .bit_rate => 3,
-        .bearer_context_status_change => 4,
-        .new_ul_tnl_information_required => 5,
-        .inactivity_timer => 6,
-        .data_discard_required => 7,
-        .system_bearer_context_modification_request => 8,
-        .ranueid => 9,
-        .gnb_du_id => 10,
-        .activity_notification_level => 11,
-        .mdt_polluted_measurement_indicator => 12,
-        .ue_slice_maximum_bit_rate_list => 13,
-        .scg_activation_status => 14,
-        .sdt_continue_rohc => 15,
-        .mdtplmn_modification_list => 16,
-        .inactivity_information_request => 17,
-        .mt_sdt_information_request => 18,
-        .sdt_data_size_threshold => 19,
-        .data_collection_id => 20,
-    };
-    try b.encodeEnumerated(idx, 21);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .gnb_cu_cp_ue_e1_ap_id => |payload| {
+            try b.encodeEnumerated(0, 21);
             try internal.encode_GNB_CU_CP_UE_E1AP_ID(b, &payload);
         },
         .gnb_cu_up_ue_e1_ap_id => |payload| {
+            try b.encodeEnumerated(1, 21);
             try internal.encode_GNB_CU_UP_UE_E1AP_ID(b, &payload);
         },
         .security_information => |payload| {
+            try b.encodeEnumerated(2, 21);
             try internal.encode_SecurityInformation(b, payload);
         },
         .bit_rate => |payload| {
+            try b.encodeEnumerated(3, 21);
             try internal.encode_BitRate(b, &payload);
         },
         .bearer_context_status_change => |payload| {
+            try b.encodeEnumerated(4, 21);
             try internal.encode_BearerContextStatusChange(b, &payload);
         },
         .new_ul_tnl_information_required => |payload| {
+            try b.encodeEnumerated(5, 21);
             try internal.encode_New_UL_TNL_Information_Required(b, &payload);
         },
         .inactivity_timer => |payload| {
+            try b.encodeEnumerated(6, 21);
             try internal.encode_Inactivity_Timer(b, &payload);
         },
         .data_discard_required => |payload| {
+            try b.encodeEnumerated(7, 21);
             try internal.encode_DataDiscardRequired(b, &payload);
         },
         .system_bearer_context_modification_request => |payload| {
+            try b.encodeEnumerated(8, 21);
             try internal.encode_System_BearerContextModificationRequest(b, payload);
         },
         .ranueid => |payload| {
+            try b.encodeEnumerated(9, 21);
             try internal.encode_RANUEID(b, &payload);
         },
         .gnb_du_id => |payload| {
+            try b.encodeEnumerated(10, 21);
             try internal.encode_GNB_DU_ID(b, &payload);
         },
         .activity_notification_level => |payload| {
+            try b.encodeEnumerated(11, 21);
             try internal.encode_ActivityNotificationLevel(b, &payload);
         },
         .mdt_polluted_measurement_indicator => |payload| {
+            try b.encodeEnumerated(12, 21);
             try internal.encode_MDTPollutedMeasurementIndicator(b, &payload);
         },
         .ue_slice_maximum_bit_rate_list => |payload| {
+            try b.encodeEnumerated(13, 21);
             try internal.encode_UESliceMaximumBitRateList(b, &payload);
         },
         .scg_activation_status => |payload| {
+            try b.encodeEnumerated(14, 21);
             try internal.encode_SCGActivationStatus(b, &payload);
         },
         .sdt_continue_rohc => |payload| {
+            try b.encodeEnumerated(15, 21);
             try internal.encode_SDTContinueROHC(b, &payload);
         },
         .mdtplmn_modification_list => |payload| {
+            try b.encodeEnumerated(16, 21);
             try internal.encode_MDTPLMNModificationList(b, &payload);
         },
         .inactivity_information_request => |payload| {
+            try b.encodeEnumerated(17, 21);
             try internal.encode_InactivityInformationRequest(b, &payload);
         },
         .mt_sdt_information_request => |payload| {
+            try b.encodeEnumerated(18, 21);
             try internal.encode_MT_SDT_Information_Request(b, &payload);
         },
         .sdt_data_size_threshold => |payload| {
+            try b.encodeEnumerated(19, 21);
             try internal.encode_SDT_data_size_threshold(b, &payload);
         },
         .data_collection_id => |payload| {
+            try b.encodeEnumerated(20, 21);
             try internal.encode_DataCollectionID(b, payload);
         },
     }

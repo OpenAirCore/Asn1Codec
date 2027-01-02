@@ -8,7 +8,7 @@ const internal = @import("_internal.zig");
 // SecurityAlgorithmConfig is a SEQUENCE type
 pub const SecurityAlgorithmConfig = struct {
     pub const IntegrityProtAlgorithmEnum = enum(i64) { eia0_v920 = 0, eia1 = 1, eia2 = 2, eia3_v1130 = 3, spare4 = 4, spare3 = 5, spare2 = 6, spare1 = 7, _, };
-    ciphering_algorithm: root.CipheringAlgorithm_r12 = @as(root.CipheringAlgorithm_r12, .eea0),
+    ciphering_algorithm: root.CipheringAlgorithm_r12 = .eea0,
     integrity_prot_algorithm: SecurityAlgorithmConfig.IntegrityProtAlgorithmEnum = .eia0_v920,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.

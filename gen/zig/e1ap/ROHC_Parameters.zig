@@ -101,9 +101,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ROHC_Parameters {
         },
         2 => {
             b.setPath("ROHC_Parameters.choice-Extension");
-            var _val: []root.ROHC_Parameters_ExtIEs = undefined;
-            _val = try runtime.decodeList(b, root.ROHC_Parameters_ExtIEs, 0, -1, false, internal.decode_ROHC_Parameters_ExtIEs);
-            return .{ .choice_extension = _val };
+            return .{ .choice_extension = try runtime.decodeList(b, root.ROHC_Parameters_ExtIEs, 0, -1, false, internal.decode_ROHC_Parameters_ExtIEs) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

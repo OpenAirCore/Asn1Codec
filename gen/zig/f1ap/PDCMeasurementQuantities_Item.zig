@@ -7,7 +7,7 @@ const internal = @import("_internal.zig");
 
 // PDCMeasurementQuantities_Item is a SEQUENCE type
 pub const PDCMeasurementQuantities_Item = struct {
-    pd_cmeasurement_quantities_value: root.PDCMeasurementQuantitiesValue = @as(root.PDCMeasurementQuantitiesValue, .nr_pdc_tadv),
+    pd_cmeasurement_quantities_value: root.PDCMeasurementQuantitiesValue = .nr_pdc_tadv,
     ie_extensions: ?[]root.PDCMeasurementQuantitiesValue_ExtIEs = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.

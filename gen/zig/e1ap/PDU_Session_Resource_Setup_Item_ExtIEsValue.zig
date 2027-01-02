@@ -55,18 +55,14 @@ pub const PDU_Session_Resource_Setup_Item_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PDU_Session_Resource_Setup_Item_ExtIEsValue) runtime.Error!void {
     b.setPath("PDU_Session_Resource_Setup_Item_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .up_tnl_information => 0,
-        .redundant_pdu_session_information => 1,
-    };
-    try b.encodeEnumerated(idx, 2);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .up_tnl_information => |payload| {
+            try b.encodeEnumerated(0, 2);
             try internal.encode_UP_TNL_Information(b, payload);
         },
         .redundant_pdu_session_information => |payload| {
+            try b.encodeEnumerated(1, 2);
             try internal.encode_RedundantPDUSessionInformation(b, payload);
         },
     }

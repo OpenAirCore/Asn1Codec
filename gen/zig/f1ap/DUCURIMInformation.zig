@@ -8,7 +8,7 @@ const internal = @import("_internal.zig");
 // DUCURIMInformation is a SEQUENCE type
 pub const DUCURIMInformation = struct {
     victimg_nb_set_id: root.GNBSetID = .{},
-    rimrs_detection_status: root.RIMRSDetectionStatus = @as(root.RIMRSDetectionStatus, .rs_detected),
+    rimrs_detection_status: root.RIMRSDetectionStatus = .rs_detected,
     aggressor_cell_list: root.AggressorCellList = &.{},
     ie_extensions: ?[]root.DUCURIMInformation_ExtIEs = null,
 

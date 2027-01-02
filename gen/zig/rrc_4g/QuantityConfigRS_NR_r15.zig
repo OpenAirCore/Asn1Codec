@@ -7,9 +7,9 @@ const internal = @import("_internal.zig");
 
 // QuantityConfigRS_NR_r15 is a SEQUENCE type
 pub const QuantityConfigRS_NR_r15 = struct {
-    filter_coeff_rsrp_r15: root.FilterCoefficient = @as(root.FilterCoefficient, .fc4),
-    filter_coeff_rsrq_r15: root.FilterCoefficient = @as(root.FilterCoefficient, .fc4),
-    filter_coefficient_sinr_r13: root.FilterCoefficient = @as(root.FilterCoefficient, .fc4),
+    filter_coeff_rsrp_r15: root.FilterCoefficient = .fc4,
+    filter_coeff_rsrq_r15: root.FilterCoefficient = .fc4,
+    filter_coefficient_sinr_r13: root.FilterCoefficient = .fc4,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -55,18 +55,18 @@ pub const QuantityConfigRS_NR_r15 = struct {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const QuantityConfigRS_NR_r15) runtime.Error!void {
     b.setPath("QuantityConfigRS_NR_r15");
-    try b.encodeBoolean(v.filter_coeff_rsrp_r15 != @as(root.FilterCoefficient, .fc4));
-    try b.encodeBoolean(v.filter_coeff_rsrq_r15 != @as(root.FilterCoefficient, .fc4));
-    try b.encodeBoolean(v.filter_coefficient_sinr_r13 != @as(root.FilterCoefficient, .fc4));
-    if (v.filter_coeff_rsrp_r15 != @as(root.FilterCoefficient, .fc4)) {
+    try b.encodeBoolean(v.filter_coeff_rsrp_r15 != .fc4);
+    try b.encodeBoolean(v.filter_coeff_rsrq_r15 != .fc4);
+    try b.encodeBoolean(v.filter_coefficient_sinr_r13 != .fc4);
+    if (v.filter_coeff_rsrp_r15 != .fc4) {
         b.setPath("QuantityConfigRS_NR_r15.filterCoeff-RSRP-r15");
         try internal.encode_FilterCoefficient(b, &v.filter_coeff_rsrp_r15);
     }
-    if (v.filter_coeff_rsrq_r15 != @as(root.FilterCoefficient, .fc4)) {
+    if (v.filter_coeff_rsrq_r15 != .fc4) {
         b.setPath("QuantityConfigRS_NR_r15.filterCoeff-RSRQ-r15");
         try internal.encode_FilterCoefficient(b, &v.filter_coeff_rsrq_r15);
     }
-    if (v.filter_coefficient_sinr_r13 != @as(root.FilterCoefficient, .fc4)) {
+    if (v.filter_coefficient_sinr_r13 != .fc4) {
         b.setPath("QuantityConfigRS_NR_r15.filterCoefficient-SINR-r13");
         try internal.encode_FilterCoefficient(b, &v.filter_coefficient_sinr_r13);
     }
@@ -84,19 +84,19 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!QuantityConfigRS_NR_r15 {
         b.setPath("QuantityConfigRS_NR_r15.filterCoeff-RSRP-r15");
         v.filter_coeff_rsrp_r15 = try internal.decode_FilterCoefficient(b);
     } else {
-        v.filter_coeff_rsrp_r15 = @as(root.FilterCoefficient, .fc4);
+        v.filter_coeff_rsrp_r15 = .fc4;
     }
     if (_p_1) {
         b.setPath("QuantityConfigRS_NR_r15.filterCoeff-RSRQ-r15");
         v.filter_coeff_rsrq_r15 = try internal.decode_FilterCoefficient(b);
     } else {
-        v.filter_coeff_rsrq_r15 = @as(root.FilterCoefficient, .fc4);
+        v.filter_coeff_rsrq_r15 = .fc4;
     }
     if (_p_2) {
         b.setPath("QuantityConfigRS_NR_r15.filterCoefficient-SINR-r13");
         v.filter_coefficient_sinr_r13 = try internal.decode_FilterCoefficient(b);
     } else {
-        v.filter_coefficient_sinr_r13 = @as(root.FilterCoefficient, .fc4);
+        v.filter_coefficient_sinr_r13 = .fc4;
     }
     return v;
 }

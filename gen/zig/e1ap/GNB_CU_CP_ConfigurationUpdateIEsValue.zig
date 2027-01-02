@@ -60,38 +60,34 @@ pub const GNB_CU_CP_ConfigurationUpdateIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const GNB_CU_CP_ConfigurationUpdateIEsValue) runtime.Error!void {
     b.setPath("GNB_CU_CP_ConfigurationUpdateIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .transaction_id => 0,
-        .gnb_cu_cp_name => 1,
-        .gnb_cu_cp_tnla_to_add_list => 2,
-        .gnb_cu_cp_tnla_to_remove_list => 3,
-        .gnb_cu_cp_tnla_to_update_list => 4,
-        .transport_layer_address_info => 5,
-        .extended_gnb_cu_cp_name => 6,
-    };
-    try b.encodeEnumerated(idx, 7);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .transaction_id => |payload| {
+            try b.encodeEnumerated(0, 7);
             try internal.encode_TransactionID(b, &payload);
         },
         .gnb_cu_cp_name => |payload| {
+            try b.encodeEnumerated(1, 7);
             try internal.encode_GNB_CU_CP_Name(b, payload);
         },
         .gnb_cu_cp_tnla_to_add_list => |payload| {
+            try b.encodeEnumerated(2, 7);
             try internal.encode_GNB_CU_CP_TNLA_To_Add_List(b, &payload);
         },
         .gnb_cu_cp_tnla_to_remove_list => |payload| {
+            try b.encodeEnumerated(3, 7);
             try internal.encode_GNB_CU_CP_TNLA_To_Remove_List(b, &payload);
         },
         .gnb_cu_cp_tnla_to_update_list => |payload| {
+            try b.encodeEnumerated(4, 7);
             try internal.encode_GNB_CU_CP_TNLA_To_Update_List(b, &payload);
         },
         .transport_layer_address_info => |payload| {
+            try b.encodeEnumerated(5, 7);
             try internal.encode_Transport_Layer_Address_Info(b, payload);
         },
         .extended_gnb_cu_cp_name => |payload| {
+            try b.encodeEnumerated(6, 7);
             try internal.encode_Extended_GNB_CU_CP_Name(b, payload);
         },
     }

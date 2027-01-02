@@ -7,7 +7,7 @@ const internal = @import("_internal.zig");
 
 // NeighCellCDMA2000_r11 is a SEQUENCE type
 pub const NeighCellCDMA2000_r11 = struct {
-    band_class: root.BandclassCDMA2000 = @as(root.BandclassCDMA2000, .bc0),
+    band_class: root.BandclassCDMA2000 = .bc0,
     neigh_freq_info_list_r11: []root.NeighCellsPerBandclassCDMA2000_r11 = &.{},
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.

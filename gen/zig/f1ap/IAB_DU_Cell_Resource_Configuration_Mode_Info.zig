@@ -101,9 +101,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!IAB_DU_Cell_Resource_Config
         },
         2 => {
             b.setPath("IAB_DU_Cell_Resource_Configuration_Mode_Info.choice-extension");
-            var _val: []root.IAB_DU_Cell_Resource_Configuration_Mode_Info_ExtIEs = undefined;
-            _val = try runtime.decodeList(b, root.IAB_DU_Cell_Resource_Configuration_Mode_Info_ExtIEs, 0, -1, false, internal.decode_IAB_DU_Cell_Resource_Configuration_Mode_Info_ExtIEs);
-            return .{ .choice_extension = _val };
+            return .{ .choice_extension = try runtime.decodeList(b, root.IAB_DU_Cell_Resource_Configuration_Mode_Info_ExtIEs, 0, -1, false, internal.decode_IAB_DU_Cell_Resource_Configuration_Mode_Info_ExtIEs) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

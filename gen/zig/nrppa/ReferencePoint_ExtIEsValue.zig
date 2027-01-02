@@ -54,14 +54,10 @@ pub const ReferencePoint_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const ReferencePoint_ExtIEsValue) runtime.Error!void {
     b.setPath("ReferencePoint_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .local_origin => 0,
-    };
-    try b.encodeEnumerated(idx, 1);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .local_origin => |payload| {
+            try b.encodeEnumerated(0, 1);
             try internal.encode_LocalOrigin(b, payload);
         },
     }

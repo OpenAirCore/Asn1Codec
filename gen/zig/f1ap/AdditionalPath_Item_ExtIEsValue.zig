@@ -55,18 +55,14 @@ pub const AdditionalPath_Item_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const AdditionalPath_Item_ExtIEsValue) runtime.Error!void {
     b.setPath("AdditionalPath_Item_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .multiple_ul_ao_a => 0,
-        .ul_srs_rsrpp => 1,
-    };
-    try b.encodeEnumerated(idx, 2);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .multiple_ul_ao_a => |payload| {
+            try b.encodeEnumerated(0, 2);
             try internal.encode_MultipleULAoA(b, payload);
         },
         .ul_srs_rsrpp => |payload| {
+            try b.encodeEnumerated(1, 2);
             try internal.encode_UL_SRS_RSRPP(b, payload);
         },
     }

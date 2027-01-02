@@ -54,14 +54,10 @@ pub const UETxTEGAssociationItem_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const UETxTEGAssociationItem_ExtIEsValue) runtime.Error!void {
     b.setPath("UETxTEGAssociationItem_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .timing_error_margin => 0,
-    };
-    try b.encodeEnumerated(idx, 1);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .timing_error_margin => |payload| {
+            try b.encodeEnumerated(0, 1);
             try internal.encode_TimingErrorMargin(b, &payload);
         },
     }

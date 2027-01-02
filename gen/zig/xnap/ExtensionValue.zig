@@ -235,742 +235,737 @@ pub const ExtensionValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const ExtensionValue) runtime.Error!void {
     b.setPath("ExtensionValue");
-    const idx: i64 = switch (v.*) {
-        .none => 0,
-        .five_gc_mobility_restriction_list_container => 0,
-        .nrue_sidelink_aggregate_maximum_bit_rate => 1,
-        .lteue_sidelink_aggregate_maximum_bit_rate => 2,
-        .mdtplmn_list => 3,
-        .ue_radio_capability_id => 4,
-        .mbs_session_information_list => 5,
-        .ue_slice_maximum_bit_rate_list => 6,
-        .sk_counter => 7,
-        .expected_ue_activity_behaviour => 8,
-        .s_nssai => 9,
-        .user_plane_failure_indication => 10,
-        .pdu_session_resources_not_admitted_list => 11,
-        .additional_listof_pdu_session_resource_change_confirm_info_s_nterminated => 12,
-        .served_cells_e_utra => 13,
-        .partial_list_indicator => 14,
-        .cell_and_capacity_assistance_info_eutra => 15,
-        .cell_and_capacity_assistance_info_nr => 16,
-        .pdu_session_common_network_instance => 17,
-        .maximum_data_burst_volume => 18,
-        .extended_packet_delay_budget => 19,
-        .packet_error_rate => 20,
-        .npn_paging_assistance_information => 21,
-        .configured_tac_indication => 22,
-        .npn_broadcast_information => 23,
-        .npn_support => 24,
-        .extended_slice_support_list => 25,
-        .tainsag_support_list => 26,
-        .tai_slice_unavailable_cell_list => 27,
-        .nr_u_channel_list => 28,
-        .slice_to_report_for_data_collection_list => 29,
-        .slice_measurement_initiation_result => 30,
-        .predicted_slice_available_capacity_group => 31,
-        .composite_available_capacity => 32,
-        .cho_time_based_information => 33,
-        .cho_maxnoof_cond_reconfig => 34,
-        .cho_cpac_information => 35,
-        .coverage_modification_cause => 36,
-        .s_cpac_request_info => 37,
-        .s_cpac_reference_config_request => 38,
-        .cpa_ccandidate_ps_cells_wother_info_list => 39,
-        .s_cpac_request => 40,
-        .cpac_preparation_type => 41,
-        .s_cpac_inter_sn_execution_notify => 42,
-        .secondarydata_forwarding_info_from_target_list => 43,
-        .drb_list => 44,
-        .data_forwarding_info_from_target_e_utra_nnode => 45,
-        .direct_forwarding_path_availability => 46,
-        .ul_forwarding_proposal => 47,
-        .transport_layer_address => 48,
-        .qo_s_flows_list => 49,
-        .pdcpsn_gap_transfer_ul => 50,
-        .daps_request_info => 51,
-        .five_g_pro_se_layer2_multipath => 52,
-        .five_g_pro_se_layer2_u_eto_ue_relay => 53,
-        .five_g_pro_se_layer2_u_eto_ue_remote => 54,
-        .five_g_pro_se_layer3_mhu_eto_network_relay => 55,
-        .five_g_pro_se_layer2_mhu_eto_network_relay => 56,
-        .five_g_pro_se_layer2_mh_intermediate_u_eto_network_relay => 57,
-        .five_g_pro_se_layer2_mh_remote => 58,
-        .alternative_qo_s_para_set_list => 59,
-        .monitoring_requeston_available_bitrate => 60,
-        .slice_radio_resource_status_list => 61,
-        .mimopr_busage_information => 62,
-        .qo_s_mapping_information => 63,
-        .addition_location_information => 64,
-        .aerial_ue_flight_information_reporting_control_list => 65,
-        .early_measurement => 66,
-        .ltm_ue_based_ta_measurement_id_list => 67,
-        .ue_based_ta_measurement_configuration => 68,
-        .target_cgi => 69,
-        .tci_states_configurations_list => 70,
-        .early_sync_information_request => 71,
-        .early_rach_resourcesto_release_list => 72,
-        .early_sync_information => 73,
-        .beam_measurement_indication_m1 => 74,
-        .beam_measurements_report_configuration => 75,
-        .extended_report_interval_mdt => 76,
-        .m4_report_amount_mdt => 77,
-        .m5_report_amount_mdt => 78,
-        .m6_report_amount_mdt => 79,
-        .excess_packet_delay_threshold_configuration => 80,
-        .m7_report_amount_mdt => 81,
-        .max_i_prate => 82,
-        .mbs_assistance_information => 83,
-        .mn_only_mdt_collection => 84,
-        .pni_npn_area_scopeof_mdt => 85,
-        .network_slice_area_scopeof_mdt => 86,
-        .plmn_identity => 87,
-        .cn_type_restrictions_for_serving => 88,
-        .cn_type_restrictions_for_equivalent => 89,
-        .npn_mobility_information => 90,
-        .extended_rat_restriction_information => 91,
-        .mobile_iab_cell => 92,
-        .sbfd_frequency_configuration => 93,
-        .dl_scheduling_pdcch_cce_usage => 94,
-        .ul_scheduling_pdcch_cce_usage => 95,
-        .equivalent_snp_ns => 96,
-        .channel_occupancy_time_percentage => 97,
-        .energy_detection_threshold => 98,
-        .radio_resource_status_nr_u => 99,
-        .frequency_shift7p5khz => 100,
-        .nr_carrier_list => 101,
-        .gnb_du_cell_resource_configuration => 102,
-        .intended_tdd_dl_ul_configuration_nr => 103,
-        .tdduldl_configuration_common_nr => 104,
-        .transmission_bandwidth_asymmetric => 105,
-        .cause => 106,
-        .additional_ul_ng_u_tn_lat_upf_list => 107,
-        .up_transport_layer_information => 108,
-        .redundant_pdu_session_information => 109,
-        .mbs_session_associated_information => 110,
-        .security_result => 111,
-        .default_drb_allowed => 112,
-        .split_session_indicator => 113,
-        .non_gbr_resources_offered => 114,
-        .tsc_traffic_characteristics => 115,
-        .redundant_qo_s_flow_indicator => 116,
-        .ecn_markingor_congestion_information_reporting_request => 117,
-        .dataforwardingand_offloading_infofrom_source => 118,
-        .additional_drb_setup_info_list => 119,
-        .additional_pdcp_duplication_tnl_list => 120,
-        .rlc_duplication_information => 121,
-        .ecn_markingor_congestion_information_reporting_status => 122,
-        .ps_ibased_sd_udiscard_ul => 123,
-        .ps_ibased_sd_udiscard_dl => 124,
-        .qo_s_para_set_index => 125,
-        .drb_list_with_cause => 126,
-        .qo_s_flows_mappedto_drb_setup_response_m_nterminated => 127,
-        .security_indication => 128,
-        .up_transport_parameters => 129,
-        .pdcp_duplication_configuration => 130,
-        .duplication_activation => 131,
-        .qo_s_flow_mapping_indication => 132,
-        .qos_monitoring_request => 133,
-        .qos_monitoring_reporting_frequency => 134,
-        .qo_s_monitoring_disabled => 135,
-        .pdu_set_qo_s_parameters => 136,
-        .dlpdu_set_information_marking_support_indication => 137,
-        .mmsid => 138,
-        .indication_of_bitrate_adaptation => 139,
-        .qo_s_para_set_notify_index => 140,
-        .ng_ra_nnode_ue_xn_apid => 141,
-        .ps_cell_list_container => 142,
-        .pdu_session_pair_id => 143,
-        .rrc_conn_reestab_indicator => 144,
-        .bplmn_id_info_eutra => 145,
-        .nprach_configuration => 146,
-        .offset_of_nbiot_channel_number_to_earfcn => 147,
-        .nb_io_t_ul_dl_alignment_offset => 148,
-        .sfn_offset => 149,
-        .bplmn_id_info_nr => 150,
-        .ssb_positions_in_burst => 151,
-        .nr_cell_prach_config => 152,
-        .csi_rs_transmission_indication => 153,
-        .supported_mbs_fsa_id_list => 154,
-        .nr_u_channel_info_list => 155,
-        .additional_measurement_timing_configuration_list => 156,
-        .redcap_bcast_information => 157,
-        .e_redcap_bcast_information => 158,
-        .xr_bcast_information => 159,
-        .barring_exemptionfor_emer_call_info => 160,
-        .nzp_csi_rs_resources_config => 161,
-        .srs_resource_configuration => 162,
-        .early_rach_resources_requester_id => 163,
-        .served_cell_specific_info_req_nr => 164,
-        .permutation => 165,
-        .clock_quality_reporting_control_info => 166,
-        .ur_iaddress => 167,
-        .mdt_configuration => 168,
-        .survival_time => 169,
-        .capability_for_bat_adaptation => 170,
-        .n6_jitter_information => 171,
-        .globalg_nb_id => 172,
-        .comm_service_type => 173,
-        .assistance_information_qo_e_meas => 174,
-        .qo_erv_qo_e_reporting_paths => 175,
-        .no_pdu_session_indication => 176,
-        .positioning_information => 177,
-        .nrp_pa_positioning_information => 178,
-        .semipersistent_positioning_information => 179,
-        .slice_ue_performance => 180,
-        .ue_average_packet_loss_ul => 181,
-    };
-    if (v.* == .none) {
-        try b.encodeEnumerated(0, 182);
-        return;
-    }
-    try b.encodeEnumerated(idx, 182);
     switch (v.*) {
-        .none => {},
+        .none => {
+            try b.encodeEnumerated(0, 182);
+            return;
+        },
         .five_gc_mobility_restriction_list_container => |payload| {
+            try b.encodeEnumerated(0, 182);
             try internal.encode_FiveGCMobilityRestrictionListContainer(b, payload);
         },
         .nrue_sidelink_aggregate_maximum_bit_rate => |payload| {
+            try b.encodeEnumerated(1, 182);
             try internal.encode_NRUESidelinkAggregateMaximumBitRate(b, payload);
         },
         .lteue_sidelink_aggregate_maximum_bit_rate => |payload| {
+            try b.encodeEnumerated(2, 182);
             try internal.encode_LTEUESidelinkAggregateMaximumBitRate(b, payload);
         },
         .mdtplmn_list => |payload| {
+            try b.encodeEnumerated(3, 182);
             try internal.encode_MDTPLMNList(b, payload);
         },
         .ue_radio_capability_id => |payload| {
+            try b.encodeEnumerated(4, 182);
             try internal.encode_UERadioCapabilityID(b, payload);
         },
         .mbs_session_information_list => |payload| {
+            try b.encodeEnumerated(5, 182);
             try internal.encode_MBS_SessionInformation_List(b, payload);
         },
         .ue_slice_maximum_bit_rate_list => |payload| {
+            try b.encodeEnumerated(6, 182);
             try internal.encode_UESliceMaximumBitRateList(b, payload);
         },
         .sk_counter => |payload| {
+            try b.encodeEnumerated(7, 182);
             try internal.encode_SK_COUNTER(b, payload);
         },
         .expected_ue_activity_behaviour => |payload| {
+            try b.encodeEnumerated(8, 182);
             try internal.encode_ExpectedUEActivityBehaviour(b, payload);
         },
         .s_nssai => |payload| {
+            try b.encodeEnumerated(9, 182);
             try internal.encode_S_NSSAI(b, payload);
         },
         .user_plane_failure_indication => |payload| {
+            try b.encodeEnumerated(10, 182);
             try internal.encode_UserPlaneFailureIndication(b, payload);
         },
         .pdu_session_resources_not_admitted_list => |payload| {
+            try b.encodeEnumerated(11, 182);
             try internal.encode_PDUSessionResourcesNotAdmitted_List(b, payload);
         },
         .additional_listof_pdu_session_resource_change_confirm_info_s_nterminated => |payload| {
+            try b.encodeEnumerated(12, 182);
             try internal.encode_AdditionalListofPDUSessionResourceChangeConfirmInfo_SNterminated(b, payload);
         },
         .served_cells_e_utra => |payload| {
+            try b.encodeEnumerated(13, 182);
             try internal.encode_ServedCells_E_UTRA(b, payload);
         },
         .partial_list_indicator => |payload| {
+            try b.encodeEnumerated(14, 182);
             try internal.encode_PartialListIndicator(b, payload);
         },
         .cell_and_capacity_assistance_info_eutra => |payload| {
+            try b.encodeEnumerated(15, 182);
             try internal.encode_CellAndCapacityAssistanceInfo_EUTRA(b, payload);
         },
         .cell_and_capacity_assistance_info_nr => |payload| {
+            try b.encodeEnumerated(16, 182);
             try internal.encode_CellAndCapacityAssistanceInfo_NR(b, payload);
         },
         .pdu_session_common_network_instance => |payload| {
+            try b.encodeEnumerated(17, 182);
             try internal.encode_PDUSessionCommonNetworkInstance(b, payload);
         },
         .maximum_data_burst_volume => |payload| {
+            try b.encodeEnumerated(18, 182);
             try internal.encode_MaximumDataBurstVolume(b, payload);
         },
         .extended_packet_delay_budget => |payload| {
+            try b.encodeEnumerated(19, 182);
             try internal.encode_ExtendedPacketDelayBudget(b, payload);
         },
         .packet_error_rate => |payload| {
+            try b.encodeEnumerated(20, 182);
             try internal.encode_PacketErrorRate(b, payload);
         },
         .npn_paging_assistance_information => |payload| {
+            try b.encodeEnumerated(21, 182);
             try internal.encode_NPNPagingAssistanceInformation(b, payload);
         },
         .configured_tac_indication => |payload| {
+            try b.encodeEnumerated(22, 182);
             try internal.encode_ConfiguredTACIndication(b, payload);
         },
         .npn_broadcast_information => |payload| {
+            try b.encodeEnumerated(23, 182);
             try internal.encode_NPN_Broadcast_Information(b, payload);
         },
         .npn_support => |payload| {
+            try b.encodeEnumerated(24, 182);
             try internal.encode_NPN_Support(b, payload);
         },
         .extended_slice_support_list => |payload| {
+            try b.encodeEnumerated(25, 182);
             try internal.encode_ExtendedSliceSupportList(b, payload);
         },
         .tainsag_support_list => |payload| {
+            try b.encodeEnumerated(26, 182);
             try internal.encode_TAINSAGSupportList(b, payload);
         },
         .tai_slice_unavailable_cell_list => |payload| {
+            try b.encodeEnumerated(27, 182);
             try internal.encode_TAISliceUnavailableCellList(b, payload);
         },
         .nr_u_channel_list => |payload| {
+            try b.encodeEnumerated(28, 182);
             try internal.encode_NR_U_Channel_List(b, payload);
         },
         .slice_to_report_for_data_collection_list => |payload| {
+            try b.encodeEnumerated(29, 182);
             try internal.encode_SliceToReportForDataCollection_List(b, payload);
         },
         .slice_measurement_initiation_result => |payload| {
+            try b.encodeEnumerated(30, 182);
             try internal.encode_SliceMeasurementInitiationResult(b, payload);
         },
         .predicted_slice_available_capacity_group => |payload| {
+            try b.encodeEnumerated(31, 182);
             try internal.encode_PredictedSliceAvailableCapacityGroup(b, payload);
         },
         .composite_available_capacity => |payload| {
+            try b.encodeEnumerated(32, 182);
             try internal.encode_CompositeAvailableCapacity(b, payload);
         },
         .cho_time_based_information => |payload| {
+            try b.encodeEnumerated(33, 182);
             try internal.encode_CHOTimeBasedInformation(b, payload);
         },
         .cho_maxnoof_cond_reconfig => |payload| {
+            try b.encodeEnumerated(34, 182);
             try internal.encode_CHO_Maxnoof_CondReconfig(b, payload);
         },
         .cho_cpac_information => |payload| {
+            try b.encodeEnumerated(35, 182);
             try internal.encode_CHO_CPAC_Information(b, payload);
         },
         .coverage_modification_cause => |payload| {
+            try b.encodeEnumerated(36, 182);
             try internal.encode_CoverageModificationCause(b, payload);
         },
         .s_cpac_request_info => |payload| {
+            try b.encodeEnumerated(37, 182);
             try internal.encode_S_CPAC_Request_Info(b, payload);
         },
         .s_cpac_reference_config_request => |payload| {
+            try b.encodeEnumerated(38, 182);
             try internal.encode_S_CPAC_ReferenceConfig_Request(b, payload);
         },
         .cpa_ccandidate_ps_cells_wother_info_list => |payload| {
+            try b.encodeEnumerated(39, 182);
             try internal.encode_CPACcandidatePSCells_wotherInfo_list(b, payload);
         },
         .s_cpac_request => |payload| {
+            try b.encodeEnumerated(40, 182);
             try internal.encode_S_CPAC_Request(b, payload);
         },
         .cpac_preparation_type => |payload| {
+            try b.encodeEnumerated(41, 182);
             try internal.encode_CPAC_Preparation_Type(b, payload);
         },
         .s_cpac_inter_sn_execution_notify => |payload| {
+            try b.encodeEnumerated(42, 182);
             try internal.encode_S_CPAC_InterSN_ExecutionNotify(b, payload);
         },
         .secondarydata_forwarding_info_from_target_list => |payload| {
+            try b.encodeEnumerated(43, 182);
             try internal.encode_SecondarydataForwardingInfoFromTarget_List(b, payload);
         },
         .drb_list => |payload| {
+            try b.encodeEnumerated(44, 182);
             try internal.encode_DRB_List(b, payload);
         },
         .data_forwarding_info_from_target_e_utra_nnode => |payload| {
+            try b.encodeEnumerated(45, 182);
             try internal.encode_DataForwardingInfoFromTargetE_UTRANnode(b, payload);
         },
         .direct_forwarding_path_availability => |payload| {
+            try b.encodeEnumerated(46, 182);
             try internal.encode_DirectForwardingPathAvailability(b, payload);
         },
         .ul_forwarding_proposal => |payload| {
+            try b.encodeEnumerated(47, 182);
             try internal.encode_ULForwardingProposal(b, payload);
         },
         .transport_layer_address => |payload| {
+            try b.encodeEnumerated(48, 182);
             try internal.encode_TransportLayerAddress(b, payload);
         },
         .qo_s_flows_list => |payload| {
+            try b.encodeEnumerated(49, 182);
             try internal.encode_QoSFlows_List(b, payload);
         },
         .pdcpsn_gap_transfer_ul => |payload| {
+            try b.encodeEnumerated(50, 182);
             try internal.encode_PDCPSNGapTransfer_UL(b, payload);
         },
         .daps_request_info => |payload| {
+            try b.encodeEnumerated(51, 182);
             try internal.encode_DAPSRequestInfo(b, payload);
         },
         .five_g_pro_se_layer2_multipath => |payload| {
+            try b.encodeEnumerated(52, 182);
             try internal.encode_FiveGProSeLayer2Multipath(b, payload);
         },
         .five_g_pro_se_layer2_u_eto_ue_relay => |payload| {
+            try b.encodeEnumerated(53, 182);
             try internal.encode_FiveGProSeLayer2UEtoUERelay(b, payload);
         },
         .five_g_pro_se_layer2_u_eto_ue_remote => |payload| {
+            try b.encodeEnumerated(54, 182);
             try internal.encode_FiveGProSeLayer2UEtoUERemote(b, payload);
         },
         .five_g_pro_se_layer3_mhu_eto_network_relay => |payload| {
+            try b.encodeEnumerated(55, 182);
             try internal.encode_FiveGProSeLayer3MHUEtoNetworkRelay(b, payload);
         },
         .five_g_pro_se_layer2_mhu_eto_network_relay => |payload| {
+            try b.encodeEnumerated(56, 182);
             try internal.encode_FiveGProSeLayer2MHUEtoNetworkRelay(b, payload);
         },
         .five_g_pro_se_layer2_mh_intermediate_u_eto_network_relay => |payload| {
+            try b.encodeEnumerated(57, 182);
             try internal.encode_FiveGProSeLayer2MHIntermediateUEtoNetworkRelay(b, payload);
         },
         .five_g_pro_se_layer2_mh_remote => |payload| {
+            try b.encodeEnumerated(58, 182);
             try internal.encode_FiveGProSeLayer2MHRemote(b, payload);
         },
         .alternative_qo_s_para_set_list => |payload| {
+            try b.encodeEnumerated(59, 182);
             try internal.encode_AlternativeQoSParaSetList(b, payload);
         },
         .monitoring_requeston_available_bitrate => |payload| {
+            try b.encodeEnumerated(60, 182);
             try internal.encode_MonitoringRequestonAvailableBitrate(b, payload);
         },
         .slice_radio_resource_status_list => |payload| {
+            try b.encodeEnumerated(61, 182);
             try internal.encode_SliceRadioResourceStatus_List(b, payload);
         },
         .mimopr_busage_information => |payload| {
+            try b.encodeEnumerated(62, 182);
             try internal.encode_MIMOPRBusageInformation(b, payload);
         },
         .qo_s_mapping_information => |payload| {
+            try b.encodeEnumerated(63, 182);
             try internal.encode_QoS_Mapping_Information(b, payload);
         },
         .addition_location_information => |payload| {
+            try b.encodeEnumerated(64, 182);
             try internal.encode_AdditionLocationInformation(b, payload);
         },
         .aerial_ue_flight_information_reporting_control_list => |payload| {
+            try b.encodeEnumerated(65, 182);
             try internal.encode_AerialUEFlightInformationReportingControl_List(b, payload);
         },
         .early_measurement => |payload| {
+            try b.encodeEnumerated(66, 182);
             try internal.encode_EarlyMeasurement(b, payload);
         },
         .ltm_ue_based_ta_measurement_id_list => |payload| {
+            try b.encodeEnumerated(67, 182);
             try internal.encode_LTM_UEBasedTAMeasurementID_List(b, payload);
         },
         .ue_based_ta_measurement_configuration => |payload| {
+            try b.encodeEnumerated(68, 182);
             try internal.encode_UEBasedTAMeasurementConfiguration(b, payload);
         },
         .target_cgi => |payload| {
+            try b.encodeEnumerated(69, 182);
             try internal.encode_Target_CGI(b, payload);
         },
         .tci_states_configurations_list => |payload| {
+            try b.encodeEnumerated(70, 182);
             try internal.encode_TCI_StatesConfigurationsList(b, payload);
         },
         .early_sync_information_request => |payload| {
+            try b.encodeEnumerated(71, 182);
             try internal.encode_EarlySyncInformationRequest(b, payload);
         },
         .early_rach_resourcesto_release_list => |payload| {
+            try b.encodeEnumerated(72, 182);
             try internal.encode_EarlyRACHResourcestoReleaseList(b, payload);
         },
         .early_sync_information => |payload| {
+            try b.encodeEnumerated(73, 182);
             try internal.encode_EarlySyncInformation(b, payload);
         },
         .beam_measurement_indication_m1 => |payload| {
+            try b.encodeEnumerated(74, 182);
             try internal.encode_BeamMeasurementIndicationM1(b, payload);
         },
         .beam_measurements_report_configuration => |payload| {
+            try b.encodeEnumerated(75, 182);
             try internal.encode_BeamMeasurementsReportConfiguration(b, payload);
         },
         .extended_report_interval_mdt => |payload| {
+            try b.encodeEnumerated(76, 182);
             try internal.encode_ExtendedReportIntervalMDT(b, payload);
         },
         .m4_report_amount_mdt => |payload| {
+            try b.encodeEnumerated(77, 182);
             try internal.encode_M4ReportAmountMDT(b, payload);
         },
         .m5_report_amount_mdt => |payload| {
+            try b.encodeEnumerated(78, 182);
             try internal.encode_M5ReportAmountMDT(b, payload);
         },
         .m6_report_amount_mdt => |payload| {
+            try b.encodeEnumerated(79, 182);
             try internal.encode_M6ReportAmountMDT(b, payload);
         },
         .excess_packet_delay_threshold_configuration => |payload| {
+            try b.encodeEnumerated(80, 182);
             try internal.encode_ExcessPacketDelayThresholdConfiguration(b, payload);
         },
         .m7_report_amount_mdt => |payload| {
+            try b.encodeEnumerated(81, 182);
             try internal.encode_M7ReportAmountMDT(b, payload);
         },
         .max_i_prate => |payload| {
+            try b.encodeEnumerated(82, 182);
             try internal.encode_MaxIPrate(b, payload);
         },
         .mbs_assistance_information => |payload| {
+            try b.encodeEnumerated(83, 182);
             try internal.encode_MBS_AssistanceInformation(b, payload);
         },
         .mn_only_mdt_collection => |payload| {
+            try b.encodeEnumerated(84, 182);
             try internal.encode_MN_only_MDT_collection(b, payload);
         },
         .pni_npn_area_scopeof_mdt => |payload| {
+            try b.encodeEnumerated(85, 182);
             try internal.encode_PNI_NPN_AreaScopeofMDT(b, payload);
         },
         .network_slice_area_scopeof_mdt => |payload| {
+            try b.encodeEnumerated(86, 182);
             try internal.encode_NetworkSliceAreaScopeofMDT(b, payload);
         },
         .plmn_identity => |payload| {
+            try b.encodeEnumerated(87, 182);
             try internal.encode_PLMN_Identity(b, payload);
         },
         .cn_type_restrictions_for_serving => |payload| {
+            try b.encodeEnumerated(88, 182);
             try internal.encode_CNTypeRestrictionsForServing(b, payload);
         },
         .cn_type_restrictions_for_equivalent => |payload| {
+            try b.encodeEnumerated(89, 182);
             try internal.encode_CNTypeRestrictionsForEquivalent(b, payload);
         },
         .npn_mobility_information => |payload| {
+            try b.encodeEnumerated(90, 182);
             try internal.encode_NPNMobilityInformation(b, payload);
         },
         .extended_rat_restriction_information => |payload| {
+            try b.encodeEnumerated(91, 182);
             try internal.encode_ExtendedRATRestrictionInformation(b, payload);
         },
         .mobile_iab_cell => |payload| {
+            try b.encodeEnumerated(92, 182);
             try internal.encode_MobileIABCell(b, payload);
         },
         .sbfd_frequency_configuration => |payload| {
+            try b.encodeEnumerated(93, 182);
             try internal.encode_SBFD_Frequency_Configuration(b, payload);
         },
         .dl_scheduling_pdcch_cce_usage => |payload| {
+            try b.encodeEnumerated(94, 182);
             try internal.encode_DL_scheduling_PDCCH_CCE_usage(b, payload);
         },
         .ul_scheduling_pdcch_cce_usage => |payload| {
+            try b.encodeEnumerated(95, 182);
             try internal.encode_UL_scheduling_PDCCH_CCE_usage(b, payload);
         },
         .equivalent_snp_ns => |payload| {
+            try b.encodeEnumerated(96, 182);
             try internal.encode_EquivalentSNPNs(b, payload);
         },
         .channel_occupancy_time_percentage => |payload| {
+            try b.encodeEnumerated(97, 182);
             try internal.encode_ChannelOccupancyTimePercentage(b, payload);
         },
         .energy_detection_threshold => |payload| {
+            try b.encodeEnumerated(98, 182);
             try internal.encode_EnergyDetectionThreshold(b, payload);
         },
         .radio_resource_status_nr_u => |payload| {
+            try b.encodeEnumerated(99, 182);
             try internal.encode_RadioResourceStatusNR_U(b, payload);
         },
         .frequency_shift7p5khz => |payload| {
+            try b.encodeEnumerated(100, 182);
             try internal.encode_FrequencyShift7p5khz(b, payload);
         },
         .nr_carrier_list => |payload| {
+            try b.encodeEnumerated(101, 182);
             try internal.encode_NRCarrierList(b, payload);
         },
         .gnb_du_cell_resource_configuration => |payload| {
+            try b.encodeEnumerated(102, 182);
             try internal.encode_GNB_DU_Cell_Resource_Configuration(b, payload);
         },
         .intended_tdd_dl_ul_configuration_nr => |payload| {
+            try b.encodeEnumerated(103, 182);
             try internal.encode_IntendedTDD_DL_ULConfiguration_NR(b, payload);
         },
         .tdduldl_configuration_common_nr => |payload| {
+            try b.encodeEnumerated(104, 182);
             try internal.encode_TDDULDLConfigurationCommonNR(b, payload);
         },
         .transmission_bandwidth_asymmetric => |payload| {
+            try b.encodeEnumerated(105, 182);
             try internal.encode_Transmission_Bandwidth_asymmetric(b, payload);
         },
         .cause => |payload| {
+            try b.encodeEnumerated(106, 182);
             try internal.encode_Cause(b, payload);
         },
         .additional_ul_ng_u_tn_lat_upf_list => |payload| {
+            try b.encodeEnumerated(107, 182);
             try internal.encode_Additional_UL_NG_U_TNLatUPF_List(b, payload);
         },
         .up_transport_layer_information => |payload| {
+            try b.encodeEnumerated(108, 182);
             try internal.encode_UPTransportLayerInformation(b, payload);
         },
         .redundant_pdu_session_information => |payload| {
+            try b.encodeEnumerated(109, 182);
             try internal.encode_RedundantPDUSessionInformation(b, payload);
         },
         .mbs_session_associated_information => |payload| {
+            try b.encodeEnumerated(110, 182);
             try internal.encode_MBS_SessionAssociatedInformation(b, payload);
         },
         .security_result => |payload| {
+            try b.encodeEnumerated(111, 182);
             try internal.encode_SecurityResult(b, payload);
         },
         .default_drb_allowed => |payload| {
+            try b.encodeEnumerated(112, 182);
             try internal.encode_DefaultDRB_Allowed(b, payload);
         },
         .split_session_indicator => |payload| {
+            try b.encodeEnumerated(113, 182);
             try internal.encode_SplitSessionIndicator(b, payload);
         },
         .non_gbr_resources_offered => |payload| {
+            try b.encodeEnumerated(114, 182);
             try internal.encode_NonGBRResources_Offered(b, payload);
         },
         .tsc_traffic_characteristics => |payload| {
+            try b.encodeEnumerated(115, 182);
             try internal.encode_TSCTrafficCharacteristics(b, payload);
         },
         .redundant_qo_s_flow_indicator => |payload| {
+            try b.encodeEnumerated(116, 182);
             try internal.encode_RedundantQoSFlowIndicator(b, payload);
         },
         .ecn_markingor_congestion_information_reporting_request => |payload| {
+            try b.encodeEnumerated(117, 182);
             try internal.encode_ECNMarkingorCongestionInformationReportingRequest(b, payload);
         },
         .dataforwardingand_offloading_infofrom_source => |payload| {
+            try b.encodeEnumerated(118, 182);
             try internal.encode_DataforwardingandOffloadingInfofromSource(b, payload);
         },
         .additional_drb_setup_info_list => |payload| {
+            try b.encodeEnumerated(119, 182);
             try internal.encode_AdditionalDRBSetupInfoList(b, payload);
         },
         .additional_pdcp_duplication_tnl_list => |payload| {
+            try b.encodeEnumerated(120, 182);
             try internal.encode_Additional_PDCP_Duplication_TNL_List(b, payload);
         },
         .rlc_duplication_information => |payload| {
+            try b.encodeEnumerated(121, 182);
             try internal.encode_RLCDuplicationInformation(b, payload);
         },
         .ecn_markingor_congestion_information_reporting_status => |payload| {
+            try b.encodeEnumerated(122, 182);
             try internal.encode_ECNMarkingorCongestionInformationReportingStatus(b, payload);
         },
         .ps_ibased_sd_udiscard_ul => |payload| {
+            try b.encodeEnumerated(123, 182);
             try internal.encode_PSIbasedSDUdiscardUL(b, payload);
         },
         .ps_ibased_sd_udiscard_dl => |payload| {
+            try b.encodeEnumerated(124, 182);
             try internal.encode_PSIbasedSDUdiscardDL(b, payload);
         },
         .qo_s_para_set_index => |payload| {
+            try b.encodeEnumerated(125, 182);
             try internal.encode_QoSParaSetIndex(b, payload);
         },
         .drb_list_with_cause => |payload| {
+            try b.encodeEnumerated(126, 182);
             try internal.encode_DRB_List_withCause(b, payload);
         },
         .qo_s_flows_mappedto_drb_setup_response_m_nterminated => |payload| {
+            try b.encodeEnumerated(127, 182);
             try internal.encode_QoSFlowsMappedtoDRB_SetupResponse_MNterminated(b, payload);
         },
         .security_indication => |payload| {
+            try b.encodeEnumerated(128, 182);
             try internal.encode_SecurityIndication(b, payload);
         },
         .up_transport_parameters => |payload| {
+            try b.encodeEnumerated(129, 182);
             try internal.encode_UPTransportParameters(b, payload);
         },
         .pdcp_duplication_configuration => |payload| {
+            try b.encodeEnumerated(130, 182);
             try internal.encode_PDCPDuplicationConfiguration(b, payload);
         },
         .duplication_activation => |payload| {
+            try b.encodeEnumerated(131, 182);
             try internal.encode_DuplicationActivation(b, payload);
         },
         .qo_s_flow_mapping_indication => |payload| {
+            try b.encodeEnumerated(132, 182);
             try internal.encode_QoSFlowMappingIndication(b, payload);
         },
         .qos_monitoring_request => |payload| {
+            try b.encodeEnumerated(133, 182);
             try internal.encode_QosMonitoringRequest(b, payload);
         },
         .qos_monitoring_reporting_frequency => |payload| {
+            try b.encodeEnumerated(134, 182);
             try internal.encode_QosMonitoringReportingFrequency(b, payload);
         },
         .qo_s_monitoring_disabled => |payload| {
+            try b.encodeEnumerated(135, 182);
             try internal.encode_QoSMonitoringDisabled(b, payload);
         },
         .pdu_set_qo_s_parameters => |payload| {
+            try b.encodeEnumerated(136, 182);
             try internal.encode_PDUSetQoSParameters(b, payload);
         },
         .dlpdu_set_information_marking_support_indication => |payload| {
+            try b.encodeEnumerated(137, 182);
             try internal.encode_DLPDUSetInformationMarkingSupportIndication(b, payload);
         },
         .mmsid => |payload| {
+            try b.encodeEnumerated(138, 182);
             try internal.encode_MMSID(b, payload);
         },
         .indication_of_bitrate_adaptation => |payload| {
+            try b.encodeEnumerated(139, 182);
             try internal.encode_Indication_of_bitrate_adaptation(b, payload);
         },
         .qo_s_para_set_notify_index => |payload| {
+            try b.encodeEnumerated(140, 182);
             try internal.encode_QoSParaSetNotifyIndex(b, payload);
         },
         .ng_ra_nnode_ue_xn_apid => |payload| {
+            try b.encodeEnumerated(141, 182);
             try internal.encode_NG_RANnodeUEXnAPID(b, payload);
         },
         .ps_cell_list_container => |payload| {
+            try b.encodeEnumerated(142, 182);
             try internal.encode_PSCellListContainer(b, payload);
         },
         .pdu_session_pair_id => |payload| {
+            try b.encodeEnumerated(143, 182);
             try internal.encode_PDUSession_PairID(b, payload);
         },
         .rrc_conn_reestab_indicator => |payload| {
+            try b.encodeEnumerated(144, 182);
             try internal.encode_RRCConnReestab_Indicator(b, payload);
         },
         .bplmn_id_info_eutra => |payload| {
+            try b.encodeEnumerated(145, 182);
             try internal.encode_BPLMN_ID_Info_EUTRA(b, payload);
         },
         .nprach_configuration => |payload| {
+            try b.encodeEnumerated(146, 182);
             try internal.encode_NPRACHConfiguration(b, payload);
         },
         .offset_of_nbiot_channel_number_to_earfcn => |payload| {
+            try b.encodeEnumerated(147, 182);
             try internal.encode_OffsetOfNbiotChannelNumberToEARFCN(b, payload);
         },
         .nb_io_t_ul_dl_alignment_offset => |payload| {
+            try b.encodeEnumerated(148, 182);
             try internal.encode_NBIoT_UL_DL_AlignmentOffset(b, payload);
         },
         .sfn_offset => |payload| {
+            try b.encodeEnumerated(149, 182);
             try internal.encode_SFN_Offset(b, payload);
         },
         .bplmn_id_info_nr => |payload| {
+            try b.encodeEnumerated(150, 182);
             try internal.encode_BPLMN_ID_Info_NR(b, payload);
         },
         .ssb_positions_in_burst => |payload| {
+            try b.encodeEnumerated(151, 182);
             try internal.encode_SSB_PositionsInBurst(b, payload);
         },
         .nr_cell_prach_config => |payload| {
+            try b.encodeEnumerated(152, 182);
             try internal.encode_NRCellPRACHConfig(b, payload);
         },
         .csi_rs_transmission_indication => |payload| {
+            try b.encodeEnumerated(153, 182);
             try internal.encode_CSI_RSTransmissionIndication(b, payload);
         },
         .supported_mbs_fsa_id_list => |payload| {
+            try b.encodeEnumerated(154, 182);
             try internal.encode_Supported_MBS_FSA_ID_List(b, payload);
         },
         .nr_u_channel_info_list => |payload| {
+            try b.encodeEnumerated(155, 182);
             try internal.encode_NR_U_ChannelInfo_List(b, payload);
         },
         .additional_measurement_timing_configuration_list => |payload| {
+            try b.encodeEnumerated(156, 182);
             try internal.encode_Additional_Measurement_Timing_Configuration_List(b, payload);
         },
         .redcap_bcast_information => |payload| {
+            try b.encodeEnumerated(157, 182);
             try internal.encode_Redcap_Bcast_Information(b, payload);
         },
         .e_redcap_bcast_information => |payload| {
+            try b.encodeEnumerated(158, 182);
             try internal.encode_ERedcap_Bcast_Information(b, payload);
         },
         .xr_bcast_information => |payload| {
+            try b.encodeEnumerated(159, 182);
             try internal.encode_XR_Bcast_Information(b, payload);
         },
         .barring_exemptionfor_emer_call_info => |payload| {
+            try b.encodeEnumerated(160, 182);
             try internal.encode_BarringExemptionforEmerCallInfo(b, payload);
         },
         .nzp_csi_rs_resources_config => |payload| {
+            try b.encodeEnumerated(161, 182);
             try internal.encode_NZP_CSI_RS_Resources_Config(b, payload);
         },
         .srs_resource_configuration => |payload| {
+            try b.encodeEnumerated(162, 182);
             try internal.encode_SRS_Resource_Configuration(b, payload);
         },
         .early_rach_resources_requester_id => |payload| {
+            try b.encodeEnumerated(163, 182);
             try internal.encode_EarlyRACHResourcesRequesterID(b, payload);
         },
         .served_cell_specific_info_req_nr => |payload| {
+            try b.encodeEnumerated(164, 182);
             try internal.encode_ServedCellSpecificInfoReq_NR(b, payload);
         },
         .permutation => |payload| {
+            try b.encodeEnumerated(165, 182);
             try internal.encode_Permutation(b, payload);
         },
         .clock_quality_reporting_control_info => |payload| {
+            try b.encodeEnumerated(166, 182);
             try internal.encode_ClockQualityReportingControlInfo(b, payload);
         },
         .ur_iaddress => |payload| {
+            try b.encodeEnumerated(167, 182);
             try internal.encode_URIaddress(b, payload);
         },
         .mdt_configuration => |payload| {
+            try b.encodeEnumerated(168, 182);
             try internal.encode_MDT_Configuration(b, payload);
         },
         .survival_time => |payload| {
+            try b.encodeEnumerated(169, 182);
             try internal.encode_SurvivalTime(b, payload);
         },
         .capability_for_bat_adaptation => |payload| {
+            try b.encodeEnumerated(170, 182);
             try internal.encode_CapabilityForBATAdaptation(b, payload);
         },
         .n6_jitter_information => |payload| {
+            try b.encodeEnumerated(171, 182);
             try internal.encode_N6JitterInformation(b, payload);
         },
         .globalg_nb_id => |payload| {
+            try b.encodeEnumerated(172, 182);
             try internal.encode_GlobalgNB_ID(b, payload);
         },
         .comm_service_type => |payload| {
+            try b.encodeEnumerated(173, 182);
             try internal.encode_CommServiceType(b, payload);
         },
         .assistance_information_qo_e_meas => |payload| {
+            try b.encodeEnumerated(174, 182);
             try internal.encode_AssistanceInformationQoE_Meas(b, payload);
         },
         .qo_erv_qo_e_reporting_paths => |payload| {
+            try b.encodeEnumerated(175, 182);
             try internal.encode_QoERVQoEReportingPaths(b, payload);
         },
         .no_pdu_session_indication => |payload| {
+            try b.encodeEnumerated(176, 182);
             try internal.encode_NoPDUSessionIndication(b, payload);
         },
         .positioning_information => |payload| {
+            try b.encodeEnumerated(177, 182);
             try internal.encode_PositioningInformation(b, payload);
         },
         .nrp_pa_positioning_information => |payload| {
+            try b.encodeEnumerated(178, 182);
             try internal.encode_NRPPaPositioningInformation(b, payload);
         },
         .semipersistent_positioning_information => |payload| {
+            try b.encodeEnumerated(179, 182);
             try internal.encode_SemipersistentPositioningInformation(b, payload);
         },
         .slice_ue_performance => |payload| {
+            try b.encodeEnumerated(180, 182);
             try internal.encode_SliceUEPerformance(b, payload);
         },
         .ue_average_packet_loss_ul => |payload| {
+            try b.encodeEnumerated(181, 182);
             try internal.encode_UEAveragePacketLossUL(b, payload);
         },
     }

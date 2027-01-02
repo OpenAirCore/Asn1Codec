@@ -60,38 +60,34 @@ pub const PosMeasurementResultItemExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PosMeasurementResultItemExtIEsValue) runtime.Error!void {
     b.setPath("PosMeasurementResultItemExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .arp_id => 0,
-        .srs_resourcetype => 1,
-        .lo_s_n_lo_s_information => 2,
-        .mobile_trp_location_information => 3,
-        .aggregated_pos_srs_resource_id_list => 4,
-        .measured_frequency_hops => 5,
-        .meas_based_on_aggregated_resources => 6,
-    };
-    try b.encodeEnumerated(idx, 7);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .arp_id => |payload| {
+            try b.encodeEnumerated(0, 7);
             try internal.encode_ARP_ID(b, &payload);
         },
         .srs_resourcetype => |payload| {
+            try b.encodeEnumerated(1, 7);
             try internal.encode_SRSResourcetype(b, payload);
         },
         .lo_s_n_lo_s_information => |payload| {
+            try b.encodeEnumerated(2, 7);
             try internal.encode_LoS_NLoSInformation(b, payload);
         },
         .mobile_trp_location_information => |payload| {
+            try b.encodeEnumerated(3, 7);
             try internal.encode_Mobile_TRP_LocationInformation(b, payload);
         },
         .aggregated_pos_srs_resource_id_list => |payload| {
+            try b.encodeEnumerated(4, 7);
             try internal.encode_AggregatedPosSRSResourceIDList(b, &payload);
         },
         .measured_frequency_hops => |payload| {
+            try b.encodeEnumerated(5, 7);
             try internal.encode_MeasuredFrequencyHops(b, &payload);
         },
         .meas_based_on_aggregated_resources => |payload| {
+            try b.encodeEnumerated(6, 7);
             try internal.encode_MeasBasedOnAggregatedResources(b, &payload);
         },
     }

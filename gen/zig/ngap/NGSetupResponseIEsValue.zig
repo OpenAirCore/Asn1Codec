@@ -61,42 +61,38 @@ pub const NGSetupResponseIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const NGSetupResponseIEsValue) runtime.Error!void {
     b.setPath("NGSetupResponseIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .amf_name => 0,
-        .served_guami_list => 1,
-        .relative_amf_capacity => 2,
-        .plmn_support_list => 3,
-        .criticality_diagnostics => 4,
-        .ue_retention_information => 5,
-        .iab_supported => 6,
-        .extended_amf_name => 7,
-    };
-    try b.encodeEnumerated(idx, 8);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .amf_name => |payload| {
+            try b.encodeEnumerated(0, 8);
             try internal.encode_AMFName(b, payload);
         },
         .served_guami_list => |payload| {
+            try b.encodeEnumerated(1, 8);
             try internal.encode_ServedGUAMIList(b, &payload);
         },
         .relative_amf_capacity => |payload| {
+            try b.encodeEnumerated(2, 8);
             try internal.encode_RelativeAMFCapacity(b, &payload);
         },
         .plmn_support_list => |payload| {
+            try b.encodeEnumerated(3, 8);
             try internal.encode_PLMNSupportList(b, &payload);
         },
         .criticality_diagnostics => |payload| {
+            try b.encodeEnumerated(4, 8);
             try internal.encode_CriticalityDiagnostics(b, payload);
         },
         .ue_retention_information => |payload| {
+            try b.encodeEnumerated(5, 8);
             try internal.encode_UERetentionInformation(b, &payload);
         },
         .iab_supported => |payload| {
+            try b.encodeEnumerated(6, 8);
             try internal.encode_IAB_Supported(b, &payload);
         },
         .extended_amf_name => |payload| {
+            try b.encodeEnumerated(7, 8);
             try internal.encode_Extended_AMFName(b, payload);
         },
     }

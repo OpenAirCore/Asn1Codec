@@ -56,22 +56,18 @@ pub const XnUAddressInfoperPDUSession_Item_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const XnUAddressInfoperPDUSession_Item_ExtIEsValue) runtime.Error!void {
     b.setPath("XnUAddressInfoperPDUSession_Item_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .secondarydata_forwarding_info_from_target_list => 0,
-        .drb_list => 1,
-        .data_forwarding_info_from_target_e_utra_nnode => 2,
-    };
-    try b.encodeEnumerated(idx, 3);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .secondarydata_forwarding_info_from_target_list => |payload| {
+            try b.encodeEnumerated(0, 3);
             try internal.encode_SecondarydataForwardingInfoFromTarget_List(b, &payload);
         },
         .drb_list => |payload| {
+            try b.encodeEnumerated(1, 3);
             try internal.encode_DRB_List(b, &payload);
         },
         .data_forwarding_info_from_target_e_utra_nnode => |payload| {
+            try b.encodeEnumerated(2, 3);
             try internal.encode_DataForwardingInfoFromTargetE_UTRANnode(b, payload);
         },
     }

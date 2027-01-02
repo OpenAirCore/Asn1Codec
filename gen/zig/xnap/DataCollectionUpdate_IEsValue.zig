@@ -57,26 +57,22 @@ pub const DataCollectionUpdate_IEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const DataCollectionUpdate_IEsValue) runtime.Error!void {
     b.setPath("DataCollectionUpdate_IEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .measurement_id => 0,
-        .cell_measurement_result_for_data_collection_list => 1,
-        .ue_associated_info_result_list => 2,
-        .node_associated_info_result => 3,
-    };
-    try b.encodeEnumerated(idx, 4);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .measurement_id => |payload| {
+            try b.encodeEnumerated(0, 4);
             try internal.encode_Measurement_ID(b, &payload);
         },
         .cell_measurement_result_for_data_collection_list => |payload| {
+            try b.encodeEnumerated(1, 4);
             try internal.encode_CellMeasurementResultForDataCollection_List(b, &payload);
         },
         .ue_associated_info_result_list => |payload| {
+            try b.encodeEnumerated(2, 4);
             try internal.encode_UEAssociatedInfoResult_List(b, &payload);
         },
         .node_associated_info_result => |payload| {
+            try b.encodeEnumerated(3, 4);
             try internal.encode_NodeAssociatedInfoResult(b, payload);
         },
     }

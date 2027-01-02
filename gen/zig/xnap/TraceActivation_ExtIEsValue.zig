@@ -55,18 +55,14 @@ pub const TraceActivation_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const TraceActivation_ExtIEsValue) runtime.Error!void {
     b.setPath("TraceActivation_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .ur_iaddress => 0,
-        .mdt_configuration => 1,
-    };
-    try b.encodeEnumerated(idx, 2);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .ur_iaddress => |payload| {
+            try b.encodeEnumerated(0, 2);
             try internal.encode_URIaddress(b, payload);
         },
         .mdt_configuration => |payload| {
+            try b.encodeEnumerated(1, 2);
             try internal.encode_MDT_Configuration(b, payload);
         },
     }

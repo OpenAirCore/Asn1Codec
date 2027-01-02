@@ -57,26 +57,22 @@ pub const TargeteNB_ToSourceeNB_TransparentContainer_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const TargeteNB_ToSourceeNB_TransparentContainer_ExtIEsValue) runtime.Error!void {
     b.setPath("TargeteNB_ToSourceeNB_TransparentContainer_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .daps_response_info_list => 0,
-        .racs_indication => 1,
-        .e_rab_security_result_list => 2,
-        .direct_forwarding_path_availability => 3,
-    };
-    try b.encodeEnumerated(idx, 4);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .daps_response_info_list => |payload| {
+            try b.encodeEnumerated(0, 4);
             try internal.encode_DAPSResponseInfoList(b, &payload);
         },
         .racs_indication => |payload| {
+            try b.encodeEnumerated(1, 4);
             try internal.encode_RACSIndication(b, &payload);
         },
         .e_rab_security_result_list => |payload| {
+            try b.encodeEnumerated(2, 4);
             try internal.encode_E_RABSecurityResultList(b, &payload);
         },
         .direct_forwarding_path_availability => |payload| {
+            try b.encodeEnumerated(3, 4);
             try internal.encode_Direct_Forwarding_Path_Availability(b, &payload);
         },
     }

@@ -58,30 +58,26 @@ pub const SNodeReleaseRequestAcknowledge_IEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const SNodeReleaseRequestAcknowledge_IEsValue) runtime.Error!void {
     b.setPath("SNodeReleaseRequestAcknowledge_IEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .ng_ra_nnode_ue_xn_apid => 0,
-        .pdu_session_to_be_released_list_rel_req_ack => 1,
-        .criticality_diagnostics => 2,
-        .scgue_history_information => 3,
-        .sn_mobility_information => 4,
-    };
-    try b.encodeEnumerated(idx, 5);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .ng_ra_nnode_ue_xn_apid => |payload| {
+            try b.encodeEnumerated(0, 5);
             try internal.encode_NG_RANnodeUEXnAPID(b, &payload);
         },
         .pdu_session_to_be_released_list_rel_req_ack => |payload| {
+            try b.encodeEnumerated(1, 5);
             try internal.encode_PDUSessionToBeReleasedList_RelReqAck(b, payload);
         },
         .criticality_diagnostics => |payload| {
+            try b.encodeEnumerated(2, 5);
             try internal.encode_CriticalityDiagnostics(b, payload);
         },
         .scgue_history_information => |payload| {
+            try b.encodeEnumerated(3, 5);
             try internal.encode_SCGUEHistoryInformation(b, payload);
         },
         .sn_mobility_information => |payload| {
+            try b.encodeEnumerated(4, 5);
             try internal.encode_SNMobilityInformation(b, &payload);
         },
     }

@@ -54,14 +54,10 @@ pub const Neighbour_Cell_Information_ItemIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const Neighbour_Cell_Information_ItemIEsValue) runtime.Error!void {
     b.setPath("Neighbour_Cell_Information_ItemIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .neighbour_cell_information_item => 0,
-    };
-    try b.encodeEnumerated(idx, 1);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .neighbour_cell_information_item => |payload| {
+            try b.encodeEnumerated(0, 1);
             try internal.encode_Neighbour_Cell_Information_Item(b, payload);
         },
     }

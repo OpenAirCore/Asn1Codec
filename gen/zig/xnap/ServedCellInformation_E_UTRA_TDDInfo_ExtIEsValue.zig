@@ -55,18 +55,14 @@ pub const ServedCellInformation_E_UTRA_TDDInfo_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const ServedCellInformation_E_UTRA_TDDInfo_ExtIEsValue) runtime.Error!void {
     b.setPath("ServedCellInformation_E_UTRA_TDDInfo_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .offset_of_nbiot_channel_number_to_earfcn => 0,
-        .nb_io_t_ul_dl_alignment_offset => 1,
-    };
-    try b.encodeEnumerated(idx, 2);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .offset_of_nbiot_channel_number_to_earfcn => |payload| {
+            try b.encodeEnumerated(0, 2);
             try internal.encode_OffsetOfNbiotChannelNumberToEARFCN(b, &payload);
         },
         .nb_io_t_ul_dl_alignment_offset => |payload| {
+            try b.encodeEnumerated(1, 2);
             try internal.encode_NBIoT_UL_DL_AlignmentOffset(b, &payload);
         },
     }

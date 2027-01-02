@@ -61,42 +61,38 @@ pub const TrpMeasurementResultItem_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const TrpMeasurementResultItem_ExtIEsValue) runtime.Error!void {
     b.setPath("TrpMeasurementResultItem_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .srs_resourcetype => 0,
-        .arp_id => 1,
-        .lo_s_n_lo_s_information => 2,
-        .mobile_trp_location_information => 3,
-        .measured_frequency_hops => 4,
-        .aggregated_pos_srs_resource_id_list => 5,
-        .meas_based_on_aggregated_resources => 6,
-        .inferred_measurement => 7,
-    };
-    try b.encodeEnumerated(idx, 8);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .srs_resourcetype => |payload| {
+            try b.encodeEnumerated(0, 8);
             try internal.encode_SRSResourcetype(b, payload);
         },
         .arp_id => |payload| {
+            try b.encodeEnumerated(1, 8);
             try internal.encode_ARP_ID(b, &payload);
         },
         .lo_s_n_lo_s_information => |payload| {
+            try b.encodeEnumerated(2, 8);
             try internal.encode_LoS_NLoSInformation(b, payload);
         },
         .mobile_trp_location_information => |payload| {
+            try b.encodeEnumerated(3, 8);
             try internal.encode_Mobile_TRP_LocationInformation(b, payload);
         },
         .measured_frequency_hops => |payload| {
+            try b.encodeEnumerated(4, 8);
             try internal.encode_MeasuredFrequencyHops(b, &payload);
         },
         .aggregated_pos_srs_resource_id_list => |payload| {
+            try b.encodeEnumerated(5, 8);
             try internal.encode_AggregatedPosSRSResourceID_List(b, &payload);
         },
         .meas_based_on_aggregated_resources => |payload| {
+            try b.encodeEnumerated(6, 8);
             try internal.encode_MeasBasedOnAggregatedResources(b, &payload);
         },
         .inferred_measurement => |payload| {
+            try b.encodeEnumerated(7, 8);
             try internal.encode_Inferred_measurement(b, &payload);
         },
     }

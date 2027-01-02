@@ -10,7 +10,7 @@ pub const PCCH_Config_NB_r17 = struct {
     pub const Npdcch_NumRepetitionPaging_r17Enum = enum(i64) { r1 = 0, r2 = 1, r4 = 2, r8 = 3, r16 = 4, r32 = 5, r64 = 6, r128 = 7, };
     cbp_index_r17: i64 = 0,
     npdcch_num_repetition_paging_r17: PCCH_Config_NB_r17.Npdcch_NumRepetitionPaging_r17Enum = .r1,
-    paging_weight_r17: root.PagingWeight_NB_r14 = @as(root.PagingWeight_NB_r14, .w1),
+    paging_weight_r17: root.PagingWeight_NB_r14 = .w1,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
@@ -61,13 +61,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PCCH_Config_NB_r17) runtime.Err
     b.setPath("PCCH_Config_NB_r17");
     const has_extensions: bool = v.unknown_extension_payloads.len > 0 or v.unknown_extension_raw.bit_len > 0;
     try b.encodeBoolean(has_extensions);
-    try b.encodeBoolean(v.paging_weight_r17 != @as(root.PagingWeight_NB_r14, .w1));
+    try b.encodeBoolean(v.paging_weight_r17 != .w1);
     b.setPath("PCCH_Config_NB_r17.cbp-Index-r17");
     try b.encodeConstrainedInt(v.cbp_index_r17, 1, 2);
     b.setPath("PCCH_Config_NB_r17.npdcch-NumRepetitionPaging-r17");
     const _enum_int_1409: i64 = @intFromEnum(v.npdcch_num_repetition_paging_r17);
     try b.encodeEnumerated(_enum_int_1409, 8);
-    if (v.paging_weight_r17 != @as(root.PagingWeight_NB_r14, .w1)) {
+    if (v.paging_weight_r17 != .w1) {
         b.setPath("PCCH_Config_NB_r17.pagingWeight-r17");
         try internal.encode_PagingWeight_NB_r14(b, &v.paging_weight_r17);
     }
@@ -106,7 +106,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PCCH_Config_NB_r17 {
         b.setPath("PCCH_Config_NB_r17.pagingWeight-r17");
         v.paging_weight_r17 = try internal.decode_PagingWeight_NB_r14(b);
     } else {
-        v.paging_weight_r17 = @as(root.PagingWeight_NB_r14, .w1);
+        v.paging_weight_r17 = .w1;
     }
     v.unknown_extension_payloads = &.{};
     v.unknown_extension_raw = .{};
@@ -121,15 +121,12 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PCCH_Config_NB_r17 {
         v.unknown_extension_payloads = alloc_count;
         @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
-        var _i: usize = 0;
-        while (_i < ext_count) : (_i += 1) {
-            ext_present[_i] = try b.decodeBoolean();
-        }
-        _i = 0;
-        while (_i < ext_count) : (_i += 1) {
-            if (!ext_present[_i]) continue;
+        defer b.allocator.free(ext_present);
+        for (ext_present) |*present| { present.* = try b.decodeBoolean(); }
+        for (ext_present, 0..) |present, ext_i| {
+            if (!present) continue;
             const data = try b.decodeOctetString(0, -1);
-            v.unknown_extension_payloads[_i] = data;
+            v.unknown_extension_payloads[ext_i] = data;
         }
         const ext_end = b.bitLen();
         v.unknown_extension_raw = try b.bitStringFromRange(ext_start, ext_end);

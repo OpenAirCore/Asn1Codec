@@ -8,7 +8,7 @@ const internal = @import("_internal.zig");
 // MIABF1SetupOutcomeNotificationIEs is an IE type of CLASS F1AP_PROTOCOL_IES
 pub const MIABF1SetupOutcomeNotificationIEs = struct {
     id: root.ProtocolIE_ID = 0,
-    criticality: root.Criticality = @as(root.Criticality, .reject),
+    criticality: root.Criticality = .reject,
     value: root.MIABF1SetupOutcomeNotificationIEsValue = .{ .none = {} },
     unknown_value: ?[]u8 = null,
 

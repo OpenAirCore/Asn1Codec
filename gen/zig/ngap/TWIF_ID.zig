@@ -84,9 +84,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!TWIF_ID {
         },
         1 => {
             b.setPath("TWIF_ID.choice-Extensions");
-            var _val: []root.TWIF_ID_ExtIEs = undefined;
-            _val = try runtime.decodeList(b, root.TWIF_ID_ExtIEs, 0, -1, false, internal.decode_TWIF_ID_ExtIEs);
-            return .{ .choice_extensions = _val };
+            return .{ .choice_extensions = try runtime.decodeList(b, root.TWIF_ID_ExtIEs, 0, -1, false, internal.decode_TWIF_ID_ExtIEs) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

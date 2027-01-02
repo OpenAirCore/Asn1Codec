@@ -8,7 +8,7 @@ const internal = @import("_internal.zig");
 // CellInfoResultForDataCollection_Item_ExtIEs is an IE type of CLASS XNAP_PROTOCOL_EXTENSION
 pub const CellInfoResultForDataCollection_Item_ExtIEs = struct {
     id: root.ProtocolIE_ID = 0,
-    criticality: root.Criticality = @as(root.Criticality, .reject),
+    criticality: root.Criticality = .reject,
     extension: root.CellInfoResultForDataCollection_Item_ExtIEsValue = .{ .none = {} },
     unknown_value: ?[]u8 = null,
 

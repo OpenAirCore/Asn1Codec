@@ -54,14 +54,10 @@ pub const UEIdentity_List_For_Paging_ItemIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const UEIdentity_List_For_Paging_ItemIEsValue) runtime.Error!void {
     b.setPath("UEIdentity_List_For_Paging_ItemIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .ue_identity_list_for_paging_item => 0,
-    };
-    try b.encodeEnumerated(idx, 1);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .ue_identity_list_for_paging_item => |payload| {
+            try b.encodeEnumerated(0, 1);
             try internal.encode_UEIdentity_List_For_Paging_Item(b, payload);
         },
     }

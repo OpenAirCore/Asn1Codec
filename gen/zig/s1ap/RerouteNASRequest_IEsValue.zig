@@ -59,34 +59,30 @@ pub const RerouteNASRequest_IEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const RerouteNASRequest_IEsValue) runtime.Error!void {
     b.setPath("RerouteNASRequest_IEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .enb_ue_s1_ap_id => 0,
-        .mme_ue_s1_ap_id => 1,
-        .octet_string => 2,
-        .mme_group_id => 3,
-        .additional_guti => 4,
-        .ue_usage_type => 5,
-    };
-    try b.encodeEnumerated(idx, 6);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .enb_ue_s1_ap_id => |payload| {
+            try b.encodeEnumerated(0, 6);
             try internal.encode_ENB_UE_S1AP_ID(b, &payload);
         },
         .mme_ue_s1_ap_id => |payload| {
+            try b.encodeEnumerated(1, 6);
             try internal.encode_MME_UE_S1AP_ID(b, &payload);
         },
         .octet_string => |payload| {
+            try b.encodeEnumerated(2, 6);
             try b.encodeOctetString(payload, 0, -1);
         },
         .mme_group_id => |payload| {
+            try b.encodeEnumerated(3, 6);
             try internal.encode_MME_Group_ID(b, &payload);
         },
         .additional_guti => |payload| {
+            try b.encodeEnumerated(4, 6);
             try internal.encode_Additional_GUTI(b, payload);
         },
         .ue_usage_type => |payload| {
+            try b.encodeEnumerated(5, 6);
             try internal.encode_UE_Usage_Type(b, &payload);
         },
     }

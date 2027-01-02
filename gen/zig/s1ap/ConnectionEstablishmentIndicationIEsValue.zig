@@ -65,58 +65,54 @@ pub const ConnectionEstablishmentIndicationIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const ConnectionEstablishmentIndicationIEsValue) runtime.Error!void {
     b.setPath("ConnectionEstablishmentIndicationIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .mme_ue_s1_ap_id => 0,
-        .enb_ue_s1_ap_id => 1,
-        .ue_radio_capability => 2,
-        .enhanced_coverage_restricted => 3,
-        .dl_cp_security_information => 4,
-        .ce_mode_b_restricted => 5,
-        .end_indication => 6,
-        .subscription_based_ue_differentiation_info => 7,
-        .e_rab_level_qo_s_parameters => 8,
-        .ue_radio_capability_id => 9,
-        .masked_imeisv => 10,
-        .coarse_ue_location => 11,
-    };
-    try b.encodeEnumerated(idx, 12);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .mme_ue_s1_ap_id => |payload| {
+            try b.encodeEnumerated(0, 12);
             try internal.encode_MME_UE_S1AP_ID(b, &payload);
         },
         .enb_ue_s1_ap_id => |payload| {
+            try b.encodeEnumerated(1, 12);
             try internal.encode_ENB_UE_S1AP_ID(b, &payload);
         },
         .ue_radio_capability => |payload| {
+            try b.encodeEnumerated(2, 12);
             try internal.encode_UERadioCapability(b, &payload);
         },
         .enhanced_coverage_restricted => |payload| {
+            try b.encodeEnumerated(3, 12);
             try internal.encode_EnhancedCoverageRestricted(b, &payload);
         },
         .dl_cp_security_information => |payload| {
+            try b.encodeEnumerated(4, 12);
             try internal.encode_DL_CP_SecurityInformation(b, payload);
         },
         .ce_mode_b_restricted => |payload| {
+            try b.encodeEnumerated(5, 12);
             try internal.encode_CE_ModeBRestricted(b, &payload);
         },
         .end_indication => |payload| {
+            try b.encodeEnumerated(6, 12);
             try internal.encode_EndIndication(b, &payload);
         },
         .subscription_based_ue_differentiation_info => |payload| {
+            try b.encodeEnumerated(7, 12);
             try internal.encode_Subscription_Based_UE_DifferentiationInfo(b, payload);
         },
         .e_rab_level_qo_s_parameters => |payload| {
+            try b.encodeEnumerated(8, 12);
             try internal.encode_E_RABLevelQoSParameters(b, payload);
         },
         .ue_radio_capability_id => |payload| {
+            try b.encodeEnumerated(9, 12);
             try internal.encode_UERadioCapabilityID(b, &payload);
         },
         .masked_imeisv => |payload| {
+            try b.encodeEnumerated(10, 12);
             try internal.encode_Masked_IMEISV(b, &payload);
         },
         .coarse_ue_location => |payload| {
+            try b.encodeEnumerated(11, 12);
             try internal.encode_CoarseUELocation(b, &payload);
         },
     }

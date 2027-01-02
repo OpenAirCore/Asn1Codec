@@ -60,38 +60,34 @@ pub const ResourceStatusRequestIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const ResourceStatusRequestIEsValue) runtime.Error!void {
     b.setPath("ResourceStatusRequestIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .transaction_id => 0,
-        .gnbcu_measurement_id => 1,
-        .gnbdu_measurement_id => 2,
-        .registration_request => 3,
-        .report_characteristics => 4,
-        .cell_to_report_list => 5,
-        .reporting_periodicity => 6,
-    };
-    try b.encodeEnumerated(idx, 7);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .transaction_id => |payload| {
+            try b.encodeEnumerated(0, 7);
             try internal.encode_TransactionID(b, &payload);
         },
         .gnbcu_measurement_id => |payload| {
+            try b.encodeEnumerated(1, 7);
             try internal.encode_GNBCUMeasurementID(b, &payload);
         },
         .gnbdu_measurement_id => |payload| {
+            try b.encodeEnumerated(2, 7);
             try internal.encode_GNBDUMeasurementID(b, &payload);
         },
         .registration_request => |payload| {
+            try b.encodeEnumerated(3, 7);
             try internal.encode_RegistrationRequest(b, &payload);
         },
         .report_characteristics => |payload| {
+            try b.encodeEnumerated(4, 7);
             try internal.encode_ReportCharacteristics(b, &payload);
         },
         .cell_to_report_list => |payload| {
+            try b.encodeEnumerated(5, 7);
             try internal.encode_CellToReportList(b, &payload);
         },
         .reporting_periodicity => |payload| {
+            try b.encodeEnumerated(6, 7);
             try internal.encode_ReportingPeriodicity(b, &payload);
         },
     }

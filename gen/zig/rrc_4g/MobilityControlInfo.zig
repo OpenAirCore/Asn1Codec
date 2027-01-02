@@ -133,27 +133,27 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MobilityControlInfo) runtime.Er
     if (has_extensions) {
         var ext_count: usize = 6;
         if (v.unknown_extension_payloads.len > ext_count) ext_count = v.unknown_extension_payloads.len;
-        const ext_payloads = b.allocator.alloc(?[]u8, ext_count) catch return b.fail(error.OutOfMemory);
+        const ext_payloads = b.allocator.alloc(?[]const u8, ext_count) catch return b.fail(error.OutOfMemory);
         defer b.allocator.free(ext_payloads);
         const ext_owned = b.allocator.alloc(bool, ext_count) catch return b.fail(error.OutOfMemory);
         defer b.allocator.free(ext_owned);
         @memset(ext_payloads, null);
         @memset(ext_owned, false);
         defer {
-            var _k: usize = 0;
-            while (_k < ext_count) : (_k += 1) {
-                if (ext_owned[_k]) { if (ext_payloads[_k]) |data| b.allocator.free(data); }
+            for (0..ext_count) |k| {
+                if (ext_owned[k]) { if (ext_payloads[k]) |data| b.allocator.free(data); }
             }
         }
-        var _u: usize = 0; while (_u < @min(v.unknown_extension_payloads.len, ext_count)) : (_u += 1) {
-            if (v.unknown_extension_payloads[_u]) |data| ext_payloads[_u] = data;
+        for (0..@min(v.unknown_extension_payloads.len, ext_count)) |u| {
+            if (v.unknown_extension_payloads[u]) |data| ext_payloads[u] = data;
         }
         if (v.carrier_freq_v9e0 != null) {
             var group_payload_0_storage = b.newChild();
             defer group_payload_0_storage.deinit();
             const group_payload_0 = &group_payload_0_storage;
-            try group_payload_0.encodeBoolean(v.carrier_freq_v9e0 != null);
-            if (v.carrier_freq_v9e0 != null) {
+            const p_0 = v.carrier_freq_v9e0 != null;
+            try group_payload_0.encodeBoolean(p_0);
+            if (p_0) {
                 group_payload_0.setPath("MobilityControlInfo.carrierFreq-v9e0");
                 if (v.carrier_freq_v9e0) |*val| {
                     try internal.encode_CarrierFreqEUTRA_v9e0(group_payload_0, &val.*);
@@ -162,18 +162,19 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MobilityControlInfo) runtime.Er
             const _group_bytes = group_payload_0.bytes();
             if (ext_owned[0]) { if (ext_payloads[0]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[0] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[0] = &.{0};
             } else {
-                ext_payloads[0] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[0] = group_payload_0.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[0] = true;
             }
-            ext_owned[0] = true;
         }
         if (v.drb_continue_rohc_r11 != null) {
             var group_payload_1_storage = b.newChild();
             defer group_payload_1_storage.deinit();
             const group_payload_1 = &group_payload_1_storage;
-            try group_payload_1.encodeBoolean(v.drb_continue_rohc_r11 != null);
-            if (v.drb_continue_rohc_r11 != null) {
+            const p_0 = v.drb_continue_rohc_r11 != null;
+            try group_payload_1.encodeBoolean(p_0);
+            if (p_0) {
                 group_payload_1.setPath("MobilityControlInfo.drb-ContinueROHC-r11");
                 if (v.drb_continue_rohc_r11) |*val| {
                     const _enum_int_555: i64 = @intFromEnum(val.*);
@@ -183,48 +184,53 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MobilityControlInfo) runtime.Er
             const _group_bytes = group_payload_1.bytes();
             if (ext_owned[1]) { if (ext_payloads[1]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[1] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[1] = &.{0};
             } else {
-                ext_payloads[1] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[1] = group_payload_1.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[1] = true;
             }
-            ext_owned[1] = true;
         }
         if (v.mobility_control_info_v2_x_r14 != null or v.handover_without_wt_change_r14 != null or v.make_before_break_r14 != null or v.rach_skip_r14 != null or v.same_sfn_indication_r14 != null) {
             var group_payload_2_storage = b.newChild();
             defer group_payload_2_storage.deinit();
             const group_payload_2 = &group_payload_2_storage;
-            try group_payload_2.encodeBoolean(v.mobility_control_info_v2_x_r14 != null);
-            try group_payload_2.encodeBoolean(v.handover_without_wt_change_r14 != null);
-            try group_payload_2.encodeBoolean(v.make_before_break_r14 != null);
-            try group_payload_2.encodeBoolean(v.rach_skip_r14 != null);
-            try group_payload_2.encodeBoolean(v.same_sfn_indication_r14 != null);
-            if (v.mobility_control_info_v2_x_r14 != null) {
+            const p_0 = v.mobility_control_info_v2_x_r14 != null;
+            try group_payload_2.encodeBoolean(p_0);
+            const p_1 = v.handover_without_wt_change_r14 != null;
+            try group_payload_2.encodeBoolean(p_1);
+            const p_2 = v.make_before_break_r14 != null;
+            try group_payload_2.encodeBoolean(p_2);
+            const p_3 = v.rach_skip_r14 != null;
+            try group_payload_2.encodeBoolean(p_3);
+            const p_4 = v.same_sfn_indication_r14 != null;
+            try group_payload_2.encodeBoolean(p_4);
+            if (p_0) {
                 group_payload_2.setPath("MobilityControlInfo.mobilityControlInfoV2X-r14");
                 if (v.mobility_control_info_v2_x_r14) |*val| {
                     try internal.encode_MobilityControlInfoV2X_r14(group_payload_2, &val.*);
                 }
             }
-            if (v.handover_without_wt_change_r14 != null) {
+            if (p_1) {
                 group_payload_2.setPath("MobilityControlInfo.handoverWithoutWT-Change-r14");
                 if (v.handover_without_wt_change_r14) |*val| {
                     const _enum_int_556: i64 = @intFromEnum(val.*);
                     try group_payload_2.encodeEnumerated(_enum_int_556, 2);
                 }
             }
-            if (v.make_before_break_r14 != null) {
+            if (p_2) {
                 group_payload_2.setPath("MobilityControlInfo.makeBeforeBreak-r14");
                 if (v.make_before_break_r14) |*val| {
                     const _enum_int_557: i64 = @intFromEnum(val.*);
                     try group_payload_2.encodeEnumerated(_enum_int_557, 1);
                 }
             }
-            if (v.rach_skip_r14 != null) {
+            if (p_3) {
                 group_payload_2.setPath("MobilityControlInfo.rach-Skip-r14");
                 if (v.rach_skip_r14) |*val| {
                     try internal.encode_RACH_Skip_r14(group_payload_2, &val.*);
                 }
             }
-            if (v.same_sfn_indication_r14 != null) {
+            if (p_4) {
                 group_payload_2.setPath("MobilityControlInfo.sameSFN-Indication-r14");
                 if (v.same_sfn_indication_r14) |*val| {
                     const _enum_int_558: i64 = @intFromEnum(val.*);
@@ -234,25 +240,27 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MobilityControlInfo) runtime.Er
             const _group_bytes = group_payload_2.bytes();
             if (ext_owned[2]) { if (ext_payloads[2]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[2] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[2] = &.{0};
             } else {
-                ext_payloads[2] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[2] = group_payload_2.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[2] = true;
             }
-            ext_owned[2] = true;
         }
         if (v.mib_repetition_status_r14 != null or v.scheduling_info_sib1_br_r14 != null) {
             var group_payload_3_storage = b.newChild();
             defer group_payload_3_storage.deinit();
             const group_payload_3 = &group_payload_3_storage;
-            try group_payload_3.encodeBoolean(v.mib_repetition_status_r14 != null);
-            try group_payload_3.encodeBoolean(v.scheduling_info_sib1_br_r14 != null);
-            if (v.mib_repetition_status_r14 != null) {
+            const p_0 = v.mib_repetition_status_r14 != null;
+            try group_payload_3.encodeBoolean(p_0);
+            const p_1 = v.scheduling_info_sib1_br_r14 != null;
+            try group_payload_3.encodeBoolean(p_1);
+            if (p_0) {
                 group_payload_3.setPath("MobilityControlInfo.mib-RepetitionStatus-r14");
                 if (v.mib_repetition_status_r14) |*val| {
                     try group_payload_3.encodeBoolean(val.*);
                 }
             }
-            if (v.scheduling_info_sib1_br_r14 != null) {
+            if (p_1) {
                 group_payload_3.setPath("MobilityControlInfo.schedulingInfoSIB1-BR-r14");
                 if (v.scheduling_info_sib1_br_r14) |*val| {
                     try group_payload_3.encodeConstrainedInt(val.*, 0, 31);
@@ -261,18 +269,19 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MobilityControlInfo) runtime.Er
             const _group_bytes = group_payload_3.bytes();
             if (ext_owned[3]) { if (ext_payloads[3]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[3] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[3] = &.{0};
             } else {
-                ext_payloads[3] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[3] = group_payload_3.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[3] = true;
             }
-            ext_owned[3] = true;
         }
         if (v.daps_config_r16 != null) {
             var group_payload_4_storage = b.newChild();
             defer group_payload_4_storage.deinit();
             const group_payload_4 = &group_payload_4_storage;
-            try group_payload_4.encodeBoolean(v.daps_config_r16 != null);
-            if (v.daps_config_r16 != null) {
+            const p_0 = v.daps_config_r16 != null;
+            try group_payload_4.encodeBoolean(p_0);
+            if (p_0) {
                 group_payload_4.setPath("MobilityControlInfo.daps-Config-r16");
                 if (v.daps_config_r16) |*val| {
                     try internal.encode_DAPS_Config_r16(group_payload_4, &val.*);
@@ -281,18 +290,19 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MobilityControlInfo) runtime.Er
             const _group_bytes = group_payload_4.bytes();
             if (ext_owned[4]) { if (ext_payloads[4]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[4] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[4] = &.{0};
             } else {
-                ext_payloads[4] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[4] = group_payload_4.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[4] = true;
             }
-            ext_owned[4] = true;
         }
         if (v.gnss_position_fix_duration_reporting_r18 != null) {
             var group_payload_5_storage = b.newChild();
             defer group_payload_5_storage.deinit();
             const group_payload_5 = &group_payload_5_storage;
-            try group_payload_5.encodeBoolean(v.gnss_position_fix_duration_reporting_r18 != null);
-            if (v.gnss_position_fix_duration_reporting_r18 != null) {
+            const p_0 = v.gnss_position_fix_duration_reporting_r18 != null;
+            try group_payload_5.encodeBoolean(p_0);
+            if (p_0) {
                 group_payload_5.setPath("MobilityControlInfo.gnss-PositionFixDurationReporting-r18");
                 if (v.gnss_position_fix_duration_reporting_r18) |*val| {
                     const _enum_int_559: i64 = @intFromEnum(val.*);
@@ -302,18 +312,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MobilityControlInfo) runtime.Er
             const _group_bytes = group_payload_5.bytes();
             if (ext_owned[5]) { if (ext_payloads[5]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[5] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[5] = &.{0};
             } else {
-                ext_payloads[5] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[5] = group_payload_5.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[5] = true;
             }
-            ext_owned[5] = true;
         }
         try b.encodeExtensionBitmapLength(@intCast(ext_count));
-        var _p: usize = 0; while (_p < ext_count) : (_p += 1) {
-            try b.encodeBoolean(ext_payloads[_p] != null);
+        for (ext_payloads) |payload| {
+            try b.encodeBoolean(payload != null);
         }
-        _p = 0; while (_p < ext_count) : (_p += 1) {
-            if (ext_payloads[_p]) |data| { try b.encodeOctetString(data, 0, -1); }
+        for (ext_payloads) |payload| {
+            if (payload) |data| { try b.encodeOctetString(data, 0, -1); }
         }
     }
 }
@@ -382,17 +392,14 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MobilityControlInfo {
         v.unknown_extension_payloads = alloc_count;
         @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
-        var _i: usize = 0;
-        while (_i < ext_count) : (_i += 1) {
-            ext_present[_i] = try b.decodeBoolean();
-        }
-        _i = 0;
-        while (_i < ext_count) : (_i += 1) {
-            if (!ext_present[_i]) continue;
+        defer b.allocator.free(ext_present);
+        for (ext_present) |*present| { present.* = try b.decodeBoolean(); }
+        for (ext_present, 0..) |present, ext_i| {
+            if (!present) continue;
             const data = try b.decodeOctetString(0, -1);
             var payload_storage = b.child(data);
             const payload = &payload_storage;
-            switch (_i) {
+            switch (ext_i) {
                 0 => {
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
@@ -482,7 +489,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MobilityControlInfo {
                         v.gnss_position_fix_duration_reporting_r18 = null;
                     }
                 },
-                else => { v.unknown_extension_payloads[_i] = data; },
+                else => { v.unknown_extension_payloads[ext_i] = data; },
             }
         }
     }

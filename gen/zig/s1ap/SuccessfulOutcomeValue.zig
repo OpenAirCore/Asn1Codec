@@ -76,106 +76,101 @@ pub const SuccessfulOutcomeValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const SuccessfulOutcomeValue) runtime.Error!void {
     b.setPath("SuccessfulOutcomeValue");
-    const idx: i64 = switch (v.*) {
-        .none => 0,
-        .handover_command => 0,
-        .handover_request_acknowledge => 1,
-        .path_switch_request_acknowledge => 2,
-        .e_rab_setup_response => 3,
-        .e_rab_modify_response => 4,
-        .e_rab_release_response => 5,
-        .initial_context_setup_response => 6,
-        .handover_cancel_acknowledge => 7,
-        .reset_acknowledge => 8,
-        .s1_setup_response => 9,
-        .enb_configuration_update_acknowledge => 10,
-        .mme_configuration_update_acknowledge => 11,
-        .ue_context_modification_response => 12,
-        .ue_context_release_complete => 13,
-        .write_replace_warning_response => 14,
-        .kill_response => 15,
-        .ue_radio_capability_match_response => 16,
-        .e_rab_modification_confirm => 17,
-        .ue_context_modification_confirm => 18,
-        .ue_context_suspend_response => 19,
-        .ue_context_resume_response => 20,
-        .ue_radio_capability_id_mapping_response => 21,
-        .s1_removal_response => 22,
-    };
-    if (v.* == .none) {
-        try b.encodeEnumerated(0, 23);
-        return;
-    }
-    try b.encodeEnumerated(idx, 23);
     switch (v.*) {
-        .none => {},
+        .none => {
+            try b.encodeEnumerated(0, 23);
+            return;
+        },
         .handover_command => |payload| {
+            try b.encodeEnumerated(0, 23);
             try internal.encode_HandoverCommand(b, payload);
         },
         .handover_request_acknowledge => |payload| {
+            try b.encodeEnumerated(1, 23);
             try internal.encode_HandoverRequestAcknowledge(b, payload);
         },
         .path_switch_request_acknowledge => |payload| {
+            try b.encodeEnumerated(2, 23);
             try internal.encode_PathSwitchRequestAcknowledge(b, payload);
         },
         .e_rab_setup_response => |payload| {
+            try b.encodeEnumerated(3, 23);
             try internal.encode_E_RABSetupResponse(b, payload);
         },
         .e_rab_modify_response => |payload| {
+            try b.encodeEnumerated(4, 23);
             try internal.encode_E_RABModifyResponse(b, payload);
         },
         .e_rab_release_response => |payload| {
+            try b.encodeEnumerated(5, 23);
             try internal.encode_E_RABReleaseResponse(b, payload);
         },
         .initial_context_setup_response => |payload| {
+            try b.encodeEnumerated(6, 23);
             try internal.encode_InitialContextSetupResponse(b, payload);
         },
         .handover_cancel_acknowledge => |payload| {
+            try b.encodeEnumerated(7, 23);
             try internal.encode_HandoverCancelAcknowledge(b, payload);
         },
         .reset_acknowledge => |payload| {
+            try b.encodeEnumerated(8, 23);
             try internal.encode_ResetAcknowledge(b, payload);
         },
         .s1_setup_response => |payload| {
+            try b.encodeEnumerated(9, 23);
             try internal.encode_S1SetupResponse(b, payload);
         },
         .enb_configuration_update_acknowledge => |payload| {
+            try b.encodeEnumerated(10, 23);
             try internal.encode_ENBConfigurationUpdateAcknowledge(b, payload);
         },
         .mme_configuration_update_acknowledge => |payload| {
+            try b.encodeEnumerated(11, 23);
             try internal.encode_MMEConfigurationUpdateAcknowledge(b, payload);
         },
         .ue_context_modification_response => |payload| {
+            try b.encodeEnumerated(12, 23);
             try internal.encode_UEContextModificationResponse(b, payload);
         },
         .ue_context_release_complete => |payload| {
+            try b.encodeEnumerated(13, 23);
             try internal.encode_UEContextReleaseComplete(b, payload);
         },
         .write_replace_warning_response => |payload| {
+            try b.encodeEnumerated(14, 23);
             try internal.encode_WriteReplaceWarningResponse(b, payload);
         },
         .kill_response => |payload| {
+            try b.encodeEnumerated(15, 23);
             try internal.encode_KillResponse(b, payload);
         },
         .ue_radio_capability_match_response => |payload| {
+            try b.encodeEnumerated(16, 23);
             try internal.encode_UERadioCapabilityMatchResponse(b, payload);
         },
         .e_rab_modification_confirm => |payload| {
+            try b.encodeEnumerated(17, 23);
             try internal.encode_E_RABModificationConfirm(b, payload);
         },
         .ue_context_modification_confirm => |payload| {
+            try b.encodeEnumerated(18, 23);
             try internal.encode_UEContextModificationConfirm(b, payload);
         },
         .ue_context_suspend_response => |payload| {
+            try b.encodeEnumerated(19, 23);
             try internal.encode_UEContextSuspendResponse(b, payload);
         },
         .ue_context_resume_response => |payload| {
+            try b.encodeEnumerated(20, 23);
             try internal.encode_UEContextResumeResponse(b, payload);
         },
         .ue_radio_capability_id_mapping_response => |payload| {
+            try b.encodeEnumerated(21, 23);
             try internal.encode_UERadioCapabilityIDMappingResponse(b, payload);
         },
         .s1_removal_response => |payload| {
+            try b.encodeEnumerated(22, 23);
             try internal.encode_S1RemovalResponse(b, payload);
         },
     }

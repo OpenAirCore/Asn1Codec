@@ -59,34 +59,30 @@ pub const RelativePathDelay_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const RelativePathDelay_ExtIEsValue) runtime.Error!void {
     b.setPath("RelativePathDelay_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .reporting_granularitykminus1_additional_path => 0,
-        .reporting_granularitykminus2_additional_path => 1,
-        .reporting_granularitykminus3_additional_path => 2,
-        .reporting_granularitykminus4_additional_path => 3,
-        .reporting_granularitykminus5_additional_path => 4,
-        .reporting_granularitykminus6_additional_path => 5,
-    };
-    try b.encodeEnumerated(idx, 6);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .reporting_granularitykminus1_additional_path => |payload| {
+            try b.encodeEnumerated(0, 6);
             try internal.encode_ReportingGranularitykminus1AdditionalPath(b, &payload);
         },
         .reporting_granularitykminus2_additional_path => |payload| {
+            try b.encodeEnumerated(1, 6);
             try internal.encode_ReportingGranularitykminus2AdditionalPath(b, &payload);
         },
         .reporting_granularitykminus3_additional_path => |payload| {
+            try b.encodeEnumerated(2, 6);
             try internal.encode_ReportingGranularitykminus3AdditionalPath(b, &payload);
         },
         .reporting_granularitykminus4_additional_path => |payload| {
+            try b.encodeEnumerated(3, 6);
             try internal.encode_ReportingGranularitykminus4AdditionalPath(b, &payload);
         },
         .reporting_granularitykminus5_additional_path => |payload| {
+            try b.encodeEnumerated(4, 6);
             try internal.encode_ReportingGranularitykminus5AdditionalPath(b, &payload);
         },
         .reporting_granularitykminus6_additional_path => |payload| {
+            try b.encodeEnumerated(5, 6);
             try internal.encode_ReportingGranularitykminus6AdditionalPath(b, &payload);
         },
     }

@@ -54,14 +54,10 @@ pub const E_RABSetupItemCtxtSUResIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const E_RABSetupItemCtxtSUResIEsValue) runtime.Error!void {
     b.setPath("E_RABSetupItemCtxtSUResIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .e_rab_setup_item_ctxt_su_res => 0,
-    };
-    try b.encodeEnumerated(idx, 1);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .e_rab_setup_item_ctxt_su_res => |payload| {
+            try b.encodeEnumerated(0, 1);
             try internal.encode_E_RABSetupItemCtxtSURes(b, payload);
         },
     }

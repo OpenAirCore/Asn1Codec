@@ -54,14 +54,10 @@ pub const PositioningDeactivationIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PositioningDeactivationIEsValue) runtime.Error!void {
     b.setPath("PositioningDeactivationIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .abort_transmission => 0,
-    };
-    try b.encodeEnumerated(idx, 1);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .abort_transmission => |payload| {
+            try b.encodeEnumerated(0, 1);
             try internal.encode_AbortTransmission(b, payload);
         },
     }

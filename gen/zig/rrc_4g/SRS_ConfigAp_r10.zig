@@ -9,7 +9,7 @@ const internal = @import("_internal.zig");
 pub const SRS_ConfigAp_r10 = struct {
     pub const Srs_BandwidthAp_r10Enum = enum(i64) { bw0 = 0, bw1 = 1, bw2 = 2, bw3 = 3, };
     pub const CyclicShiftAp_r10Enum = enum(i64) { cs0 = 0, cs1 = 1, cs2 = 2, cs3 = 3, cs4 = 4, cs5 = 5, cs6 = 6, cs7 = 7, };
-    srs_antenna_port_ap_r10: root.SRS_AntennaPort = @as(root.SRS_AntennaPort, .an1),
+    srs_antenna_port_ap_r10: root.SRS_AntennaPort = .an1,
     srs_bandwidth_ap_r10: SRS_ConfigAp_r10.Srs_BandwidthAp_r10Enum = .bw0,
     freq_domain_position_ap_r10: i64 = 0,
     transmission_comb_ap_r10: i64 = 0,

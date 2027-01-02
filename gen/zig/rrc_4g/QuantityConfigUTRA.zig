@@ -11,7 +11,7 @@ pub const QuantityConfigUTRA = struct {
     pub const MeasQuantityUTRA_TDDEnum = enum(i64) { pccpch_rscp = 0, };
     meas_quantity_utra_fdd: QuantityConfigUTRA.MeasQuantityUTRA_FDDEnum = .cpich_rscp,
     meas_quantity_utra_tdd: QuantityConfigUTRA.MeasQuantityUTRA_TDDEnum = .pccpch_rscp,
-    filter_coefficient: root.FilterCoefficient = @as(root.FilterCoefficient, .fc4),
+    filter_coefficient: root.FilterCoefficient = .fc4,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -57,14 +57,14 @@ pub const QuantityConfigUTRA = struct {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const QuantityConfigUTRA) runtime.Error!void {
     b.setPath("QuantityConfigUTRA");
-    try b.encodeBoolean(v.filter_coefficient != @as(root.FilterCoefficient, .fc4));
+    try b.encodeBoolean(v.filter_coefficient != .fc4);
     b.setPath("QuantityConfigUTRA.measQuantityUTRA-FDD");
     const _enum_int_594: i64 = @intFromEnum(v.meas_quantity_utra_fdd);
     try b.encodeEnumerated(_enum_int_594, 2);
     b.setPath("QuantityConfigUTRA.measQuantityUTRA-TDD");
     const _enum_int_595: i64 = @intFromEnum(v.meas_quantity_utra_tdd);
     try b.encodeEnumerated(_enum_int_595, 1);
-    if (v.filter_coefficient != @as(root.FilterCoefficient, .fc4)) {
+    if (v.filter_coefficient != .fc4) {
         b.setPath("QuantityConfigUTRA.filterCoefficient");
         try internal.encode_FilterCoefficient(b, &v.filter_coefficient);
     }
@@ -84,7 +84,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!QuantityConfigUTRA {
         b.setPath("QuantityConfigUTRA.filterCoefficient");
         v.filter_coefficient = try internal.decode_FilterCoefficient(b);
     } else {
-        v.filter_coefficient = @as(root.FilterCoefficient, .fc4);
+        v.filter_coefficient = .fc4;
     }
     return v;
 }

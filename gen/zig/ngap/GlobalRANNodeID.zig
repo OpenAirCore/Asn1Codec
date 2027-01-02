@@ -115,9 +115,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GlobalRANNodeID {
         },
         3 => {
             b.setPath("GlobalRANNodeID.choice-Extensions");
-            var _val: []root.GlobalRANNodeID_ExtIEs = undefined;
-            _val = try runtime.decodeList(b, root.GlobalRANNodeID_ExtIEs, 0, -1, false, internal.decode_GlobalRANNodeID_ExtIEs);
-            return .{ .choice_extensions = _val };
+            return .{ .choice_extensions = try runtime.decodeList(b, root.GlobalRANNodeID_ExtIEs, 0, -1, false, internal.decode_GlobalRANNodeID_ExtIEs) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

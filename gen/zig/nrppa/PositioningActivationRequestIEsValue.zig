@@ -55,18 +55,14 @@ pub const PositioningActivationRequestIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PositioningActivationRequestIEsValue) runtime.Error!void {
     b.setPath("PositioningActivationRequestIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .srs_type => 0,
-        .relative_time1900 => 1,
-    };
-    try b.encodeEnumerated(idx, 2);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .srs_type => |payload| {
+            try b.encodeEnumerated(0, 2);
             try internal.encode_SRSType(b, payload);
         },
         .relative_time1900 => |payload| {
+            try b.encodeEnumerated(1, 2);
             try internal.encode_RelativeTime1900(b, &payload);
         },
     }

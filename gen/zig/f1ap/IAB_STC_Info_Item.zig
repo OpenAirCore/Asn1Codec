@@ -8,8 +8,8 @@ const internal = @import("_internal.zig");
 // IAB_STC_Info_Item is a SEQUENCE type
 pub const IAB_STC_Info_Item = struct {
     ssb_freq_info: root.SSB_freqInfo = 0,
-    ssb_subcarrier_spacing: root.SSB_subcarrierSpacing = @as(root.SSB_subcarrierSpacing, .k_hz15),
-    ssb_transmission_periodicity: root.SSB_transmissionPeriodicity = @as(root.SSB_transmissionPeriodicity, .sf10),
+    ssb_subcarrier_spacing: root.SSB_subcarrierSpacing = .k_hz15,
+    ssb_transmission_periodicity: root.SSB_transmissionPeriodicity = .sf10,
     ssb_transmission_timing_offset: root.SSB_transmissionTimingOffset = 0,
     ssb_transmission_bitmap: root.SSB_transmissionBitmap = .{ .none = {} },
     ie_extensions: ?[]root.IAB_STC_Info_Item_ExtIEs = null,

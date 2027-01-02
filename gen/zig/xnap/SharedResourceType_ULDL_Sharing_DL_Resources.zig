@@ -99,9 +99,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SharedResourceType_ULDL_Sha
         },
         2 => {
             b.setPath("SharedResourceType_ULDL_Sharing_DL_Resources.choice-extension");
-            var _val: []root.SharedResourceType_ULDL_Sharing_DL_Resources_ExtIEs = undefined;
-            _val = try runtime.decodeList(b, root.SharedResourceType_ULDL_Sharing_DL_Resources_ExtIEs, 0, -1, false, internal.decode_SharedResourceType_ULDL_Sharing_DL_Resources_ExtIEs);
-            return .{ .choice_extension = _val };
+            return .{ .choice_extension = try runtime.decodeList(b, root.SharedResourceType_ULDL_Sharing_DL_Resources_ExtIEs, 0, -1, false, internal.decode_SharedResourceType_ULDL_Sharing_DL_Resources_ExtIEs) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

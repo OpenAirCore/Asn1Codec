@@ -73,90 +73,86 @@ pub const SNodeModificationRequestAcknowledge_IEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const SNodeModificationRequestAcknowledge_IEsValue) runtime.Error!void {
     b.setPath("SNodeModificationRequestAcknowledge_IEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .ng_ra_nnode_ue_xn_apid => 0,
-        .pdu_session_admitted_sn_mod_response => 1,
-        .pdu_session_not_admitted_sn_mod_response => 2,
-        .octet_string => 3,
-        .split_sr_bs_types => 4,
-        .criticality_diagnostics => 5,
-        .target_cgi => 6,
-        .mr_dc_resource_coordination_info => 7,
-        .pdu_session_data_forwarding_sn_mod_response => 8,
-        .rrc_config_indication => 9,
-        .available_fast_mcg_recovery_via_srb3 => 10,
-        .release_fast_mcg_recovery_via_srb3 => 11,
-        .direct_forwarding_path_availability => 12,
-        .scgue_history_information => 13,
-        .scg_activation_status => 14,
-        .cpa_information_mod_req_ack => 15,
-        .qmc_coordination_response => 16,
-        .qmc_config_info => 17,
-        .pdu_setbased_handling_indicator => 18,
-        .ltmps_cell_information_update_req_ack => 19,
-    };
-    try b.encodeEnumerated(idx, 20);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .ng_ra_nnode_ue_xn_apid => |payload| {
+            try b.encodeEnumerated(0, 20);
             try internal.encode_NG_RANnodeUEXnAPID(b, &payload);
         },
         .pdu_session_admitted_sn_mod_response => |payload| {
+            try b.encodeEnumerated(1, 20);
             try internal.encode_PDUSessionAdmitted_SNModResponse(b, payload);
         },
         .pdu_session_not_admitted_sn_mod_response => |payload| {
+            try b.encodeEnumerated(2, 20);
             try internal.encode_PDUSessionNotAdmitted_SNModResponse(b, payload);
         },
         .octet_string => |payload| {
+            try b.encodeEnumerated(3, 20);
             try b.encodeOctetString(payload, 0, -1);
         },
         .split_sr_bs_types => |payload| {
+            try b.encodeEnumerated(4, 20);
             try internal.encode_SplitSRBsTypes(b, &payload);
         },
         .criticality_diagnostics => |payload| {
+            try b.encodeEnumerated(5, 20);
             try internal.encode_CriticalityDiagnostics(b, payload);
         },
         .target_cgi => |payload| {
+            try b.encodeEnumerated(6, 20);
             try internal.encode_Target_CGI(b, payload);
         },
         .mr_dc_resource_coordination_info => |payload| {
+            try b.encodeEnumerated(7, 20);
             try internal.encode_MR_DC_ResourceCoordinationInfo(b, payload);
         },
         .pdu_session_data_forwarding_sn_mod_response => |payload| {
+            try b.encodeEnumerated(8, 20);
             try internal.encode_PDUSessionDataForwarding_SNModResponse(b, payload);
         },
         .rrc_config_indication => |payload| {
+            try b.encodeEnumerated(9, 20);
             try internal.encode_RRCConfigIndication(b, &payload);
         },
         .available_fast_mcg_recovery_via_srb3 => |payload| {
+            try b.encodeEnumerated(10, 20);
             try internal.encode_AvailableFastMCGRecoveryViaSRB3(b, &payload);
         },
         .release_fast_mcg_recovery_via_srb3 => |payload| {
+            try b.encodeEnumerated(11, 20);
             try internal.encode_ReleaseFastMCGRecoveryViaSRB3(b, &payload);
         },
         .direct_forwarding_path_availability => |payload| {
+            try b.encodeEnumerated(12, 20);
             try internal.encode_DirectForwardingPathAvailability(b, &payload);
         },
         .scgue_history_information => |payload| {
+            try b.encodeEnumerated(13, 20);
             try internal.encode_SCGUEHistoryInformation(b, payload);
         },
         .scg_activation_status => |payload| {
+            try b.encodeEnumerated(14, 20);
             try internal.encode_SCGActivationStatus(b, &payload);
         },
         .cpa_information_mod_req_ack => |payload| {
+            try b.encodeEnumerated(15, 20);
             try internal.encode_CPAInformationModReqAck(b, payload);
         },
         .qmc_coordination_response => |payload| {
+            try b.encodeEnumerated(16, 20);
             try internal.encode_QMCCoordinationResponse(b, payload);
         },
         .qmc_config_info => |payload| {
+            try b.encodeEnumerated(17, 20);
             try internal.encode_QMCConfigInfo(b, payload);
         },
         .pdu_setbased_handling_indicator => |payload| {
+            try b.encodeEnumerated(18, 20);
             try internal.encode_PDUSetbasedHandlingIndicator(b, &payload);
         },
         .ltmps_cell_information_update_req_ack => |payload| {
+            try b.encodeEnumerated(19, 20);
             try internal.encode_LTMPSCellInformation_UpdateReqAck(b, payload);
         },
     }

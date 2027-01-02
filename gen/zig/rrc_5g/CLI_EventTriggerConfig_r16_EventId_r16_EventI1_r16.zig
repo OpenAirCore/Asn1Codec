@@ -10,7 +10,7 @@ pub const CLI_EventTriggerConfig_r16_EventId_r16_EventI1_r16 = struct {
     i1_threshold_r16: root.MeasTriggerQuantityCLI_r16 = .{ .none = {} },
     report_on_leave_r16: bool = false,
     hysteresis_r16: root.Hysteresis = 0,
-    time_to_trigger_r16: root.TimeToTrigger = @as(root.TimeToTrigger, .ms0),
+    time_to_trigger_r16: root.TimeToTrigger = .ms0,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {

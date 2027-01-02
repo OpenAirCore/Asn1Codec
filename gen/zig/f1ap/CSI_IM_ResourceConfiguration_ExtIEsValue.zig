@@ -53,14 +53,10 @@ pub const CSI_IM_ResourceConfiguration_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const CSI_IM_ResourceConfiguration_ExtIEsValue) runtime.Error!void {
     b.setPath("CSI_IM_ResourceConfiguration_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .octet_string => 0,
-    };
-    try b.encodeEnumerated(idx, 1);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .octet_string => |payload| {
+            try b.encodeEnumerated(0, 1);
             try b.encodeOctetString(payload, 0, -1);
         },
     }

@@ -57,26 +57,22 @@ pub const E_RABToBeSetupItemCtxtSUReqExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const E_RABToBeSetupItemCtxtSUReqExtIEsValue) runtime.Error!void {
     b.setPath("E_RABToBeSetupItemCtxtSUReqExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .correlation_id => 0,
-        .bearer_type => 1,
-        .ethernet_type => 2,
-        .security_indication => 3,
-    };
-    try b.encodeEnumerated(idx, 4);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .correlation_id => |payload| {
+            try b.encodeEnumerated(0, 4);
             try internal.encode_Correlation_ID(b, &payload);
         },
         .bearer_type => |payload| {
+            try b.encodeEnumerated(1, 4);
             try internal.encode_BearerType(b, &payload);
         },
         .ethernet_type => |payload| {
+            try b.encodeEnumerated(2, 4);
             try internal.encode_Ethernet_Type(b, &payload);
         },
         .security_indication => |payload| {
+            try b.encodeEnumerated(3, 4);
             try internal.encode_SecurityIndication(b, payload);
         },
     }

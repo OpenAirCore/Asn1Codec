@@ -55,18 +55,14 @@ pub const MeasurementActivation_IEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasurementActivation_IEsValue) runtime.Error!void {
     b.setPath("MeasurementActivation_IEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .request_type => 0,
-        .prs_measurements_info_list => 1,
-    };
-    try b.encodeEnumerated(idx, 2);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .request_type => |payload| {
+            try b.encodeEnumerated(0, 2);
             try internal.encode_RequestType(b, &payload);
         },
         .prs_measurements_info_list => |payload| {
+            try b.encodeEnumerated(1, 2);
             try internal.encode_PRS_Measurements_Info_List(b, &payload);
         },
     }

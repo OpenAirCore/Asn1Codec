@@ -8,7 +8,7 @@ const internal = @import("_internal.zig");
 // PositioningInformationUpdateIEs is an IE type of CLASS F1AP_PROTOCOL_IES
 pub const PositioningInformationUpdateIEs = struct {
     id: root.ProtocolIE_ID = 0,
-    criticality: root.Criticality = @as(root.Criticality, .reject),
+    criticality: root.Criticality = .reject,
     value: root.PositioningInformationUpdateIEsValue = .{ .none = {} },
     unknown_value: ?[]u8 = null,
 

@@ -95,9 +95,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UERLFReportContainer {
         },
         2 => {
             b.setPath("UERLFReportContainer.choice-Extensions");
-            var _val: []root.UERLFReportContainer_ExtIEs = undefined;
-            _val = try runtime.decodeList(b, root.UERLFReportContainer_ExtIEs, 0, -1, false, internal.decode_UERLFReportContainer_ExtIEs);
-            return .{ .choice_extensions = _val };
+            return .{ .choice_extensions = try runtime.decodeList(b, root.UERLFReportContainer_ExtIEs, 0, -1, false, internal.decode_UERLFReportContainer_ExtIEs) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

@@ -109,20 +109,19 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformationBlockType8) ru
     if (has_extensions) {
         var ext_count: usize = 4;
         if (v.unknown_extension_payloads.len > ext_count) ext_count = v.unknown_extension_payloads.len;
-        const ext_payloads = b.allocator.alloc(?[]u8, ext_count) catch return b.fail(error.OutOfMemory);
+        const ext_payloads = b.allocator.alloc(?[]const u8, ext_count) catch return b.fail(error.OutOfMemory);
         defer b.allocator.free(ext_payloads);
         const ext_owned = b.allocator.alloc(bool, ext_count) catch return b.fail(error.OutOfMemory);
         defer b.allocator.free(ext_owned);
         @memset(ext_payloads, null);
         @memset(ext_owned, false);
         defer {
-            var _k: usize = 0;
-            while (_k < ext_count) : (_k += 1) {
-                if (ext_owned[_k]) { if (ext_payloads[_k]) |data| b.allocator.free(data); }
+            for (0..ext_count) |k| {
+                if (ext_owned[k]) { if (ext_payloads[k]) |data| b.allocator.free(data); }
             }
         }
-        var _u: usize = 0; while (_u < @min(v.unknown_extension_payloads.len, ext_count)) : (_u += 1) {
-            if (v.unknown_extension_payloads[_u]) |data| ext_payloads[_u] = data;
+        for (0..@min(v.unknown_extension_payloads.len, ext_count)) |u| {
+            if (v.unknown_extension_payloads[u]) |data| ext_payloads[u] = data;
         }
         if (v.late_non_critical_extension != null) {
             var group_payload_0_storage = b.newChild();
@@ -135,46 +134,51 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformationBlockType8) ru
             const _group_bytes = group_payload_0.bytes();
             if (ext_owned[0]) { if (ext_payloads[0]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[0] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[0] = &.{0};
             } else {
-                ext_payloads[0] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[0] = group_payload_0.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[0] = true;
             }
-            ext_owned[0] = true;
         }
         if (v.csfb_support_for_dual_rx_u_es_r9 != null or v.cell_reselection_parameters_hrpd_v920 != null or v.cell_reselection_parameters1_xrtt_v920 != null or v.csfb_registration_param1_xrtt_v920 != null or v.ac_barring_config1_xrtt_r9 != null) {
             var group_payload_1_storage = b.newChild();
             defer group_payload_1_storage.deinit();
             const group_payload_1 = &group_payload_1_storage;
-            try group_payload_1.encodeBoolean(v.csfb_support_for_dual_rx_u_es_r9 != null);
-            try group_payload_1.encodeBoolean(v.cell_reselection_parameters_hrpd_v920 != null);
-            try group_payload_1.encodeBoolean(v.cell_reselection_parameters1_xrtt_v920 != null);
-            try group_payload_1.encodeBoolean(v.csfb_registration_param1_xrtt_v920 != null);
-            try group_payload_1.encodeBoolean(v.ac_barring_config1_xrtt_r9 != null);
-            if (v.csfb_support_for_dual_rx_u_es_r9 != null) {
+            const p_0 = v.csfb_support_for_dual_rx_u_es_r9 != null;
+            try group_payload_1.encodeBoolean(p_0);
+            const p_1 = v.cell_reselection_parameters_hrpd_v920 != null;
+            try group_payload_1.encodeBoolean(p_1);
+            const p_2 = v.cell_reselection_parameters1_xrtt_v920 != null;
+            try group_payload_1.encodeBoolean(p_2);
+            const p_3 = v.csfb_registration_param1_xrtt_v920 != null;
+            try group_payload_1.encodeBoolean(p_3);
+            const p_4 = v.ac_barring_config1_xrtt_r9 != null;
+            try group_payload_1.encodeBoolean(p_4);
+            if (p_0) {
                 group_payload_1.setPath("SystemInformationBlockType8.csfb-SupportForDualRxUEs-r9");
                 if (v.csfb_support_for_dual_rx_u_es_r9) |*val| {
                     try group_payload_1.encodeBoolean(val.*);
                 }
             }
-            if (v.cell_reselection_parameters_hrpd_v920 != null) {
+            if (p_1) {
                 group_payload_1.setPath("SystemInformationBlockType8.cellReselectionParametersHRPD-v920");
                 if (v.cell_reselection_parameters_hrpd_v920) |*val| {
                     try internal.encode_CellReselectionParametersCDMA2000_v920(group_payload_1, &val.*);
                 }
             }
-            if (v.cell_reselection_parameters1_xrtt_v920 != null) {
+            if (p_2) {
                 group_payload_1.setPath("SystemInformationBlockType8.cellReselectionParameters1XRTT-v920");
                 if (v.cell_reselection_parameters1_xrtt_v920) |*val| {
                     try internal.encode_CellReselectionParametersCDMA2000_v920(group_payload_1, &val.*);
                 }
             }
-            if (v.csfb_registration_param1_xrtt_v920 != null) {
+            if (p_3) {
                 group_payload_1.setPath("SystemInformationBlockType8.csfb-RegistrationParam1XRTT-v920");
                 if (v.csfb_registration_param1_xrtt_v920) |*val| {
                     try internal.encode_CSFB_RegistrationParam1XRTT_v920(group_payload_1, &val.*);
                 }
             }
-            if (v.ac_barring_config1_xrtt_r9 != null) {
+            if (p_4) {
                 group_payload_1.setPath("SystemInformationBlockType8.ac-BarringConfig1XRTT-r9");
                 if (v.ac_barring_config1_xrtt_r9) |*val| {
                     try internal.encode_AC_BarringConfig1XRTT_r9(group_payload_1, &val.*);
@@ -183,18 +187,19 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformationBlockType8) ru
             const _group_bytes = group_payload_1.bytes();
             if (ext_owned[1]) { if (ext_payloads[1]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[1] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[1] = &.{0};
             } else {
-                ext_payloads[1] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[1] = group_payload_1.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[1] = true;
             }
-            ext_owned[1] = true;
         }
         if (v.csfb_dual_rx_tx_support_r10 != null) {
             var group_payload_2_storage = b.newChild();
             defer group_payload_2_storage.deinit();
             const group_payload_2 = &group_payload_2_storage;
-            try group_payload_2.encodeBoolean(v.csfb_dual_rx_tx_support_r10 != null);
-            if (v.csfb_dual_rx_tx_support_r10 != null) {
+            const p_0 = v.csfb_dual_rx_tx_support_r10 != null;
+            try group_payload_2.encodeBoolean(p_0);
+            if (p_0) {
                 group_payload_2.setPath("SystemInformationBlockType8.csfb-DualRxTxSupport-r10");
                 if (v.csfb_dual_rx_tx_support_r10) |*val| {
                     const _enum_int_248: i64 = @intFromEnum(val.*);
@@ -204,18 +209,19 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformationBlockType8) ru
             const _group_bytes = group_payload_2.bytes();
             if (ext_owned[2]) { if (ext_payloads[2]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[2] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[2] = &.{0};
             } else {
-                ext_payloads[2] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[2] = group_payload_2.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[2] = true;
             }
-            ext_owned[2] = true;
         }
         if (v.sib8_per_plmn_list_r11 != null) {
             var group_payload_3_storage = b.newChild();
             defer group_payload_3_storage.deinit();
             const group_payload_3 = &group_payload_3_storage;
-            try group_payload_3.encodeBoolean(v.sib8_per_plmn_list_r11 != null);
-            if (v.sib8_per_plmn_list_r11 != null) {
+            const p_0 = v.sib8_per_plmn_list_r11 != null;
+            try group_payload_3.encodeBoolean(p_0);
+            if (p_0) {
                 group_payload_3.setPath("SystemInformationBlockType8.sib8-PerPLMN-List-r11");
                 if (v.sib8_per_plmn_list_r11) |*val| {
                     try internal.encode_SIB8_PerPLMN_List_r11(group_payload_3, &val.*);
@@ -224,18 +230,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformationBlockType8) ru
             const _group_bytes = group_payload_3.bytes();
             if (ext_owned[3]) { if (ext_payloads[3]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
-                ext_payloads[3] = b.allocator.dupe(u8, &.{0}) catch return b.fail(error.OutOfMemory);
+                ext_payloads[3] = &.{0};
             } else {
-                ext_payloads[3] = b.allocator.dupe(u8, _group_bytes) catch return b.fail(error.OutOfMemory);
+                ext_payloads[3] = group_payload_3.toOwnedSlice() catch return b.fail(error.OutOfMemory);
+                ext_owned[3] = true;
             }
-            ext_owned[3] = true;
         }
         try b.encodeExtensionBitmapLength(@intCast(ext_count));
-        var _p: usize = 0; while (_p < ext_count) : (_p += 1) {
-            try b.encodeBoolean(ext_payloads[_p] != null);
+        for (ext_payloads) |payload| {
+            try b.encodeBoolean(payload != null);
         }
-        _p = 0; while (_p < ext_count) : (_p += 1) {
-            if (ext_payloads[_p]) |data| { try b.encodeOctetString(data, 0, -1); }
+        for (ext_payloads) |payload| {
+            if (payload) |data| { try b.encodeOctetString(data, 0, -1); }
         }
     }
 }
@@ -293,17 +299,14 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SystemInformationBlockType8
         v.unknown_extension_payloads = alloc_count;
         @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
-        var _i: usize = 0;
-        while (_i < ext_count) : (_i += 1) {
-            ext_present[_i] = try b.decodeBoolean();
-        }
-        _i = 0;
-        while (_i < ext_count) : (_i += 1) {
-            if (!ext_present[_i]) continue;
+        defer b.allocator.free(ext_present);
+        for (ext_present) |*present| { present.* = try b.decodeBoolean(); }
+        for (ext_present, 0..) |present, ext_i| {
+            if (!present) continue;
             const data = try b.decodeOctetString(0, -1);
             var payload_storage = b.child(data);
             const payload = &payload_storage;
-            switch (_i) {
+            switch (ext_i) {
                 0 => {
                     payload.setPath("SystemInformationBlockType8.lateNonCriticalExtension");
                     v.late_non_critical_extension = try payload.decodeOctetString(0, -1);
@@ -363,7 +366,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SystemInformationBlockType8
                         v.sib8_per_plmn_list_r11 = null;
                     }
                 },
-                else => { v.unknown_extension_payloads[_i] = data; },
+                else => { v.unknown_extension_payloads[ext_i] = data; },
             }
         }
     }

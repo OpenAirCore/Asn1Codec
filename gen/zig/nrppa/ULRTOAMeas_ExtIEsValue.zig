@@ -59,34 +59,30 @@ pub const ULRTOAMeas_ExtIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const ULRTOAMeas_ExtIEsValue) runtime.Error!void {
     b.setPath("ULRTOAMeas_ExtIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .reporting_granularitykminus1 => 0,
-        .reporting_granularitykminus2 => 1,
-        .reporting_granularitykminus3 => 2,
-        .reporting_granularitykminus4 => 3,
-        .reporting_granularitykminus5 => 4,
-        .reporting_granularitykminus6 => 5,
-    };
-    try b.encodeEnumerated(idx, 6);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .reporting_granularitykminus1 => |payload| {
+            try b.encodeEnumerated(0, 6);
             try internal.encode_ReportingGranularitykminus1(b, &payload);
         },
         .reporting_granularitykminus2 => |payload| {
+            try b.encodeEnumerated(1, 6);
             try internal.encode_ReportingGranularitykminus2(b, &payload);
         },
         .reporting_granularitykminus3 => |payload| {
+            try b.encodeEnumerated(2, 6);
             try internal.encode_ReportingGranularitykminus3(b, &payload);
         },
         .reporting_granularitykminus4 => |payload| {
+            try b.encodeEnumerated(3, 6);
             try internal.encode_ReportingGranularitykminus4(b, &payload);
         },
         .reporting_granularitykminus5 => |payload| {
+            try b.encodeEnumerated(4, 6);
             try internal.encode_ReportingGranularitykminus5(b, &payload);
         },
         .reporting_granularitykminus6 => |payload| {
+            try b.encodeEnumerated(5, 6);
             try internal.encode_ReportingGranularitykminus6(b, &payload);
         },
     }

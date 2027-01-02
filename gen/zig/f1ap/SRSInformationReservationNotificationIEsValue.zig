@@ -57,26 +57,22 @@ pub const SRSInformationReservationNotificationIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const SRSInformationReservationNotificationIEsValue) runtime.Error!void {
     b.setPath("SRSInformationReservationNotificationIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .transaction_id => 0,
-        .srs_reservation_type => 1,
-        .requested_srs_transmission_characteristics => 2,
-        .requested_srs_preconfiguration_characteristics_list => 3,
-    };
-    try b.encodeEnumerated(idx, 4);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .transaction_id => |payload| {
+            try b.encodeEnumerated(0, 4);
             try internal.encode_TransactionID(b, &payload);
         },
         .srs_reservation_type => |payload| {
+            try b.encodeEnumerated(1, 4);
             try internal.encode_SRSReservationType(b, &payload);
         },
         .requested_srs_transmission_characteristics => |payload| {
+            try b.encodeEnumerated(2, 4);
             try internal.encode_RequestedSRSTransmissionCharacteristics(b, payload);
         },
         .requested_srs_preconfiguration_characteristics_list => |payload| {
+            try b.encodeEnumerated(3, 4);
             try internal.encode_RequestedSRSPreconfigurationCharacteristics_List(b, &payload);
         },
     }

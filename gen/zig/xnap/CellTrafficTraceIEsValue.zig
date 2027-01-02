@@ -58,30 +58,26 @@ pub const CellTrafficTraceIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const CellTrafficTraceIEsValue) runtime.Error!void {
     b.setPath("CellTrafficTraceIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .ng_ra_nnode_ue_xn_apid => 0,
-        .ng_ran_trace_id => 1,
-        .transport_layer_address => 2,
-        .privacy_indicator => 3,
-        .ur_iaddress => 4,
-    };
-    try b.encodeEnumerated(idx, 5);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .ng_ra_nnode_ue_xn_apid => |payload| {
+            try b.encodeEnumerated(0, 5);
             try internal.encode_NG_RANnodeUEXnAPID(b, &payload);
         },
         .ng_ran_trace_id => |payload| {
+            try b.encodeEnumerated(1, 5);
             try internal.encode_NG_RANTraceID(b, &payload);
         },
         .transport_layer_address => |payload| {
+            try b.encodeEnumerated(2, 5);
             try internal.encode_TransportLayerAddress(b, &payload);
         },
         .privacy_indicator => |payload| {
+            try b.encodeEnumerated(3, 5);
             try internal.encode_PrivacyIndicator(b, &payload);
         },
         .ur_iaddress => |payload| {
+            try b.encodeEnumerated(4, 5);
             try internal.encode_URIaddress(b, payload);
         },
     }

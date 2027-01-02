@@ -7,7 +7,7 @@ const internal = @import("_internal.zig");
 
 // ReportingRequestType is a SEQUENCE type
 pub const ReportingRequestType = struct {
-    event_type: root.EventType = @as(root.EventType, .on_demand),
+    event_type: root.EventType = .on_demand,
     reporting_periodicity_value: ?root.ReportingPeriodicityValue = null,
     ie_extensions: ?[]root.ReportingRequestType_ExtIEs = null,
 

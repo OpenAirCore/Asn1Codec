@@ -54,14 +54,10 @@ pub const NG_RAN_GNB_CU_UP_CounterCheckRequestValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const NG_RAN_GNB_CU_UP_CounterCheckRequestValue) runtime.Error!void {
     b.setPath("NG_RAN_GNB_CU_UP_CounterCheckRequestValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .dr_bs_subject_to_counter_check_list_ng_ran => 0,
-    };
-    try b.encodeEnumerated(idx, 1);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .dr_bs_subject_to_counter_check_list_ng_ran => |payload| {
+            try b.encodeEnumerated(0, 1);
             try internal.encode_DRBs_Subject_To_Counter_Check_List_NG_RAN(b, &payload);
         },
     }

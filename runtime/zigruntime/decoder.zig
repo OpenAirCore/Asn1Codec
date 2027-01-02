@@ -373,6 +373,7 @@ pub const Decoder = struct {
                 const res = try self.decodeLengthDeterminant();
                 if (res.len < 0) return self.fail(error.ConstraintViolation);
                 const chunk = try self.readBytes(@intCast(res.len));
+                defer self.allocator.free(chunk);
                 out.appendSlice(self.allocator, chunk) catch return self.fail(error.OutOfMemory);
                 if (!res.fragmented) {
                     return out.toOwnedSlice(self.allocator) catch return self.fail(error.OutOfMemory);
@@ -397,6 +398,7 @@ pub const Decoder = struct {
                 const res = try self.decodeLengthDeterminantAper();
                 if (res.len < 0) return self.fail(error.ConstraintViolation);
                 const chunk = try self.readBytes(@intCast(res.len));
+                defer self.allocator.free(chunk);
                 out.appendSlice(self.allocator, chunk) catch return self.fail(error.OutOfMemory);
                 if (!res.fragmented) {
                     return out.toOwnedSlice(self.allocator) catch return self.fail(error.OutOfMemory);
@@ -479,6 +481,7 @@ pub const Decoder = struct {
                 const res = try self.decodeLengthDeterminant();
                 if (res.len < 0) return self.fail(error.ConstraintViolation);
                 const chunk = try self.decodeBitStringContents(res.len);
+                defer self.allocator.free(chunk);
                 const bits_n: usize = @intCast(res.len);
                 try self.appendBits(&out, all_bits, chunk, bits_n);
                 all_bits += bits_n;
@@ -515,6 +518,7 @@ pub const Decoder = struct {
             if (res.len < 0) return self.fail(error.ConstraintViolation);
             if (res.len > 16) self.alignToByte();
             const chunk = try self.decodeBitStringContents(res.len);
+            defer self.allocator.free(chunk);
             const bits_n: usize = @intCast(res.len);
             try self.appendBits(&out, all_bits, chunk, bits_n);
             all_bits += bits_n;

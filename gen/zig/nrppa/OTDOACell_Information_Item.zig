@@ -305,9 +305,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!OTDOACell_Information_Item 
         },
         20 => {
             b.setPath("OTDOACell_Information_Item.choice-Extension");
-            var _val: []root.OTDOACell_Information_Item_ExtensionIE = undefined;
-            _val = try runtime.decodeList(b, root.OTDOACell_Information_Item_ExtensionIE, 0, -1, false, internal.decode_OTDOACell_Information_Item_ExtensionIE);
-            return .{ .choice_extension = _val };
+            return .{ .choice_extension = try runtime.decodeList(b, root.OTDOACell_Information_Item_ExtensionIE, 0, -1, false, internal.decode_OTDOACell_Information_Item_ExtensionIE) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

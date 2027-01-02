@@ -112,9 +112,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BHQoSInformation {
         },
         3 => {
             b.setPath("BHQoSInformation.choice-extension");
-            var _val: []root.BHQoSInformation_ExtIEs = undefined;
-            _val = try runtime.decodeList(b, root.BHQoSInformation_ExtIEs, 0, -1, false, internal.decode_BHQoSInformation_ExtIEs);
-            return .{ .choice_extension = _val };
+            return .{ .choice_extension = try runtime.decodeList(b, root.BHQoSInformation_ExtIEs, 0, -1, false, internal.decode_BHQoSInformation_ExtIEs) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

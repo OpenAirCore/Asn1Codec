@@ -56,22 +56,18 @@ pub const MeasurementPreconfigurationRequired_IEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasurementPreconfigurationRequired_IEsValue) runtime.Error!void {
     b.setPath("MeasurementPreconfigurationRequired_IEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .gnb_cu_ue_f1_ap_id => 0,
-        .gnb_du_ue_f1_ap_id => 1,
-        .trp_prs_info_list => 2,
-    };
-    try b.encodeEnumerated(idx, 3);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .gnb_cu_ue_f1_ap_id => |payload| {
+            try b.encodeEnumerated(0, 3);
             try internal.encode_GNB_CU_UE_F1AP_ID(b, &payload);
         },
         .gnb_du_ue_f1_ap_id => |payload| {
+            try b.encodeEnumerated(1, 3);
             try internal.encode_GNB_DU_UE_F1AP_ID(b, &payload);
         },
         .trp_prs_info_list => |payload| {
+            try b.encodeEnumerated(2, 3);
             try internal.encode_TRP_PRS_Info_List(b, &payload);
         },
     }

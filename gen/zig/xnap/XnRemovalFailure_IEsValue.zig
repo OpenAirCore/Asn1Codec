@@ -56,22 +56,18 @@ pub const XnRemovalFailure_IEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const XnRemovalFailure_IEsValue) runtime.Error!void {
     b.setPath("XnRemovalFailure_IEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .cause => 0,
-        .criticality_diagnostics => 1,
-        .interface_instance_indication => 2,
-    };
-    try b.encodeEnumerated(idx, 3);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .cause => |payload| {
+            try b.encodeEnumerated(0, 3);
             try internal.encode_Cause(b, payload);
         },
         .criticality_diagnostics => |payload| {
+            try b.encodeEnumerated(1, 3);
             try internal.encode_CriticalityDiagnostics(b, payload);
         },
         .interface_instance_indication => |payload| {
+            try b.encodeEnumerated(2, 3);
             try internal.encode_InterfaceInstanceIndication(b, &payload);
         },
     }

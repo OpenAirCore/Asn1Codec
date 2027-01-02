@@ -56,22 +56,18 @@ pub const SCGFailureIndication_IEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const SCGFailureIndication_IEsValue) runtime.Error!void {
     b.setPath("SCGFailureIndication_IEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .ng_ra_nnode_ue_xn_apid => 0,
-        .scg_failure_report_container => 1,
-        .failure_type => 2,
-    };
-    try b.encodeEnumerated(idx, 3);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .ng_ra_nnode_ue_xn_apid => |payload| {
+            try b.encodeEnumerated(0, 3);
             try internal.encode_NG_RANnodeUEXnAPID(b, &payload);
         },
         .scg_failure_report_container => |payload| {
+            try b.encodeEnumerated(1, 3);
             try internal.encode_SCGFailureReportContainer(b, &payload);
         },
         .failure_type => |payload| {
+            try b.encodeEnumerated(2, 3);
             try internal.encode_FailureType(b, &payload);
         },
     }

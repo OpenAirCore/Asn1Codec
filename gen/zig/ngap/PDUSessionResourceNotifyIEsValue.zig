@@ -58,30 +58,26 @@ pub const PDUSessionResourceNotifyIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PDUSessionResourceNotifyIEsValue) runtime.Error!void {
     b.setPath("PDUSessionResourceNotifyIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .amf_ue_ngap_id => 0,
-        .ran_ue_ngap_id => 1,
-        .pdu_session_resource_notify_list => 2,
-        .pdu_session_resource_released_list_not => 3,
-        .user_location_information => 4,
-    };
-    try b.encodeEnumerated(idx, 5);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .amf_ue_ngap_id => |payload| {
+            try b.encodeEnumerated(0, 5);
             try internal.encode_AMF_UE_NGAP_ID(b, &payload);
         },
         .ran_ue_ngap_id => |payload| {
+            try b.encodeEnumerated(1, 5);
             try internal.encode_RAN_UE_NGAP_ID(b, &payload);
         },
         .pdu_session_resource_notify_list => |payload| {
+            try b.encodeEnumerated(2, 5);
             try internal.encode_PDUSessionResourceNotifyList(b, &payload);
         },
         .pdu_session_resource_released_list_not => |payload| {
+            try b.encodeEnumerated(3, 5);
             try internal.encode_PDUSessionResourceReleasedListNot(b, &payload);
         },
         .user_location_information => |payload| {
+            try b.encodeEnumerated(4, 5);
             try internal.encode_UserLocationInformation(b, payload);
         },
     }

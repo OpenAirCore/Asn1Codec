@@ -54,14 +54,10 @@ pub const OTDOA_Information_Type_ItemIEsValue = union(enum) {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const OTDOA_Information_Type_ItemIEsValue) runtime.Error!void {
     b.setPath("OTDOA_Information_Type_ItemIEsValue");
-    const idx: i64 = switch (v.*) {
-        .none => return b.fail(error.ConstraintViolation),
-        .otdoa_information_type_item => 0,
-    };
-    try b.encodeEnumerated(idx, 1);
     switch (v.*) {
-        .none => {},
+        .none => return b.fail(error.ConstraintViolation),
         .otdoa_information_type_item => |payload| {
+            try b.encodeEnumerated(0, 1);
             try internal.encode_OTDOA_Information_Type_Item(b, payload);
         },
     }
