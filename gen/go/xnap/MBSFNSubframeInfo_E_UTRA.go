@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // MBSFNSubframeInfo_E_UTRA is a SEQUENCE OF type
 type MBSFNSubframeInfo_E_UTRA []MBSFNSubframeInfo_E_UTRA_Item

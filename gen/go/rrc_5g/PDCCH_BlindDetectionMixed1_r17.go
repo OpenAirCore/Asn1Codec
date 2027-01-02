@@ -3,7 +3,7 @@
 
 package rrc_5g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // PDCCH_BlindDetectionMixed1_r17_Pdcch_BlindDetectionCG_UE_Mixed1_r17 is a SEQUENCE type
 type PDCCH_BlindDetectionMixed1_r17_Pdcch_BlindDetectionCG_UE_Mixed1_r17 struct {

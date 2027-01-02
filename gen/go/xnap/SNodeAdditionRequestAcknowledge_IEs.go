@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // SNodeAdditionRequestAcknowledge_IEsValue is a CHOICE type for SNodeAdditionRequestAcknowledge_IEs values
 type SNodeAdditionRequestAcknowledge_IEsValuePresent int

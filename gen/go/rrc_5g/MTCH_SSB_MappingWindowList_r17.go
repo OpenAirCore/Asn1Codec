@@ -3,7 +3,7 @@
 
 package rrc_5g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // MTCH_SSB_MappingWindowList_r17 is a SEQUENCE OF type
 type MTCH_SSB_MappingWindowList_r17 []MTCH_SSB_MappingWindowCycleOffset_r17

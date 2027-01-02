@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // MultiBandInfo_v9e0 is a SEQUENCE type
 type MultiBandInfo_v9e0 struct {

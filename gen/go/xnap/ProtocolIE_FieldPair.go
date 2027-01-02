@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // ProtocolIE_FieldPair is a SEQUENCE type
 type ProtocolIE_FieldPair struct {

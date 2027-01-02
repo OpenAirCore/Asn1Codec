@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // PDCP_Parameters_v1430_SupportedUplinkOnlyROHC_Profiles_r14 is a SEQUENCE type
 type PDCP_Parameters_v1430_SupportedUplinkOnlyROHC_Profiles_r14 struct {

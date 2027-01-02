@@ -3,7 +3,7 @@
 
 package f1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // Service_Status is a SEQUENCE type
 type Service_Status struct {

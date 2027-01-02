@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // GWUS_Paging_ProbThresh_NB_r16 is an ENUMERATED type
 type GWUS_Paging_ProbThresh_NB_r16 int64

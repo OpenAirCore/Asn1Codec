@@ -3,8 +3,8 @@ package ngaputils
 import (
 	"encoding/binary"
 
-	"codeup.aliyun.com/radionxt/Asn1Codec/gen/go/ngap"
-	"codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+	"github.com/OpenAirCore/Asn1Codec/gen/go/ngap"
+	"github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 )
 
 // PortNumberToInt 将 NGAP PortNumber(2 字节大端)转换为 int32。

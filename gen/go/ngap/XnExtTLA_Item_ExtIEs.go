@@ -3,7 +3,7 @@
 
 package ngap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // XnExtTLA_Item_ExtIEsValue is a CHOICE type for XnExtTLA_Item_ExtIEs values
 type XnExtTLA_Item_ExtIEsValuePresent int

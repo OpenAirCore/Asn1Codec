@@ -3,7 +3,7 @@
 
 package f1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // Candidate_SpCell_ItemIEsValue is a CHOICE type for Candidate_SpCell_ItemIEs values
 type Candidate_SpCell_ItemIEsValuePresent int

@@ -3,7 +3,7 @@
 
 package f1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // NR_Mode_Info is a CHOICE type
 type NR_Mode_InfoPresent int

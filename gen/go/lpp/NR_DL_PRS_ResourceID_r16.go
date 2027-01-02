@@ -3,7 +3,7 @@
 
 package lpp
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // NR_DL_PRS_ResourceID_r16 is an INTEGER type
 type NR_DL_PRS_ResourceID_r16 int64

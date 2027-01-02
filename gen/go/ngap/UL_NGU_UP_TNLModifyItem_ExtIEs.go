@@ -3,7 +3,7 @@
 
 package ngap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // UL_NGU_UP_TNLModifyItem_ExtIEsValue is a CHOICE type for UL_NGU_UP_TNLModifyItem_ExtIEs values
 type UL_NGU_UP_TNLModifyItem_ExtIEsValuePresent int

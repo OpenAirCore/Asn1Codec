@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // PMCH_Config_r12_DataMCS_r12 is a CHOICE type
 type PMCH_Config_r12_DataMCS_r12Present int

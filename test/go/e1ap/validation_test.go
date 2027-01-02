@@ -3,7 +3,7 @@ package e1ap
 import (
 	"testing"
 
-	e1ap "codeup.aliyun.com/radionxt/Asn1Codec/gen/go/e1ap"
+	e1ap "github.com/OpenAirCore/Asn1Codec/gen/go/e1ap"
 )
 
 func TestE1apValidateMandatoryAndMismatch(t *testing.T) {

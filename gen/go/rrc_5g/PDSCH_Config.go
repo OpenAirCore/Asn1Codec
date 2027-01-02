@@ -3,7 +3,7 @@
 
 package rrc_5g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // PDSCH_Config_Prb_BundlingType_StaticBundling is a SEQUENCE type
 type PDSCH_Config_Prb_BundlingType_StaticBundling struct {

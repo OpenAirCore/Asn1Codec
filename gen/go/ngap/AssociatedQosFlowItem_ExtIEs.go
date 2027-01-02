@@ -3,7 +3,7 @@
 
 package ngap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // AssociatedQosFlowItem_ExtIEsValue is a CHOICE type for AssociatedQosFlowItem_ExtIEs values
 type AssociatedQosFlowItem_ExtIEsValuePresent int

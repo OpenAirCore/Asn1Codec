@@ -3,7 +3,7 @@
 
 package lpp
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // NR_DL_AoD_MeasElement_r16_Nr_los_nlos_Indicator_r17 is a CHOICE type
 type NR_DL_AoD_MeasElement_r16_Nr_los_nlos_Indicator_r17Present int

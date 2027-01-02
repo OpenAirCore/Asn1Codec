@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // LocationInfo_r10_LocationCoordinates_r10 is a CHOICE type
 type LocationInfo_r10_LocationCoordinates_r10Present int

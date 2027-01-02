@@ -3,7 +3,7 @@
 
 package e1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // E1ReleaseRequestIEsValue is a CHOICE type for E1ReleaseRequestIEs values
 type E1ReleaseRequestIEsValuePresent int

@@ -3,7 +3,7 @@
 
 package f1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // CandidateCellwithMeasurements_Item_ExtIEsValue is a CHOICE type for CandidateCellwithMeasurements_Item_ExtIEs values
 type CandidateCellwithMeasurements_Item_ExtIEsValuePresent int

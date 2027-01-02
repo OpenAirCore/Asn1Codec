@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // DeltaTxD_OffsetListPUCCH_v1130 is a SEQUENCE type
 type DeltaTxD_OffsetListPUCCH_v1130 struct {

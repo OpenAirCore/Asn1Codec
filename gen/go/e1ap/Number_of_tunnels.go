@@ -3,7 +3,7 @@
 
 package e1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // Number_of_tunnels is an INTEGER type
 type Number_of_tunnels int64

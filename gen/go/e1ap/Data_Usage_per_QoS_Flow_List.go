@@ -3,7 +3,7 @@
 
 package e1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // Data_Usage_per_QoS_Flow_List is a SEQUENCE OF type
 type Data_Usage_per_QoS_Flow_List []Data_Usage_per_QoS_Flow_Item

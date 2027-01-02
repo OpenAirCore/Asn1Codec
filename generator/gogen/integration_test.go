@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	"codeup.aliyun.com/radionxt/Asn1Codec/ast"
-	"codeup.aliyun.com/radionxt/Asn1Codec/parser"
+	"github.com/OpenAirCore/Asn1Codec/ast"
+	"github.com/OpenAirCore/Asn1Codec/parser"
 )
 
 func TestFullPipeline(t *testing.T) {
@@ -128,7 +128,7 @@ END
 	if err != nil {
 		t.Fatal(err)
 	}
-	gomod := "module generated\ngo 1.24\nrequire codeup.aliyun.com/radionxt/Asn1Codec v0.0.0\nreplace codeup.aliyun.com/radionxt/Asn1Codec => " + root + "\n"
+	gomod := "module generated\ngo 1.24\nrequire github.com/OpenAirCore/Asn1Codec v0.0.0\nreplace github.com/OpenAirCore/Asn1Codec => " + root + "\n"
 	if err := os.WriteFile(filepath.Join(tmpDir, "go.mod"), []byte(gomod), 0644); err != nil {
 		t.Fatal(err)
 	}
@@ -406,7 +406,7 @@ END
 	absDir := filepath.Dir(filepath.Dir(cwd))
 	os.Remove(cleanLink)
 	os.Symlink(absDir, cleanLink)
-	gomod := "module testroot\ngo 1.26.3\nrequire codeup.aliyun.com/radionxt/Asn1Codec v0.0.0\nreplace codeup.aliyun.com/radionxt/Asn1Codec => " + cleanLink + "\n"
+	gomod := "module testroot\ngo 1.26.3\nrequire github.com/OpenAirCore/Asn1Codec v0.0.0\nreplace github.com/OpenAirCore/Asn1Codec => " + cleanLink + "\n"
 	if err := os.WriteFile(filepath.Join(tmpDir, "go.mod"), []byte(gomod), 0644); err != nil {
 		t.Fatalf("write go.mod: %v", err)
 	}
@@ -418,7 +418,7 @@ END
 import (
     "fmt"
     "testroot/testmod"
-    runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+    runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
     "os"
 )
 func encodeInt(v int64) []byte {

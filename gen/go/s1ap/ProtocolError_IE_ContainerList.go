@@ -3,7 +3,7 @@
 
 package s1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // ProtocolError_IE_ContainerList is a reference to ProtocolIE_ContainerList
 type ProtocolError_IE_ContainerList ProtocolIE_ContainerList

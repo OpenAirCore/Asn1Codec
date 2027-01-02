@@ -3,7 +3,7 @@
 
 package rrc_5g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // CG_CandidateList_CriticalExtensions_C1 is a CHOICE type
 type CG_CandidateList_CriticalExtensions_C1Present int

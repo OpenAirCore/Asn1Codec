@@ -3,7 +3,7 @@
 
 package s1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // M7Configuration_ExtIEsValue is a CHOICE type for M7Configuration_ExtIEs values
 type M7Configuration_ExtIEsValuePresent int

@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // MDT_Configuration_ExtIEsValue is a CHOICE type for MDT_Configuration_ExtIEs values
 type MDT_Configuration_ExtIEsValuePresent int

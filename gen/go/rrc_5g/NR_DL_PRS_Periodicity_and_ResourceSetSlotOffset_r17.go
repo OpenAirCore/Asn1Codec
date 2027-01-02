@@ -3,7 +3,7 @@
 
 package rrc_5g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // NR_DL_PRS_Periodicity_and_ResourceSetSlotOffset_r17_Scs15_r17 is a CHOICE type
 type NR_DL_PRS_Periodicity_and_ResourceSetSlotOffset_r17_Scs15_r17Present int

@@ -3,7 +3,7 @@
 
 package s1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // Routing_ID is an INTEGER type
 type Routing_ID int64

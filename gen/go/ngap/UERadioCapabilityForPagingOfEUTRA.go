@@ -3,7 +3,7 @@
 
 package ngap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // UERadioCapabilityForPagingOfEUTRA is an OCTET STRING type
 type UERadioCapabilityForPagingOfEUTRA []byte

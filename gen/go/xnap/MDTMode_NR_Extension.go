@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // MDTMode_NR_Extension is a reference to ProtocolIE_Single_Container
 type MDTMode_NR_Extension ProtocolIE_Single_Container

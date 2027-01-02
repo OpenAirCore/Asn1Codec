@@ -3,7 +3,7 @@
 
 package e1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // BCMRBSetupModifyResponseList_Item_ExtIEsValue is a CHOICE type for BCMRBSetupModifyResponseList_Item_ExtIEs values
 type BCMRBSetupModifyResponseList_Item_ExtIEsValuePresent int

@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // SPDCCH_Elements_r15_Setup_ResourceBlockAssignment_r15 is a SEQUENCE type
 type SPDCCH_Elements_r15_Setup_ResourceBlockAssignment_r15 struct {

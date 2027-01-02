@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // NRDL_ULTransmissionPeriodicity is an ENUMERATED type
 type NRDL_ULTransmissionPeriodicity int64

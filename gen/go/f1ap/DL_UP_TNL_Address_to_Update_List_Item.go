@@ -3,7 +3,7 @@
 
 package f1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // DL_UP_TNL_Address_to_Update_List_Item is a SEQUENCE type
 type DL_UP_TNL_Address_to_Update_List_Item struct {

@@ -3,7 +3,7 @@
 
 package ngap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // RedCapIndication is an ENUMERATED type
 type RedCapIndication int64

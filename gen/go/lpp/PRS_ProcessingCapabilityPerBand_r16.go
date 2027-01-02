@@ -3,7 +3,7 @@
 
 package lpp
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // PRS_ProcessingCapabilityPerBand_r16_SupportedBandwidthPRS_r16 is a CHOICE type
 type PRS_ProcessingCapabilityPerBand_r16_SupportedBandwidthPRS_r16Present int

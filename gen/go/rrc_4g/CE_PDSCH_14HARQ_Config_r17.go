@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // CE_PDSCH_14HARQ_Config_r17 is a SEQUENCE type
 type CE_PDSCH_14HARQ_Config_r17 struct {

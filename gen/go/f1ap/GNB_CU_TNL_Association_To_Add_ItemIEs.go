@@ -3,7 +3,7 @@
 
 package f1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // GNB_CU_TNL_Association_To_Add_ItemIEsValue is a CHOICE type for GNB_CU_TNL_Association_To_Add_ItemIEs values
 type GNB_CU_TNL_Association_To_Add_ItemIEsValuePresent int

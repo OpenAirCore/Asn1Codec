@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // SlotConfiguration_List is a SEQUENCE OF type
 type SlotConfiguration_List []SlotConfiguration_List_Item

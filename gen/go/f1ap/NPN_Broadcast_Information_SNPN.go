@@ -3,7 +3,7 @@
 
 package f1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // NPN_Broadcast_Information_SNPN is a SEQUENCE type
 type NPN_Broadcast_Information_SNPN struct {

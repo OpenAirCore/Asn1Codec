@@ -3,7 +3,7 @@
 
 package rrc_5g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // CrossCarrierSchedulingSCell_SpCell_r17_SupportedSCS_Combinations_r17 is a SEQUENCE type
 type CrossCarrierSchedulingSCell_SpCell_r17_SupportedSCS_Combinations_r17 struct {

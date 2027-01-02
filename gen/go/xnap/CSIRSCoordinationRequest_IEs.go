@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // CSIRSCoordinationRequest_IEsValue is a CHOICE type for CSIRSCoordinationRequest_IEs values
 type CSIRSCoordinationRequest_IEsValuePresent int

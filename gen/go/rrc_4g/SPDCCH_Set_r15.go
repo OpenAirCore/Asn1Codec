@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // SPDCCH_Set_r15 is a SEQUENCE OF type
 type SPDCCH_Set_r15 []SPDCCH_Elements_r15

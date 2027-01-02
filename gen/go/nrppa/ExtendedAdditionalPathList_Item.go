@@ -3,7 +3,7 @@
 
 package nrppa
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // ExtendedAdditionalPathList_Item is a SEQUENCE type
 type ExtendedAdditionalPathList_Item struct {

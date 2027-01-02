@@ -3,7 +3,7 @@
 
 package s1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // URI_Address is a reference to VisibleString
 type URI_Address []byte

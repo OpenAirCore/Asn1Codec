@@ -3,7 +3,7 @@
 
 package lpp
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // HA_EllipsoidPointWithScalableUncertaintyEllipse_r16 is a SEQUENCE type
 type HA_EllipsoidPointWithScalableUncertaintyEllipse_r16 struct {

@@ -3,7 +3,7 @@
 
 package s1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // E_RABToBeModifiedItemBearerModIndIEsValue is a CHOICE type for E_RABToBeModifiedItemBearerModIndIEs values
 type E_RABToBeModifiedItemBearerModIndIEsValuePresent int

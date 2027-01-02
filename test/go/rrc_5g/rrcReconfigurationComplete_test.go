@@ -1,8 +1,8 @@
 package rrc
 
 import (
-	rrc "codeup.aliyun.com/radionxt/Asn1Codec/gen/go/rrc_5g"
-	"codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+	rrc "github.com/OpenAirCore/Asn1Codec/gen/go/rrc_5g"
+	"github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 	"encoding/json"
 	"os"
 	"testing"

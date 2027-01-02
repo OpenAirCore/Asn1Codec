@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // DataForwardingInfoFromTargetNGRANnode_ExtIEsValue is a CHOICE type for DataForwardingInfoFromTargetNGRANnode_ExtIEs values
 type DataForwardingInfoFromTargetNGRANnode_ExtIEsValuePresent int

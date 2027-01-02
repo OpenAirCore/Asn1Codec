@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // DLInformationTransfer_NB_r13_IEs is a SEQUENCE type
 type DLInformationTransfer_NB_r13_IEs struct {

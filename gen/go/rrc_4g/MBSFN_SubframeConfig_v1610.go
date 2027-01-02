@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // MBSFN_SubframeConfig_v1610_SubframeAllocation_v1610 is a CHOICE type
 type MBSFN_SubframeConfig_v1610_SubframeAllocation_v1610Present int

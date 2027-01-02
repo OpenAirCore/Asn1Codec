@@ -3,7 +3,7 @@
 
 package s1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // Time_UE_StayedInCell_EnhancedGranularity is an INTEGER type
 type Time_UE_StayedInCell_EnhancedGranularity int64

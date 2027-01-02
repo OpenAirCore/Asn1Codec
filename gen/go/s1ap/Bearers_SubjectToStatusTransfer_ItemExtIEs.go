@@ -3,7 +3,7 @@
 
 package s1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // Bearers_SubjectToStatusTransfer_ItemExtIEsValue is a CHOICE type for Bearers_SubjectToStatusTransfer_ItemExtIEs values
 type Bearers_SubjectToStatusTransfer_ItemExtIEsValuePresent int

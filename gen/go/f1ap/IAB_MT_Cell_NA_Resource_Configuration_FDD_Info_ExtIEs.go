@@ -3,7 +3,7 @@
 
 package f1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // IAB_MT_Cell_NA_Resource_Configuration_FDD_Info_ExtIEs is an empty IE set of CLASS F1AP_PROTOCOL_EXTENSION
 type IAB_MT_Cell_NA_Resource_Configuration_FDD_Info_ExtIEs struct{}

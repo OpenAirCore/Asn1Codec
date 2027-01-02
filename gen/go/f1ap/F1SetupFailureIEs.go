@@ -3,7 +3,7 @@
 
 package f1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // F1SetupFailureIEsValue is a CHOICE type for F1SetupFailureIEs values
 type F1SetupFailureIEsValuePresent int

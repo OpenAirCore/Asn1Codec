@@ -3,7 +3,7 @@
 
 package lpp
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // NPRS_Info_r14_PartA_r14_NprsBitmap_r14 is a CHOICE type
 type NPRS_Info_r14_PartA_r14_NprsBitmap_r14Present int

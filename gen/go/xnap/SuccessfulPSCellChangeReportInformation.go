@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // SuccessfulPSCellChangeReportInformation is a SEQUENCE OF type
 type SuccessfulPSCellChangeReportInformation []SuccessfulPSCellChangeReportList_Item

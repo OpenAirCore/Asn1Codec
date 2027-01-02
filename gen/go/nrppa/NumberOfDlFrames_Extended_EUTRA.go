@@ -3,7 +3,7 @@
 
 package nrppa
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // NumberOfDlFrames_Extended_EUTRA is an INTEGER type
 type NumberOfDlFrames_Extended_EUTRA int64

@@ -3,7 +3,7 @@
 
 package rrc_5g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // DL_PRS_QCL_Info_r17_Ssb_r17 is a SEQUENCE type
 type DL_PRS_QCL_Info_r17_Ssb_r17 struct {

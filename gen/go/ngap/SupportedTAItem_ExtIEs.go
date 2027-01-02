@@ -3,7 +3,7 @@
 
 package ngap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // SupportedTAItem_ExtIEsValue is a CHOICE type for SupportedTAItem_ExtIEs values
 type SupportedTAItem_ExtIEsValuePresent int

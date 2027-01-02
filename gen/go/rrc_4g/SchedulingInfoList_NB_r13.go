@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // SchedulingInfoList_NB_r13 is a SEQUENCE OF type
 type SchedulingInfoList_NB_r13 []SchedulingInfo_NB_r13

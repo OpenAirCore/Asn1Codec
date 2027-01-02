@@ -3,7 +3,7 @@
 
 package ngap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // CancelledCellsInTAI_NR_Item is a SEQUENCE type
 type CancelledCellsInTAI_NR_Item struct {

@@ -3,7 +3,7 @@
 
 package ngap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // FiveG_ProSePC5QoSParameters is a SEQUENCE type
 type FiveG_ProSePC5QoSParameters struct {

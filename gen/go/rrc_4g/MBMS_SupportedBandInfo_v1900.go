@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // MBMS_SupportedBandInfo_v1900_TimeInterleaving_r19 is a SEQUENCE type
 type MBMS_SupportedBandInfo_v1900_TimeInterleaving_r19 struct {

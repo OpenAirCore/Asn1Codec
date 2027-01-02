@@ -3,7 +3,7 @@
 
 package s1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // ReceiveStatusOfULPDCPSDUsPDCP_SNlength18 is a BIT STRING type
 type ReceiveStatusOfULPDCPSDUsPDCP_SNlength18 runtime.BitString

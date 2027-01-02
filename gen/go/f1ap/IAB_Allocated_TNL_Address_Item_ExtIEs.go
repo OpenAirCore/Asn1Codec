@@ -3,7 +3,7 @@
 
 package f1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // IAB_Allocated_TNL_Address_Item_ExtIEs is an empty IE set of CLASS F1AP_PROTOCOL_EXTENSION
 type IAB_Allocated_TNL_Address_Item_ExtIEs struct{}

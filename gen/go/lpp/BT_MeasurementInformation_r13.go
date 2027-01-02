@@ -3,7 +3,7 @@
 
 package lpp
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // BT_MeasurementInformation_r13 is a SEQUENCE type
 type BT_MeasurementInformation_r13 struct {

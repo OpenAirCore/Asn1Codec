@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // SystemInformationBlockType2_v10m0_IEs_FreqInfo_v10l0 is a SEQUENCE type
 type SystemInformationBlockType2_v10m0_IEs_FreqInfo_v10l0 struct {

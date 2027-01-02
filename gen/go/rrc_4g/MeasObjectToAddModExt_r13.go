@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // MeasObjectToAddModExt_r13_MeasObject_r13 is a CHOICE type
 type MeasObjectToAddModExt_r13_MeasObject_r13Present int

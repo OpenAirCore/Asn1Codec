@@ -3,7 +3,7 @@
 
 package nrppa
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // PrivateMessage_IEs is an empty IE set of CLASS NRPPA_PRIVATE_IES
 type PrivateMessage_IEs struct{}

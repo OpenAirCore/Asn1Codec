@@ -3,7 +3,7 @@
 
 package f1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // UACPLMN_Item_ExtIEsValue is a CHOICE type for UACPLMN_Item_ExtIEs values
 type UACPLMN_Item_ExtIEsValuePresent int

@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // XnUAddressInfoperPDUSession_List is a SEQUENCE OF type
 type XnUAddressInfoperPDUSession_List []XnUAddressInfoperPDUSession_Item

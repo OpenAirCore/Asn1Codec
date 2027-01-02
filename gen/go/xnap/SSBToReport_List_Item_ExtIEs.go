@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // SSBToReport_List_Item_ExtIEs is an empty IE set of CLASS XNAP_PROTOCOL_EXTENSION
 type SSBToReport_List_Item_ExtIEs struct{}

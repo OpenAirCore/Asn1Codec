@@ -3,7 +3,7 @@
 
 package f1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // Supported_MBS_FSA_ID_List is a SEQUENCE OF type
 type Supported_MBS_FSA_ID_List []MBS_FrequencySelectionArea_Identity

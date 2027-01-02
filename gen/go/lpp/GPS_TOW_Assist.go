@@ -3,7 +3,7 @@
 
 package lpp
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // GPS_TOW_Assist is a SEQUENCE OF type
 type GPS_TOW_Assist []GPS_TOW_AssistElement

@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // UEAssistanceInformation_v1430_IEs_Sps_AssistanceInformation_r14 is a SEQUENCE type
 type UEAssistanceInformation_v1430_IEs_Sps_AssistanceInformation_r14 struct {

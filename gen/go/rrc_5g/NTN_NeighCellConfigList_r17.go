@@ -3,7 +3,7 @@
 
 package rrc_5g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // NTN_NeighCellConfigList_r17 is a SEQUENCE OF type
 type NTN_NeighCellConfigList_r17 []NTN_NeighCellConfig_r17

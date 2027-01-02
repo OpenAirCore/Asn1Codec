@@ -3,7 +3,7 @@
 
 package rrc_5g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // SCGFailureInformation_v1590_IEs is a SEQUENCE type
 type SCGFailureInformation_v1590_IEs struct {

@@ -3,7 +3,7 @@
 
 package f1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // Recommended_SSBs_for_Paging_List_Item is a SEQUENCE type
 type Recommended_SSBs_for_Paging_List_Item struct {

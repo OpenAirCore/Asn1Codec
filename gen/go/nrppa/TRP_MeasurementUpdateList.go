@@ -3,7 +3,7 @@
 
 package nrppa
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // TRP_MeasurementUpdateList is a SEQUENCE OF type
 type TRP_MeasurementUpdateList []TRP_MeasurementUpdateItem

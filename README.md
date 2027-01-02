@@ -90,7 +90,7 @@ Flags:
 #### Parse an ASN.1 file
 
 ```go
-import "codeup.aliyun.com/radionxt/Asn1Codec/parser"
+import "github.com/OpenAirCore/Asn1Codec/parser"
 
 mod, err := parser.ParseString(asn1Source)
 // mod is *ast.Module with all types, constraints, etc.
@@ -99,7 +99,7 @@ mod, err := parser.ParseString(asn1Source)
 #### Generate Go code
 
 ```go
-import "codeup.aliyun.com/radionxt/Asn1Codec/generator"
+import "github.com/OpenAirCore/Asn1Codec/generator"
 
 code, err := generator.GenerateGo(mod)
 // code is a string of Go source with Encode/Decode methods
@@ -108,7 +108,7 @@ code, err := generator.GenerateGo(mod)
 #### Use the runtime directly
 
 ```go
-import "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 b := goruntime.NewBitBuffer(goruntime.UPER)
 _ = b.EncodeBoolean(true)

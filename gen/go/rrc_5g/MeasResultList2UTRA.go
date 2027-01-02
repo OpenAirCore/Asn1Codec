@@ -3,7 +3,7 @@
 
 package rrc_5g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // MeasResultList2UTRA is a SEQUENCE OF type
 type MeasResultList2UTRA []MeasResult2UTRA_FDD_r16

@@ -3,7 +3,7 @@
 
 package f1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // Cancel_all_Warning_Messages_Indicator is an ENUMERATED type
 type Cancel_all_Warning_Messages_Indicator int64

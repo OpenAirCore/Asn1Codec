@@ -3,7 +3,7 @@
 
 package lpp
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // SSR_PhaseCenterVariationList_r18 is a SEQUENCE OF type
 type SSR_PhaseCenterVariationList_r18 []int64

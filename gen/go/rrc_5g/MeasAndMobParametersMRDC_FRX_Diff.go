@@ -3,7 +3,7 @@
 
 package rrc_5g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // MeasAndMobParametersMRDC_FRX_Diff is a SEQUENCE type
 type MeasAndMobParametersMRDC_FRX_Diff struct {

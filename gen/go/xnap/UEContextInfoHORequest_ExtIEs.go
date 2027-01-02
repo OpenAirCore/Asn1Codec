@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // UEContextInfoHORequest_ExtIEsValue is a CHOICE type for UEContextInfoHORequest_ExtIEs values
 type UEContextInfoHORequest_ExtIEsValuePresent int

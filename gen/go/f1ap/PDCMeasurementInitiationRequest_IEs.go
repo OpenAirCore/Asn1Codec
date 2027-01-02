@@ -3,7 +3,7 @@
 
 package f1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // PDCMeasurementInitiationRequest_IEsValue is a CHOICE type for PDCMeasurementInitiationRequest_IEs values
 type PDCMeasurementInitiationRequest_IEsValuePresent int

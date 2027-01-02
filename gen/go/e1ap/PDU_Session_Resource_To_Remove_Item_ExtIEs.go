@@ -3,7 +3,7 @@
 
 package e1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // PDU_Session_Resource_To_Remove_Item_ExtIEsValue is a CHOICE type for PDU_Session_Resource_To_Remove_Item_ExtIEs values
 type PDU_Session_Resource_To_Remove_Item_ExtIEsValuePresent int

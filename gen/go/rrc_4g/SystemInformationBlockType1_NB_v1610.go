@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // SystemInformationBlockType1_NB_v1610_CellAccessRelatedInfo_5GC_r16 is a SEQUENCE type
 type SystemInformationBlockType1_NB_v1610_CellAccessRelatedInfo_5GC_r16 struct {

@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // ResourceReservationConfigDL_r16_ResourceReservationFreq_r16 is a CHOICE type
 type ResourceReservationConfigDL_r16_ResourceReservationFreq_r16Present int

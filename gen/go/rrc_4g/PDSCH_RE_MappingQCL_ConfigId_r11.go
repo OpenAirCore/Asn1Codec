@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // PDSCH_RE_MappingQCL_ConfigId_r11 is an INTEGER type
 type PDSCH_RE_MappingQCL_ConfigId_r11 int64

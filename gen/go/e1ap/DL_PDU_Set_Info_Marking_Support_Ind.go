@@ -3,7 +3,7 @@
 
 package e1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // DL_PDU_Set_Info_Marking_Support_Ind is an ENUMERATED type
 type DL_PDU_Set_Info_Marking_Support_Ind int64

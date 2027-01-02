@@ -3,7 +3,7 @@
 
 package f1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // BroadcastMRBs_ToBeSetupMod_Item is a SEQUENCE type
 type BroadcastMRBs_ToBeSetupMod_Item struct {

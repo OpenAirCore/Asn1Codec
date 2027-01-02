@@ -3,7 +3,7 @@
 
 package s1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // SourceBSS_ToTargetBSS_TransparentContainer is an OCTET STRING type
 type SourceBSS_ToTargetBSS_TransparentContainer []byte

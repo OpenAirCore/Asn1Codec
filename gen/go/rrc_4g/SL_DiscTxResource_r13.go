@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // SL_DiscTxResource_r13_Setup is a CHOICE type
 type SL_DiscTxResource_r13_SetupPresent int

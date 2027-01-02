@@ -3,7 +3,7 @@
 
 package f1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // UL_UP_TNL_Information_to_Update_List is a SEQUENCE OF type
 type UL_UP_TNL_Information_to_Update_List []UL_UP_TNL_Information_to_Update_List_ItemIEs

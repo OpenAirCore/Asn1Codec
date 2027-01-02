@@ -3,7 +3,7 @@
 
 package lpp
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // OTDOA_NeighbourCellInfoListNB_r14 is a SEQUENCE OF type
 type OTDOA_NeighbourCellInfoListNB_r14 []OTDOA_NeighbourCellInfoNB_r14

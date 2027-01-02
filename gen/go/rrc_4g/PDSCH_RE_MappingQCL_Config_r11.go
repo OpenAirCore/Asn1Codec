@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // PDSCH_RE_MappingQCL_Config_r11_OptionalSetOfFields_r11_Mbsfn_SubframeConfigList_r11_Setup is a SEQUENCE type
 type PDSCH_RE_MappingQCL_Config_r11_OptionalSetOfFields_r11_Mbsfn_SubframeConfigList_r11_Setup struct {

@@ -3,7 +3,7 @@
 
 package lpp
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // NR_DL_AIML_PRS_ProcessingCapabilityElement_r19_SupportedBandwidthPRS_r19 is a CHOICE type
 type NR_DL_AIML_PRS_ProcessingCapabilityElement_r19_SupportedBandwidthPRS_r19Present int

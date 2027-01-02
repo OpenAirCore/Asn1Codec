@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // AntennaInfoDedicatedSTTI_r15_Setup_CodebookSubsetRestriction is a CHOICE type
 type AntennaInfoDedicatedSTTI_r15_Setup_CodebookSubsetRestrictionPresent int

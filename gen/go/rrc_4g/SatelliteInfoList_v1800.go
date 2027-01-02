@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // SatelliteInfoList_v1800 is a SEQUENCE OF type
 type SatelliteInfoList_v1800 []CarrierFreqList_v1800

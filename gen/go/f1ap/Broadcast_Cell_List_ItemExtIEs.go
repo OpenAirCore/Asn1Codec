@@ -3,7 +3,7 @@
 
 package f1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // Broadcast_Cell_List_ItemExtIEs is an empty IE set of CLASS F1AP_PROTOCOL_EXTENSION
 type Broadcast_Cell_List_ItemExtIEs struct{}

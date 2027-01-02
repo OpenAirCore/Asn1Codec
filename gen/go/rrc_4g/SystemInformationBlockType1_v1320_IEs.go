@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // SystemInformationBlockType1_v1320_IEs_FreqHoppingParametersDL_r13_Interval_DLHoppingConfigCommonModeA_r13 is a CHOICE type
 type SystemInformationBlockType1_v1320_IEs_FreqHoppingParametersDL_r13_Interval_DLHoppingConfigCommonModeA_r13Present int

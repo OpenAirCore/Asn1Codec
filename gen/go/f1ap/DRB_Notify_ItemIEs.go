@@ -3,7 +3,7 @@
 
 package f1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // DRB_Notify_ItemIEsValue is a CHOICE type for DRB_Notify_ItemIEs values
 type DRB_Notify_ItemIEsValuePresent int

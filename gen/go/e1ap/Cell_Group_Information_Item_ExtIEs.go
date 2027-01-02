@@ -3,7 +3,7 @@
 
 package e1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // Cell_Group_Information_Item_ExtIEsValue is a CHOICE type for Cell_Group_Information_Item_ExtIEs values
 type Cell_Group_Information_Item_ExtIEsValuePresent int

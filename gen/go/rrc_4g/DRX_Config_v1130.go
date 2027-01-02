@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // DRX_Config_v1130_LongDRX_CycleStartOffset_v1130 is a CHOICE type
 type DRX_Config_v1130_LongDRX_CycleStartOffset_v1130Present int

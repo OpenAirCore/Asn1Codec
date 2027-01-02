@@ -3,7 +3,7 @@
 
 package rrc_5g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // ARFCN_ValueUTRA_FDD_r16 is an INTEGER type
 type ARFCN_ValueUTRA_FDD_r16 int64

@@ -3,7 +3,7 @@
 
 package rrc_5g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // SRS_CarrierSwitching_Srs_TPC_PDCCH_Group is a CHOICE type
 type SRS_CarrierSwitching_Srs_TPC_PDCCH_GroupPresent int

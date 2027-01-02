@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // AreaScopeOfMDT_NR_ExtIEsValue is a CHOICE type for AreaScopeOfMDT_NR_ExtIEs values
 type AreaScopeOfMDT_NR_ExtIEsValuePresent int

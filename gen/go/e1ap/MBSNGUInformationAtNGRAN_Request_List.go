@@ -3,7 +3,7 @@
 
 package e1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // MBSNGUInformationAtNGRAN_Request_List is a SEQUENCE OF type
 type MBSNGUInformationAtNGRAN_Request_List []MBSNGUInformationAtNGRAN_Request_Item

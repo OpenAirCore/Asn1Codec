@@ -3,7 +3,7 @@
 
 package rrc_5g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // SRS_ResourceListConfigCLI_r16 is a SEQUENCE OF type
 type SRS_ResourceListConfigCLI_r16 []SRS_ResourceConfigCLI_r16

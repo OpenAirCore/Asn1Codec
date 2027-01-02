@@ -3,7 +3,7 @@
 
 package f1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // Cells_Failed_to_be_Activated_List is a SEQUENCE OF type
 type Cells_Failed_to_be_Activated_List []Cells_Failed_to_be_Activated_List_ItemIEs

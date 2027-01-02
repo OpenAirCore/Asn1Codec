@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // PDUSessionsToBeAdded_SNModRequest_Item_ExtIEsValue is a CHOICE type for PDUSessionsToBeAdded_SNModRequest_Item_ExtIEs values
 type PDUSessionsToBeAdded_SNModRequest_Item_ExtIEsValuePresent int

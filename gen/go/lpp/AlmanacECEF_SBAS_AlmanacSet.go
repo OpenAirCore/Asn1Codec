@@ -3,7 +3,7 @@
 
 package lpp
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // AlmanacECEF_SBAS_AlmanacSet is a SEQUENCE type
 type AlmanacECEF_SBAS_AlmanacSet struct {

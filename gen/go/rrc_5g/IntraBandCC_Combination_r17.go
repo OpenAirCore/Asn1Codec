@@ -3,7 +3,7 @@
 
 package rrc_5g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // IntraBandCC_Combination_r17 is a SEQUENCE OF type
 type IntraBandCC_Combination_r17 []CC_State_r17

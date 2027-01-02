@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // ThresholdEUTRA_v1250 is a reference to CSI_RSRP_Range_r12
 type ThresholdEUTRA_v1250 CSI_RSRP_Range_r12

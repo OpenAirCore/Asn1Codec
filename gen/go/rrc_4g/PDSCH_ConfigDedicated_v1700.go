@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // PDSCH_ConfigDedicated_v1700 is a SEQUENCE type
 type PDSCH_ConfigDedicated_v1700 struct {

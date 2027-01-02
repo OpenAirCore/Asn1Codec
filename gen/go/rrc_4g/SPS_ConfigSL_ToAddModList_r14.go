@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // SPS_ConfigSL_ToAddModList_r14 is a SEQUENCE OF type
 type SPS_ConfigSL_ToAddModList_r14 []SPS_ConfigSL_r14

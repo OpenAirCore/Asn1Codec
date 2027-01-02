@@ -3,7 +3,7 @@
 
 package f1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // MulticastMRBs_Setup_List is a SEQUENCE OF type
 type MulticastMRBs_Setup_List []MulticastMRBs_Setup_ItemIEs

@@ -3,7 +3,7 @@
 
 package f1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // PRS_Measurement_Info_List is a SEQUENCE OF type
 type PRS_Measurement_Info_List []PRS_Measurement_Info_List_Item

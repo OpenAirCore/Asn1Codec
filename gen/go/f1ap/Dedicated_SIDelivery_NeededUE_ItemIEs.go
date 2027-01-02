@@ -3,7 +3,7 @@
 
 package f1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // Dedicated_SIDelivery_NeededUE_ItemIEsValue is a CHOICE type for Dedicated_SIDelivery_NeededUE_ItemIEs values
 type Dedicated_SIDelivery_NeededUE_ItemIEsValuePresent int

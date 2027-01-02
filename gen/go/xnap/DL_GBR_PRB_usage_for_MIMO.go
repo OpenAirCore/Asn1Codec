@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // DL_GBR_PRB_usage_for_MIMO is an INTEGER type
 type DL_GBR_PRB_usage_for_MIMO int64

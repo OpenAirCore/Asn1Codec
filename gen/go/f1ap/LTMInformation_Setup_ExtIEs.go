@@ -3,7 +3,7 @@
 
 package f1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // LTMInformation_Setup_ExtIEsValue is a CHOICE type for LTMInformation_Setup_ExtIEs values
 type LTMInformation_Setup_ExtIEsValuePresent int

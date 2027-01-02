@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // NeighbourInformation_E_UTRA is a SEQUENCE OF type
 type NeighbourInformation_E_UTRA []NeighbourInformation_E_UTRA_Item

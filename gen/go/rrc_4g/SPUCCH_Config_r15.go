@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // SPUCCH_Config_r15_Setup_Dummy is a SEQUENCE type
 type SPUCCH_Config_r15_Setup_Dummy struct {

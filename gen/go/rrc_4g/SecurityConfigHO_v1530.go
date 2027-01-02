@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // SecurityConfigHO_v1530_HandoverType_v1530_Intra5GC is a SEQUENCE type
 type SecurityConfigHO_v1530_HandoverType_v1530_Intra5GC struct {

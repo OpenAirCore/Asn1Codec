@@ -3,7 +3,7 @@
 
 package e1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // DRB_Failed_Mod_Item_NG_RAN is a SEQUENCE type
 type DRB_Failed_Mod_Item_NG_RAN struct {

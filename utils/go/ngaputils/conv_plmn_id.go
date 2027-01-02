@@ -4,9 +4,9 @@ import (
 	"encoding/hex"
 	"strings"
 
-	"codeup.aliyun.com/radionxt/Asn1Codec/gen/go/ngap"
-	"codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
-	"codeup.aliyun.com/radionxt/Asn1Codec/utils/go/ngaputils/models"
+	"github.com/OpenAirCore/Asn1Codec/gen/go/ngap"
+	"github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
+	"github.com/OpenAirCore/Asn1Codec/utils/go/ngaputils/models"
 )
 
 // PlmnIdToModels 将 NGAP PLMNIdentity(3 字节 BCD 编码)转换为模型 PlmnId。

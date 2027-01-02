@@ -3,7 +3,7 @@
 
 package rrc_5g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // SRS_SpatialRelationInfo_ReferenceSignal_Srs is a SEQUENCE type
 type SRS_SpatialRelationInfo_ReferenceSignal_Srs struct {

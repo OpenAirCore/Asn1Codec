@@ -3,7 +3,7 @@
 
 package s1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // ProtocolIE_ContainerPairList is a SEQUENCE OF type
 type ProtocolIE_ContainerPairList []ProtocolIE_ContainerPair

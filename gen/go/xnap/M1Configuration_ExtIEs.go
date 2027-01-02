@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // M1Configuration_ExtIEsValue is a CHOICE type for M1Configuration_ExtIEs values
 type M1Configuration_ExtIEsValuePresent int

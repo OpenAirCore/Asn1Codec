@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // SNPN_CellIdListforMDT is a SEQUENCE OF type
 type SNPN_CellIdListforMDT []SNPN_CellIdforMDT_Item

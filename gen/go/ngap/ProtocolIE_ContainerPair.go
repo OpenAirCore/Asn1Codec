@@ -3,7 +3,7 @@
 
 package ngap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // ProtocolIE_ContainerPair is a SEQUENCE OF type
 type ProtocolIE_ContainerPair []ProtocolIE_FieldPair

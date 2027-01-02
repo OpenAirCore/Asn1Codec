@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // MCS_PSSCH_Range_r15 is a SEQUENCE type
 type MCS_PSSCH_Range_r15 struct {

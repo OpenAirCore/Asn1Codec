@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // RAT_RestrictionsItem_ExtIEsValue is a CHOICE type for RAT_RestrictionsItem_ExtIEs values
 type RAT_RestrictionsItem_ExtIEsValuePresent int

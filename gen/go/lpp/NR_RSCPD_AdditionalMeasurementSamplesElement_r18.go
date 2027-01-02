@@ -3,7 +3,7 @@
 
 package lpp
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // NR_RSCPD_AdditionalMeasurementSamplesElement_r18 is a SEQUENCE type
 type NR_RSCPD_AdditionalMeasurementSamplesElement_r18 struct {

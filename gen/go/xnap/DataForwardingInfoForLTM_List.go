@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // DataForwardingInfoForLTM_List is a SEQUENCE OF type
 type DataForwardingInfoForLTM_List []DataForwardingInfoForLTM_Item

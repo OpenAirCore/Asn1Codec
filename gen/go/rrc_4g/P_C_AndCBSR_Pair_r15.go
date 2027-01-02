@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // P_C_AndCBSR_Pair_r15 is a SEQUENCE OF type
 type P_C_AndCBSR_Pair_r15 []P_C_AndCBSR_r15

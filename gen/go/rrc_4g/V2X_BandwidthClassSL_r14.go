@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // V2X_BandwidthClassSL_r14 is a SEQUENCE OF type
 type V2X_BandwidthClassSL_r14 []V2X_BandwidthClass_r14

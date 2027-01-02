@@ -3,7 +3,7 @@
 
 package lpp
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // DL_PRS_QCL_Info_r16_Ssb_r16 is a SEQUENCE type
 type DL_PRS_QCL_Info_r16_Ssb_r16 struct {

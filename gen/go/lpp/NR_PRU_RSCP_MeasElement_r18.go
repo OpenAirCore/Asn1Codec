@@ -3,7 +3,7 @@
 
 package lpp
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // NR_PRU_RSCP_MeasElement_r18_Nr_los_nlos_Indicator_r18 is a CHOICE type
 type NR_PRU_RSCP_MeasElement_r18_Nr_los_nlos_Indicator_r18Present int

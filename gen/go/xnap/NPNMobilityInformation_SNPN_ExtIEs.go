@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // NPNMobilityInformation_SNPN_ExtIEsValue is a CHOICE type for NPNMobilityInformation_SNPN_ExtIEs values
 type NPNMobilityInformation_SNPN_ExtIEsValuePresent int

@@ -3,7 +3,7 @@
 
 package f1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // PC5RLCChannelRequiredToBeReleasedItem_ExtIEsValue is a CHOICE type for PC5RLCChannelRequiredToBeReleasedItem_ExtIEs values
 type PC5RLCChannelRequiredToBeReleasedItem_ExtIEsValuePresent int

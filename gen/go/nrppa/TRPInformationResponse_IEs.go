@@ -3,7 +3,7 @@
 
 package nrppa
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // TRPInformationResponse_IEsValue is a CHOICE type for TRPInformationResponse_IEs values
 type TRPInformationResponse_IEsValuePresent int

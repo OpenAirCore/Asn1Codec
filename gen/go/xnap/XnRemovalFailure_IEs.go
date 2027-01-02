@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // XnRemovalFailure_IEsValue is a CHOICE type for XnRemovalFailure_IEs values
 type XnRemovalFailure_IEsValuePresent int

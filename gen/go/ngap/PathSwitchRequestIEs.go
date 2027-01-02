@@ -3,7 +3,7 @@
 
 package ngap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // PathSwitchRequestIEsValue is a CHOICE type for PathSwitchRequestIEs values
 type PathSwitchRequestIEsValuePresent int

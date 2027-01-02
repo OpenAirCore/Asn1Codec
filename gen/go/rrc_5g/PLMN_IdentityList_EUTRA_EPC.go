@@ -3,7 +3,7 @@
 
 package rrc_5g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // PLMN_IdentityList_EUTRA_EPC is a SEQUENCE OF type
 type PLMN_IdentityList_EUTRA_EPC []PLMN_Identity

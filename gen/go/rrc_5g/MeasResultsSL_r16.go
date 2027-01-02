@@ -3,7 +3,7 @@
 
 package rrc_5g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // MeasResultsSL_r16_MeasResultsListSL_r16 is a CHOICE type
 type MeasResultsSL_r16_MeasResultsListSL_r16Present int

@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // SDT_SRB_between_NewNode_OldNode is a SEQUENCE type
 type SDT_SRB_between_NewNode_OldNode struct {

@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // ServedCells_ToModify_E_UTRA is a SEQUENCE OF type
 type ServedCells_ToModify_E_UTRA []ServedCells_ToModify_E_UTRA_Item

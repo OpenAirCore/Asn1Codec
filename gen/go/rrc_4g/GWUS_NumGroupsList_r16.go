@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // GWUS_NumGroupsList_r16 is a SEQUENCE OF type
 type GWUS_NumGroupsList_r16 []GWUS_NumGroups_r16

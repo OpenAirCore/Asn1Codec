@@ -4,7 +4,7 @@ import (
 	"strconv"
 	"strings"
 
-	"codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+	"github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 )
 
 // UEAmbrToInt64 将 UE-AMBR 的字符串形式(如 "1 Gbps")转换为 int64 比特率(bps)。

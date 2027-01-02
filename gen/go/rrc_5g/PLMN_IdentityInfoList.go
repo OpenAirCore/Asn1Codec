@@ -3,7 +3,7 @@
 
 package rrc_5g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // PLMN_IdentityInfoList is a SEQUENCE OF type
 type PLMN_IdentityInfoList []PLMN_IdentityInfo

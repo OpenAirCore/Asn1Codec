@@ -3,7 +3,7 @@
 
 package rrc_5g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // CodebookComboParametersAddition_r16_Type1SP_Type2_null_r16 is a SEQUENCE type
 type CodebookComboParametersAddition_r16_Type1SP_Type2_null_r16 struct {

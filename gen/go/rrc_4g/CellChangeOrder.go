@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // CellChangeOrder_TargetRAT_Type_Geran is a SEQUENCE type
 type CellChangeOrder_TargetRAT_Type_Geran struct {

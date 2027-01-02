@@ -3,7 +3,7 @@
 
 package rrc_5g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // MeasurementTimingConfiguration_v1610_IEs_Csi_RS_Config_r16 is a SEQUENCE type
 type MeasurementTimingConfiguration_v1610_IEs_Csi_RS_Config_r16 struct {

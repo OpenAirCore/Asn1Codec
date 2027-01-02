@@ -3,7 +3,7 @@
 
 package ngap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // CancelledCellsInTAI_EUTRA is a SEQUENCE OF type
 type CancelledCellsInTAI_EUTRA []CancelledCellsInTAI_EUTRA_Item

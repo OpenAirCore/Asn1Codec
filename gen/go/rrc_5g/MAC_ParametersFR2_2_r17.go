@@ -3,7 +3,7 @@
 
 package rrc_5g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // MAC_ParametersFR2_2_r17_Drx_Adaptation_r17 is a SEQUENCE type
 type MAC_ParametersFR2_2_r17_Drx_Adaptation_r17 struct {

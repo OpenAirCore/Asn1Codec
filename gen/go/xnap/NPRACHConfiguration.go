@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // NPRACHConfiguration_Fdd_or_tdd is a CHOICE type
 type NPRACHConfiguration_Fdd_or_tddPresent int

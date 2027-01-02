@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // RCLWI_Config_r13_Command_SteerToWLAN_r13 is a SEQUENCE type
 type RCLWI_Config_r13_Command_SteerToWLAN_r13 struct {

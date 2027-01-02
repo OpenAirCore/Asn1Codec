@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // CellInfoListGERAN_r9 is a SEQUENCE OF type
 type CellInfoListGERAN_r9 []CellInfoGERAN_r9

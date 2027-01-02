@@ -1,7 +1,7 @@
 package gogen
 
 import (
-	"codeup.aliyun.com/radionxt/Asn1Codec/parser"
+	"github.com/OpenAirCore/Asn1Codec/parser"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -19,7 +19,7 @@ func TestExtensionReferenceVectors(t *testing.T) {
  BitsList ::= SEQUENCE OF BOOLEAN
  END`
 	runGeneratedTest(t, source, `package sample
-import ("testing";"fmt";runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime")
+import ("testing";"fmt";runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime")
 func TestVectors(t *testing.T){
  for _,c:=range []runtime.Codec{runtime.UPER,runtime.APER}{
   flat:=Flat{Root:true,AddedPresent:true,Added:true};group:=Grouped{Root:true,AddedPresent:true,Added:true}
@@ -38,7 +38,7 @@ func TestContainingEditsAndErrorVisibility(t *testing.T) {
  Inner ::= SEQUENCE { count INTEGER (0..255) }
  Outer ::= SEQUENCE { payload OCTET STRING (CONTAINING Inner) }
  END`, `package sample
- import("testing";runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime")
+ import("testing";runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime")
  func TestEdit(t *testing.T){
  v:=Outer{Payload:&Inner{Count:1}};b:=runtime.NewBitBuffer(runtime.UPER);if e:=v.Encode(b);e!=nil{t.Fatal(e)}
  var d Outer;if e:=d.Decode(runtime.NewBitBufferFromBytes(b.Bytes(),runtime.UPER));e!=nil{t.Fatal(e)}
@@ -69,7 +69,7 @@ func runGeneratedTest(t *testing.T, source, harness string) {
 	if e != nil {
 		t.Fatal(e)
 	}
-	mod := "module sample\ngo 1.24\nrequire codeup.aliyun.com/radionxt/Asn1Codec v0.0.0\nreplace codeup.aliyun.com/radionxt/Asn1Codec => " + root + "\n"
+	mod := "module sample\ngo 1.24\nrequire github.com/OpenAirCore/Asn1Codec v0.0.0\nreplace github.com/OpenAirCore/Asn1Codec => " + root + "\n"
 	if e := os.WriteFile(filepath.Join(dir, "go.mod"), []byte(mod), 0644); e != nil {
 		t.Fatal(e)
 	}

@@ -3,7 +3,7 @@
 
 package ngap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // EUTRAN_CellReportItem_ExtIEs is an empty IE set of CLASS NGAP_PROTOCOL_EXTENSION
 type EUTRAN_CellReportItem_ExtIEs struct{}

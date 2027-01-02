@@ -3,7 +3,7 @@
 
 package rrc_5g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // NPN_Identity_r16_Pni_npn_r16 is a SEQUENCE type
 type NPN_Identity_r16_Pni_npn_r16 struct {

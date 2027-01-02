@@ -3,7 +3,7 @@
 
 package ngap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // TAIBasedQMC_ExtIEs is an empty IE set of CLASS NGAP_PROTOCOL_EXTENSION
 type TAIBasedQMC_ExtIEs struct{}

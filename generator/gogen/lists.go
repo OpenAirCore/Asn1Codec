@@ -1,8 +1,8 @@
 package gogen
 
 import (
-	"codeup.aliyun.com/radionxt/Asn1Codec/ast"
-	"codeup.aliyun.com/radionxt/Asn1Codec/generator/semantic"
+	"github.com/OpenAirCore/Asn1Codec/ast"
+	"github.com/OpenAirCore/Asn1Codec/generator/semantic"
 	"strings"
 )
 

@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // RACH_Skip_r14_TargetTA_r14 is a CHOICE type
 type RACH_Skip_r14_TargetTA_r14Present int

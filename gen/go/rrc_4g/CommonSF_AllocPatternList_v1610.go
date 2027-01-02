@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // CommonSF_AllocPatternList_v1610 is a SEQUENCE OF type
 type CommonSF_AllocPatternList_v1610 []MBSFN_SubframeConfig_v1610

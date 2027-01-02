@@ -3,7 +3,7 @@
 
 package rrc_5g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // CondTriggerConfig_r16_CondEventId_CondEventA3 is a SEQUENCE type
 type CondTriggerConfig_r16_CondEventId_CondEventA3 struct {

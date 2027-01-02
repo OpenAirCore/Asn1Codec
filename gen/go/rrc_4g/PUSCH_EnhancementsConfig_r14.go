@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // PUSCH_EnhancementsConfig_r14_Setup_Interval_ULHoppingPUSCH_Enh_r14 is a CHOICE type
 type PUSCH_EnhancementsConfig_r14_Setup_Interval_ULHoppingPUSCH_Enh_r14Present int

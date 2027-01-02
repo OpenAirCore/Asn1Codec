@@ -3,7 +3,7 @@
 
 package f1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // Mobile_IAB_MTUserLocationInformation is a SEQUENCE type
 type Mobile_IAB_MTUserLocationInformation struct {

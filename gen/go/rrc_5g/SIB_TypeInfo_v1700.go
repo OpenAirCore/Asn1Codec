@@ -3,7 +3,7 @@
 
 package rrc_5g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // SIB_TypeInfo_v1700_SibType_r17_Type2_r17 is a SEQUENCE type
 type SIB_TypeInfo_v1700_SibType_r17_Type2_r17 struct {

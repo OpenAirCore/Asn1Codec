@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // LTMPSCellInformation_UpdateReq_ExtIEsValue is a CHOICE type for LTMPSCellInformation_UpdateReq_ExtIEs values
 type LTMPSCellInformation_UpdateReq_ExtIEsValuePresent int

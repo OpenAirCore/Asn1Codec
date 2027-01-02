@@ -3,7 +3,7 @@
 
 package f1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // BHChannels_SetupMod_ItemIEsValue is a CHOICE type for BHChannels_SetupMod_ItemIEs values
 type BHChannels_SetupMod_ItemIEsValuePresent int

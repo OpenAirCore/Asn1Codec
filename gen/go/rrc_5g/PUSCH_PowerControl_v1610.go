@@ -3,7 +3,7 @@
 
 package rrc_5g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // PUSCH_PowerControl_v1610_Olpc_ParameterSet is a SEQUENCE type
 type PUSCH_PowerControl_v1610_Olpc_ParameterSet struct {

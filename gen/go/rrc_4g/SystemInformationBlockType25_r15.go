@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // SystemInformationBlockType25_r15_Uac_AC1_SelectAssistInfo_r15 is a CHOICE type
 type SystemInformationBlockType25_r15_Uac_AC1_SelectAssistInfo_r15Present int

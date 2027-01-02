@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // E_UTRA_NR_CellResourceCoordinationResponse is a SEQUENCE type
 type E_UTRA_NR_CellResourceCoordinationResponse struct {

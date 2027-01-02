@@ -3,7 +3,7 @@
 
 package f1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // PWS_Failed_NR_CGI_List_ItemIEsValue is a CHOICE type for PWS_Failed_NR_CGI_List_ItemIEs values
 type PWS_Failed_NR_CGI_List_ItemIEsValuePresent int

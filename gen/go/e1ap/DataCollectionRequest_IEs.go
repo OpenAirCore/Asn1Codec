@@ -3,7 +3,7 @@
 
 package e1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // DataCollectionRequest_IEsValue is a CHOICE type for DataCollectionRequest_IEs values
 type DataCollectionRequest_IEsValuePresent int

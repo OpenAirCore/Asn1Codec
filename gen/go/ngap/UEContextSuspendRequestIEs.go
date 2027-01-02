@@ -3,7 +3,7 @@
 
 package ngap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // UEContextSuspendRequestIEsValue is a CHOICE type for UEContextSuspendRequestIEs values
 type UEContextSuspendRequestIEsValuePresent int

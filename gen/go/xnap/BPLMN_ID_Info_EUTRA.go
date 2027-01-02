@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // BPLMN_ID_Info_EUTRA is a SEQUENCE OF type
 type BPLMN_ID_Info_EUTRA []BPLMN_ID_Info_EUTRA_Item

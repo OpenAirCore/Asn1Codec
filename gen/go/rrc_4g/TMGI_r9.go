@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // TMGI_r9_Plmn_Id_r9 is a CHOICE type
 type TMGI_r9_Plmn_Id_r9Present int

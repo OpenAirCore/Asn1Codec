@@ -3,7 +3,7 @@
 
 package rrc_5g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // CarrierFreqEUTRA_ThreshX_Q is a SEQUENCE type
 type CarrierFreqEUTRA_ThreshX_Q struct {

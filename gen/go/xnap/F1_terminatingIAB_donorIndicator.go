@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // F1_terminatingIAB_donorIndicator is an ENUMERATED type
 type F1_terminatingIAB_donorIndicator int64

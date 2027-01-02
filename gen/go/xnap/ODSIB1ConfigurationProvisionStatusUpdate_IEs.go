@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // ODSIB1ConfigurationProvisionStatusUpdate_IEsValue is a CHOICE type for ODSIB1ConfigurationProvisionStatusUpdate_IEs values
 type ODSIB1ConfigurationProvisionStatusUpdate_IEsValuePresent int

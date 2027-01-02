@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // PosSystemInformation_r15_IEs_PosSIB_TypeAndInfo_r15 is a CHOICE type
 type PosSystemInformation_r15_IEs_PosSIB_TypeAndInfo_r15Present int

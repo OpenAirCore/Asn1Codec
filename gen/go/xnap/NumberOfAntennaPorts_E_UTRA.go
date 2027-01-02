@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // NumberOfAntennaPorts_E_UTRA is an ENUMERATED type
 type NumberOfAntennaPorts_E_UTRA int64

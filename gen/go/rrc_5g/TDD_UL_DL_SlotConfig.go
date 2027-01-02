@@ -3,7 +3,7 @@
 
 package rrc_5g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // TDD_UL_DL_SlotConfig_Symbols_Explicit is a SEQUENCE type
 type TDD_UL_DL_SlotConfig_Symbols_Explicit struct {

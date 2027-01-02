@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // EPDCCH_Config_r11_Config_r11_Setup_SubframePatternConfig_r11_Setup is a SEQUENCE type
 type EPDCCH_Config_r11_Config_r11_Setup_SubframePatternConfig_r11_Setup struct {

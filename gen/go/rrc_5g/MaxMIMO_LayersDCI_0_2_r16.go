@@ -3,7 +3,7 @@
 
 package rrc_5g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // MaxMIMO_LayersDCI_0_2_r16 is an INTEGER type
 type MaxMIMO_LayersDCI_0_2_r16 int64

@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // E_UTRAMultibandInfoList is a SEQUENCE OF type
 type E_UTRAMultibandInfoList []E_UTRAFrequencyBandIndicator

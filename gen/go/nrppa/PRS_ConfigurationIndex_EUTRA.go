@@ -3,7 +3,7 @@
 
 package nrppa
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // PRS_ConfigurationIndex_EUTRA is an INTEGER type
 type PRS_ConfigurationIndex_EUTRA int64

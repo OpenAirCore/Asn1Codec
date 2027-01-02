@@ -3,7 +3,7 @@
 
 package s1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // SourceRNC_ToTargetRNC_TransparentContainer is an OCTET STRING type
 type SourceRNC_ToTargetRNC_TransparentContainer []byte

@@ -3,7 +3,7 @@
 
 package f1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // RRC_Version_ExtIEsValue is a CHOICE type for RRC_Version_ExtIEs values
 type RRC_Version_ExtIEsValuePresent int

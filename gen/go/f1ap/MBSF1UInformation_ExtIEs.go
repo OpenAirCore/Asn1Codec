@@ -3,7 +3,7 @@
 
 package f1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // MBSF1UInformation_ExtIEsValue is a CHOICE type for MBSF1UInformation_ExtIEs values
 type MBSF1UInformation_ExtIEsValuePresent int

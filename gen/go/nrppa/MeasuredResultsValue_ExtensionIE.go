@@ -3,7 +3,7 @@
 
 package nrppa
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // MeasuredResultsValue_ExtensionIEValue is a CHOICE type for MeasuredResultsValue_ExtensionIE values
 type MeasuredResultsValue_ExtensionIEValuePresent int

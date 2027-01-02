@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // PUR_PUSCH_Config_r16_Pur_GrantInfo_r16_Ce_ModeA is a SEQUENCE type
 type PUR_PUSCH_Config_r16_Pur_GrantInfo_r16_Ce_ModeA struct {

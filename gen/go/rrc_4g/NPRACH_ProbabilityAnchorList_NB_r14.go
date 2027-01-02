@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // NPRACH_ProbabilityAnchorList_NB_r14 is a SEQUENCE OF type
 type NPRACH_ProbabilityAnchorList_NB_r14 []NPRACH_ProbabilityAnchor_NB_r14

@@ -3,7 +3,7 @@
 
 package f1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // GNBDUResourceConfigurationFailureIEsValue is a CHOICE type for GNBDUResourceConfigurationFailureIEs values
 type GNBDUResourceConfigurationFailureIEsValuePresent int

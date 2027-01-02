@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // SystemInformationBlockType6_v8h0_IEs is a SEQUENCE type
 type SystemInformationBlockType6_v8h0_IEs struct {

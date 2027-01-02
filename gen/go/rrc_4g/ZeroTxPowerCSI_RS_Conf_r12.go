@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // ZeroTxPowerCSI_RS_Conf_r12 is a CHOICE type
 type ZeroTxPowerCSI_RS_Conf_r12Present int

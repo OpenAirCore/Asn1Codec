@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // SL_TxPoolToReleaseListExt_r13 is a SEQUENCE OF type
 type SL_TxPoolToReleaseListExt_r13 []SL_TxPoolIdentity_v1310

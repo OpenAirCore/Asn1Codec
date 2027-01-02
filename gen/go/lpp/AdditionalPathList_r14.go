@@ -3,7 +3,7 @@
 
 package lpp
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // AdditionalPathList_r14 is a SEQUENCE OF type
 type AdditionalPathList_r14 []AdditionalPath_r14

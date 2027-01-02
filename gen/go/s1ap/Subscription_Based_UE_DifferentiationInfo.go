@@ -3,7 +3,7 @@
 
 package s1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // Subscription_Based_UE_DifferentiationInfo is a SEQUENCE type
 type Subscription_Based_UE_DifferentiationInfo struct {

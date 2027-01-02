@@ -3,7 +3,7 @@
 
 package e1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // DRB_Required_To_Remove_Item_EUTRAN is a SEQUENCE type
 type DRB_Required_To_Remove_Item_EUTRAN struct {

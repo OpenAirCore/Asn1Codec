@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // MBMS_SAI_InterFreqList_v1140 is a SEQUENCE OF type
 type MBMS_SAI_InterFreqList_v1140 []MBMS_SAI_InterFreq_v1140

@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // SL_CommConfig_r12_CommTxResources_r12_Setup_Scheduled_r12 is a SEQUENCE type
 type SL_CommConfig_r12_CommTxResources_r12_Setup_Scheduled_r12 struct {

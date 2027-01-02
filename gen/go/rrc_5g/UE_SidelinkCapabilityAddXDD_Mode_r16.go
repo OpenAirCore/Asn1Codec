@@ -3,7 +3,7 @@
 
 package rrc_5g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // UE_SidelinkCapabilityAddXDD_Mode_r16 is a SEQUENCE type
 type UE_SidelinkCapabilityAddXDD_Mode_r16 struct {

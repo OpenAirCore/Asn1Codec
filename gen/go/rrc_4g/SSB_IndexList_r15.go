@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // SSB_IndexList_r15 is a SEQUENCE OF type
 type SSB_IndexList_r15 []RS_IndexNR_r15

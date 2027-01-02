@@ -3,7 +3,7 @@
 
 package f1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // IAB_Allocated_TNL_Address_List is a SEQUENCE OF type
 type IAB_Allocated_TNL_Address_List []IAB_Allocated_TNL_Address_List_ItemIEs

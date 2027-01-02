@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // SystemInformationBlockType20_NB_r14_Sc_mcch_CarrierConfig_r14 is a CHOICE type
 type SystemInformationBlockType20_NB_r14_Sc_mcch_CarrierConfig_r14Present int

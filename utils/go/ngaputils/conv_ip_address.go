@@ -3,8 +3,8 @@ package ngaputils
 import (
 	"net"
 
-	"codeup.aliyun.com/radionxt/Asn1Codec/gen/go/ngap"
-	"codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+	"github.com/OpenAirCore/Asn1Codec/gen/go/ngap"
+	"github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 )
 
 // IPAddressToString 将 NGAP TransportLayerAddress 拆分为 ipv4/ipv6 地址字符串。

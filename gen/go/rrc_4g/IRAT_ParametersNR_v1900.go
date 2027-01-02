@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // IRAT_ParametersNR_v1900 is a SEQUENCE type
 type IRAT_ParametersNR_v1900 struct {

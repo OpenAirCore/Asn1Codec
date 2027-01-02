@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // Coverage_Modification_List_Item_ExtIEsValue is a CHOICE type for Coverage_Modification_List_Item_ExtIEs values
 type Coverage_Modification_List_Item_ExtIEsValuePresent int

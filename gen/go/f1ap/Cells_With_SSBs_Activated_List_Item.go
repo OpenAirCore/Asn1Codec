@@ -3,7 +3,7 @@
 
 package f1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // Cells_With_SSBs_Activated_List_Item is a SEQUENCE type
 type Cells_With_SSBs_Activated_List_Item struct {

@@ -3,7 +3,7 @@
 
 package lpp
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // DL_PRS_StartTime_and_Duration_r17_Dl_prs_duration_r17 is a SEQUENCE type
 type DL_PRS_StartTime_and_Duration_r17_Dl_prs_duration_r17 struct {

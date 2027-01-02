@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // ResourceStatusFailure_IEsValue is a CHOICE type for ResourceStatusFailure_IEs values
 type ResourceStatusFailure_IEsValuePresent int

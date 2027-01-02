@@ -3,7 +3,7 @@
 
 package lpp
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // NR_TRP_LocationInfo_r16 is a SEQUENCE OF type
 type NR_TRP_LocationInfo_r16 []NR_TRP_LocationInfoPerFreqLayer_r16

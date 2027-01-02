@@ -3,7 +3,7 @@
 
 package f1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // Neighbour_Cell_Information_ItemExtIEsValue is a CHOICE type for Neighbour_Cell_Information_ItemExtIEs values
 type Neighbour_Cell_Information_ItemExtIEsValuePresent int

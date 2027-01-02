@@ -4,8 +4,8 @@ import (
 	"encoding/json"
 	"testing"
 
-	lpp "codeup.aliyun.com/radionxt/Asn1Codec/gen/go/lpp"
-	"codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+	lpp "github.com/OpenAirCore/Asn1Codec/gen/go/lpp"
+	"github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 	"github.com/stretchr/testify/require"
 )

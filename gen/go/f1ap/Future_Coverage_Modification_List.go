@@ -3,7 +3,7 @@
 
 package f1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // Future_Coverage_Modification_List is a SEQUENCE OF type
 type Future_Coverage_Modification_List []Future_Coverage_Modification_Item

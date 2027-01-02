@@ -3,7 +3,7 @@
 
 package rrc_5g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // NR_PRS_MeasurementInfoList_r16 is a SEQUENCE OF type
 type NR_PRS_MeasurementInfoList_r16 []NR_PRS_MeasurementInfo_r16

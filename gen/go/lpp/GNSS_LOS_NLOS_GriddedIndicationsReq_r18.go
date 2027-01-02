@@ -3,7 +3,7 @@
 
 package lpp
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // GNSS_LOS_NLOS_GriddedIndicationsReq_r18_RelativeLocationInfo_r18 is a CHOICE type
 type GNSS_LOS_NLOS_GriddedIndicationsReq_r18_RelativeLocationInfo_r18Present int

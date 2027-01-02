@@ -3,7 +3,7 @@
 
 package f1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // CriticalityDiagnostics_IE_List is a SEQUENCE OF type
 type CriticalityDiagnostics_IE_List []CriticalityDiagnostics_IE_Item

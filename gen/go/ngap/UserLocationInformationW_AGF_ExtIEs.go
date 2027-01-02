@@ -3,7 +3,7 @@
 
 package ngap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // UserLocationInformationW_AGF_ExtIEsValue is a CHOICE type for UserLocationInformationW_AGF_ExtIEs values
 type UserLocationInformationW_AGF_ExtIEsValuePresent int

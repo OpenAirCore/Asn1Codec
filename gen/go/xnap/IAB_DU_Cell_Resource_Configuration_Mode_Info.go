@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // IAB_DU_Cell_Resource_Configuration_Mode_Info is a CHOICE type
 type IAB_DU_Cell_Resource_Configuration_Mode_InfoPresent int

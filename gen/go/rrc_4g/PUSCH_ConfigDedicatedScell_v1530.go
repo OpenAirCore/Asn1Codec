@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // PUSCH_ConfigDedicatedScell_v1530_Uci_OnPUSCH_r15_Setup is a SEQUENCE type
 type PUSCH_ConfigDedicatedScell_v1530_Uci_OnPUSCH_r15_Setup struct {

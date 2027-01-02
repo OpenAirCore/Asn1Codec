@@ -3,7 +3,7 @@
 
 package f1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // SRBs_SetupMod_List is a SEQUENCE OF type
 type SRBs_SetupMod_List []SRBs_SetupMod_ItemIEs

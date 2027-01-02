@@ -3,7 +3,7 @@
 
 package f1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // IAB_DU_Cell_Resource_Configuration_FDD_Info_ExtIEsValue is a CHOICE type for IAB_DU_Cell_Resource_Configuration_FDD_Info_ExtIEs values
 type IAB_DU_Cell_Resource_Configuration_FDD_Info_ExtIEsValuePresent int

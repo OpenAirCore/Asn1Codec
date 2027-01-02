@@ -3,7 +3,7 @@
 
 package lpp
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // LOS_NLOS_Indicator_r17_Indicator_r17 is a CHOICE type
 type LOS_NLOS_Indicator_r17_Indicator_r17Present int

@@ -3,7 +3,7 @@
 
 package rrc_5g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // CodebookParameters_v1610_SupportedCSI_RS_ResourceListAlt_r16 is a SEQUENCE type
 type CodebookParameters_v1610_SupportedCSI_RS_ResourceListAlt_r16 struct {

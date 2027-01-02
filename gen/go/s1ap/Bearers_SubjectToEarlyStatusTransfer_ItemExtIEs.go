@@ -3,7 +3,7 @@
 
 package s1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // Bearers_SubjectToEarlyStatusTransfer_ItemExtIEs is an empty IE set of CLASS S1AP_PROTOCOL_EXTENSION
 type Bearers_SubjectToEarlyStatusTransfer_ItemExtIEs struct{}

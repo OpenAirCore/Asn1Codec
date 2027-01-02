@@ -3,7 +3,7 @@
 
 package s1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // UplinkS1cdma2000tunnelling is a SEQUENCE type
 type UplinkS1cdma2000tunnelling struct {

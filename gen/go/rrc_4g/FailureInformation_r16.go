@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // FailureInformation_r16_CriticalExtensions is a CHOICE type
 type FailureInformation_r16_CriticalExtensionsPresent int

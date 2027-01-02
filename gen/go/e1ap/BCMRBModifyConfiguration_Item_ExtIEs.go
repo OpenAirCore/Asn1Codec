@@ -3,7 +3,7 @@
 
 package e1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // BCMRBModifyConfiguration_Item_ExtIEsValue is a CHOICE type for BCMRBModifyConfiguration_Item_ExtIEs values
 type BCMRBModifyConfiguration_Item_ExtIEsValuePresent int

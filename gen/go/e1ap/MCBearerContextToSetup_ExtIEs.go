@@ -3,7 +3,7 @@
 
 package e1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // MCBearerContextToSetup_ExtIEsValue is a CHOICE type for MCBearerContextToSetup_ExtIEs values
 type MCBearerContextToSetup_ExtIEsValuePresent int

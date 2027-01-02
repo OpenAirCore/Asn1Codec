@@ -3,7 +3,7 @@
 
 package nrppa
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // TRP_PRS_Information_List is a SEQUENCE OF type
 type TRP_PRS_Information_List []TRP_PRS_Information_List_Item

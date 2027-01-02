@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // UEAssistanceInformation_r11_CriticalExtensions_C1 is a CHOICE type
 type UEAssistanceInformation_r11_CriticalExtensions_C1Present int

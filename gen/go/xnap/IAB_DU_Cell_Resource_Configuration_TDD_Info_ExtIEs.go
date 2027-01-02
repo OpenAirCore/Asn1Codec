@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // IAB_DU_Cell_Resource_Configuration_TDD_Info_ExtIEs is an empty IE set of CLASS XNAP_PROTOCOL_EXTENSION
 type IAB_DU_Cell_Resource_Configuration_TDD_Info_ExtIEs struct{}

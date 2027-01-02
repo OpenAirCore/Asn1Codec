@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // QoSFlowsSetupMappedtoDRB_ModRqd_SNterminated_Item_ExtIEsValue is a CHOICE type for QoSFlowsSetupMappedtoDRB_ModRqd_SNterminated_Item_ExtIEs values
 type QoSFlowsSetupMappedtoDRB_ModRqd_SNterminated_Item_ExtIEsValuePresent int

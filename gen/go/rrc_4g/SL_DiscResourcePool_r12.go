@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // SL_DiscResourcePool_r12_TxParameters_r12_Ue_SelectedResourceConfig_r12_PoolSelection_r12 is a CHOICE type
 type SL_DiscResourcePool_r12_TxParameters_r12_Ue_SelectedResourceConfig_r12_PoolSelection_r12Present int

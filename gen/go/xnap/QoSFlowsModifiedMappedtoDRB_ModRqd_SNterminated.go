@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // QoSFlowsModifiedMappedtoDRB_ModRqd_SNterminated is a SEQUENCE OF type
 type QoSFlowsModifiedMappedtoDRB_ModRqd_SNterminated []QoSFlowsModifiedMappedtoDRB_ModRqd_SNterminated_Item

@@ -3,7 +3,7 @@
 
 package s1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // UE_Application_Layer_Measurement_Capability is a BIT STRING type
 type UE_Application_Layer_Measurement_Capability runtime.BitString

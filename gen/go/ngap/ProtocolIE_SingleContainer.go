@@ -3,7 +3,7 @@
 
 package ngap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // ProtocolIE_SingleContainer is a reference to ProtocolIE_Field
 type ProtocolIE_SingleContainer ProtocolIE_Field

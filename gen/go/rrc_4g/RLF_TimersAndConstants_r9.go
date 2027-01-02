@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // RLF_TimersAndConstants_r9_Setup is a SEQUENCE type
 type RLF_TimersAndConstants_r9_Setup struct {

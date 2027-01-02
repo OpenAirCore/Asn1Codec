@@ -3,7 +3,7 @@
 
 package rrc_5g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // LTE_CRS_PatternList_r16 is a SEQUENCE OF type
 type LTE_CRS_PatternList_r16 []RateMatchPatternLTE_CRS

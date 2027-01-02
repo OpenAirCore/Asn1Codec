@@ -3,7 +3,7 @@
 
 package f1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // LocationDependentMBSF1UInformation_Item_ExtIEsValue is a CHOICE type for LocationDependentMBSF1UInformation_Item_ExtIEs values
 type LocationDependentMBSF1UInformation_Item_ExtIEsValuePresent int

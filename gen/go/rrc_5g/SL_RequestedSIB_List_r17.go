@@ -3,7 +3,7 @@
 
 package rrc_5g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // SL_RequestedSIB_List_r17 is a SEQUENCE OF type
 type SL_RequestedSIB_List_r17 []SL_SIB_ReqInfo_r17

@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // RadioResourceConfigDedicated_NB_r13_Mac_MainConfig_r13 is a CHOICE type
 type RadioResourceConfigDedicated_NB_r13_Mac_MainConfig_r13Present int

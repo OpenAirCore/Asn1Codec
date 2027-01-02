@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // CondReconfigurationTriggerEUTRA_r16_CondEventId_r16_CondEventA3_r16 is a SEQUENCE type
 type CondReconfigurationTriggerEUTRA_r16_CondEventId_r16_CondEventA3_r16 struct {

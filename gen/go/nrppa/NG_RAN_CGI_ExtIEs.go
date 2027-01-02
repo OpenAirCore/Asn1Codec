@@ -3,7 +3,7 @@
 
 package nrppa
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // NG_RAN_CGI_ExtIEs is an empty IE set of CLASS NRPPA_PROTOCOL_EXTENSION
 type NG_RAN_CGI_ExtIEs struct{}

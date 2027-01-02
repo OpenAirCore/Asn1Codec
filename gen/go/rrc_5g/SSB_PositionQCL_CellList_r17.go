@@ -3,7 +3,7 @@
 
 package rrc_5g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // SSB_PositionQCL_CellList_r17 is a SEQUENCE OF type
 type SSB_PositionQCL_CellList_r17 []SSB_PositionQCL_Cell_r17

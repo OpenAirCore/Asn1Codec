@@ -3,8 +3,8 @@ package ngaputils
 import (
 	"encoding/binary"
 
-	"codeup.aliyun.com/radionxt/Asn1Codec/gen/go/ngap"
-	"codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+	"github.com/OpenAirCore/Asn1Codec/gen/go/ngap"
+	"github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 )
 
 // TimeStampToInt32 将 NGAP TimeStamp(4 字节大端无符号整数)转换为 int32。

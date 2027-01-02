@@ -3,7 +3,7 @@
 
 package e1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // DLDiscarding_ExtIEs is an empty IE set of CLASS E1AP_PROTOCOL_EXTENSION
 type DLDiscarding_ExtIEs struct{}

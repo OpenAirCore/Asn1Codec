@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // PhysicalConfigDedicated_NB_r13_Ntn_ConfigDedicated_r17 is a SEQUENCE type
 type PhysicalConfigDedicated_NB_r13_Ntn_ConfigDedicated_r17 struct {

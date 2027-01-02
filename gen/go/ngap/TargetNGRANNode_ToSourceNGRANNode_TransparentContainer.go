@@ -3,7 +3,7 @@
 
 package ngap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // TargetNGRANNode_ToSourceNGRANNode_TransparentContainer is a SEQUENCE type
 type TargetNGRANNode_ToSourceNGRANNode_TransparentContainer struct {

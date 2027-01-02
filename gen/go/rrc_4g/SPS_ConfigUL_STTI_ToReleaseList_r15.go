@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // SPS_ConfigUL_STTI_ToReleaseList_r15 is a SEQUENCE OF type
 type SPS_ConfigUL_STTI_ToReleaseList_r15 []SPS_ConfigIndex_r15

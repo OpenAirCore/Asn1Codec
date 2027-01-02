@@ -3,7 +3,7 @@
 
 package nrppa
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // OTDOA_Information_Type_ItemExtIEs is an empty IE set of CLASS NRPPA_PROTOCOL_EXTENSION
 type OTDOA_Information_Type_ItemExtIEs struct{}

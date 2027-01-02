@@ -3,7 +3,7 @@
 
 package f1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // BHInfo_ExtIEsValue is a CHOICE type for BHInfo_ExtIEs values
 type BHInfo_ExtIEsValuePresent int

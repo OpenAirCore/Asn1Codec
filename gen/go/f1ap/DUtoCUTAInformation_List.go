@@ -3,7 +3,7 @@
 
 package f1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // DUtoCUTAInformation_List is a SEQUENCE OF type
 type DUtoCUTAInformation_List []DUtoCUTAInformation_Item

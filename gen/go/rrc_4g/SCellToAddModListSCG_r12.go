@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // SCellToAddModListSCG_r12 is a SEQUENCE OF type
 type SCellToAddModListSCG_r12 []Cell_ToAddMod_r12

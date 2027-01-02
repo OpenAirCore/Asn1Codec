@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // UECapabilityEnquiry_v17b0_IEs is a SEQUENCE type
 type UECapabilityEnquiry_v17b0_IEs struct {

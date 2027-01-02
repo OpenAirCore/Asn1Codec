@@ -3,7 +3,7 @@
 
 package e1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // EUTRAN_BearerContextSetupRequestValue is a CHOICE type for EUTRAN_BearerContextSetupRequest values
 type EUTRAN_BearerContextSetupRequestValuePresent int

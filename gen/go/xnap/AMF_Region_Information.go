@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // AMF_Region_Information is a SEQUENCE OF type
 type AMF_Region_Information []GlobalAMF_Region_Information

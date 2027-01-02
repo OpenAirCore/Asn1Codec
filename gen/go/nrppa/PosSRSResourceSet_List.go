@@ -3,7 +3,7 @@
 
 package nrppa
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // PosSRSResourceSet_List is a SEQUENCE OF type
 type PosSRSResourceSet_List []PosSRSResourceSet_Item

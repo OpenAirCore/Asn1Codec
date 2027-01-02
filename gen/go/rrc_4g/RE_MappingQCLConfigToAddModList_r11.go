@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // RE_MappingQCLConfigToAddModList_r11 is a SEQUENCE OF type
 type RE_MappingQCLConfigToAddModList_r11 []PDSCH_RE_MappingQCL_Config_r11

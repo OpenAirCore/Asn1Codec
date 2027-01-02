@@ -3,7 +3,7 @@
 
 package nrppa
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // MeasurementResponse_IEsValue is a CHOICE type for MeasurementResponse_IEs values
 type MeasurementResponse_IEsValuePresent int

@@ -3,7 +3,7 @@
 
 package lpp
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // STEC_SatList_r16 is a SEQUENCE OF type
 type STEC_SatList_r16 []STEC_SatElement_r16

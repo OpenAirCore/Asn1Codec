@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // QoSFlowsToBeSetup_List_Modified_SNterminated is a SEQUENCE OF type
 type QoSFlowsToBeSetup_List_Modified_SNterminated []QoSFlowsToBeSetup_List_Modified_SNterminated_Item

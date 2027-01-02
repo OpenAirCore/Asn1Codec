@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // SL_PPPR_Dest_CarrierFreq is a SEQUENCE type
 type SL_PPPR_Dest_CarrierFreq struct {

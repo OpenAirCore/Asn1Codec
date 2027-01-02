@@ -3,7 +3,7 @@
 
 package f1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // AdditionalPDCPDuplicationTNL_ItemExtIEsValue is a CHOICE type for AdditionalPDCPDuplicationTNL_ItemExtIEs values
 type AdditionalPDCPDuplicationTNL_ItemExtIEsValuePresent int

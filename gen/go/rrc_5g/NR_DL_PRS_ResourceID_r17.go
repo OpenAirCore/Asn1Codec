@@ -3,7 +3,7 @@
 
 package rrc_5g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // NR_DL_PRS_ResourceID_r17 is an INTEGER type
 type NR_DL_PRS_ResourceID_r17 int64

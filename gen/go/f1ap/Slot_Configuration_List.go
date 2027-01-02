@@ -3,7 +3,7 @@
 
 package f1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // Slot_Configuration_List is a SEQUENCE OF type
 type Slot_Configuration_List []Slot_Configuration_Item

@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // MeasResultIdleEUTRA_r15_MeasResult_r15 is a SEQUENCE type
 type MeasResultIdleEUTRA_r15_MeasResult_r15 struct {

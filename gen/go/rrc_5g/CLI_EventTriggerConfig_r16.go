@@ -3,7 +3,7 @@
 
 package rrc_5g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // CLI_EventTriggerConfig_r16_EventId_r16_EventI1_r16 is a SEQUENCE type
 type CLI_EventTriggerConfig_r16_EventId_r16_EventI1_r16 struct {

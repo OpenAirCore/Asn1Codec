@@ -3,9 +3,9 @@ package ngaputils
 import (
 	"testing"
 
-	"codeup.aliyun.com/radionxt/Asn1Codec/gen/go/ngap"
-	"codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
-	"codeup.aliyun.com/radionxt/Asn1Codec/utils/go/ngaputils/models"
+	"github.com/OpenAirCore/Asn1Codec/gen/go/ngap"
+	"github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
+	"github.com/OpenAirCore/Asn1Codec/utils/go/ngaputils/models"
 	"github.com/stretchr/testify/require"
 )
 

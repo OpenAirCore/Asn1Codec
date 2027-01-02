@@ -3,7 +3,7 @@
 
 package ngap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // PDUSessionResourceModifyConfirmTransfer_ExtIEsValue is a CHOICE type for PDUSessionResourceModifyConfirmTransfer_ExtIEs values
 type PDUSessionResourceModifyConfirmTransfer_ExtIEsValuePresent int

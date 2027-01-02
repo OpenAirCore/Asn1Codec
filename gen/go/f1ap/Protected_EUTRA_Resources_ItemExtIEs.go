@@ -3,7 +3,7 @@
 
 package f1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // Protected_EUTRA_Resources_ItemExtIEs is an empty IE set of CLASS F1AP_PROTOCOL_EXTENSION
 type Protected_EUTRA_Resources_ItemExtIEs struct{}

@@ -3,7 +3,7 @@
 
 package nrppa
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // OtherRATMeasurementQuantities_ItemIEsValue is a CHOICE type for OtherRATMeasurementQuantities_ItemIEs values
 type OtherRATMeasurementQuantities_ItemIEsValuePresent int

@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // RLC_BearerConfig_r15_Setup_LogicalChannelIdentityConfig_r15 is a CHOICE type
 type RLC_BearerConfig_r15_Setup_LogicalChannelIdentityConfig_r15Present int

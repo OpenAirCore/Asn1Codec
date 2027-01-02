@@ -3,7 +3,7 @@
 
 package e1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // MBS_Support_Info_ToRemove_List is a SEQUENCE OF type
 type MBS_Support_Info_ToRemove_List []MBS_Support_Info_ToRemove_Item

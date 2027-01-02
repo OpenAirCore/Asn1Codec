@@ -3,7 +3,7 @@
 
 package nrppa
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // PRSResource_Item_ExtIEsValue is a CHOICE type for PRSResource_Item_ExtIEs values
 type PRSResource_Item_ExtIEsValuePresent int

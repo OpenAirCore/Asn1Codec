@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // CQI_ReportAperiodic_v1250_Setup_AperiodicCSI_Trigger_v1250 is a SEQUENCE type
 type CQI_ReportAperiodic_v1250_Setup_AperiodicCSI_Trigger_v1250 struct {

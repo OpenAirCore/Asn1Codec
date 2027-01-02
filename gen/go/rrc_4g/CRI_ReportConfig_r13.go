@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // CRI_ReportConfig_r13_Setup is a SEQUENCE type
 type CRI_ReportConfig_r13_Setup struct {

@@ -3,7 +3,7 @@
 
 package rrc_5g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // SSB_PositionQCL_CellsToAddMod_r16 is a SEQUENCE type
 type SSB_PositionQCL_CellsToAddMod_r16 struct {

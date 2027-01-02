@@ -3,7 +3,7 @@
 
 package ngap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // GBR_QosInformation_ExtIEsValue is a CHOICE type for GBR_QosInformation_ExtIEs values
 type GBR_QosInformation_ExtIEsValuePresent int

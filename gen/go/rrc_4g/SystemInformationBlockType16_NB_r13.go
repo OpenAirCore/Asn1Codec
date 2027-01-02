@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // SystemInformationBlockType16_NB_r13 is a reference to SystemInformationBlockType16_r11
 type SystemInformationBlockType16_NB_r13 SystemInformationBlockType16_r11

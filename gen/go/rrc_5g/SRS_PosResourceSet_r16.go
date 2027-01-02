@@ -3,7 +3,7 @@
 
 package rrc_5g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // SRS_PosResourceSet_r16_ResourceType_r16_Aperiodic_r16 is a SEQUENCE type
 type SRS_PosResourceSet_r16_ResourceType_r16_Aperiodic_r16 struct {

@@ -3,7 +3,7 @@
 
 package lpp
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // Add_PRSconfigNeighbourElement_r14 is a SEQUENCE type
 type Add_PRSconfigNeighbourElement_r14 struct {

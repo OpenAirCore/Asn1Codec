@@ -3,7 +3,7 @@
 
 package lpp
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // NR_PRU_RSCP_MeasurementInformation_r18 is a SEQUENCE OF type
 type NR_PRU_RSCP_MeasurementInformation_r18 []NR_PRU_RSCP_MeasElement_r18

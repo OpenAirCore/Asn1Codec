@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // RACH_ConfigCommonSCell_r11_Ra_SupervisionInfo_r11 is a SEQUENCE type
 type RACH_ConfigCommonSCell_r11_Ra_SupervisionInfo_r11 struct {

@@ -3,7 +3,7 @@
 
 package f1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // UE_MulticastMRBs_RequiredToBeModified_Item_ExtIEsValue is a CHOICE type for UE_MulticastMRBs_RequiredToBeModified_Item_ExtIEs values
 type UE_MulticastMRBs_RequiredToBeModified_Item_ExtIEsValuePresent int

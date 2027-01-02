@@ -3,7 +3,7 @@
 
 package f1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // UEIdentity_List_For_Paging_Item is a SEQUENCE type
 type UEIdentity_List_For_Paging_Item struct {

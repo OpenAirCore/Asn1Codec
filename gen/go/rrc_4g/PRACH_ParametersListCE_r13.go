@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // PRACH_ParametersListCE_r13 is a SEQUENCE OF type
 type PRACH_ParametersListCE_r13 []PRACH_ParametersCE_r13

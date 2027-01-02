@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // ResourceReservationConfigUL_r16_SlotBitmap_r16 is a CHOICE type
 type ResourceReservationConfigUL_r16_SlotBitmap_r16Present int

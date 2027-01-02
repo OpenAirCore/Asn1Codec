@@ -3,7 +3,7 @@
 
 package f1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // ServingCellMO_List_ItemIEsValue is a CHOICE type for ServingCellMO_List_ItemIEs values
 type ServingCellMO_List_ItemIEsValuePresent int

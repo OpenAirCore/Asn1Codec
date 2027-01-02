@@ -3,7 +3,7 @@
 
 package f1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // IAB_Allocated_TNL_Address_List_ItemIEsValue is a CHOICE type for IAB_Allocated_TNL_Address_List_ItemIEs values
 type IAB_Allocated_TNL_Address_List_ItemIEsValuePresent int

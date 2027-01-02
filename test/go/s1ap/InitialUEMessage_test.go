@@ -4,8 +4,8 @@ import (
 	"encoding/json"
 	"testing"
 
-	s1ap "codeup.aliyun.com/radionxt/Asn1Codec/gen/go/s1ap"
-	"codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+	s1ap "github.com/OpenAirCore/Asn1Codec/gen/go/s1ap"
+	"github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 	"github.com/stretchr/testify/require"
 )

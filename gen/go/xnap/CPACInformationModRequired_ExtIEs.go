@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // CPACInformationModRequired_ExtIEsValue is a CHOICE type for CPACInformationModRequired_ExtIEs values
 type CPACInformationModRequired_ExtIEsValuePresent int

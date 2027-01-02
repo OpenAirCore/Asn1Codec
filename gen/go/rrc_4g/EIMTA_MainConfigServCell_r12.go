@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // EIMTA_MainConfigServCell_r12_Setup_Mbsfn_SubframeConfigList_v1250_Setup is a SEQUENCE type
 type EIMTA_MainConfigServCell_r12_Setup_Mbsfn_SubframeConfigList_v1250_Setup struct {

@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // HandoverFromEUTRAPreparationRequest_r8_IEs is a SEQUENCE type
 type HandoverFromEUTRAPreparationRequest_r8_IEs struct {

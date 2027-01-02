@@ -3,7 +3,7 @@
 
 package f1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // Activated_Cells_Mapping_List_ItemIEsValue is a CHOICE type for Activated_Cells_Mapping_List_ItemIEs values
 type Activated_Cells_Mapping_List_ItemIEsValuePresent int

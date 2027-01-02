@@ -3,7 +3,7 @@
 
 package f1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // SCell_ToBeRemoved_ItemIEsValue is a CHOICE type for SCell_ToBeRemoved_ItemIEs values
 type SCell_ToBeRemoved_ItemIEsValuePresent int

@@ -3,7 +3,7 @@
 
 package ngap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // DRBsToQosFlowsMappingItem_ExtIEsValue is a CHOICE type for DRBsToQosFlowsMappingItem_ExtIEs values
 type DRBsToQosFlowsMappingItem_ExtIEsValuePresent int

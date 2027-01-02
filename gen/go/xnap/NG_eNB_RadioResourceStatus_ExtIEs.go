@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // NG_eNB_RadioResourceStatus_ExtIEsValue is a CHOICE type for NG_eNB_RadioResourceStatus_ExtIEs values
 type NG_eNB_RadioResourceStatus_ExtIEsValuePresent int

@@ -3,7 +3,7 @@
 
 package ngap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // IntersystemCellStateIndication_ExtIEs is an empty IE set of CLASS NGAP_PROTOCOL_EXTENSION
 type IntersystemCellStateIndication_ExtIEs struct{}

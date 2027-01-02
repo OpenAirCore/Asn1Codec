@@ -3,7 +3,7 @@
 
 package rrc_5g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // SL_CG_MaxTransNumList_r16 is a SEQUENCE OF type
 type SL_CG_MaxTransNumList_r16 []SL_CG_MaxTransNum_r16

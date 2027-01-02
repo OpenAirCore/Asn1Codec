@@ -3,7 +3,7 @@
 
 package e1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // PDU_Session_Resource_To_Setup_Mod_List is a SEQUENCE OF type
 type PDU_Session_Resource_To_Setup_Mod_List []PDU_Session_Resource_To_Setup_Mod_Item

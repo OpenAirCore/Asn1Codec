@@ -3,7 +3,7 @@
 
 package rrc_5g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // MBS_SessionInfoList_r17 is a SEQUENCE OF type
 type MBS_SessionInfoList_r17 []MBS_SessionInfo_r17

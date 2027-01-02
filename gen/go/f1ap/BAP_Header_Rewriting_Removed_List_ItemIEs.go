@@ -3,7 +3,7 @@
 
 package f1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // BAP_Header_Rewriting_Removed_List_ItemIEsValue is a CHOICE type for BAP_Header_Rewriting_Removed_List_ItemIEs values
 type BAP_Header_Rewriting_Removed_List_ItemIEsValuePresent int

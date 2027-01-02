@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // CSFBParametersRequestCDMA2000_v8a0_IEs is a SEQUENCE type
 type CSFBParametersRequestCDMA2000_v8a0_IEs struct {

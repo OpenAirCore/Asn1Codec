@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // MIMO_UE_ParametersPerTM_v1470 is a SEQUENCE type
 type MIMO_UE_ParametersPerTM_v1470 struct {

@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // FDD_or_TDD_in_NPRACHConfiguration_Choice_ExtIEs is an empty IE set of CLASS XNAP_PROTOCOL_IES
 type FDD_or_TDD_in_NPRACHConfiguration_Choice_ExtIEs struct{}

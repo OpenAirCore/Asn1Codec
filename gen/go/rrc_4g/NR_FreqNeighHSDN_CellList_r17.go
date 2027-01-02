@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // NR_FreqNeighHSDN_CellList_r17 is a SEQUENCE OF type
 type NR_FreqNeighHSDN_CellList_r17 []PhysCellIdRangeNR_r16

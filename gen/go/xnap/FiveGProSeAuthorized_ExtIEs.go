@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // FiveGProSeAuthorized_ExtIEsValue is a CHOICE type for FiveGProSeAuthorized_ExtIEs values
 type FiveGProSeAuthorized_ExtIEsValuePresent int

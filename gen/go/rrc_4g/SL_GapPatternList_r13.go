@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // SL_GapPatternList_r13 is a SEQUENCE OF type
 type SL_GapPatternList_r13 []SL_GapPattern_r13

@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // CQI_ReportPeriodicProcExtToReleaseList_r11 is a SEQUENCE OF type
 type CQI_ReportPeriodicProcExtToReleaseList_r11 []CQI_ReportPeriodicProcExtId_r11

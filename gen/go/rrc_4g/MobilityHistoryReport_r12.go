@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // MobilityHistoryReport_r12 is a reference to VisitedCellInfoList_r12
 type MobilityHistoryReport_r12 VisitedCellInfoList_r12

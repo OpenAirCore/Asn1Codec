@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // DRBBStatusTransfer12bitsSN is a SEQUENCE type
 type DRBBStatusTransfer12bitsSN struct {

@@ -3,7 +3,7 @@
 
 package f1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // Neighbour_Future_Coverage_Modification_Notification is a SEQUENCE type
 type Neighbour_Future_Coverage_Modification_Notification struct {

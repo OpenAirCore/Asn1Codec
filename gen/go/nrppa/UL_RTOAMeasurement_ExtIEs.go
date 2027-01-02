@@ -3,7 +3,7 @@
 
 package nrppa
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // UL_RTOAMeasurement_ExtIEsValue is a CHOICE type for UL_RTOAMeasurement_ExtIEs values
 type UL_RTOAMeasurement_ExtIEsValuePresent int

@@ -3,7 +3,7 @@
 
 package e1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // IAB_Donor_CU_UPPSKInfo is a SEQUENCE OF type
 type IAB_Donor_CU_UPPSKInfo []IAB_Donor_CU_UPPSKInfo_Item

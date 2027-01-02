@@ -3,7 +3,7 @@
 
 package f1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // GNB_CU_TNL_Association_To_Update_Item_ExtIEs is an empty IE set of CLASS F1AP_PROTOCOL_EXTENSION
 type GNB_CU_TNL_Association_To_Update_Item_ExtIEs struct{}

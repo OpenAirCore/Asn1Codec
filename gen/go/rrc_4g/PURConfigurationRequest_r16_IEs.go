@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // PURConfigurationRequest_r16_IEs_Pur_ConfigRequest_r16_Pur_SetupRequest is a SEQUENCE type
 type PURConfigurationRequest_r16_IEs_Pur_ConfigRequest_r16_Pur_SetupRequest struct {

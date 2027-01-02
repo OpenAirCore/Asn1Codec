@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // SR_SPS_BSR_Config_NB_r15_Setup is a SEQUENCE type
 type SR_SPS_BSR_Config_NB_r15_Setup struct {

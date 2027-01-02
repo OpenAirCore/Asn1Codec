@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // MeasConfig_SpeedStatePars_Setup is a SEQUENCE type
 type MeasConfig_SpeedStatePars_Setup struct {

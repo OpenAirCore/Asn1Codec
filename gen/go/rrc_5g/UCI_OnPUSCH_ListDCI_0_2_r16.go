@@ -3,7 +3,7 @@
 
 package rrc_5g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // UCI_OnPUSCH_ListDCI_0_2_r16 is a SEQUENCE OF type
 type UCI_OnPUSCH_ListDCI_0_2_r16 []UCI_OnPUSCH_DCI_0_2_r16

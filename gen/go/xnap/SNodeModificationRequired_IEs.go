@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // SNodeModificationRequired_IEsValue is a CHOICE type for SNodeModificationRequired_IEs values
 type SNodeModificationRequired_IEsValuePresent int

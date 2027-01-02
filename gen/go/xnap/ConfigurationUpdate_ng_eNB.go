@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // ConfigurationUpdate_ng_eNBValue is a CHOICE type for ConfigurationUpdate_ng_eNB values
 type ConfigurationUpdate_ng_eNBValuePresent int

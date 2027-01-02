@@ -3,7 +3,7 @@
 
 package nrppa
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // ResourceMapping_ExtIEs is an empty IE set of CLASS NRPPA_PROTOCOL_EXTENSION
 type ResourceMapping_ExtIEs struct{}

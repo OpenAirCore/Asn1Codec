@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // CarrierFreqListUTRA_TDD_Ext_r12 is a SEQUENCE OF type
 type CarrierFreqListUTRA_TDD_Ext_r12 []CarrierFreqUTRA_TDD_r12

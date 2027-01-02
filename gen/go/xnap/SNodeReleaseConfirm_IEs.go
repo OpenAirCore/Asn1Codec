@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // SNodeReleaseConfirm_IEsValue is a CHOICE type for SNodeReleaseConfirm_IEs values
 type SNodeReleaseConfirm_IEsValuePresent int

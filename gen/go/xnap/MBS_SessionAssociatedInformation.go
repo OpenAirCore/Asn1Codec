@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // MBS_SessionAssociatedInformation is a SEQUENCE OF type
 type MBS_SessionAssociatedInformation []MBS_SessionAssociatedInformation_Item

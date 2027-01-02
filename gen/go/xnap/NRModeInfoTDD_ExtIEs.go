@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // NRModeInfoTDD_ExtIEsValue is a CHOICE type for NRModeInfoTDD_ExtIEs values
 type NRModeInfoTDD_ExtIEsValuePresent int

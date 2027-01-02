@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // FiveGProSeLayer2RemoteUE is an ENUMERATED type
 type FiveGProSeLayer2RemoteUE int64

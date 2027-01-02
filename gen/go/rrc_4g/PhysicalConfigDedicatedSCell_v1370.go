@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // PhysicalConfigDedicatedSCell_v1370_Pucch_SCell_v1370_Setup is a SEQUENCE type
 type PhysicalConfigDedicatedSCell_v1370_Pucch_SCell_v1370_Setup struct {

@@ -3,7 +3,7 @@
 
 package lpp
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // GNSS_SSR_CorrectionPoints_r16_CorrectionPoints_r16 is a CHOICE type
 type GNSS_SSR_CorrectionPoints_r16_CorrectionPoints_r16Present int

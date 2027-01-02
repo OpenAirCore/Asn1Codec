@@ -3,7 +3,7 @@
 
 package f1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // Flows_Mapped_To_DRB_ItemExtIEsValue is a CHOICE type for Flows_Mapped_To_DRB_ItemExtIEs values
 type Flows_Mapped_To_DRB_ItemExtIEsValuePresent int

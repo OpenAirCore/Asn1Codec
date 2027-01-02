@@ -3,7 +3,7 @@
 
 package f1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // NonF1terminatingTopologyIndicator is an ENUMERATED type
 type NonF1terminatingTopologyIndicator int64

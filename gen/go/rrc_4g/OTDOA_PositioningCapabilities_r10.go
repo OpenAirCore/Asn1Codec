@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // OTDOA_PositioningCapabilities_r10 is a SEQUENCE type
 type OTDOA_PositioningCapabilities_r10 struct {

@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // SCG_Configuration_r12_Setup_Scg_ConfigPartMCG_r12 is a SEQUENCE type
 type SCG_Configuration_r12_Setup_Scg_ConfigPartMCG_r12 struct {

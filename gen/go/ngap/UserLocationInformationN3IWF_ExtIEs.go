@@ -3,7 +3,7 @@
 
 package ngap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // UserLocationInformationN3IWF_ExtIEs is an empty IE set of CLASS NGAP_PROTOCOL_EXTENSION
 type UserLocationInformationN3IWF_ExtIEs struct{}

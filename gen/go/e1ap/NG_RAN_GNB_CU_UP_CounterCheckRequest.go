@@ -3,7 +3,7 @@
 
 package e1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // NG_RAN_GNB_CU_UP_CounterCheckRequestValue is a CHOICE type for NG_RAN_GNB_CU_UP_CounterCheckRequest values
 type NG_RAN_GNB_CU_UP_CounterCheckRequestValuePresent int

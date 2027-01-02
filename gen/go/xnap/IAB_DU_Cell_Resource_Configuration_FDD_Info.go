@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // IAB_DU_Cell_Resource_Configuration_FDD_Info is a SEQUENCE type
 type IAB_DU_Cell_Resource_Configuration_FDD_Info struct {

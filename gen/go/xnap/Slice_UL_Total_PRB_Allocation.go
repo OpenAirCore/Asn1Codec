@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // Slice_UL_Total_PRB_Allocation is an INTEGER type
 type Slice_UL_Total_PRB_Allocation int64

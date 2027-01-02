@@ -3,7 +3,7 @@
 
 package rrc_5g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // FeatureSetUplinkPerCC_Mimo_CB_PUSCH is a SEQUENCE type
 type FeatureSetUplinkPerCC_Mimo_CB_PUSCH struct {

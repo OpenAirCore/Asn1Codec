@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // DeltaFList_SPUCCH_r15_Setup is a SEQUENCE type
 type DeltaFList_SPUCCH_r15_Setup struct {

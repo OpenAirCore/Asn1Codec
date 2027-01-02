@@ -3,7 +3,7 @@
 
 package rrc_5g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // PDSCH_HARQ_ACK_EnhType3Index_r17 is an INTEGER type
 type PDSCH_HARQ_ACK_EnhType3Index_r17 int64

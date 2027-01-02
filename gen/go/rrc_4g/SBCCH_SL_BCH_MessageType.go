@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // SBCCH_SL_BCH_MessageType is a reference to MasterInformationBlock_SL
 type SBCCH_SL_BCH_MessageType MasterInformationBlock_SL

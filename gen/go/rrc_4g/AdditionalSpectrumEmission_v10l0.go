@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // AdditionalSpectrumEmission_v10l0 is an INTEGER type
 type AdditionalSpectrumEmission_v10l0 int64

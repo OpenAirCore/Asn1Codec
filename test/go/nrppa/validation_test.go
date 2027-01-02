@@ -3,7 +3,7 @@ package nrppa
 import (
 	"testing"
 
-	nrppa "codeup.aliyun.com/radionxt/Asn1Codec/gen/go/nrppa"
+	nrppa "github.com/OpenAirCore/Asn1Codec/gen/go/nrppa"
 )
 
 func TestNrppaValidateMismatchAndDuplicate(t *testing.T) {

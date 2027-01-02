@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // Short_I_RNTI_Profile_List_ExtIEs is an empty IE set of CLASS XNAP_PROTOCOL_IES
 type Short_I_RNTI_Profile_List_ExtIEs struct{}

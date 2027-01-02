@@ -3,7 +3,7 @@
 
 package nrppa
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // OTDOA_Information_Type is a SEQUENCE OF type
 type OTDOA_Information_Type []OTDOA_Information_Type_ItemIEs

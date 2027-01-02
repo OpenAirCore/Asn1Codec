@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // F1CTrafficTransfer_IEsValue is a CHOICE type for F1CTrafficTransfer_IEs values
 type F1CTrafficTransfer_IEsValuePresent int

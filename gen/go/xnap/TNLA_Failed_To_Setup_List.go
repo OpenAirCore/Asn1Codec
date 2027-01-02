@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // TNLA_Failed_To_Setup_List is a SEQUENCE OF type
 type TNLA_Failed_To_Setup_List []TNLA_Failed_To_Setup_Item

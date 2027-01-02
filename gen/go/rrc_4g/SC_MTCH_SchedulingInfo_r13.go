@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // SC_MTCH_SchedulingInfo_r13_SchedulingPeriodStartOffsetSCPTM_r13 is a CHOICE type
 type SC_MTCH_SchedulingInfo_r13_SchedulingPeriodStartOffsetSCPTM_r13Present int

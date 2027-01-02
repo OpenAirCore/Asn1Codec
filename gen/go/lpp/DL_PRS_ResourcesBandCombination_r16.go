@@ -3,7 +3,7 @@
 
 package lpp
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // DL_PRS_ResourcesBandCombination_r16_MaxNrOfDL_PRS_ResourcesAcrossAllFL_TRP_ResourceSet_r16_Fr1_FR2Mix_r16 is a SEQUENCE type
 type DL_PRS_ResourcesBandCombination_r16_MaxNrOfDL_PRS_ResourcesAcrossAllFL_TRP_ResourceSet_r16_Fr1_FR2Mix_r16 struct {

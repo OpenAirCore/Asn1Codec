@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // SIB8_PerPLMN_r11_ParametersCDMA2000_r11 is a CHOICE type
 type SIB8_PerPLMN_r11_ParametersCDMA2000_r11Present int

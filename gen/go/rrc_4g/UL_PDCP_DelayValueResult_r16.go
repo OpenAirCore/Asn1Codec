@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // UL_PDCP_DelayValueResult_r16 is a SEQUENCE type
 type UL_PDCP_DelayValueResult_r16 struct {

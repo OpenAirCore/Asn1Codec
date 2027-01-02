@@ -6,7 +6,7 @@ import (
 	"regexp"
 	"strings"
 
-	"codeup.aliyun.com/radionxt/Asn1Codec/ast"
+	"github.com/OpenAirCore/Asn1Codec/ast"
 )
 
 var asn1StartRe = regexp.MustCompile(`--\s*ASN1START`)

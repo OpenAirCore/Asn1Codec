@@ -3,7 +3,7 @@
 
 package ngap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // PDUSessionResourceReleaseResponseIEsValue is a CHOICE type for PDUSessionResourceReleaseResponseIEs values
 type PDUSessionResourceReleaseResponseIEsValuePresent int

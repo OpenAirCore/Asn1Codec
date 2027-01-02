@@ -3,7 +3,7 @@
 
 package lpp
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // NavIC_CorrectionListAutoNav_r16 is a SEQUENCE OF type
 type NavIC_CorrectionListAutoNav_r16 []NavIC_CorrectionElementAutoNav_r16

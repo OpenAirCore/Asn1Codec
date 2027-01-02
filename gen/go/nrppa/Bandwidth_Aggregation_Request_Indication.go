@@ -3,7 +3,7 @@
 
 package nrppa
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // Bandwidth_Aggregation_Request_Indication is an ENUMERATED type
 type Bandwidth_Aggregation_Request_Indication int64

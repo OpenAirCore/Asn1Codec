@@ -3,7 +3,7 @@
 
 package ngap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // CompletedCellsInEAI_EUTRA_Item is a SEQUENCE type
 type CompletedCellsInEAI_EUTRA_Item struct {

@@ -3,7 +3,7 @@
 
 package e1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // ErrorIndication_IEsValue is a CHOICE type for ErrorIndication_IEs values
 type ErrorIndication_IEsValuePresent int

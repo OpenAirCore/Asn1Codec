@@ -3,7 +3,7 @@
 
 package lpp
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // NavModel_NavIC_KeplerianSet2_r19 is a SEQUENCE type
 type NavModel_NavIC_KeplerianSet2_r19 struct {

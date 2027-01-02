@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // EPDCCH_SetConfig_r11_ResourceBlockAssignment_r11 is a SEQUENCE type
 type EPDCCH_SetConfig_r11_ResourceBlockAssignment_r11 struct {

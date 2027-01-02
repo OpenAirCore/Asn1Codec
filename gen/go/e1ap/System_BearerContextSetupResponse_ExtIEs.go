@@ -3,7 +3,7 @@
 
 package e1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // System_BearerContextSetupResponse_ExtIEs is an empty IE set of CLASS E1AP_PROTOCOL_IES
 type System_BearerContextSetupResponse_ExtIEs struct{}

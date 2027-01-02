@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // SL_ThresPSSCH_RSRP_List_r14 is a SEQUENCE OF type
 type SL_ThresPSSCH_RSRP_List_r14 []SL_ThresPSSCH_RSRP_r14

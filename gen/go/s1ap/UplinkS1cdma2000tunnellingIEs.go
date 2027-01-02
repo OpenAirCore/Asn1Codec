@@ -3,7 +3,7 @@
 
 package s1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // UplinkS1cdma2000tunnellingIEsValue is a CHOICE type for UplinkS1cdma2000tunnellingIEs values
 type UplinkS1cdma2000tunnellingIEsValuePresent int

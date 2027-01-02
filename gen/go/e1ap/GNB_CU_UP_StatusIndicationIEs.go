@@ -3,7 +3,7 @@
 
 package e1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // GNB_CU_UP_StatusIndicationIEsValue is a CHOICE type for GNB_CU_UP_StatusIndicationIEs values
 type GNB_CU_UP_StatusIndicationIEsValuePresent int

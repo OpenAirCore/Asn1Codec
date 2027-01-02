@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // SC_MCCH_MessageType_NB_C1 is a CHOICE type
 type SC_MCCH_MessageType_NB_C1Present int

@@ -3,7 +3,7 @@
 
 package ngap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // GlobalRANNodeID_ExtIEsValue is a CHOICE type for GlobalRANNodeID_ExtIEs values
 type GlobalRANNodeID_ExtIEsValuePresent int

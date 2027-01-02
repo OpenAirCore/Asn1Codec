@@ -3,7 +3,7 @@
 
 package rrc_5g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // TCI_UL_State_r17_ReferenceSignal_r17 is a CHOICE type
 type TCI_UL_State_r17_ReferenceSignal_r17Present int

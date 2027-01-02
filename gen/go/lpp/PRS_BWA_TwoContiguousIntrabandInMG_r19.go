@@ -3,7 +3,7 @@
 
 package lpp
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // PRS_BWA_TwoContiguousIntrabandInMG_r19_Prs_durationOfTwoPRS_BWA_Processing_r19 is a SEQUENCE type
 type PRS_BWA_TwoContiguousIntrabandInMG_r19_Prs_durationOfTwoPRS_BWA_Processing_r19 struct {

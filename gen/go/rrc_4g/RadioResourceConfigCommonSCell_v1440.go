@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // RadioResourceConfigCommonSCell_v1440_Ul_Configuration_v1440_Ul_FreqInfo_v1440 is a SEQUENCE type
 type RadioResourceConfigCommonSCell_v1440_Ul_Configuration_v1440_Ul_FreqInfo_v1440 struct {

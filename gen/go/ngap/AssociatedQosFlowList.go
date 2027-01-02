@@ -3,7 +3,7 @@
 
 package ngap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // AssociatedQosFlowList is a SEQUENCE OF type
 type AssociatedQosFlowList []AssociatedQosFlowItem

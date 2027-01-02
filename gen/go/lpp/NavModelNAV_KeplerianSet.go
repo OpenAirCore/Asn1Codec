@@ -3,7 +3,7 @@
 
 package lpp
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // NavModelNAV_KeplerianSet_AddNAVparam_EphemSF1Rsvd is a SEQUENCE type
 type NavModelNAV_KeplerianSet_AddNAVparam_EphemSF1Rsvd struct {

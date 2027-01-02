@@ -4,7 +4,7 @@ import (
 	"regexp"
 	"strings"
 
-	"codeup.aliyun.com/radionxt/Asn1Codec/ast"
+	"github.com/OpenAirCore/Asn1Codec/ast"
 )
 
 func (r *Resolver) SequenceRootFields(t *ast.Type) []ast.Field {

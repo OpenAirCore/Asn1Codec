@@ -3,7 +3,7 @@
 
 package rrc_5g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // Phy_ParametersFRX_Diff_Mux_SR_HARQ_ACK_CSI_PUCCH_OncePerSlot is a SEQUENCE type
 type Phy_ParametersFRX_Diff_Mux_SR_HARQ_ACK_CSI_PUCCH_OncePerSlot struct {

@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // Future_SSB_Coverage_Modification_Item is a SEQUENCE type
 type Future_SSB_Coverage_Modification_Item struct {

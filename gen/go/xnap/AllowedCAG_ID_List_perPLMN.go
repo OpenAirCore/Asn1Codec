@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // AllowedCAG_ID_List_perPLMN is a SEQUENCE OF type
 type AllowedCAG_ID_List_perPLMN []CAG_Identifier

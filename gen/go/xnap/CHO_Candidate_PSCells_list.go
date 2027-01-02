@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // CHO_Candidate_PSCells_list is a SEQUENCE OF type
 type CHO_Candidate_PSCells_list []CHO_Candidate_PSCells_Item

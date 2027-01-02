@@ -3,7 +3,7 @@
 
 package rrc_5g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // BandCombinationList_v1680 is a SEQUENCE OF type
 type BandCombinationList_v1680 []BandCombination_v1680

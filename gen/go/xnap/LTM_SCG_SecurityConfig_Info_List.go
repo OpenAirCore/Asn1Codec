@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // LTM_SCG_SecurityConfig_Info_List is a SEQUENCE OF type
 type LTM_SCG_SecurityConfig_Info_List []LTM_SCG_SecurityConfig_Info_Item

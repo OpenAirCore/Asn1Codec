@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // SoundingRS_UL_ConfigDedicated_v1020 is a SEQUENCE type
 type SoundingRS_UL_ConfigDedicated_v1020 struct {

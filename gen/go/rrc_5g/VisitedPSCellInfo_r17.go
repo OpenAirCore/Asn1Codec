@@ -3,7 +3,7 @@
 
 package rrc_5g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // VisitedPSCellInfo_r17_VisitedCellId_r17_Nr_CellId_r17 is a CHOICE type
 type VisitedPSCellInfo_r17_VisitedCellId_r17_Nr_CellId_r17Present int

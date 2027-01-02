@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // Configuration_rejected_by_M_NG_RANNode is a SEQUENCE type
 type Configuration_rejected_by_M_NG_RANNode struct {

@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // CB_Msg3_Config_NB_r19_Cb_Msg3_TimeResource_NB_r19_Npusch_Periodicity_r19 is a CHOICE type
 type CB_Msg3_Config_NB_r19_Cb_Msg3_TimeResource_NB_r19_Npusch_Periodicity_r19Present int

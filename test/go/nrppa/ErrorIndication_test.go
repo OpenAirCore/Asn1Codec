@@ -4,8 +4,8 @@ import (
 	"encoding/json"
 	"testing"
 
-	nrppa "codeup.aliyun.com/radionxt/Asn1Codec/gen/go/nrppa"
-	"codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+	nrppa "github.com/OpenAirCore/Asn1Codec/gen/go/nrppa"
+	"github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 	"github.com/stretchr/testify/require"
 )

@@ -3,7 +3,7 @@
 
 package rrc_5g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // MeasResultServingCell_r16_ResultsSSB is a SEQUENCE type
 type MeasResultServingCell_r16_ResultsSSB struct {

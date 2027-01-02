@@ -1,7 +1,7 @@
 package gogen
 
 import (
-	"codeup.aliyun.com/radionxt/Asn1Codec/parser"
+	"github.com/OpenAirCore/Asn1Codec/parser"
 	"strings"
 	"testing"
 )
@@ -52,6 +52,6 @@ func TestAnonymousChoiceListCompiles(t *testing.T) {
 	runGeneratedTest(t, `M DEFINITIONS ::= BEGIN
  Items ::= SEQUENCE (SIZE(1..3)) OF CHOICE { a INTEGER (0..3), b BOOLEAN }
  END`, `package sample
- import("testing";runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime")
+ import("testing";runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime")
  func TestList(t *testing.T){n:=int64(2);v:=Items{{Present:Items_ItemPresentA,A:&n}};b:=runtime.NewBitBuffer(runtime.UPER);if e:=v.Encode(b);e!=nil{t.Fatal(e)};var w Items;if e:=w.Decode(runtime.NewBitBufferFromBytes(b.Bytes(),runtime.UPER));e!=nil{t.Fatal(e)};if len(w)!=1||w[0].A==nil||*w[0].A!=2{t.Fatal(w)}}`)
 }

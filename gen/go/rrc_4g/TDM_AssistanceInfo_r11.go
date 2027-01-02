@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // TDM_AssistanceInfo_r11_Drx_AssistanceInfo_r11 is a SEQUENCE type
 type TDM_AssistanceInfo_r11_Drx_AssistanceInfo_r11 struct {

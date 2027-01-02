@@ -3,7 +3,7 @@
 
 package rrc_5g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // SSB_MTC_AdditionalPCI_r17_Ssb_PositionsInBurst_r17 is a CHOICE type
 type SSB_MTC_AdditionalPCI_r17_Ssb_PositionsInBurst_r17Present int

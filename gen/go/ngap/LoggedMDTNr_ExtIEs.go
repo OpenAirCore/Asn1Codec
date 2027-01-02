@@ -3,7 +3,7 @@
 
 package ngap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // LoggedMDTNr_ExtIEsValue is a CHOICE type for LoggedMDTNr_ExtIEs values
 type LoggedMDTNr_ExtIEsValuePresent int

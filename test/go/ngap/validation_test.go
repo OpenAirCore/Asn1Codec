@@ -1,7 +1,7 @@
 package ngap
 
 import (
-	ngap "codeup.aliyun.com/radionxt/Asn1Codec/gen/go/ngap"
+	ngap "github.com/OpenAirCore/Asn1Codec/gen/go/ngap"
 	"testing"
 )
 

@@ -3,7 +3,7 @@
 
 package f1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // SLDRBs_FailedToBeModified_ItemIEsValue is a CHOICE type for SLDRBs_FailedToBeModified_ItemIEs values
 type SLDRBs_FailedToBeModified_ItemIEsValuePresent int

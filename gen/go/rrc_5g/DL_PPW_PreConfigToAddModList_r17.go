@@ -3,7 +3,7 @@
 
 package rrc_5g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // DL_PPW_PreConfigToAddModList_r17 is a SEQUENCE OF type
 type DL_PPW_PreConfigToAddModList_r17 []DL_PPW_PreConfig_r17

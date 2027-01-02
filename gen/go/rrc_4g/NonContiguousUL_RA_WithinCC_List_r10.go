@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // NonContiguousUL_RA_WithinCC_List_r10 is a SEQUENCE OF type
 type NonContiguousUL_RA_WithinCC_List_r10 []NonContiguousUL_RA_WithinCC_r10

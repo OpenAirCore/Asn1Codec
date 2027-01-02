@@ -3,7 +3,7 @@
 
 package nrppa
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // PositioningInformationResponse_IEsValue is a CHOICE type for PositioningInformationResponse_IEs values
 type PositioningInformationResponse_IEsValuePresent int

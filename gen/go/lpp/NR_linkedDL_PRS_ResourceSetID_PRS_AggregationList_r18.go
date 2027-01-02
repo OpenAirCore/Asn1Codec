@@ -3,7 +3,7 @@
 
 package lpp
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // NR_linkedDL_PRS_ResourceSetID_PRS_AggregationList_r18 is a SEQUENCE OF type
 type NR_linkedDL_PRS_ResourceSetID_PRS_AggregationList_r18 []NR_DL_PRS_AggregationElement_r18

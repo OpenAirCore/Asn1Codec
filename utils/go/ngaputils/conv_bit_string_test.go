@@ -4,7 +4,7 @@ import (
 	"encoding/hex"
 	"testing"
 
-	"codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+	"github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 	"github.com/stretchr/testify/require"
 )
 

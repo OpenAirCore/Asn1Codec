@@ -3,7 +3,7 @@
 
 package s1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // Bearers_SubjectToDLDiscardingList is a SEQUENCE OF type
 type Bearers_SubjectToDLDiscardingList []Bearers_SubjectToDLDiscarding_ItemIEs

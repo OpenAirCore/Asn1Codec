@@ -3,7 +3,7 @@
 
 package lpp
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // PRS_ProcessingCapabilityOutsideMGinPPWperType_r19_Ppw_durationOfPRS_Processing1_r19 is a SEQUENCE type
 type PRS_ProcessingCapabilityOutsideMGinPPWperType_r19_Ppw_durationOfPRS_Processing1_r19 struct {

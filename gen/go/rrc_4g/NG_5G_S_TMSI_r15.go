@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // NG_5G_S_TMSI_r15 is a BIT STRING type
 type NG_5G_S_TMSI_r15 runtime.BitString

@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // CyclicPrefix_E_UTRA_DL is an ENUMERATED type
 type CyclicPrefix_E_UTRA_DL int64

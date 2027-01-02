@@ -3,7 +3,7 @@
 
 package f1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // E_CID_MeasurementQuantities is a SEQUENCE OF type
 type E_CID_MeasurementQuantities []E_CID_MeasurementQuantities_ItemIEs

@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // SSBAreaCapacityValue_List_Item is a SEQUENCE type
 type SSBAreaCapacityValue_List_Item struct {

@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // RRCConnectionRelease_v920_IEs_CellInfoList_r9 is a CHOICE type
 type RRCConnectionRelease_v920_IEs_CellInfoList_r9Present int

@@ -3,7 +3,7 @@
 
 package s1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // UplinkNonUEAssociatedLPPaTransport_IEsValue is a CHOICE type for UplinkNonUEAssociatedLPPaTransport_IEs values
 type UplinkNonUEAssociatedLPPaTransport_IEsValuePresent int

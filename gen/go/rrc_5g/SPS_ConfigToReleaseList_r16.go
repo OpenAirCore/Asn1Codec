@@ -3,7 +3,7 @@
 
 package rrc_5g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // SPS_ConfigToReleaseList_r16 is a SEQUENCE OF type
 type SPS_ConfigToReleaseList_r16 []SPS_ConfigIndex_r16

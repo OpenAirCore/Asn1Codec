@@ -3,7 +3,7 @@
 
 package ngap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // NonDynamic5QIDescriptor_ExtIEsValue is a CHOICE type for NonDynamic5QIDescriptor_ExtIEs values
 type NonDynamic5QIDescriptor_ExtIEsValuePresent int

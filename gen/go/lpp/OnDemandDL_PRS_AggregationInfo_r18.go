@@ -3,7 +3,7 @@
 
 package lpp
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // OnDemandDL_PRS_AggregationInfo_r18 is a SEQUENCE OF type
 type OnDemandDL_PRS_AggregationInfo_r18 []DL_PRS_Configuration_ID_r17

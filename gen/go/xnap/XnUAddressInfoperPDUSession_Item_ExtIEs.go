@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // XnUAddressInfoperPDUSession_Item_ExtIEsValue is a CHOICE type for XnUAddressInfoperPDUSession_Item_ExtIEs values
 type XnUAddressInfoperPDUSession_Item_ExtIEsValuePresent int

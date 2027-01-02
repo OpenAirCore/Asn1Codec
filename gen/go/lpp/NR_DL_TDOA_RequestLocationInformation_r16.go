@@ -3,7 +3,7 @@
 
 package lpp
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // NR_DL_TDOA_RequestLocationInformation_r16_Nr_los_nlos_IndicatorRequest_r17 is a SEQUENCE type
 type NR_DL_TDOA_RequestLocationInformation_r16_Nr_los_nlos_IndicatorRequest_r17 struct {

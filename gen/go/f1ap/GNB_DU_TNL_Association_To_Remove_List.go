@@ -3,7 +3,7 @@
 
 package f1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // GNB_DU_TNL_Association_To_Remove_List is a SEQUENCE OF type
 type GNB_DU_TNL_Association_To_Remove_List []GNB_DU_TNL_Association_To_Remove_ItemIEs

@@ -3,7 +3,7 @@
 
 package lpp
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // GNSS_ID_GPS_SatElement is a SEQUENCE type
 type GNSS_ID_GPS_SatElement struct {

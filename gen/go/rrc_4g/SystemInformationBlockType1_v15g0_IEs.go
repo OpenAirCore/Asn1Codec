@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // SystemInformationBlockType1_v15g0_IEs_BandwidthReducedAccessRelatedInfo_v15g0 is a SEQUENCE type
 type SystemInformationBlockType1_v15g0_IEs_BandwidthReducedAccessRelatedInfo_v15g0 struct {

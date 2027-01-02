@@ -3,7 +3,7 @@
 
 package rrc_5g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // ConnEstFailReport_r16_MeasResultNeighCells_r16 is a SEQUENCE type
 type ConnEstFailReport_r16_MeasResultNeighCells_r16 struct {

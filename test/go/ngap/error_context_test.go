@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	ngap "codeup.aliyun.com/radionxt/Asn1Codec/gen/go/ngap"
-	"codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+	ngap "github.com/OpenAirCore/Asn1Codec/gen/go/ngap"
+	"github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 )
 
 func requireErrorContext(t *testing.T, err, cause error, parts ...string) {

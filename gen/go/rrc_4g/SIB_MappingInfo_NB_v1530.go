@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // SIB_MappingInfo_NB_v1530 is a SEQUENCE OF type
 type SIB_MappingInfo_NB_v1530 []SIB_Type_NB_v1530

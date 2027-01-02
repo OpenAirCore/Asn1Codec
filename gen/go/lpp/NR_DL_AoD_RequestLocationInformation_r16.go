@@ -3,7 +3,7 @@
 
 package lpp
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // NR_DL_AoD_RequestLocationInformation_r16_Nr_DL_PRS_RxHoppingRequest_r18_Nr_DL_PRS_RxHoppingTotalBandwidth_r18 is a CHOICE type
 type NR_DL_AoD_RequestLocationInformation_r16_Nr_DL_PRS_RxHoppingRequest_r18_Nr_DL_PRS_RxHoppingTotalBandwidth_r18Present int

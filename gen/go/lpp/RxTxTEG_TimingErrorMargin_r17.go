@@ -3,7 +3,7 @@
 
 package lpp
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // RxTxTEG_TimingErrorMargin_r17 is an ENUMERATED type
 type RxTxTEG_TimingErrorMargin_r17 int64

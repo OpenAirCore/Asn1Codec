@@ -3,7 +3,7 @@
 
 package nrppa
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // UL_SRS_TDCT_List is a SEQUENCE OF type
 type UL_SRS_TDCT_List []UL_SRS_TDCT_Item

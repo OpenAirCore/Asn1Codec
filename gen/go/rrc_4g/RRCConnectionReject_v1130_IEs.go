@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // RRCConnectionReject_v1130_IEs_DeprioritisationReq_r11 is a SEQUENCE type
 type RRCConnectionReject_v1130_IEs_DeprioritisationReq_r11 struct {

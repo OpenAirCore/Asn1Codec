@@ -3,7 +3,7 @@
 
 package f1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // TimeStamp_ExtIEsValue is a CHOICE type for TimeStamp_ExtIEs values
 type TimeStamp_ExtIEsValuePresent int

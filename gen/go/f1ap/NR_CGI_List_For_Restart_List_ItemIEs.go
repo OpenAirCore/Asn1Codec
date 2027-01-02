@@ -3,7 +3,7 @@
 
 package f1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // NR_CGI_List_For_Restart_List_ItemIEsValue is a CHOICE type for NR_CGI_List_For_Restart_List_ItemIEs values
 type NR_CGI_List_For_Restart_List_ItemIEsValuePresent int

@@ -3,7 +3,7 @@
 
 package f1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // CLI_MeasurementResult_List is a SEQUENCE OF type
 type CLI_MeasurementResult_List []CLI_MeasurementResult_Item

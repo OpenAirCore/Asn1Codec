@@ -3,7 +3,7 @@
 
 package lpp
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // RTK_Residuals_List_r15 is a SEQUENCE OF type
 type RTK_Residuals_List_r15 []RTK_Residuals_Element_r15

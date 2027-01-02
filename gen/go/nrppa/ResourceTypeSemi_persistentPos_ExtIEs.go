@@ -3,7 +3,7 @@
 
 package nrppa
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // ResourceTypeSemi_persistentPos_ExtIEsValue is a CHOICE type for ResourceTypeSemi_persistentPos_ExtIEs values
 type ResourceTypeSemi_persistentPos_ExtIEsValuePresent int

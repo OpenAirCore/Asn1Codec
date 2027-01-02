@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // FiveGProSeLayer2UEtoNetworkRelay is an ENUMERATED type
 type FiveGProSeLayer2UEtoNetworkRelay int64

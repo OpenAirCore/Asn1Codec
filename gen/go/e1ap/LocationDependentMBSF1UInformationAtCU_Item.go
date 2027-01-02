@@ -3,7 +3,7 @@
 
 package e1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // LocationDependentMBSF1UInformationAtCU_Item is a SEQUENCE type
 type LocationDependentMBSF1UInformationAtCU_Item struct {

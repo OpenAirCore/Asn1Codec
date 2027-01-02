@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // RRCConnectionSetupComplete_v1530_IEs_Ng_5G_S_TMSI_Bits_r15 is a CHOICE type
 type RRCConnectionSetupComplete_v1530_IEs_Ng_5G_S_TMSI_Bits_r15Present int

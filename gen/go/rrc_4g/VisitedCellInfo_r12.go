@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // VisitedCellInfo_r12_VisitedCellId_r12_Pci_arfcn_r12 is a SEQUENCE type
 type VisitedCellInfo_r12_VisitedCellId_r12_Pci_arfcn_r12 struct {

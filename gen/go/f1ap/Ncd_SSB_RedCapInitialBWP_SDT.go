@@ -3,7 +3,7 @@
 
 package f1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // Ncd_SSB_RedCapInitialBWP_SDT is an OCTET STRING type
 type Ncd_SSB_RedCapInitialBWP_SDT []byte

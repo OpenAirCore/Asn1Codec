@@ -3,7 +3,7 @@
 
 package f1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // MTCH_NeighbourCellSessionList is a SEQUENCE OF type
 type MTCH_NeighbourCellSessionList []MTCH_NeighbourCellSession_Item

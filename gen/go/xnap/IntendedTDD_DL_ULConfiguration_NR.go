@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // IntendedTDD_DL_ULConfiguration_NR is a SEQUENCE type
 type IntendedTDD_DL_ULConfiguration_NR struct {

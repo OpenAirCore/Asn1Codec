@@ -3,7 +3,7 @@
 
 package rrc_5g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // PathlossReferenceRSList_r16 is a SEQUENCE OF type
 type PathlossReferenceRSList_r16 []PathlossReferenceRS_r16

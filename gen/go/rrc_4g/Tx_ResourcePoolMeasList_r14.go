@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // Tx_ResourcePoolMeasList_r14 is a SEQUENCE OF type
 type Tx_ResourcePoolMeasList_r14 []SL_V2X_TxPoolReportIdentity_r14

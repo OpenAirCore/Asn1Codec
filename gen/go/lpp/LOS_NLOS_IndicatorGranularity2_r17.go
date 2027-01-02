@@ -3,7 +3,7 @@
 
 package lpp
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // LOS_NLOS_IndicatorGranularity2_r17 is an ENUMERATED type
 type LOS_NLOS_IndicatorGranularity2_r17 int64

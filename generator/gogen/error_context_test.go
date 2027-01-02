@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"codeup.aliyun.com/radionxt/Asn1Codec/parser"
+	"github.com/OpenAirCore/Asn1Codec/parser"
 )
 
 func TestGenerateErrorContext(t *testing.T) {
@@ -35,7 +35,7 @@ func TestGeneratedInlineErrorContext(t *testing.T) {
 	runGeneratedTest(t, `Errors DEFINITIONS ::= BEGIN
 Message ::= SEQUENCE { count INTEGER (0..2), data OCTET STRING (SIZE(3)) }
 END`, `package sample
-import ("testing"; "errors"; "strings"; runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime")
+import ("testing"; "errors"; "strings"; runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime")
 func TestContext(t *testing.T) {
  for _, codec := range []runtime.Codec{runtime.APER, runtime.UPER} {
   v := Message{Count: 3, Data: []byte{1,2,3}}

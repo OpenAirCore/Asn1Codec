@@ -3,7 +3,7 @@
 
 package s1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // ProSeAuthorized_ExtIEsValue is a CHOICE type for ProSeAuthorized_ExtIEs values
 type ProSeAuthorized_ExtIEsValuePresent int

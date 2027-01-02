@@ -3,7 +3,7 @@
 
 package f1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // SLDRBs_SetupMod_ItemIEsValue is a CHOICE type for SLDRBs_SetupMod_ItemIEs values
 type SLDRBs_SetupMod_ItemIEsValuePresent int

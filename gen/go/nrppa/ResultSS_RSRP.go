@@ -3,7 +3,7 @@
 
 package nrppa
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // ResultSS_RSRP is a SEQUENCE OF type
 type ResultSS_RSRP []ResultSS_RSRP_Item

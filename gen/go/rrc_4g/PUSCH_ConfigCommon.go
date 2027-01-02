@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // PUSCH_ConfigCommon_Pusch_ConfigBasic is a SEQUENCE type
 type PUSCH_ConfigCommon_Pusch_ConfigBasic struct {

@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // OverheatingAssistance_r14_ReducedUE_Category is a SEQUENCE type
 type OverheatingAssistance_r14_ReducedUE_Category struct {

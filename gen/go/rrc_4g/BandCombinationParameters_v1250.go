@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // BandCombinationParameters_v1250_Dc_Support_r12_SupportedCellGrouping_r12 is a CHOICE type
 type BandCombinationParameters_v1250_Dc_Support_r12_SupportedCellGrouping_r12Present int

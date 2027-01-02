@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // NeighbourInformation_NR_Item_ExtIEsValue is a CHOICE type for NeighbourInformation_NR_Item_ExtIEs values
 type NeighbourInformation_NR_Item_ExtIEsValuePresent int

@@ -4,7 +4,7 @@ import (
 	"slices"
 	"strings"
 
-	"codeup.aliyun.com/radionxt/Asn1Codec/ast"
+	"github.com/OpenAirCore/Asn1Codec/ast"
 )
 
 // ClassAlt is one alternative of a procedure/class field, used to generate

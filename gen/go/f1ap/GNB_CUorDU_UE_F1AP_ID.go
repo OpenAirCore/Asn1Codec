@@ -3,7 +3,7 @@
 
 package f1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // GNB_CUorDU_UE_F1AP_ID is an INTEGER type
 type GNB_CUorDU_UE_F1AP_ID int64

@@ -3,7 +3,7 @@
 
 package s1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // LastVisitedEUTRANCellInformation_ExtIEsValue is a CHOICE type for LastVisitedEUTRANCellInformation_ExtIEs values
 type LastVisitedEUTRANCellInformation_ExtIEsValuePresent int

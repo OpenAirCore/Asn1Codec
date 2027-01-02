@@ -3,7 +3,7 @@
 
 package nrppa
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // UEReportingInformation_ExtIEsValue is a CHOICE type for UEReportingInformation_ExtIEs values
 type UEReportingInformation_ExtIEsValuePresent int

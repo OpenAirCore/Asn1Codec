@@ -4,7 +4,7 @@ import (
 	"encoding/hex"
 	"fmt"
 
-	"codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+	"github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 )
 
 // BitStringToHex 将比特串转换为十六进制字符串, 只保留有效比特位对应的字符,

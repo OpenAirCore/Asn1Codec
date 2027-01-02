@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // DRBStatusTransfer18bitsSN_ULGap is a SEQUENCE type
 type DRBStatusTransfer18bitsSN_ULGap struct {

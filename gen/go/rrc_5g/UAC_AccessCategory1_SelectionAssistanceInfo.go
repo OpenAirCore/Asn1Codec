@@ -3,7 +3,7 @@
 
 package rrc_5g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // UAC_AccessCategory1_SelectionAssistanceInfo is an ENUMERATED type
 type UAC_AccessCategory1_SelectionAssistanceInfo int64

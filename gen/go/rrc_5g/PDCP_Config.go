@@ -3,7 +3,7 @@
 
 package rrc_5g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // PDCP_Config_Drb_HeaderCompression_Rohc_Profiles is a SEQUENCE type
 type PDCP_Config_Drb_HeaderCompression_Rohc_Profiles struct {

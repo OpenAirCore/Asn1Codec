@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // A2XPC5QoSFlowList is a SEQUENCE OF type
 type A2XPC5QoSFlowList []A2XPC5QoSFlowItem

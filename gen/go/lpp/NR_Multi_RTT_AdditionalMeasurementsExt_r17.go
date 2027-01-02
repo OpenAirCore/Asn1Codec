@@ -3,7 +3,7 @@
 
 package lpp
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // NR_Multi_RTT_AdditionalMeasurementsExt_r17 is a SEQUENCE OF type
 type NR_Multi_RTT_AdditionalMeasurementsExt_r17 []NR_Multi_RTT_AdditionalMeasurementElement_r16

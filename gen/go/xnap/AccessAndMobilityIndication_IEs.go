@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // AccessAndMobilityIndication_IEsValue is a CHOICE type for AccessAndMobilityIndication_IEs values
 type AccessAndMobilityIndication_IEsValuePresent int

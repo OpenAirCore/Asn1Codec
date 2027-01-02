@@ -3,7 +3,7 @@
 
 package f1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // DRBs_Required_ToBeModified_ItemIEsValue is a CHOICE type for DRBs_Required_ToBeModified_ItemIEs values
 type DRBs_Required_ToBeModified_ItemIEsValuePresent int

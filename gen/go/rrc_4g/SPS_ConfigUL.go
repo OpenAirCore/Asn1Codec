@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // SPS_ConfigUL_Setup_P0_Persistent is a SEQUENCE type
 type SPS_ConfigUL_Setup_P0_Persistent struct {

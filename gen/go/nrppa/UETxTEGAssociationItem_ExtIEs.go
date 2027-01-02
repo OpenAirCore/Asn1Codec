@@ -3,7 +3,7 @@
 
 package nrppa
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // UETxTEGAssociationItem_ExtIEsValue is a CHOICE type for UETxTEGAssociationItem_ExtIEs values
 type UETxTEGAssociationItem_ExtIEsValuePresent int

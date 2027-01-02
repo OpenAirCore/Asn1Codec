@@ -3,7 +3,7 @@
 
 package ngap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // TargetNGRANNode_ToSourceNGRANNode_FailureTransparentContainer_ExtIEsValue is a CHOICE type for TargetNGRANNode_ToSourceNGRANNode_FailureTransparentContainer_ExtIEs values
 type TargetNGRANNode_ToSourceNGRANNode_FailureTransparentContainer_ExtIEsValuePresent int

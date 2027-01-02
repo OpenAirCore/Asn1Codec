@@ -3,7 +3,7 @@
 
 package nrppa
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // TDD_Config_EUTRA_Item_Item_ExtIEs is an empty IE set of CLASS NRPPA_PROTOCOL_EXTENSION
 type TDD_Config_EUTRA_Item_Item_ExtIEs struct{}

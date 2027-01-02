@@ -3,7 +3,7 @@
 
 package nrppa
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // Choice_TRP_Beam_Info_Item_ExtIEs is an empty IE set of CLASS NRPPA_PROTOCOL_IES
 type Choice_TRP_Beam_Info_Item_ExtIEs struct{}

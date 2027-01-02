@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // CQI_ShortConfigSCell_r15_Setup_Cqi_FormatIndicatorShort_r15_WidebandCQI_Short_r15 is a SEQUENCE type
 type CQI_ShortConfigSCell_r15_Setup_Cqi_FormatIndicatorShort_r15_WidebandCQI_Short_r15 struct {

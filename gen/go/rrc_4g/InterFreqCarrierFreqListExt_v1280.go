@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // InterFreqCarrierFreqListExt_v1280 is a SEQUENCE OF type
 type InterFreqCarrierFreqListExt_v1280 []InterFreqCarrierFreqInfo_v10j0

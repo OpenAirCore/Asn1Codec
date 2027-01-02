@@ -3,7 +3,7 @@
 
 package e1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // ResourceStatusUpdateIEsValue is a CHOICE type for ResourceStatusUpdateIEs values
 type ResourceStatusUpdateIEsValuePresent int

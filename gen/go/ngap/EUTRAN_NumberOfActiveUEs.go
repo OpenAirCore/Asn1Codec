@@ -3,7 +3,7 @@
 
 package ngap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // EUTRAN_NumberOfActiveUEs is an INTEGER type
 type EUTRAN_NumberOfActiveUEs int64

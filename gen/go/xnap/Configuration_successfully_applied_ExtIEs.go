@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // Configuration_successfully_applied_ExtIEsValue is a CHOICE type for Configuration_successfully_applied_ExtIEs values
 type Configuration_successfully_applied_ExtIEsValuePresent int

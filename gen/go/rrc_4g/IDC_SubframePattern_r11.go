@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // IDC_SubframePattern_r11_SubframePatternTDD_r11 is a CHOICE type
 type IDC_SubframePattern_r11_SubframePatternTDD_r11Present int

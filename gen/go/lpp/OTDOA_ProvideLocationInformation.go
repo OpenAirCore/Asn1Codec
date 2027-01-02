@@ -3,7 +3,7 @@
 
 package lpp
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // OTDOA_ProvideLocationInformation is a SEQUENCE type
 type OTDOA_ProvideLocationInformation struct {

@@ -3,7 +3,7 @@
 
 package e1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // QoS_Flow_QoS_Parameter_Item_ExtIEsValue is a CHOICE type for QoS_Flow_QoS_Parameter_Item_ExtIEs values
 type QoS_Flow_QoS_Parameter_Item_ExtIEsValuePresent int

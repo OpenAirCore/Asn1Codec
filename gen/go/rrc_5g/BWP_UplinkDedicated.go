@@ -3,7 +3,7 @@
 
 package rrc_5g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // BWP_UplinkDedicated_Ul_TCI_StateList_r17_Explicitlist is a SEQUENCE type
 type BWP_UplinkDedicated_Ul_TCI_StateList_r17_Explicitlist struct {

@@ -3,7 +3,7 @@
 
 package e1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // GNB_CU_CP_TNLA_To_Remove_List is a SEQUENCE OF type
 type GNB_CU_CP_TNLA_To_Remove_List []GNB_CU_CP_TNLA_To_Remove_Item

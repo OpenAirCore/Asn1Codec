@@ -1,9 +1,9 @@
 package generator
 
 import (
-	"codeup.aliyun.com/radionxt/Asn1Codec/ast"
-	"codeup.aliyun.com/radionxt/Asn1Codec/generator/gogen"
-	"codeup.aliyun.com/radionxt/Asn1Codec/generator/ziggen"
+	"github.com/OpenAirCore/Asn1Codec/ast"
+	"github.com/OpenAirCore/Asn1Codec/generator/gogen"
+	"github.com/OpenAirCore/Asn1Codec/generator/ziggen"
 )
 
 func GenerateGo(mod *ast.Module) (string, error) {

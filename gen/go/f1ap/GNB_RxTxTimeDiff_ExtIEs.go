@@ -3,7 +3,7 @@
 
 package f1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // GNB_RxTxTimeDiff_ExtIEsValue is a CHOICE type for GNB_RxTxTimeDiff_ExtIEs values
 type GNB_RxTxTimeDiff_ExtIEsValuePresent int

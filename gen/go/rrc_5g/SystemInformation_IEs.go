@@ -3,7 +3,7 @@
 
 package rrc_5g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // SystemInformation_IEs_Sib_TypeAndInfo is a CHOICE type
 type SystemInformation_IEs_Sib_TypeAndInfoPresent int

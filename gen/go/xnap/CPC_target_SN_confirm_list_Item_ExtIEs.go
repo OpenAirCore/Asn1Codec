@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // CPC_target_SN_confirm_list_Item_ExtIEsValue is a CHOICE type for CPC_target_SN_confirm_list_Item_ExtIEs values
 type CPC_target_SN_confirm_list_Item_ExtIEsValuePresent int

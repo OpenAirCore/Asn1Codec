@@ -3,7 +3,7 @@
 
 package rrc_5g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // RRCResumeComplete_v1610_IEs_Scg_Response_r16 is a CHOICE type
 type RRCResumeComplete_v1610_IEs_Scg_Response_r16Present int

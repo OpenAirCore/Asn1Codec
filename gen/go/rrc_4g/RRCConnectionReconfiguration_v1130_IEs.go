@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // RRCConnectionReconfiguration_v1130_IEs is a SEQUENCE type
 type RRCConnectionReconfiguration_v1130_IEs struct {

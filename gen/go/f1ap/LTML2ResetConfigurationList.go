@@ -3,7 +3,7 @@
 
 package f1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // LTML2ResetConfigurationList is a SEQUENCE OF type
 type LTML2ResetConfigurationList []LTML2ResetConfiguration_Item

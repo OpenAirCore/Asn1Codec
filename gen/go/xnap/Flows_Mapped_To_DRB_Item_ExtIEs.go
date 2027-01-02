@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // Flows_Mapped_To_DRB_Item_ExtIEs is an empty IE set of CLASS XNAP_PROTOCOL_EXTENSION
 type Flows_Mapped_To_DRB_Item_ExtIEs struct{}

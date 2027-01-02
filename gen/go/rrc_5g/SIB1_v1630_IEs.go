@@ -3,7 +3,7 @@
 
 package rrc_5g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // SIB1_v1630_IEs_Uac_BarringInfo_v1630 is a SEQUENCE type
 type SIB1_v1630_IEs_Uac_BarringInfo_v1630 struct {

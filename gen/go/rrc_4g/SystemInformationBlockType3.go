@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // SystemInformationBlockType3_CellReselectionInfoCommon_SpeedStateReselectionPars_Q_HystSF is a SEQUENCE type
 type SystemInformationBlockType3_CellReselectionInfoCommon_SpeedStateReselectionPars_Q_HystSF struct {

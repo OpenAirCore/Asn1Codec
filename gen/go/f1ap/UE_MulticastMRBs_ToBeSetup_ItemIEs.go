@@ -3,7 +3,7 @@
 
 package f1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // UE_MulticastMRBs_ToBeSetup_ItemIEsValue is a CHOICE type for UE_MulticastMRBs_ToBeSetup_ItemIEs values
 type UE_MulticastMRBs_ToBeSetup_ItemIEsValuePresent int

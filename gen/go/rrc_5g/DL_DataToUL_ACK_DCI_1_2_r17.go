@@ -3,7 +3,7 @@
 
 package rrc_5g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // DL_DataToUL_ACK_DCI_1_2_r17 is a SEQUENCE OF type
 type DL_DataToUL_ACK_DCI_1_2_r17 []int64

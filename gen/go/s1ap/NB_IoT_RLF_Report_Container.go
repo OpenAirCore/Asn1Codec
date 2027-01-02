@@ -3,7 +3,7 @@
 
 package s1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // NB_IoT_RLF_Report_Container is an OCTET STRING type
 type NB_IoT_RLF_Report_Container []byte

@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // SRB_ToAddModListExt_r15 is a SEQUENCE OF type
 type SRB_ToAddModListExt_r15 []SRB_ToAddMod

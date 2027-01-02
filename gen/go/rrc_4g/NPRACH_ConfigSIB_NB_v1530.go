@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // NPRACH_ConfigSIB_NB_v1530_Tdd_Parameters_r15 is a SEQUENCE type
 type NPRACH_ConfigSIB_NB_v1530_Tdd_Parameters_r15 struct {

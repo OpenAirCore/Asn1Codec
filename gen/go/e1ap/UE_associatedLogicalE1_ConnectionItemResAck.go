@@ -3,7 +3,7 @@
 
 package e1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // UE_associatedLogicalE1_ConnectionItemResAckValue is a CHOICE type for UE_associatedLogicalE1_ConnectionItemResAck values
 type UE_associatedLogicalE1_ConnectionItemResAckValuePresent int

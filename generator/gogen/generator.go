@@ -6,8 +6,8 @@ import (
 	"sort"
 	"strings"
 
-	"codeup.aliyun.com/radionxt/Asn1Codec/ast"
-	"codeup.aliyun.com/radionxt/Asn1Codec/generator/semantic"
+	"github.com/OpenAirCore/Asn1Codec/ast"
+	"github.com/OpenAirCore/Asn1Codec/generator/semantic"
 )
 
 func GenerateGo(mod *ast.Module) (string, error) {
@@ -282,7 +282,7 @@ func isExportedGoIdent(s string) bool {
 
 func (g *goGen) ensureRuntimeImport() {
 	for _, line := range g.lines {
-		if strings.Contains(line, `codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime`) {
+		if strings.Contains(line, `github.com/OpenAirCore/Asn1Codec/runtime/goruntime`) {
 			return
 		}
 	}
@@ -292,7 +292,7 @@ func (g *goGen) ensureRuntimeImport() {
 		newLines = append(newLines, line)
 		if !inserted && strings.HasPrefix(line, "package ") {
 			newLines = append(newLines, "")
-			newLines = append(newLines, `import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"`)
+			newLines = append(newLines, `import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"`)
 			inserted = true
 		}
 	}
@@ -339,7 +339,7 @@ func (g *goGen) build() {
 	g.emit("")
 	g.emit("package %s", g.pkgName)
 	g.emit("")
-	g.emit(`import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"`)
+	g.emit(`import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"`)
 	g.emit("")
 
 	g.ensureSem()

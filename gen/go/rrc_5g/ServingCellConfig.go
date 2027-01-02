@@ -3,7 +3,7 @@
 
 package rrc_5g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // ServingCellConfig_Ca_SlotOffset_r16 is a CHOICE type
 type ServingCellConfig_Ca_SlotOffset_r16Present int

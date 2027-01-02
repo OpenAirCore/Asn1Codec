@@ -8,9 +8,9 @@ import (
 	"path/filepath"
 	"strings"
 
-	"codeup.aliyun.com/radionxt/Asn1Codec/ast"
-	"codeup.aliyun.com/radionxt/Asn1Codec/generator"
-	"codeup.aliyun.com/radionxt/Asn1Codec/parser"
+	"github.com/OpenAirCore/Asn1Codec/ast"
+	"github.com/OpenAirCore/Asn1Codec/generator"
+	"github.com/OpenAirCore/Asn1Codec/parser"
 )
 
 func main() {

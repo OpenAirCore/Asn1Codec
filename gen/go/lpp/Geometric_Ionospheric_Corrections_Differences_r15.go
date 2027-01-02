@@ -3,7 +3,7 @@
 
 package lpp
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // Geometric_Ionospheric_Corrections_Differences_r15 is a SEQUENCE OF type
 type Geometric_Ionospheric_Corrections_Differences_r15 []Geometric_Ionospheric_Corrections_Differences_Element_r15

@@ -3,7 +3,7 @@
 
 package lpp
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // TRP_LocationInfo_Implicit_Element_r19 is a SEQUENCE type
 type TRP_LocationInfo_Implicit_Element_r19 struct {

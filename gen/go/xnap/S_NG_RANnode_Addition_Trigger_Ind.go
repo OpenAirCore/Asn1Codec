@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // S_NG_RANnode_Addition_Trigger_Ind is an ENUMERATED type
 type S_NG_RANnode_Addition_Trigger_Ind int64

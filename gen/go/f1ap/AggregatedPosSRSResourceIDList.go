@@ -3,7 +3,7 @@
 
 package f1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // AggregatedPosSRSResourceIDList is a SEQUENCE OF type
 type AggregatedPosSRSResourceIDList []Aggregated_PosSRS_Resource_ID_Item

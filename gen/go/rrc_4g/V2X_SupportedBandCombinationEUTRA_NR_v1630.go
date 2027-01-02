@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // V2X_SupportedBandCombinationEUTRA_NR_v1630 is a SEQUENCE OF type
 type V2X_SupportedBandCombinationEUTRA_NR_v1630 []V2X_BandCombinationParametersEUTRA_NR_v1630

@@ -3,7 +3,7 @@
 
 package ngap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // AMF_TNLAssociationToRemoveItem is a SEQUENCE type
 type AMF_TNLAssociationToRemoveItem struct {

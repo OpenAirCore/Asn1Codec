@@ -3,7 +3,7 @@
 
 package ngap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // E_RABInformationItem_ExtIEsValue is a CHOICE type for E_RABInformationItem_ExtIEs values
 type E_RABInformationItem_ExtIEsValuePresent int

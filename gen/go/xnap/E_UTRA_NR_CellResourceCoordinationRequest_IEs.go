@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // E_UTRA_NR_CellResourceCoordinationRequest_IEsValue is a CHOICE type for E_UTRA_NR_CellResourceCoordinationRequest_IEs values
 type E_UTRA_NR_CellResourceCoordinationRequest_IEsValuePresent int

@@ -3,7 +3,7 @@
 
 package rrc_5g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // BandCombinationListSidelinkNR_v1710 is a SEQUENCE OF type
 type BandCombinationListSidelinkNR_v1710 []BandCombinationParametersSidelinkNR_v1710

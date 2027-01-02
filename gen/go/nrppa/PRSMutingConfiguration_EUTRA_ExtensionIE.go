@@ -3,7 +3,7 @@
 
 package nrppa
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // PRSMutingConfiguration_EUTRA_ExtensionIE is an empty IE set of CLASS NRPPA_PROTOCOL_IES
 type PRSMutingConfiguration_EUTRA_ExtensionIE struct{}

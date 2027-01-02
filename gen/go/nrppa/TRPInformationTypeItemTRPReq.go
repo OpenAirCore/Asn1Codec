@@ -3,7 +3,7 @@
 
 package nrppa
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // TRPInformationTypeItemTRPReqValue is a CHOICE type for TRPInformationTypeItemTRPReq values
 type TRPInformationTypeItemTRPReqValuePresent int

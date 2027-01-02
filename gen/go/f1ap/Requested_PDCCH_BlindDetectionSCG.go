@@ -3,7 +3,7 @@
 
 package f1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // Requested_PDCCH_BlindDetectionSCG is an OCTET STRING type
 type Requested_PDCCH_BlindDetectionSCG []byte

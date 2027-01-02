@@ -3,7 +3,7 @@
 
 package f1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // GBR_QosFlowInformation_ExtIEsValue is a CHOICE type for GBR_QosFlowInformation_ExtIEs values
 type GBR_QosFlowInformation_ExtIEsValuePresent int

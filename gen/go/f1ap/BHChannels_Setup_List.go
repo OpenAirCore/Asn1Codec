@@ -3,7 +3,7 @@
 
 package f1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // BHChannels_Setup_List is a SEQUENCE OF type
 type BHChannels_Setup_List []BHChannels_Setup_ItemIEs

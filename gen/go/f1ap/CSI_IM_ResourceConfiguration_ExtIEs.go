@@ -3,7 +3,7 @@
 
 package f1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // CSI_IM_ResourceConfiguration_ExtIEsValue is a CHOICE type for CSI_IM_ResourceConfiguration_ExtIEs values
 type CSI_IM_ResourceConfiguration_ExtIEsValuePresent int

@@ -3,7 +3,7 @@
 
 package lpp
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // BT_GenericArray_r18 is a SEQUENCE OF type
 type BT_GenericArray_r18 []BT_ULA_GenericAntElement_r18

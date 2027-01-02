@@ -3,7 +3,7 @@
 
 package rrc_5g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // TRS_ResourceSet_r17_ScramblingID_Info_r17 is a CHOICE type
 type TRS_ResourceSet_r17_ScramblingID_Info_r17Present int

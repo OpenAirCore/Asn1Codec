@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // MobilityFromEUTRACommand_v1530_IEs is a SEQUENCE type
 type MobilityFromEUTRACommand_v1530_IEs struct {

@@ -3,7 +3,7 @@
 
 package s1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // E_RABToBeSwitchedDLItemIEsValue is a CHOICE type for E_RABToBeSwitchedDLItemIEs values
 type E_RABToBeSwitchedDLItemIEsValuePresent int

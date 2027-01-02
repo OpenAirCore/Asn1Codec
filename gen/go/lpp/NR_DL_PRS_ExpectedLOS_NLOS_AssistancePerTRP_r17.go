@@ -3,7 +3,7 @@
 
 package lpp
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // NR_DL_PRS_ExpectedLOS_NLOS_AssistancePerTRP_r17_Nr_los_nlos_indicator_r17 is a CHOICE type
 type NR_DL_PRS_ExpectedLOS_NLOS_AssistancePerTRP_r17_Nr_los_nlos_indicator_r17Present int

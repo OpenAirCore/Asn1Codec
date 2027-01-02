@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // SC_MTCH_Info_BR_r14_Mpdcch_StartSF_SC_MTCH_r14 is a CHOICE type
 type SC_MTCH_Info_BR_r14_Mpdcch_StartSF_SC_MTCH_r14Present int

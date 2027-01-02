@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // ResourceCoordRequest_gNB_initiated_ExtIEs is an empty IE set of CLASS XNAP_PROTOCOL_EXTENSION
 type ResourceCoordRequest_gNB_initiated_ExtIEs struct{}

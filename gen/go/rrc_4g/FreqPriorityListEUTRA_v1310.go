@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // FreqPriorityListEUTRA_v1310 is a SEQUENCE OF type
 type FreqPriorityListEUTRA_v1310 []FreqPriorityEUTRA_v1310

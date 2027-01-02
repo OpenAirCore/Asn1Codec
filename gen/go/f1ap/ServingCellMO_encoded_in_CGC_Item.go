@@ -3,7 +3,7 @@
 
 package f1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // ServingCellMO_encoded_in_CGC_Item is a SEQUENCE type
 type ServingCellMO_encoded_in_CGC_Item struct {

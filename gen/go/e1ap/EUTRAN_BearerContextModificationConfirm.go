@@ -3,7 +3,7 @@
 
 package e1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // EUTRAN_BearerContextModificationConfirmValue is a CHOICE type for EUTRAN_BearerContextModificationConfirm values
 type EUTRAN_BearerContextModificationConfirmValuePresent int

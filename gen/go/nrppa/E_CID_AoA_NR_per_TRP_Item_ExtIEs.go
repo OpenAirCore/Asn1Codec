@@ -3,7 +3,7 @@
 
 package nrppa
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // E_CID_AoA_NR_per_TRP_Item_ExtIEs is an empty IE set of CLASS NRPPA_PROTOCOL_EXTENSION
 type E_CID_AoA_NR_per_TRP_Item_ExtIEs struct{}

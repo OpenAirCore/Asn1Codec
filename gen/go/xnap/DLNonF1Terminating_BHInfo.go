@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // DLNonF1Terminating_BHInfo is a SEQUENCE type
 type DLNonF1Terminating_BHInfo struct {

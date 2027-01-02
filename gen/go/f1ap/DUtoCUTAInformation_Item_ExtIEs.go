@@ -3,7 +3,7 @@
 
 package f1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // DUtoCUTAInformation_Item_ExtIEsValue is a CHOICE type for DUtoCUTAInformation_Item_ExtIEs values
 type DUtoCUTAInformation_Item_ExtIEsValuePresent int

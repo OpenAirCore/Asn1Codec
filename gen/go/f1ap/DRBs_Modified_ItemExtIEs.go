@@ -3,7 +3,7 @@
 
 package f1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // DRBs_Modified_ItemExtIEsValue is a CHOICE type for DRBs_Modified_ItemExtIEs values
 type DRBs_Modified_ItemExtIEsValuePresent int

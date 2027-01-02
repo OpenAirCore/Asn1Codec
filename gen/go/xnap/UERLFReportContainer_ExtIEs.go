@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // UERLFReportContainer_ExtIEsValue is a CHOICE type for UERLFReportContainer_ExtIEs values
 type UERLFReportContainer_ExtIEsValuePresent int

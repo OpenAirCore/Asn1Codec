@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // UL_ConfigCommonList_NB_v1530 is a SEQUENCE OF type
 type UL_ConfigCommonList_NB_v1530 []UL_ConfigCommon_NB_v1530

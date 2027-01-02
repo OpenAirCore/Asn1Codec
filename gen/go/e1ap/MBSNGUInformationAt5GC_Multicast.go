@@ -3,7 +3,7 @@
 
 package e1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // MBSNGUInformationAt5GC_Multicast is a SEQUENCE type
 type MBSNGUInformationAt5GC_Multicast struct {

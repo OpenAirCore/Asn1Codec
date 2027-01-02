@@ -3,7 +3,7 @@
 
 package nrppa
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // ResultCSI_RSRP_PerCSI_RS_Item_ExtIEs is an empty IE set of CLASS NRPPA_PROTOCOL_EXTENSION
 type ResultCSI_RSRP_PerCSI_RS_Item_ExtIEs struct{}

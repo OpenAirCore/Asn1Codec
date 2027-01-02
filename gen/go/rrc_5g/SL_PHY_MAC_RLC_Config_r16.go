@@ -3,7 +3,7 @@
 
 package rrc_5g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // SL_PHY_MAC_RLC_Config_r16 is a SEQUENCE type
 type SL_PHY_MAC_RLC_Config_r16 struct {

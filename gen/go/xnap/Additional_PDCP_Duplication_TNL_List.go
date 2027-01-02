@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // Additional_PDCP_Duplication_TNL_List is a SEQUENCE OF type
 type Additional_PDCP_Duplication_TNL_List []Additional_PDCP_Duplication_TNL_Item

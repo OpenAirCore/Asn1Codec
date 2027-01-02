@@ -3,7 +3,7 @@
 
 package f1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // TRP_MeasurementRequestItem_ExtIEsValue is a CHOICE type for TRP_MeasurementRequestItem_ExtIEs values
 type TRP_MeasurementRequestItem_ExtIEsValuePresent int

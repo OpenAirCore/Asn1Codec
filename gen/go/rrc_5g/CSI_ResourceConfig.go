@@ -3,7 +3,7 @@
 
 package rrc_5g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // CSI_ResourceConfig_Csi_RS_ResourceSetList_Nzp_CSI_RS_SSB is a SEQUENCE type
 type CSI_ResourceConfig_Csi_RS_ResourceSetList_Nzp_CSI_RS_SSB struct {

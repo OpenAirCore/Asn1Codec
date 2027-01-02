@@ -3,7 +3,7 @@
 
 package ngap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // NB_IoT_Paging_eDRXInfo is a SEQUENCE type
 type NB_IoT_Paging_eDRXInfo struct {

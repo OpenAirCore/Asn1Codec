@@ -3,7 +3,7 @@
 
 package rrc_5g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // SRS_PosRRC_InactiveConfig_r17 is a SEQUENCE type
 type SRS_PosRRC_InactiveConfig_r17 struct {

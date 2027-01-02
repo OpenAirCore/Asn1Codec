@@ -3,7 +3,7 @@
 
 package s1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // HandoverRestrictionList_ExtIEsValue is a CHOICE type for HandoverRestrictionList_ExtIEs values
 type HandoverRestrictionList_ExtIEsValuePresent int

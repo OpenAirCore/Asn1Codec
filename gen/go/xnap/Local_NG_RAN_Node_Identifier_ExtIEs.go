@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // Local_NG_RAN_Node_Identifier_ExtIEsValue is a CHOICE type for Local_NG_RAN_Node_Identifier_ExtIEs values
 type Local_NG_RAN_Node_Identifier_ExtIEsValuePresent int

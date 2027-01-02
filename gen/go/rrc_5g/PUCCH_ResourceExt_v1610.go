@@ -3,7 +3,7 @@
 
 package rrc_5g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // PUCCH_ResourceExt_v1610_InterlaceAllocation_r16_Interlace0_r16 is a CHOICE type
 type PUCCH_ResourceExt_v1610_InterlaceAllocation_r16_Interlace0_r16Present int

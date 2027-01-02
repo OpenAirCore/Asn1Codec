@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // GlobalNG_RANNode_ID_ExtIEs is an empty IE set of CLASS XNAP_PROTOCOL_IES
 type GlobalNG_RANNode_ID_ExtIEs struct{}

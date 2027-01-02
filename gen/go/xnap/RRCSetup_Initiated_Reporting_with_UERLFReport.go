@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // RRCSetup_Initiated_Reporting_with_UERLFReport is a SEQUENCE type
 type RRCSetup_Initiated_Reporting_with_UERLFReport struct {

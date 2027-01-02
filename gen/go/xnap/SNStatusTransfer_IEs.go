@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // SNStatusTransfer_IEsValue is a CHOICE type for SNStatusTransfer_IEs values
 type SNStatusTransfer_IEsValuePresent int

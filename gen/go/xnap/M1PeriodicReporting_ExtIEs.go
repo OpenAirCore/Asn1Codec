@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // M1PeriodicReporting_ExtIEsValue is a CHOICE type for M1PeriodicReporting_ExtIEs values
 type M1PeriodicReporting_ExtIEsValuePresent int

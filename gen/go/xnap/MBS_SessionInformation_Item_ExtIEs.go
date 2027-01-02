@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // MBS_SessionInformation_Item_ExtIEsValue is a CHOICE type for MBS_SessionInformation_Item_ExtIEs values
 type MBS_SessionInformation_Item_ExtIEsValuePresent int

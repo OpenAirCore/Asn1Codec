@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // SC_MTCH_InfoList_r13 is a SEQUENCE OF type
 type SC_MTCH_InfoList_r13 []SC_MTCH_Info_r13

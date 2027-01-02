@@ -3,7 +3,7 @@
 
 package s1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // E_RABToBeSetupListBearerSUReq is a SEQUENCE OF type
 type E_RABToBeSetupListBearerSUReq []E_RABToBeSetupItemBearerSUReqIEs

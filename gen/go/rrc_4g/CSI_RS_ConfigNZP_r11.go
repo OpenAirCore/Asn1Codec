@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // CSI_RS_ConfigNZP_r11_Qcl_CRS_Info_r11_Mbsfn_SubframeConfigList_r11_Setup is a SEQUENCE type
 type CSI_RS_ConfigNZP_r11_Qcl_CRS_Info_r11_Mbsfn_SubframeConfigList_r11_Setup struct {

@@ -3,7 +3,7 @@
 
 package f1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // UL_RTOA_MeasurementItem_ExtIEsValue is a CHOICE type for UL_RTOA_MeasurementItem_ExtIEs values
 type UL_RTOA_MeasurementItem_ExtIEsValuePresent int

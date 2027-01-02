@@ -3,7 +3,7 @@
 
 package f1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // QoEInformationList_Item_ExtIEsValue is a CHOICE type for QoEInformationList_Item_ExtIEs values
 type QoEInformationList_Item_ExtIEsValuePresent int

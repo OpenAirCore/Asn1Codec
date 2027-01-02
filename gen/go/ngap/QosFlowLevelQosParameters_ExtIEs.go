@@ -3,7 +3,7 @@
 
 package ngap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // QosFlowLevelQosParameters_ExtIEsValue is a CHOICE type for QosFlowLevelQosParameters_ExtIEs values
 type QosFlowLevelQosParameters_ExtIEsValuePresent int

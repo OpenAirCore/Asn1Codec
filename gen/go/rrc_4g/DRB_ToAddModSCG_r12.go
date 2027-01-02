@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // DRB_ToAddModSCG_r12_Drb_Type_r12_Scg_r12 is a SEQUENCE type
 type DRB_ToAddModSCG_r12_Drb_Type_r12_Scg_r12 struct {

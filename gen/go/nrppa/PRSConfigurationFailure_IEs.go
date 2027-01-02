@@ -3,7 +3,7 @@
 
 package nrppa
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // PRSConfigurationFailure_IEsValue is a CHOICE type for PRSConfigurationFailure_IEs values
 type PRSConfigurationFailure_IEsValuePresent int

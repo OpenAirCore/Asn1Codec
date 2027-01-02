@@ -3,7 +3,7 @@
 
 package f1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // FiveG_ProSeLayer2Multipath is an ENUMERATED type
 type FiveG_ProSeLayer2Multipath int64

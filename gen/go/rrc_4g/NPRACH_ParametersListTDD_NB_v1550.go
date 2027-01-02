@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // NPRACH_ParametersListTDD_NB_v1550 is a SEQUENCE OF type
 type NPRACH_ParametersListTDD_NB_v1550 []NPRACH_ParametersTDD_NB_v1550

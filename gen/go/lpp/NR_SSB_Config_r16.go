@@ -3,7 +3,7 @@
 
 package lpp
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // NR_SSB_Config_r16_Ssb_PositionsInBurst_r16 is a CHOICE type
 type NR_SSB_Config_r16_Ssb_PositionsInBurst_r16Present int

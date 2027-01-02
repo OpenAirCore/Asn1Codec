@@ -3,7 +3,7 @@
 
 package e1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // MRBForwardingResourceIndicationList is a SEQUENCE OF type
 type MRBForwardingResourceIndicationList []MRBForwardingResourceIndication_Item

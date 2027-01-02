@@ -3,7 +3,7 @@
 
 package f1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // ConditionalIntraDUMobilityInformation_ExtIEsValue is a CHOICE type for ConditionalIntraDUMobilityInformation_ExtIEs values
 type ConditionalIntraDUMobilityInformation_ExtIEsValuePresent int

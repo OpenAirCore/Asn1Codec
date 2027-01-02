@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // MBMS_SessionInfoList_r9 is a SEQUENCE OF type
 type MBMS_SessionInfoList_r9 []MBMS_SessionInfo_r9

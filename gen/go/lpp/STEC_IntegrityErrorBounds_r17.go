@@ -3,7 +3,7 @@
 
 package lpp
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // STEC_IntegrityErrorBounds_r17 is a SEQUENCE type
 type STEC_IntegrityErrorBounds_r17 struct {

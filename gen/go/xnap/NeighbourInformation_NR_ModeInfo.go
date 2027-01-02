@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // NeighbourInformation_NR_ModeInfo is a CHOICE type
 type NeighbourInformation_NR_ModeInfoPresent int

@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // MeasGapConfigToRemoveList_r14 is a SEQUENCE OF type
 type MeasGapConfigToRemoveList_r14 []ServCellIndex_r13

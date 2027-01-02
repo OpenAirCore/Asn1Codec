@@ -3,7 +3,7 @@
 
 package e1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // BearerContextSetupFailureIEsValue is a CHOICE type for BearerContextSetupFailureIEs values
 type BearerContextSetupFailureIEsValuePresent int

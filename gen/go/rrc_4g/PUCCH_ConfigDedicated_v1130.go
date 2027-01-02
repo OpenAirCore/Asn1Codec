@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // PUCCH_ConfigDedicated_v1130_N1PUCCH_AN_CS_v1130_Setup is a SEQUENCE type
 type PUCCH_ConfigDedicated_v1130_N1PUCCH_AN_CS_v1130_Setup struct {

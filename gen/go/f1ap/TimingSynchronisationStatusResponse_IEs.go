@@ -3,7 +3,7 @@
 
 package f1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // TimingSynchronisationStatusResponse_IEsValue is a CHOICE type for TimingSynchronisationStatusResponse_IEs values
 type TimingSynchronisationStatusResponse_IEsValuePresent int

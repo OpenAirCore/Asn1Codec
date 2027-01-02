@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // UEPagingCoverageInformation_NB_v1700_IEs is a SEQUENCE type
 type UEPagingCoverageInformation_NB_v1700_IEs struct {

@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // MultiBandNsPmaxListNR_1_v1760 is a SEQUENCE OF type
 type MultiBandNsPmaxListNR_1_v1760 []NS_PmaxListNR_v1760

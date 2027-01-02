@@ -3,7 +3,7 @@
 
 package lpp
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // NR_UE_RxTx_TEG_Info_r17_Case1_r17 is a SEQUENCE type
 type NR_UE_RxTx_TEG_Info_r17_Case1_r17 struct {

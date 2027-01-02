@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // UAC_BarringPerCatList_NB_r16 is a SEQUENCE OF type
 type UAC_BarringPerCatList_NB_r16 []UAC_BarringPerCat_NB_r16

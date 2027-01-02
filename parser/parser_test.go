@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"codeup.aliyun.com/radionxt/Asn1Codec/ast"
+	"github.com/OpenAirCore/Asn1Codec/ast"
 )
 
 func TestParseStringMultiReturnsStandaloneModuleParseError(t *testing.T) {

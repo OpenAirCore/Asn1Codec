@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // NR_U_Channel_Item_ExtIEsValue is a CHOICE type for NR_U_Channel_Item_ExtIEs values
 type NR_U_Channel_Item_ExtIEsValuePresent int

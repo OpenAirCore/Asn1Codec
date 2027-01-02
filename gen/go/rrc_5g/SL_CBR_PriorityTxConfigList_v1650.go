@@ -3,7 +3,7 @@
 
 package rrc_5g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // SL_CBR_PriorityTxConfigList_v1650 is a SEQUENCE OF type
 type SL_CBR_PriorityTxConfigList_v1650 []SL_PriorityTxConfigIndex_v1650

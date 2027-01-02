@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // CHOinformation_Ack_ExtIEsValue is a CHOICE type for CHOinformation_Ack_ExtIEs values
 type CHOinformation_Ack_ExtIEsValuePresent int

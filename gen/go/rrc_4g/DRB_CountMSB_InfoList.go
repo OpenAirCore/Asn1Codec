@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // DRB_CountMSB_InfoList is a SEQUENCE OF type
 type DRB_CountMSB_InfoList []DRB_CountMSB_Info

@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // LTMUserPlaneSecurityInformation_List is a SEQUENCE OF type
 type LTMUserPlaneSecurityInformation_List []LTMUserPlaneSecurityInformation_Item

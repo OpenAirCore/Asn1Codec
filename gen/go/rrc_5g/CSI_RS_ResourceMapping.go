@@ -3,7 +3,7 @@
 
 package rrc_5g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // CSI_RS_ResourceMapping_FrequencyDomainAllocation is a CHOICE type
 type CSI_RS_ResourceMapping_FrequencyDomainAllocationPresent int

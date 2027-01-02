@@ -3,7 +3,7 @@
 
 package rrc_5g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // MinSchedulingOffsetPreference_r16_PreferredK0_r16 is a SEQUENCE type
 type MinSchedulingOffsetPreference_r16_PreferredK0_r16 struct {

@@ -3,7 +3,7 @@
 
 package f1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // SLDRBs_ToBeSetup_ItemExtIEsValue is a CHOICE type for SLDRBs_ToBeSetup_ItemExtIEs values
 type SLDRBs_ToBeSetup_ItemExtIEsValuePresent int

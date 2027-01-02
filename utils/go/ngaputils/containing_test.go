@@ -3,7 +3,7 @@ package ngaputils
 import (
 	"testing"
 
-	ngap "codeup.aliyun.com/radionxt/Asn1Codec/gen/go/ngap"
+	ngap "github.com/OpenAirCore/Asn1Codec/gen/go/ngap"
 	"github.com/stretchr/testify/require"
 )
 

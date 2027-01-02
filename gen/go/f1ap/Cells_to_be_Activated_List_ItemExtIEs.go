@@ -3,7 +3,7 @@
 
 package f1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // Cells_to_be_Activated_List_ItemExtIEsValue is a CHOICE type for Cells_to_be_Activated_List_ItemExtIEs values
 type Cells_to_be_Activated_List_ItemExtIEsValuePresent int

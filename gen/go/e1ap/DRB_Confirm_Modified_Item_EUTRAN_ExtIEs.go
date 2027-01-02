@@ -3,7 +3,7 @@
 
 package e1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // DRB_Confirm_Modified_Item_EUTRAN_ExtIEs is an empty IE set of CLASS E1AP_PROTOCOL_EXTENSION
 type DRB_Confirm_Modified_Item_EUTRAN_ExtIEs struct{}

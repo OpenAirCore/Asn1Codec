@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // CarrierFreqListNR_r19 is a SEQUENCE OF type
 type CarrierFreqListNR_r19 []CarrierFreqNR_r19

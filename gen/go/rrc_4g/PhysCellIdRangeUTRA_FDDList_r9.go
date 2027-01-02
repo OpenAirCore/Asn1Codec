@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // PhysCellIdRangeUTRA_FDDList_r9 is a SEQUENCE OF type
 type PhysCellIdRangeUTRA_FDDList_r9 []PhysCellIdRangeUTRA_FDD_r9

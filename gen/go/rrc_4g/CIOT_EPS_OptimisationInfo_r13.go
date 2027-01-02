@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // CIOT_EPS_OptimisationInfo_r13 is a SEQUENCE OF type
 type CIOT_EPS_OptimisationInfo_r13 []CIOT_OptimisationPLMN_r13

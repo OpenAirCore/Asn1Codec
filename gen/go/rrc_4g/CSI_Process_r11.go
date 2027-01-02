@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // CSI_Process_r11_Csi_IM_ConfigIdList_r12 is a CHOICE type
 type CSI_Process_r11_Csi_IM_ConfigIdList_r12Present int

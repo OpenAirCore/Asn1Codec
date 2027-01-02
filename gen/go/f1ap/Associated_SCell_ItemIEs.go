@@ -3,7 +3,7 @@
 
 package f1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // Associated_SCell_ItemIEsValue is a CHOICE type for Associated_SCell_ItemIEs values
 type Associated_SCell_ItemIEsValuePresent int

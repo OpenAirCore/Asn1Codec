@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // InterFreqRSTDMeasurementIndication_r10_IEs_Rstd_InterFreqIndication_r10_Start is a SEQUENCE type
 type InterFreqRSTDMeasurementIndication_r10_IEs_Rstd_InterFreqIndication_r10_Start struct {

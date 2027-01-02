@@ -3,7 +3,7 @@
 
 package lpp
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // AreaID_CellList_r17 is a SEQUENCE OF type
 type AreaID_CellList_r17 []NR_Cell_IDs_r17

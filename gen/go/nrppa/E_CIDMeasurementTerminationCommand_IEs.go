@@ -3,7 +3,7 @@
 
 package nrppa
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // E_CIDMeasurementTerminationCommand_IEsValue is a CHOICE type for E_CIDMeasurementTerminationCommand_IEs values
 type E_CIDMeasurementTerminationCommand_IEsValuePresent int

@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // CPACcandidatePSCells_wotherInfo_list is a SEQUENCE OF type
 type CPACcandidatePSCells_wotherInfo_list []CPACcandidatePSCells_wotherInfo_item

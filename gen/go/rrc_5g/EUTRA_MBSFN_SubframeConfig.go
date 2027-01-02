@@ -3,7 +3,7 @@
 
 package rrc_5g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // EUTRA_MBSFN_SubframeConfig_SubframeAllocation1 is a CHOICE type
 type EUTRA_MBSFN_SubframeConfig_SubframeAllocation1Present int

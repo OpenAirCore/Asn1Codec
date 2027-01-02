@@ -3,7 +3,7 @@
 
 package rrc_5g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // OverheatingAssistance_r17_ReducedMaxBW_FR2_2_r17 is a SEQUENCE type
 type OverheatingAssistance_r17_ReducedMaxBW_FR2_2_r17 struct {

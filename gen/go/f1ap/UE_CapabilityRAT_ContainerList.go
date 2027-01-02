@@ -3,7 +3,7 @@
 
 package f1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // UE_CapabilityRAT_ContainerList is an OCTET STRING type
 type UE_CapabilityRAT_ContainerList []byte

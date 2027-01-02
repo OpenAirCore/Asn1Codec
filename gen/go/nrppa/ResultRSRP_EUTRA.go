@@ -3,7 +3,7 @@
 
 package nrppa
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // ResultRSRP_EUTRA is a SEQUENCE OF type
 type ResultRSRP_EUTRA []ResultRSRP_EUTRA_Item

@@ -3,7 +3,7 @@
 
 package rrc_5g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // CA_ParametersNRDC_v1650 is a SEQUENCE type
 type CA_ParametersNRDC_v1650 struct {

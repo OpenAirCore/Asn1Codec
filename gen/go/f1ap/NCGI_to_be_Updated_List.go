@@ -3,7 +3,7 @@
 
 package f1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // NCGI_to_be_Updated_List is a SEQUENCE OF type
 type NCGI_to_be_Updated_List []NCGI_to_be_Updated_List_ItemIEs

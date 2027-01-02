@@ -3,7 +3,7 @@
 
 package nrppa
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // Mobile_IAB_MT_UE_ID is an OCTET STRING type
 type Mobile_IAB_MT_UE_ID []byte

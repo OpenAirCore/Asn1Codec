@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // QoSFlows_List_withCause is a SEQUENCE OF type
 type QoSFlows_List_withCause []QoSFlowwithCause_Item

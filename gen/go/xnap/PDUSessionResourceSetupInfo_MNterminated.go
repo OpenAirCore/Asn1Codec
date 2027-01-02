@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // PDUSessionResourceSetupInfo_MNterminated is a SEQUENCE type
 type PDUSessionResourceSetupInfo_MNterminated struct {

@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // NeighSatelliteInfo_r18_EphemerisInfo_r18 is a CHOICE type
 type NeighSatelliteInfo_r18_EphemerisInfo_r18Present int

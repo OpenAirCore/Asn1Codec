@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // ResourceCoordResponse_gNB_initiated is a SEQUENCE type
 type ResourceCoordResponse_gNB_initiated struct {

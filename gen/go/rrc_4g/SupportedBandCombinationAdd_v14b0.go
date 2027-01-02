@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // SupportedBandCombinationAdd_v14b0 is a SEQUENCE OF type
 type SupportedBandCombinationAdd_v14b0 []BandCombinationParameters_v14b0

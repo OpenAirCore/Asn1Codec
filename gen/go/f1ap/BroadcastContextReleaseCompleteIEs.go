@@ -3,7 +3,7 @@
 
 package f1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // BroadcastContextReleaseCompleteIEsValue is a CHOICE type for BroadcastContextReleaseCompleteIEs values
 type BroadcastContextReleaseCompleteIEsValuePresent int

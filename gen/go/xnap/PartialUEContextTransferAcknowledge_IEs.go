@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // PartialUEContextTransferAcknowledge_IEsValue is a CHOICE type for PartialUEContextTransferAcknowledge_IEs values
 type PartialUEContextTransferAcknowledge_IEsValuePresent int

@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // BroadcastPNI_NPN_ID_Information is a SEQUENCE OF type
 type BroadcastPNI_NPN_ID_Information []BroadcastPNI_NPN_ID_Information_Item

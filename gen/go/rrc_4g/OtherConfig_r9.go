@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // OtherConfig_r9_DelayBudgetReportingConfig_r14_Setup is a SEQUENCE type
 type OtherConfig_r9_DelayBudgetReportingConfig_r14_Setup struct {

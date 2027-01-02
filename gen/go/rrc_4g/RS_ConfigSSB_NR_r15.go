@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // RS_ConfigSSB_NR_r15_Ssb_ToMeasure_r15 is a CHOICE type
 type RS_ConfigSSB_NR_r15_Ssb_ToMeasure_r15Present int

@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // CellSwitchTAInformation_List is a SEQUENCE OF type
 type CellSwitchTAInformation_List []CellSwitchTAInformation_Item

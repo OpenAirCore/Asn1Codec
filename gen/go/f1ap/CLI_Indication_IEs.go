@@ -3,7 +3,7 @@
 
 package f1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // CLI_Indication_IEsValue is a CHOICE type for CLI_Indication_IEs values
 type CLI_Indication_IEsValuePresent int

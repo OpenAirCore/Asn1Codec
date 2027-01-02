@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // RRCConnectionResumeRequest_NB_CriticalExtensions_Later is a CHOICE type
 type RRCConnectionResumeRequest_NB_CriticalExtensions_LaterPresent int

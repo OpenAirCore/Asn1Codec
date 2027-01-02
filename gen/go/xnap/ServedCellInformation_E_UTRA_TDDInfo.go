@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // ServedCellInformation_E_UTRA_TDDInfo is a SEQUENCE type
 type ServedCellInformation_E_UTRA_TDDInfo struct {

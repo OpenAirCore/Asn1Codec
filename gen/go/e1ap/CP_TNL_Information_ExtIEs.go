@@ -3,7 +3,7 @@
 
 package e1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // CP_TNL_Information_ExtIEsValue is a CHOICE type for CP_TNL_Information_ExtIEs values
 type CP_TNL_Information_ExtIEsValuePresent int

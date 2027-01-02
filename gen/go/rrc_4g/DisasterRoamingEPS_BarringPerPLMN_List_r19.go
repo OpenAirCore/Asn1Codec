@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // DisasterRoamingEPS_BarringPerPLMN_List_r19 is a SEQUENCE OF type
 type DisasterRoamingEPS_BarringPerPLMN_List_r19 []DisasterRoamingEPS_BarringPerPLMN_r19

@@ -3,7 +3,7 @@
 
 package f1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // SCell_FailedtoSetupMod_List is a SEQUENCE OF type
 type SCell_FailedtoSetupMod_List []SCell_FailedtoSetupMod_ItemIEs

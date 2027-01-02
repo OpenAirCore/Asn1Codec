@@ -3,7 +3,7 @@
 
 package f1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // TSCAssistanceInformation_ExtIEsValue is a CHOICE type for TSCAssistanceInformation_ExtIEs values
 type TSCAssistanceInformation_ExtIEsValuePresent int

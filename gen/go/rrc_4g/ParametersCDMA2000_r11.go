@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // ParametersCDMA2000_r11_SystemTimeInfo_r11 is a CHOICE type
 type ParametersCDMA2000_r11_SystemTimeInfo_r11Present int

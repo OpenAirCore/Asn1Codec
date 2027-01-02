@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // UE_EUTRA_CapabilityAddXDD_Mode_v1560 is a SEQUENCE type
 type UE_EUTRA_CapabilityAddXDD_Mode_v1560 struct {

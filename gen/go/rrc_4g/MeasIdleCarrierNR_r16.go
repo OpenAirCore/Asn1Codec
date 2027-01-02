@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // MeasIdleCarrierNR_r16_QualityThresholdNR_r16 is a SEQUENCE type
 type MeasIdleCarrierNR_r16_QualityThresholdNR_r16 struct {

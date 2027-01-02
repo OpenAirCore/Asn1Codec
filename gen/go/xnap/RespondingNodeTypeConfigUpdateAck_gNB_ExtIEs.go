@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // RespondingNodeTypeConfigUpdateAck_gNB_ExtIEsValue is a CHOICE type for RespondingNodeTypeConfigUpdateAck_gNB_ExtIEs values
 type RespondingNodeTypeConfigUpdateAck_gNB_ExtIEsValuePresent int

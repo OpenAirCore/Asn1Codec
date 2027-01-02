@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // UEAssociatedInfoResult_List is a SEQUENCE OF type
 type UEAssociatedInfoResult_List []UEAssociatedInfoResult_Item

@@ -3,7 +3,7 @@
 
 package rrc_5g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // NR_TimeStamp_r17_Nr_Slot_r17 is a CHOICE type
 type NR_TimeStamp_r17_Nr_Slot_r17Present int

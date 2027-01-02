@@ -1,4 +1,4 @@
-module codeup.aliyun.com/radionxt/Asn1Codec
+module github.com/OpenAirCore/Asn1Codec
 
 go 1.24
 

@@ -3,7 +3,7 @@
 
 package rrc_5g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // ConnEstFailReportList_r17 is a SEQUENCE OF type
 type ConnEstFailReportList_r17 []ConnEstFailReport_r16

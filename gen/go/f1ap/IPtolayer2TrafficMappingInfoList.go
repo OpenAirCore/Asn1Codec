@@ -3,7 +3,7 @@
 
 package f1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // IPtolayer2TrafficMappingInfoList is a SEQUENCE OF type
 type IPtolayer2TrafficMappingInfoList []IPtolayer2TrafficMappingInfo_Item

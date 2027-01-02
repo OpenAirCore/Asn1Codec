@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // DRBsAdmittedList_ModConfirm_SNterminated_Item_ExtIEsValue is a CHOICE type for DRBsAdmittedList_ModConfirm_SNterminated_Item_ExtIEs values
 type DRBsAdmittedList_ModConfirm_SNterminated_Item_ExtIEsValuePresent int

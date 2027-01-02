@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // CQI_ReportPeriodicSCell_r15_Setup_Csi_SubframePatternDormant_r15_Setup is a SEQUENCE type
 type CQI_ReportPeriodicSCell_r15_Setup_Csi_SubframePatternDormant_r15_Setup struct {

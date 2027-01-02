@@ -3,7 +3,7 @@
 
 package f1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // PC5RLCChannelFailedToBeModifiedItem_ExtIEsValue is a CHOICE type for PC5RLCChannelFailedToBeModifiedItem_ExtIEs values
 type PC5RLCChannelFailedToBeModifiedItem_ExtIEsValuePresent int

@@ -3,7 +3,7 @@
 
 package ngap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // PDUSessionResourceSwitchedItem_ExtIEsValue is a CHOICE type for PDUSessionResourceSwitchedItem_ExtIEs values
 type PDUSessionResourceSwitchedItem_ExtIEsValuePresent int

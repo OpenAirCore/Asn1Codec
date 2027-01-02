@@ -3,7 +3,7 @@
 
 package s1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // LocationReportingControlIEsValue is a CHOICE type for LocationReportingControlIEs values
 type LocationReportingControlIEsValuePresent int

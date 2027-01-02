@@ -3,7 +3,7 @@
 
 package rrc_5g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // PosSRS_RRC_Inactive_OutsideInitialUL_BWP_r17 is a SEQUENCE type
 type PosSRS_RRC_Inactive_OutsideInitialUL_BWP_r17 struct {

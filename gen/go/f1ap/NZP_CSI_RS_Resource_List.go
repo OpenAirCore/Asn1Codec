@@ -3,7 +3,7 @@
 
 package f1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // NZP_CSI_RS_Resource_List is a SEQUENCE OF type
 type NZP_CSI_RS_Resource_List []NZP_CSI_RS_Resource_Item

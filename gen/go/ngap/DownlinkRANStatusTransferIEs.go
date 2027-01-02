@@ -3,7 +3,7 @@
 
 package ngap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // DownlinkRANStatusTransferIEsValue is a CHOICE type for DownlinkRANStatusTransferIEs values
 type DownlinkRANStatusTransferIEsValuePresent int

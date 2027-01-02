@@ -3,7 +3,7 @@
 
 package rrc_5g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // SPS_ConfigDeactivationStateList_r16 is a SEQUENCE OF type
 type SPS_ConfigDeactivationStateList_r16 []SPS_ConfigDeactivationState_r16

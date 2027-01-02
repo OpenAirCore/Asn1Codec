@@ -3,7 +3,7 @@
 
 package nrppa
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // MeasurementFailure_IEsValue is a CHOICE type for MeasurementFailure_IEs values
 type MeasurementFailure_IEsValuePresent int

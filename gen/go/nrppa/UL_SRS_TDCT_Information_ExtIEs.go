@@ -3,7 +3,7 @@
 
 package nrppa
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // UL_SRS_TDCT_Information_ExtIEs is an empty IE set of CLASS NRPPA_PROTOCOL_IES
 type UL_SRS_TDCT_Information_ExtIEs struct{}

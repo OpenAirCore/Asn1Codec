@@ -3,7 +3,7 @@
 
 package nrppa
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // PRSConfigurationRequest_IEsValue is a CHOICE type for PRSConfigurationRequest_IEs values
 type PRSConfigurationRequest_IEsValuePresent int

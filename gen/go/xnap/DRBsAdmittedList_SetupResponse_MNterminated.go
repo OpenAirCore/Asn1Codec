@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // DRBsAdmittedList_SetupResponse_MNterminated is a SEQUENCE OF type
 type DRBsAdmittedList_SetupResponse_MNterminated []DRBsAdmittedList_SetupResponse_MNterminated_Item

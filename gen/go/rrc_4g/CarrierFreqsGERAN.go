@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // CarrierFreqsGERAN_FollowingARFCNs_EquallySpacedARFCNs is a SEQUENCE type
 type CarrierFreqsGERAN_FollowingARFCNs_EquallySpacedARFCNs struct {

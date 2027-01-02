@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // SL_PreconfigCommPoolList4_r12 is a SEQUENCE OF type
 type SL_PreconfigCommPoolList4_r12 []SL_PreconfigCommPool_r12

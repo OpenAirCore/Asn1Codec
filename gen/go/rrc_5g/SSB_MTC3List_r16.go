@@ -3,7 +3,7 @@
 
 package rrc_5g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // SSB_MTC3List_r16 is a SEQUENCE OF type
 type SSB_MTC3List_r16 []SSB_MTC3_r16

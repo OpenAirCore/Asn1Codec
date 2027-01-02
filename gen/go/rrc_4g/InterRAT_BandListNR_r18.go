@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // InterRAT_BandListNR_r18 is a SEQUENCE OF type
 type InterRAT_BandListNR_r18 []InterRAT_BandInfoNR_r18

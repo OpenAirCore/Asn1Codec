@@ -3,7 +3,7 @@
 
 package rrc_5g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // SRS_PosResource_r16_TransmissionComb_r16_N2_r16 is a SEQUENCE type
 type SRS_PosResource_r16_TransmissionComb_r16_N2_r16 struct {

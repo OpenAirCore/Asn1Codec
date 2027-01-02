@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // RetrieveUEContextConfirm_IEsValue is a CHOICE type for RetrieveUEContextConfirm_IEs values
 type RetrieveUEContextConfirm_IEsValuePresent int

@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // DRBsToBeModifiedList_ModificationResponse_SNterminated is a SEQUENCE OF type
 type DRBsToBeModifiedList_ModificationResponse_SNterminated []DRBsToBeModifiedList_ModificationResponse_SNterminated_Item

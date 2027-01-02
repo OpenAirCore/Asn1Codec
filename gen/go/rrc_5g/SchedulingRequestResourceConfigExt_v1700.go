@@ -3,7 +3,7 @@
 
 package rrc_5g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // SchedulingRequestResourceConfigExt_v1700_PeriodicityAndOffset_r17 is a CHOICE type
 type SchedulingRequestResourceConfigExt_v1700_PeriodicityAndOffset_r17Present int

@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // SliceAvailableCapacity is a SEQUENCE OF type
 type SliceAvailableCapacity []SliceAvailableCapacity_Item

@@ -3,7 +3,7 @@
 
 package rrc_5g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // UTRA_FDD_CellIndexList_r16 is a SEQUENCE OF type
 type UTRA_FDD_CellIndexList_r16 []UTRA_FDD_CellIndex_r16

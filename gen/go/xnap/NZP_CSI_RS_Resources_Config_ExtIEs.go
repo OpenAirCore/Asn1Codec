@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // NZP_CSI_RS_Resources_Config_ExtIEs is an empty IE set of CLASS XNAP_PROTOCOL_EXTENSION
 type NZP_CSI_RS_Resources_Config_ExtIEs struct{}

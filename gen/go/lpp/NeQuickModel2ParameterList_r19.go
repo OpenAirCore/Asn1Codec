@@ -3,7 +3,7 @@
 
 package lpp
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // NeQuickModel2ParameterList_r19 is a SEQUENCE OF type
 type NeQuickModel2ParameterList_r19 []NeQuickModel2ParameterElement_r19

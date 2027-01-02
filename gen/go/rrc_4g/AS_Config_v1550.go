@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // AS_Config_v1550_Tdm_PatternConfig_r15 is a SEQUENCE type
 type AS_Config_v1550_Tdm_PatternConfig_r15 struct {

@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // ServedCells_E_UTRA_Item_ExtIEsValue is a CHOICE type for ServedCells_E_UTRA_Item_ExtIEs values
 type ServedCells_E_UTRA_Item_ExtIEsValuePresent int

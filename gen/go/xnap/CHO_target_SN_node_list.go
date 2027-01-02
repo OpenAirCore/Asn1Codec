@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // CHO_target_SN_node_list is a SEQUENCE OF type
 type CHO_target_SN_node_list []CHO_target_SN_node_Item

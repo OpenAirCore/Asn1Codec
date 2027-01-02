@@ -3,7 +3,7 @@
 
 package s1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // UE_Sidelink_Aggregate_MaximumBitrates_ExtIEs is an empty IE set of CLASS S1AP_PROTOCOL_EXTENSION
 type UE_Sidelink_Aggregate_MaximumBitrates_ExtIEs struct{}

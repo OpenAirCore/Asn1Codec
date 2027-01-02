@@ -3,7 +3,7 @@
 
 package f1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // IAB_MT_Cell_List_Item_ExtIEsValue is a CHOICE type for IAB_MT_Cell_List_Item_ExtIEs values
 type IAB_MT_Cell_List_Item_ExtIEsValuePresent int

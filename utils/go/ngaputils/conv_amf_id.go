@@ -3,7 +3,7 @@ package ngaputils
 import (
 	"encoding/hex"
 
-	"codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+	"github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 )
 
 // AmfIdToNgap 将 AMF ID 的十六进制字符串形式(6 个 hex 字符, 共 24 比特,

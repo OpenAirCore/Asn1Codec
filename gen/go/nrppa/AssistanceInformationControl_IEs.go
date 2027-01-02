@@ -3,7 +3,7 @@
 
 package nrppa
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // AssistanceInformationControl_IEsValue is a CHOICE type for AssistanceInformationControl_IEs values
 type AssistanceInformationControl_IEsValuePresent int

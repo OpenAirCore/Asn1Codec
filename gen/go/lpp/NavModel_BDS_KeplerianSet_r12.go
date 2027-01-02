@@ -3,7 +3,7 @@
 
 package lpp
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // NavModel_BDS_KeplerianSet_r12 is a SEQUENCE type
 type NavModel_BDS_KeplerianSet_r12 struct {

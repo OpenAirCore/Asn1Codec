@@ -3,7 +3,7 @@
 
 package f1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // PosResourceSetTypeSP_ExtIEs is an empty IE set of CLASS F1AP_PROTOCOL_EXTENSION
 type PosResourceSetTypeSP_ExtIEs struct{}

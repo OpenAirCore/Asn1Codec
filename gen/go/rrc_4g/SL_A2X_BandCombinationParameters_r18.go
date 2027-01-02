@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // SL_A2X_BandCombinationParameters_r18 is a SEQUENCE OF type
 type SL_A2X_BandCombinationParameters_r18 []SL_A2X_BandParameters_r18

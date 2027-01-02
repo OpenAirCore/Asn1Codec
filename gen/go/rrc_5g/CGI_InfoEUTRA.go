@@ -3,7 +3,7 @@
 
 package rrc_5g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // CGI_InfoEUTRA_Cgi_info_EPC is a SEQUENCE type
 type CGI_InfoEUTRA_Cgi_info_EPC struct {

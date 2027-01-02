@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // RRCEarlyDataRequest_r15_CriticalExtensions_CriticalExtensionsFuture is a CHOICE type
 type RRCEarlyDataRequest_r15_CriticalExtensions_CriticalExtensionsFuturePresent int

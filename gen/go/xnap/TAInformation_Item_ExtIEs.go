@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // TAInformation_Item_ExtIEsValue is a CHOICE type for TAInformation_Item_ExtIEs values
 type TAInformation_Item_ExtIEsValuePresent int

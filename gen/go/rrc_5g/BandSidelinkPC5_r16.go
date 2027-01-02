@@ -3,7 +3,7 @@
 
 package rrc_5g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // BandSidelinkPC5_r16_Sl_Reception_r16_Scs_CP_PatternRxSidelink_r16_Fr1_r16 is a SEQUENCE type
 type BandSidelinkPC5_r16_Sl_Reception_r16_Scs_CP_PatternRxSidelink_r16_Fr1_r16 struct {

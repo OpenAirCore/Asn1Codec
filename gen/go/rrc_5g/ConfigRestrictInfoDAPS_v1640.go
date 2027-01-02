@@ -3,7 +3,7 @@
 
 package rrc_5g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // ConfigRestrictInfoDAPS_v1640 is a SEQUENCE type
 type ConfigRestrictInfoDAPS_v1640 struct {

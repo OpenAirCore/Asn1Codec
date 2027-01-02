@@ -3,7 +3,7 @@
 
 package rrc_5g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // CandidateBeamRS_r16_CandidateBeamConfig_r16 is a CHOICE type
 type CandidateBeamRS_r16_CandidateBeamConfig_r16Present int

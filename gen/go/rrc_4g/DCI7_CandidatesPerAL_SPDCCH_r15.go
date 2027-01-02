@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // DCI7_CandidatesPerAL_SPDCCH_r15 is a SEQUENCE OF type
 type DCI7_CandidatesPerAL_SPDCCH_r15 []DCI7_Candidates_r15

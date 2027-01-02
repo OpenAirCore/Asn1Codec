@@ -3,7 +3,7 @@
 
 package f1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // Served_Cells_To_Modify_List is a SEQUENCE OF type
 type Served_Cells_To_Modify_List []Served_Cells_To_Modify_ItemIEs

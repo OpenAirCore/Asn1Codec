@@ -3,7 +3,7 @@
 
 package rrc_5g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // ServCellInfoListMCG_NR_r16 is a SEQUENCE OF type
 type ServCellInfoListMCG_NR_r16 []ServCellInfoXCG_NR_r16

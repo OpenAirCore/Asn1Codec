@@ -3,7 +3,7 @@
 
 package ngap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // MBS_SessionTNLInfo5GCList is a SEQUENCE OF type
 type MBS_SessionTNLInfo5GCList []MBS_SessionTNLInfo5GCItem

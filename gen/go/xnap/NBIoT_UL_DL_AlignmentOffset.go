@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // NBIoT_UL_DL_AlignmentOffset is an ENUMERATED type
 type NBIoT_UL_DL_AlignmentOffset int64

@@ -4,8 +4,8 @@ import (
 	"encoding/json"
 	"testing"
 
-	xnap "codeup.aliyun.com/radionxt/Asn1Codec/gen/go/xnap"
-	"codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+	xnap "github.com/OpenAirCore/Asn1Codec/gen/go/xnap"
+	"github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 	"github.com/stretchr/testify/require"
 )

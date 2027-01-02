@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // SSBAreaRadioResourceStatus_List_Item_ExtIEsValue is a CHOICE type for SSBAreaRadioResourceStatus_List_Item_ExtIEs values
 type SSBAreaRadioResourceStatus_List_Item_ExtIEsValuePresent int

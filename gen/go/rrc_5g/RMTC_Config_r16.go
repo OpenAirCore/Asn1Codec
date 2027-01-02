@@ -3,7 +3,7 @@
 
 package rrc_5g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // RMTC_Config_r16_Tci_StateInfo_r17 is a SEQUENCE type
 type RMTC_Config_r16_Tci_StateInfo_r17 struct {

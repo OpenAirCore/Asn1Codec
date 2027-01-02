@@ -3,7 +3,7 @@
 
 package lpp
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // NR_MeasuredResultsElement_r16_Nr_ARFCN_r16 is a CHOICE type
 type NR_MeasuredResultsElement_r16_Nr_ARFCN_r16Present int

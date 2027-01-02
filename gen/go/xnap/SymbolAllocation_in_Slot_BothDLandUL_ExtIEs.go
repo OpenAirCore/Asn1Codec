@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // SymbolAllocation_in_Slot_BothDLandUL_ExtIEsValue is a CHOICE type for SymbolAllocation_in_Slot_BothDLandUL_ExtIEs values
 type SymbolAllocation_in_Slot_BothDLandUL_ExtIEsValuePresent int

@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // PagingRecordList_NB_v1610 is a SEQUENCE OF type
 type PagingRecordList_NB_v1610 []PagingRecord_NB_v1610

@@ -3,7 +3,7 @@
 
 package f1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // UL_UP_TNL_Address_to_Update_List_ItemIEsValue is a CHOICE type for UL_UP_TNL_Address_to_Update_List_ItemIEs values
 type UL_UP_TNL_Address_to_Update_List_ItemIEsValuePresent int

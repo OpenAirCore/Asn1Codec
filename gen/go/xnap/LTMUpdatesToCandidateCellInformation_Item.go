@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // LTMUpdatesToCandidateCellInformation_Item is a SEQUENCE type
 type LTMUpdatesToCandidateCellInformation_Item struct {

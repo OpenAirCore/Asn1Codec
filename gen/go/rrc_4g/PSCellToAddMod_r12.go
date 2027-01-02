@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // PSCellToAddMod_r12_CellIdentification_r12 is a SEQUENCE type
 type PSCellToAddMod_r12_CellIdentification_r12 struct {

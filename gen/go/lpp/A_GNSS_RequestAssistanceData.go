@@ -3,7 +3,7 @@
 
 package lpp
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // A_GNSS_RequestAssistanceData is a SEQUENCE type
 type A_GNSS_RequestAssistanceData struct {

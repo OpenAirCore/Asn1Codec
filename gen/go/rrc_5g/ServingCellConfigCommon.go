@@ -3,7 +3,7 @@
 
 package rrc_5g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // ServingCellConfigCommon_Ssb_PositionsInBurst is a CHOICE type
 type ServingCellConfigCommon_Ssb_PositionsInBurstPresent int

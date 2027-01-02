@@ -3,7 +3,7 @@
 
 package nrppa
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // OTDOACell_Information_Item_ExtensionIEValue is a CHOICE type for OTDOACell_Information_Item_ExtensionIE values
 type OTDOACell_Information_Item_ExtensionIEValuePresent int

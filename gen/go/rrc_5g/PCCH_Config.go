@@ -3,7 +3,7 @@
 
 package rrc_5g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // PCCH_Config_NAndPagingFrameOffset is a CHOICE type
 type PCCH_Config_NAndPagingFrameOffsetPresent int

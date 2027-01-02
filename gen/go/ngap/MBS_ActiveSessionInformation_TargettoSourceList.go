@@ -3,7 +3,7 @@
 
 package ngap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // MBS_ActiveSessionInformation_TargettoSourceList is a SEQUENCE OF type
 type MBS_ActiveSessionInformation_TargettoSourceList []MBS_ActiveSessionInformation_TargettoSourceItem

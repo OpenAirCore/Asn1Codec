@@ -3,7 +3,7 @@
 
 package lpp
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // NR_TRP_BeamAntennaInfo_r17 is a SEQUENCE OF type
 type NR_TRP_BeamAntennaInfo_r17 []NR_TRP_BeamAntennaInfoPerFreqLayer_r17

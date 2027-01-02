@@ -3,7 +3,7 @@
 
 package f1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // Combined_PosSRSResourceSet_List is a SEQUENCE OF type
 type Combined_PosSRSResourceSet_List []Combined_PosSRSResourceSet_Item

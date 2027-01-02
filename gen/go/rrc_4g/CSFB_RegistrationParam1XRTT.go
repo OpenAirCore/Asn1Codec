@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // CSFB_RegistrationParam1XRTT is a SEQUENCE type
 type CSFB_RegistrationParam1XRTT struct {

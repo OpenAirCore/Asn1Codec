@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // BandParametersUL_r13 is a reference to CA_MIMO_ParametersUL_r10
 type BandParametersUL_r13 CA_MIMO_ParametersUL_r10

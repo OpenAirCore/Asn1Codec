@@ -3,7 +3,7 @@
 
 package rrc_5g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // CG_Config_v1560_IEs_ReportCGI_RequestEUTRA_RequestedCellInfoEUTRA is a SEQUENCE type
 type CG_Config_v1560_IEs_ReportCGI_RequestEUTRA_RequestedCellInfoEUTRA struct {

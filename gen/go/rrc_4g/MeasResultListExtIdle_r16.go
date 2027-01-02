@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // MeasResultListExtIdle_r16 is a SEQUENCE OF type
 type MeasResultListExtIdle_r16 []MeasResultIdleListEUTRA_r15

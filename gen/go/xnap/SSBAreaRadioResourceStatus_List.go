@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // SSBAreaRadioResourceStatus_List is a SEQUENCE OF type
 type SSBAreaRadioResourceStatus_List []SSBAreaRadioResourceStatus_List_Item

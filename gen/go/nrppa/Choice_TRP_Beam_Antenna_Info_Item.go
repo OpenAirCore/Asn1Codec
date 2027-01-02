@@ -3,7 +3,7 @@
 
 package nrppa
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // Choice_TRP_Beam_Antenna_Info_Item is a CHOICE type
 type Choice_TRP_Beam_Antenna_Info_ItemPresent int

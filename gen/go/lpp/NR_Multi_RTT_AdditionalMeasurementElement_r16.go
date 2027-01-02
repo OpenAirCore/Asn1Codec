@@ -3,7 +3,7 @@
 
 package lpp
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // NR_Multi_RTT_AdditionalMeasurementElement_r16_Nr_UE_RxTxTimeDiffAdditional_r16 is a CHOICE type
 type NR_Multi_RTT_AdditionalMeasurementElement_r16_Nr_UE_RxTxTimeDiffAdditional_r16Present int

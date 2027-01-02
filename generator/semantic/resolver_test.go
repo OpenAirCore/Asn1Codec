@@ -3,7 +3,7 @@ package semantic
 import (
 	"testing"
 
-	"codeup.aliyun.com/radionxt/Asn1Codec/ast"
+	"github.com/OpenAirCore/Asn1Codec/ast"
 )
 
 func TestTypedConstExprUsesUnifiedReferenceResolution(t *testing.T) {

@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // PUCCH_ConfigDedicated_v1370_Pucch_Format_v1370 is a CHOICE type
 type PUCCH_ConfigDedicated_v1370_Pucch_Format_v1370Present int

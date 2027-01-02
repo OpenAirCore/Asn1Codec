@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // PMCH_InfoList_r9 is a SEQUENCE OF type
 type PMCH_InfoList_r9 []PMCH_Info_r9

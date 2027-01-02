@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // BearersSubjectToCounterCheck_List is a SEQUENCE OF type
 type BearersSubjectToCounterCheck_List []BearersSubjectToCounterCheck_Item

@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // PDCCH_CandidateReductionValue_r13 is an ENUMERATED type
 type PDCCH_CandidateReductionValue_r13 int64

@@ -3,7 +3,7 @@ package xnap
 import (
 	"testing"
 
-	xnap "codeup.aliyun.com/radionxt/Asn1Codec/gen/go/xnap"
+	xnap "github.com/OpenAirCore/Asn1Codec/gen/go/xnap"
 )
 
 func TestXnapValidateMandatoryAndMismatch(t *testing.T) {

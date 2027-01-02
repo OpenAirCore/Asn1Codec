@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // PRACH_Config_v1310_Mpdcch_startSF_CSS_RA_r13 is a CHOICE type
 type PRACH_Config_v1310_Mpdcch_startSF_CSS_RA_r13Present int

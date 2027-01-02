@@ -3,7 +3,7 @@
 
 package f1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // UE_associatedLogicalF1_ConnectionItemResAckValue is a CHOICE type for UE_associatedLogicalF1_ConnectionItemResAck values
 type UE_associatedLogicalF1_ConnectionItemResAckValuePresent int

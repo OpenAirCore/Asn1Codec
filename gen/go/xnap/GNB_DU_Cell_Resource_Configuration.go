@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // GNB_DU_Cell_Resource_Configuration is a SEQUENCE type
 type GNB_DU_Cell_Resource_Configuration struct {

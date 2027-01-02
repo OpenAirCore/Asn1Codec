@@ -3,7 +3,7 @@
 
 package f1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // Transport_UP_Layer_Address_Info_To_Remove_List is a SEQUENCE OF type
 type Transport_UP_Layer_Address_Info_To_Remove_List []Transport_UP_Layer_Address_Info_To_Remove_Item

@@ -3,7 +3,7 @@
 
 package f1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // DUCUCSIRSCoordinationRequest_IEsValue is a CHOICE type for DUCUCSIRSCoordinationRequest_IEs values
 type DUCUCSIRSCoordinationRequest_IEsValuePresent int

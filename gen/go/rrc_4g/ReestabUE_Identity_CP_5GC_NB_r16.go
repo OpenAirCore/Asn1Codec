@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // ReestabUE_Identity_CP_5GC_NB_r16 is a SEQUENCE type
 type ReestabUE_Identity_CP_5GC_NB_r16 struct {

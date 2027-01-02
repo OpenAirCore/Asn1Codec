@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // SLPositioning_Ranging_Services_Info is a SEQUENCE type
 type SLPositioning_Ranging_Services_Info struct {

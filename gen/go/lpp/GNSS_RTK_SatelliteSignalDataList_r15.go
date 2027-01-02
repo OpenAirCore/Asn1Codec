@@ -3,7 +3,7 @@
 
 package lpp
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // GNSS_RTK_SatelliteSignalDataList_r15 is a SEQUENCE OF type
 type GNSS_RTK_SatelliteSignalDataList_r15 []GNSS_RTK_SatelliteSignalDataElement_r15

@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // NPUSCH_ConfigCommon_NB_r13_Dmrs_Config_r13 is a SEQUENCE type
 type NPUSCH_ConfigCommon_NB_r13_Dmrs_Config_r13 struct {

@@ -3,7 +3,7 @@
 
 package e1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // Data_Usage_per_PDU_Session_Report is a SEQUENCE type
 type Data_Usage_per_PDU_Session_Report struct {

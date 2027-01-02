@@ -3,7 +3,7 @@
 
 package s1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // WUS_Assistance_Information_ExtIEs is an empty IE set of CLASS S1AP_PROTOCOL_EXTENSION
 type WUS_Assistance_Information_ExtIEs struct{}

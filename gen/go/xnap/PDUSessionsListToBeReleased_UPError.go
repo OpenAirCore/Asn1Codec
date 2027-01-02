@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // PDUSessionsListToBeReleased_UPError is a SEQUENCE OF type
 type PDUSessionsListToBeReleased_UPError []PDUSessionsListToBeReleased_UPError_Item

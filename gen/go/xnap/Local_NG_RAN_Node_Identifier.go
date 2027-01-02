@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // Local_NG_RAN_Node_Identifier is a CHOICE type
 type Local_NG_RAN_Node_IdentifierPresent int

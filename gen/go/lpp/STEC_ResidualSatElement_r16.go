@@ -3,7 +3,7 @@
 
 package lpp
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // STEC_ResidualSatElement_r16_StecResidualCorrection_r16 is a CHOICE type
 type STEC_ResidualSatElement_r16_StecResidualCorrection_r16Present int

@@ -3,7 +3,7 @@
 
 package f1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // E_CID_MeasurementQuantitiesValue_ExtIEs is an empty IE set of CLASS F1AP_PROTOCOL_EXTENSION
 type E_CID_MeasurementQuantitiesValue_ExtIEs struct{}

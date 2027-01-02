@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // MBSFN_AreaInfoList_r9 is a SEQUENCE OF type
 type MBSFN_AreaInfoList_r9 []MBSFN_AreaInfo_r9

@@ -3,7 +3,7 @@
 
 package f1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // SSB_PositionsInBurst_ExtIEs is an empty IE set of CLASS F1AP_PROTOCOL_IES
 type SSB_PositionsInBurst_ExtIEs struct{}

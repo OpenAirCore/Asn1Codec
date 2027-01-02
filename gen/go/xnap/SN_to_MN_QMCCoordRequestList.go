@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // SN_to_MN_QMCCoordRequestList is a SEQUENCE OF type
 type SN_to_MN_QMCCoordRequestList []SN_to_MN_QMCCoordRequestList_Item

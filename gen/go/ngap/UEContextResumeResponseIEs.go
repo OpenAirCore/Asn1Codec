@@ -3,7 +3,7 @@
 
 package ngap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // UEContextResumeResponseIEsValue is a CHOICE type for UEContextResumeResponseIEs values
 type UEContextResumeResponseIEsValuePresent int

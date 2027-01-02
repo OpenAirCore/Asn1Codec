@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // Src_SN_to_Tgt_SNQMCInfoInquiry is an ENUMERATED type
 type Src_SN_to_Tgt_SNQMCInfoInquiry int64

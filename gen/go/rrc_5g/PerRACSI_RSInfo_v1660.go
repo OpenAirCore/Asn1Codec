@@ -3,7 +3,7 @@
 
 package rrc_5g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // PerRACSI_RSInfo_v1660 is a SEQUENCE type
 type PerRACSI_RSInfo_v1660 struct {

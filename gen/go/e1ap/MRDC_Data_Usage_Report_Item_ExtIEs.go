@@ -3,7 +3,7 @@
 
 package e1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // MRDC_Data_Usage_Report_Item_ExtIEs is an empty IE set of CLASS E1AP_PROTOCOL_EXTENSION
 type MRDC_Data_Usage_Report_Item_ExtIEs struct{}

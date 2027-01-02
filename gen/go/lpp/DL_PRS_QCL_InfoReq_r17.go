@@ -3,7 +3,7 @@
 
 package lpp
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // DL_PRS_QCL_InfoReq_r17_Dl_prs_QCL_InformationReq_r17 is a CHOICE type
 type DL_PRS_QCL_InfoReq_r17_Dl_prs_QCL_InformationReq_r17Present int

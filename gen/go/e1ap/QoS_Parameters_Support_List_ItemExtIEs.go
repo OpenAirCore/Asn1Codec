@@ -3,7 +3,7 @@
 
 package e1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // QoS_Parameters_Support_List_ItemExtIEs is an empty IE set of CLASS E1AP_PROTOCOL_EXTENSION
 type QoS_Parameters_Support_List_ItemExtIEs struct{}

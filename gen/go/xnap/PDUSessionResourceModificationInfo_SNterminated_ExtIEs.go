@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // PDUSessionResourceModificationInfo_SNterminated_ExtIEsValue is a CHOICE type for PDUSessionResourceModificationInfo_SNterminated_ExtIEs values
 type PDUSessionResourceModificationInfo_SNterminated_ExtIEsValuePresent int

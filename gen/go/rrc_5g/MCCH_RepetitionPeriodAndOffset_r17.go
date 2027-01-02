@@ -3,7 +3,7 @@
 
 package rrc_5g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // MCCH_RepetitionPeriodAndOffset_r17 is a CHOICE type
 type MCCH_RepetitionPeriodAndOffset_r17Present int

@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // RequestForCSI_RSResourceConfigForLayer1Measurements is an ENUMERATED type
 type RequestForCSI_RSResourceConfigForLayer1Measurements int64

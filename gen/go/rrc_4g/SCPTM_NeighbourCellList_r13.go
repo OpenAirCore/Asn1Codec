@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // SCPTM_NeighbourCellList_r13 is a SEQUENCE OF type
 type SCPTM_NeighbourCellList_r13 []PCI_ARFCN_r13

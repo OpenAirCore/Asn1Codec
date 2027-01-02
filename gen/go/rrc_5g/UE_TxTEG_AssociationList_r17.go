@@ -3,7 +3,7 @@
 
 package rrc_5g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // UE_TxTEG_AssociationList_r17 is a SEQUENCE OF type
 type UE_TxTEG_AssociationList_r17 []UE_TxTEG_Association_r17

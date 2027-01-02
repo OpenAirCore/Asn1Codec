@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // ReportConfigEUTRA_TriggerType_Event_EventId_EventA1 is a SEQUENCE type
 type ReportConfigEUTRA_TriggerType_Event_EventId_EventA1 struct {

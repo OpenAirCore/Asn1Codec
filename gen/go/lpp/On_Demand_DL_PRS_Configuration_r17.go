@@ -3,7 +3,7 @@
 
 package lpp
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // On_Demand_DL_PRS_Configuration_r17 is a SEQUENCE type
 type On_Demand_DL_PRS_Configuration_r17 struct {

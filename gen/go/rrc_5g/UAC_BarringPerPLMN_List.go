@@ -3,7 +3,7 @@
 
 package rrc_5g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // UAC_BarringPerPLMN_List is a SEQUENCE OF type
 type UAC_BarringPerPLMN_List []UAC_BarringPerPLMN

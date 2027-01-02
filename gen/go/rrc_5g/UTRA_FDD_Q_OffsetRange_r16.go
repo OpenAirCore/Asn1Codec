@@ -3,7 +3,7 @@
 
 package rrc_5g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // UTRA_FDD_Q_OffsetRange_r16 is an ENUMERATED type
 type UTRA_FDD_Q_OffsetRange_r16 int64

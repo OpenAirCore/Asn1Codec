@@ -3,7 +3,7 @@
 
 package s1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // TargeteNB_ToSourceeNB_TransparentContainer_ExtIEsValue is a CHOICE type for TargeteNB_ToSourceeNB_TransparentContainer_ExtIEs values
 type TargeteNB_ToSourceeNB_TransparentContainer_ExtIEsValuePresent int

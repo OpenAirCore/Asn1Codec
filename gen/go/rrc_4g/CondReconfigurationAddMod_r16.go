@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // CondReconfigurationAddMod_r16 is a SEQUENCE type
 type CondReconfigurationAddMod_r16 struct {

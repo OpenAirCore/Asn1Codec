@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // CSI_RS_ConfigEMIMO_v1480_Setup is a CHOICE type
 type CSI_RS_ConfigEMIMO_v1480_SetupPresent int

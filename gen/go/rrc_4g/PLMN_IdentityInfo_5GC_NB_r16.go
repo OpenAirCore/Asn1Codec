@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // PLMN_IdentityInfo_5GC_NB_r16_Plmn_Identity_5GC_r16 is a CHOICE type
 type PLMN_IdentityInfo_5GC_NB_r16_Plmn_Identity_5GC_r16Present int

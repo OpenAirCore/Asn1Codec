@@ -3,7 +3,7 @@
 
 package e1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // GNB_CU_CP_UE_E1AP_ID is an INTEGER type
 type GNB_CU_CP_UE_E1AP_ID int64

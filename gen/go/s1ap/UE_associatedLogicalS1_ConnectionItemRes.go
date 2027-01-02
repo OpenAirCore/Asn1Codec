@@ -3,7 +3,7 @@
 
 package s1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // UE_associatedLogicalS1_ConnectionItemResValue is a CHOICE type for UE_associatedLogicalS1_ConnectionItemRes values
 type UE_associatedLogicalS1_ConnectionItemResValuePresent int

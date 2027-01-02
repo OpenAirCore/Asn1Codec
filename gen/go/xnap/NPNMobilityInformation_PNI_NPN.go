@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // NPNMobilityInformation_PNI_NPN is a SEQUENCE type
 type NPNMobilityInformation_PNI_NPN struct {

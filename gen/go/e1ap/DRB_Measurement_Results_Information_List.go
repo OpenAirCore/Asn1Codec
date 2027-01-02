@@ -3,7 +3,7 @@
 
 package e1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // DRB_Measurement_Results_Information_List is a SEQUENCE OF type
 type DRB_Measurement_Results_Information_List []DRB_Measurement_Results_Information_Item

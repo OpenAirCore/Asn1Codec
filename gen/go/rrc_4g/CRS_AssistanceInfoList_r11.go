@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // CRS_AssistanceInfoList_r11 is a SEQUENCE OF type
 type CRS_AssistanceInfoList_r11 []CRS_AssistanceInfo_r11

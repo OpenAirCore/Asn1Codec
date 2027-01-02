@@ -3,7 +3,7 @@
 
 package s1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // MultiCellLoadReportingResponse_Item is a CHOICE type
 type MultiCellLoadReportingResponse_ItemPresent int

@@ -3,7 +3,7 @@
 
 package f1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // SL_PHY_MAC_RLC_Config is an OCTET STRING type
 type SL_PHY_MAC_RLC_Config []byte

@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // LTM_UEBasedTAMeasurementID_Item is a SEQUENCE type
 type LTM_UEBasedTAMeasurementID_Item struct {

@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // PDUSession_List_withDataForwardingRequest_Item_ExtIEsValue is a CHOICE type for PDUSession_List_withDataForwardingRequest_Item_ExtIEs values
 type PDUSession_List_withDataForwardingRequest_Item_ExtIEsValuePresent int

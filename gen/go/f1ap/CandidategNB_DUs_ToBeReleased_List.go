@@ -3,7 +3,7 @@
 
 package f1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // CandidategNB_DUs_ToBeReleased_List is a SEQUENCE OF type
 type CandidategNB_DUs_ToBeReleased_List []CandidategNB_DUs_ToBeReleased_Item

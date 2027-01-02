@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // DL_scheduling_PDCCH_CCE_usage is an INTEGER type
 type DL_scheduling_PDCCH_CCE_usage int64

@@ -3,7 +3,7 @@
 
 package lpp
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // PosSRS_BWA_RRC_Inactive_r18 is a SEQUENCE type
 type PosSRS_BWA_RRC_Inactive_r18 struct {

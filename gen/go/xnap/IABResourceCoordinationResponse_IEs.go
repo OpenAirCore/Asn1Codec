@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // IABResourceCoordinationResponse_IEsValue is a CHOICE type for IABResourceCoordinationResponse_IEs values
 type IABResourceCoordinationResponse_IEsValuePresent int

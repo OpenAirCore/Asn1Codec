@@ -3,7 +3,7 @@
 
 package rrc_5g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // CSI_SemiPersistentOnPUSCH_TriggerStateList is a SEQUENCE OF type
 type CSI_SemiPersistentOnPUSCH_TriggerStateList []CSI_SemiPersistentOnPUSCH_TriggerState

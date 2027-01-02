@@ -3,7 +3,7 @@
 
 package lpp
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // CellGlobalIdEUTRA_AndUTRA_Plmn_Identity is a SEQUENCE type
 type CellGlobalIdEUTRA_AndUTRA_Plmn_Identity struct {

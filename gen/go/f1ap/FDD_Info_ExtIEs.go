@@ -3,7 +3,7 @@
 
 package f1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // FDD_Info_ExtIEsValue is a CHOICE type for FDD_Info_ExtIEs values
 type FDD_Info_ExtIEsValuePresent int

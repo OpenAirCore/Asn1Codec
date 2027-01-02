@@ -3,7 +3,7 @@
 
 package rrc_5g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // CSI_IM_Resource_Csi_IM_ResourceElementPattern_Pattern0 is a SEQUENCE type
 type CSI_IM_Resource_Csi_IM_ResourceElementPattern_Pattern0 struct {

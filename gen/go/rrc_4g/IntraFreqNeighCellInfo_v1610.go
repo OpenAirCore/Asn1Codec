@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // IntraFreqNeighCellInfo_v1610 is a SEQUENCE type
 type IntraFreqNeighCellInfo_v1610 struct {

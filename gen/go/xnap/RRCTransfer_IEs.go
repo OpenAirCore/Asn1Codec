@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // RRCTransfer_IEsValue is a CHOICE type for RRCTransfer_IEs values
 type RRCTransfer_IEsValuePresent int

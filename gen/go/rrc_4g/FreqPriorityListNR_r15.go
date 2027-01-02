@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // FreqPriorityListNR_r15 is a SEQUENCE OF type
 type FreqPriorityListNR_r15 []FreqPriorityNR_r15

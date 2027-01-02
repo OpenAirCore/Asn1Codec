@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // BCCH_BCH_MessageType_TDD_NB_r15 is a reference to MasterInformationBlock_TDD_NB_r15
 type BCCH_BCH_MessageType_TDD_NB_r15 MasterInformationBlock_TDD_NB_r15

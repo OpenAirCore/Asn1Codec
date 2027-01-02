@@ -3,7 +3,7 @@
 
 package lpp
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // GNSS_AcquisitionAssistList is a SEQUENCE OF type
 type GNSS_AcquisitionAssistList []GNSS_AcquisitionAssistElement

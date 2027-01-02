@@ -3,7 +3,7 @@
 
 package nrppa
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // OTDOA_Information_Type_ItemIEsValue is a CHOICE type for OTDOA_Information_Type_ItemIEs values
 type OTDOA_Information_Type_ItemIEsValuePresent int

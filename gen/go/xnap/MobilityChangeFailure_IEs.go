@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // MobilityChangeFailure_IEsValue is a CHOICE type for MobilityChangeFailure_IEs values
 type MobilityChangeFailure_IEsValuePresent int

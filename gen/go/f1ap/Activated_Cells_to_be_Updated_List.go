@@ -3,7 +3,7 @@
 
 package f1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // Activated_Cells_to_be_Updated_List is a SEQUENCE OF type
 type Activated_Cells_to_be_Updated_List []Activated_Cells_to_be_Updated_List_Item

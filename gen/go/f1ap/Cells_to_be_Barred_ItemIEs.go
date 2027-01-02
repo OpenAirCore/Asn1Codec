@@ -3,7 +3,7 @@
 
 package f1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // Cells_to_be_Barred_ItemIEsValue is a CHOICE type for Cells_to_be_Barred_ItemIEs values
 type Cells_to_be_Barred_ItemIEsValuePresent int

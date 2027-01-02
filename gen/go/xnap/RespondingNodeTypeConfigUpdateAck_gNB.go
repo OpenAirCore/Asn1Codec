@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // RespondingNodeTypeConfigUpdateAck_gNB is a SEQUENCE type
 type RespondingNodeTypeConfigUpdateAck_gNB struct {

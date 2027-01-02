@@ -3,7 +3,7 @@
 
 package rrc_4g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // NeighCellListCDMA2000_v920 is a SEQUENCE OF type
 type NeighCellListCDMA2000_v920 []NeighCellCDMA2000_v920

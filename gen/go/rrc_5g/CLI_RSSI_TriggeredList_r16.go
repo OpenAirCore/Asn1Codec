@@ -3,7 +3,7 @@
 
 package rrc_5g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // CLI_RSSI_TriggeredList_r16 is a SEQUENCE OF type
 type CLI_RSSI_TriggeredList_r16 []RSSI_ResourceId_r16

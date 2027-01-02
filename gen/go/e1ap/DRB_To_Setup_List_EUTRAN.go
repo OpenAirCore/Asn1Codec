@@ -3,7 +3,7 @@
 
 package e1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // DRB_To_Setup_List_EUTRAN is a SEQUENCE OF type
 type DRB_To_Setup_List_EUTRAN []DRB_To_Setup_Item_EUTRAN

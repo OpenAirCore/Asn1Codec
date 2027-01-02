@@ -3,7 +3,7 @@
 
 package rrc_5g
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // IntraFreqNeighCellList_v1610 is a SEQUENCE OF type
 type IntraFreqNeighCellList_v1610 []IntraFreqNeighCellInfo_v1610

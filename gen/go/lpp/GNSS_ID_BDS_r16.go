@@ -3,7 +3,7 @@
 
 package lpp
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // GNSS_ID_BDS_r16 is a SEQUENCE OF type
 type GNSS_ID_BDS_r16 []GNSS_ID_BDS_SatElement_r16

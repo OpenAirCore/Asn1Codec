@@ -3,7 +3,7 @@
 
 package xnap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // PDUSessionNotAdmitted_SNModResponse_ExtIEsValue is a CHOICE type for PDUSessionNotAdmitted_SNModResponse_ExtIEs values
 type PDUSessionNotAdmitted_SNModResponse_ExtIEsValuePresent int

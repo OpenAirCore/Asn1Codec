@@ -3,7 +3,7 @@
 
 package f1ap
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // Neighbour_Node_Cells_List_Item is a SEQUENCE type
 type Neighbour_Node_Cells_List_Item struct {

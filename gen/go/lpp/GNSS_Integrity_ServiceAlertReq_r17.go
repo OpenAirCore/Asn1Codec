@@ -3,7 +3,7 @@
 
 package lpp
 
-import runtime "codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
+import runtime "github.com/OpenAirCore/Asn1Codec/runtime/goruntime"
 
 // GNSS_Integrity_ServiceAlertReq_r17 is a SEQUENCE type
 type GNSS_Integrity_ServiceAlertReq_r17 struct {
