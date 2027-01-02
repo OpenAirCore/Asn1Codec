@@ -4,7 +4,7 @@ import (
 	"testing"
 
 	"codeup.aliyun.com/radionxt/Asn1Codec/gen/go/ngap"
-	"codeup.aliyun.com/radionxt/openapi/models"
+	"codeup.aliyun.com/radionxt/Asn1Codec/utils/go/ngaputils/models"
 	"github.com/stretchr/testify/require"
 )
 

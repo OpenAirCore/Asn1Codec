@@ -10,8 +10,7 @@ ASN.1 codec generator: parse 3GPP ASN.1 specs (36.331 RRC 4G / 38.331 RRC 5G / 3
 - `./generate.sh`：固定 pigeon v1.3.0，在临时目录生成并通过 overlay 编译测试后替换产物。
 - `python3 tools/regenerate.py --check`：只检查生成漂移，不修改仓库文件。
 
-需要 `python3`；Go 模块下载需能够访问 go.mod 中的现有私有 openapi 依赖。
-工具不会自动安装或获取私有仓库凭据。
+需要 `python3`；Go 依赖可通过 `go.mod` 正常下载，不再依赖私有 openapi 模块。
 
 默认生成拒绝未支持构造。九套规范通过显式 `-allow-unsupported` 生成，例外列在
 [`gen/go/capabilities.json`](gen/go/capabilities.json)，这些路径返回 `goruntime.ErrUnsupported`，

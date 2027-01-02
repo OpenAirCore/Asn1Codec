@@ -3,7 +3,7 @@ package ngaputils
 import (
 	"codeup.aliyun.com/radionxt/Asn1Codec/gen/go/ngap"
 	"codeup.aliyun.com/radionxt/Asn1Codec/runtime/goruntime"
-	"codeup.aliyun.com/radionxt/openapi/models"
+	"codeup.aliyun.com/radionxt/Asn1Codec/utils/go/ngaputils/models"
 )
 
 // AllowedNssaiToNgap 将模型 AllowedSnssai 列表转换为 NGAP AllowedNSSAI。

@@ -1,5 +1,5 @@
 //! Lightweight Zig equivalents of the model structs used by
-//! `utils/go/ngaputils` (`openapi/models`). Keeping them local avoids coupling
+//! `utils/go/ngaputils` (`utils/go/ngaputils/models`). Keeping them local avoids coupling
 //! the Zig codec package to an external model-generator dependency.
 
 pub const PlmnId = struct {

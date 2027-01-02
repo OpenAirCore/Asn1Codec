@@ -3,7 +3,6 @@ module codeup.aliyun.com/radionxt/Asn1Codec
 go 1.24
 
 require (
-	codeup.aliyun.com/radionxt/openapi v1.0.1-0.20260722094202-1908b8faaddc
 	github.com/stretchr/testify v1.11.1
 )
 
